@@ -28,9 +28,9 @@ const ICONS = [LayersIcon, PaletteIcon, ScanIcon, GaugeIcon, ServerIcon, LockIco
 export const Features: Story = {
   render: () => (
     <FeatureGrid
-      eyebrow="Why Glow"
-      title="One system, every app"
-      description="Everything a GFS front end needs, decided once."
+      eyebrow="Why Acme"
+      title="Deployment, without the ceremony"
+      description="Everything a team needs to ship, and nothing it does not."
       variant="card"
       features={FEATURES.map((f, i) => {
         const Icon = ICONS[i % ICONS.length]
@@ -42,13 +42,13 @@ export const Features: Story = {
 
 export const LogosStatic: Story = {
   name: "Logo cloud — grid",
-  render: () => <LogoCloud title="Moving parcels for" logos={LOGOS} />,
+  render: () => <LogoCloud title="Trusted by teams at" logos={LOGOS} />,
 }
 
 export const LogosMarquee: Story = {
   name: "Logo cloud — carousel",
   render: () => (
-    <LogoCloud title="Moving parcels for" layout="marquee" tone="muted" logos={LOGOS} speed={30} />
+    <LogoCloud title="Trusted by teams at" layout="marquee" tone="muted" logos={LOGOS} speed={30} />
   ),
 }
 
@@ -58,9 +58,9 @@ export const Stats: Story = {
       tone="inverted"
       divided
       metrics={[
-        { value: "3", label: "Proxies consolidated", hint: "In two working days" },
-        { value: "1", label: "Test runner", hint: "Vitest, everywhere" },
-        { value: "41s", label: "Build time", hint: "Down from 2m 51s" },
+        { value: "4s", label: "Median rollback", hint: "No rebuild required" },
+        { value: "12×", label: "Deploy frequency", hint: "Versus their old pipeline" },
+        { value: "41s", label: "Median build", hint: "Down from 2m 51s" },
       ]}
     />
   ),
@@ -86,29 +86,29 @@ export const Split: Story = {
   render: () => (
     <>
       <SplitSection
-        eyebrow="Tokens"
-        title="Change the palette in one file"
-        description="Components carry no raw colours and no dark: variants, so re-theming the whole estate is a single edit."
+        eyebrow="Zero config"
+        title="It works out your build for you"
+        description="Connect a repository and Acme infers the framework, the build command and the output directory."
         actions={
           <Button variant="outline">
-            See the tokens <ArrowRightIcon />
+            See supported frameworks <ArrowRightIcon />
           </Button>
         }
         media={
-          <BrowserFrame url="glow/tokens">
-            <FakeShot label="Tokens" />
+          <BrowserFrame url="app.acme.com/settings/build">
+            <FakeShot label="Build settings" />
           </BrowserFrame>
         }
       />
       <SplitSection
         tone="muted"
         mediaSide="start"
-        eyebrow="Storybook"
-        title="Every state, both themes, side by side"
-        description="The theme toolbar renders light and dark together, so a contrast regression is visible before it ships."
+        eyebrow="Previews"
+        title="Every branch, its own URL"
+        description="Reviewers open a link and see the real thing, with the same runtime and the same data as production."
         media={
-          <BrowserFrame url="localhost:6006">
-            <FakeShot label="Storybook" />
+          <BrowserFrame url="feat-checkout.acme.app">
+            <FakeShot label="Preview" />
           </BrowserFrame>
         }
       />
@@ -124,24 +124,24 @@ export const Questions: Story = {
       title="Questions"
       items={[
         {
-          question: "Does it work with the App Router?",
+          question: "Which frameworks are supported?",
           answer:
-            "Yes — that is the only target. Blocks are Server Components; only the interactive pieces ship JavaScript.",
+            "Anything with a build command and an output directory. Next.js, Astro, SvelteKit and Remix are detected automatically.",
         },
         {
-          question: "Can we eject a component?",
+          question: "What happens when a build fails?",
           answer:
-            "Yes. npx shadcn@latest add <origin>/r/button.json copies the source into your app, still wired to the Glow tokens.",
+            "The previous deployment keeps serving traffic. A failed build never replaces a working one.",
         },
         {
-          question: "What about existing apps?",
+          question: "Can we bring our own CI?",
           answer:
-            "Install @glow/ui, import the stylesheet and wrap the layout in GlowProvider. Adopt components one screen at a time.",
+            "Yes. Build on your own runners and push the artefact to Acme, or let Acme build it. Both are supported on every plan.",
         },
         {
-          question: "How do we change the brand colour?",
+          question: "How does rollback work?",
           answer:
-            "Edit the lime ramp in globals.css and run pnpm check:contrast. Nothing else needs to change.",
+            "Every deployment stays addressable, so promoting an older one is a pointer change rather than a rebuild.",
         },
       ]}
       footer={<Button variant="outline">Talk to an engineer</Button>}
@@ -154,13 +154,13 @@ export const Cta: Story = {
   render: () => (
     <CtaSection
       backdrop="glow"
-      title="Consolidate your estate"
-      description="Two days, one part-time developer, three proxies. Start with a review."
+      title="Start shipping on Fridays"
+      description="Connect a repository and deploy in under a minute. No card required."
       actions={
         <>
-          <Button size="lg">Book a review</Button>
+          <Button size="lg">Start free</Button>
           <Button size="lg" variant="outline">
-            Read the deck
+            Read the docs
           </Button>
         </>
       }
@@ -175,8 +175,8 @@ export const CtaPanel: Story = {
     <CtaSection
       layout="panel"
       backdrop="both"
-      title="Start your next app finished"
-      description="One stylesheet, one provider, one import path."
+      title="Start your next project on Acme"
+      description="Connect a repository and deploy in under a minute."
       actions={<Button size="lg">Get started</Button>}
     />
   ),
@@ -189,8 +189,8 @@ export const CtaSplit: Story = {
       layout="split"
       tone="muted"
       title="Still weighing it up?"
-      description="Take the Storybook for a spin — every component, both themes."
-      actions={<Button>Open Storybook</Button>}
+      description="Deploy a sample project and see a preview URL in under a minute."
+      actions={<Button>Deploy a sample</Button>}
     />
   ),
 }

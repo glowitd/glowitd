@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "Indeterminate loading indicator.",
+  "dependencies": [
+    "class-variance-authority@^0.7.1",
+    "lucide-react@^0.474.0"
+  ],
+  "registryDependencies": [
+    "https://glow-ui.dev/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/spinner.tsx",
+      "target": "components/ui/spinner.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\nimport { Loader2Icon } from \"lucide-react\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst spinnerVariants = cva(\"animate-spin text-muted-foreground\", {\n  variants: {\n    size: {\n      sm: \"size-3\",\n      default: \"size-4\",\n      lg: \"size-6\",\n      xl: \"size-8\",\n    },\n  },\n  defaultVariants: { size: \"default\" },\n})\n\n/** An indeterminate loading indicator. Always give it an accessible label in context. */\nfunction Spinner({\n  className,\n  size,\n  label = \"Loading\",\n  ...props\n}: React.ComponentProps<\"svg\"> & VariantProps<typeof spinnerVariants> & { label?: string }) {\n  return (\n    <Loader2Icon\n      data-slot=\"spinner\"\n      role=\"status\"\n      aria-label={label}\n      className={cn(spinnerVariants({ size }), className)}\n      {...props}\n    />\n  )\n}\n\nexport { Spinner, spinnerVariants }\n"
+    }
+  ]
+}

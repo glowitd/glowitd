@@ -12,37 +12,35 @@
    ----------------------------------------------------------------------------
    Raw values. Never reference these directly in application code — always use
    the semantic tokens below (--color-background, --color-primary, etc.).
-   The neutral ramp and the lime brand ramp are both derived from the
-   Carrier Proxy Replatform deck.
    ========================================================================== */
 :root {
-  /* Brand — lime. 300 is the signature accent from the deck. */
+  /* Brand — lime. 300 is the signature accent. */
   --glow-lime-50: #fafeeb;
   --glow-lime-100: #f2fdce;
   --glow-lime-200: #e6fca2;
-  --glow-lime-300: #d4fb4f; /* deck: primary accent */
+  --glow-lime-300: #d4fb4f; /* the brand accent */
   --glow-lime-400: #bee82f;
   --glow-lime-500: #a3cc1c;
   --glow-lime-600: #7e9f14;
   --glow-lime-700: #5f7814;
-  --glow-lime-800: #4a5a12; /* deck */
-  --glow-lime-900: #3b480f; /* deck */
-  --glow-lime-950: #2b3408; /* deck */
+  --glow-lime-800: #4a5a12;
+  --glow-lime-900: #3b480f;
+  --glow-lime-950: #2b3408;
 
-  /* Neutral — cool grey. Almost entirely lifted from the deck. */
+  /* Neutral — cool grey, tuned to sit under the lime without going blue. */
   --glow-neutral-0: #ffffff;
-  --glow-neutral-50: #f4f6f8; /* deck: light surface */
+  --glow-neutral-50: #f4f6f8; /* light surface */
   --glow-neutral-100: #e9edf1;
-  --glow-neutral-200: #dfe4ea; /* deck: body text on dark / light border */
+  --glow-neutral-200: #dfe4ea; /* body text on dark / light border */
   --glow-neutral-300: #c6cdd6;
-  --glow-neutral-400: #9aa4b1; /* deck: muted text */
-  --glow-neutral-500: #5d6672; /* deck: subtle text */
+  --glow-neutral-400: #9aa4b1; /* muted text */
+  --glow-neutral-500: #5d6672; /* subtle text */
   --glow-neutral-600: #444c57;
   --glow-neutral-700: #323840;
-  --glow-neutral-800: #23272e; /* deck: border */
-  --glow-neutral-900: #1e232a; /* deck: elevated surface */
-  --glow-neutral-950: #12151a; /* deck: card surface */
-  --glow-neutral-1000: #08090b; /* deck: page background */
+  --glow-neutral-800: #23272e; /* border */
+  --glow-neutral-900: #1e232a; /* elevated surface */
+  --glow-neutral-950: #12151a; /* card surface */
+  --glow-neutral-1000: #08090b; /* page background */
 
   /* Status — tuned to sit alongside the cool neutrals without fighting lime. */
   --glow-red-300: #ff8a8a;
@@ -140,7 +138,7 @@
 }
 
 /* ============================================================================
-   SEMANTIC TOKENS — DARK (the deck's native palette)
+   SEMANTIC TOKENS — DARK (the palette this system was designed in)
    ========================================================================== */
 .dark {
   --background: var(--glow-neutral-1000); /* #08090B */
@@ -310,7 +308,7 @@
 }
 
 @layer utilities {
-  /* The deck's signature: uppercase mono eyebrow text.
+  /* The system's signature: uppercase mono eyebrow text.
      Deliberately NOT named `text-eyebrow` — tailwind-merge would read that as a
      `text-*` size/colour class and strip it whenever a colour sits alongside. */
   .eyebrow {
@@ -319,7 +317,7 @@
 
   /* Marketing surfaces ---------------------------------------------------- */
 
-  /* A faint technical grid, the deck's background texture. */
+  /* A faint technical grid, for marketing backdrops. */
   .backdrop-grid {
     background-image:
       linear-gradient(to right, var(--border) 1px, transparent 1px),

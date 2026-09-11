@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "EmptyState",
+  "description": "The standard 'nothing here yet' block.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://glow-ui.dev/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/empty-state.tsx",
+      "target": "components/ui/empty-state.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\r\n\r\nimport { cn } from \"@/lib/utils\"\r\n\r\n/**\r\n * The standard \"nothing here yet\" block. Use for empty lists, zero search\r\n * results and unconfigured features — never for errors (use `Alert`).\r\n *\r\n * ```tsx\r\n * <EmptyState\r\n *   icon={<InboxIcon />}\r\n *   title=\"No projects yet\"\r\n *   description=\"Projects appear here once you connect a repository.\"\r\n *   action={<Button>Connect a repository</Button>}\r\n * />\r\n * ```\r\n */\r\nfunction EmptyState({\r\n  className,\r\n  icon,\r\n  title,\r\n  description,\r\n  action,\r\n  ...props\r\n}: Omit<React.ComponentProps<\"div\">, \"title\"> & {\r\n  icon?: React.ReactNode\r\n  title: React.ReactNode\r\n  description?: React.ReactNode\r\n  action?: React.ReactNode\r\n}) {\r\n  return (\r\n    <div\r\n      data-slot=\"empty-state\"\r\n      className={cn(\r\n        \"border-border flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-14 text-center\",\r\n        className\r\n      )}\r\n      {...props}\r\n    >\r\n      {icon ? (\r\n        <div className=\"bg-muted text-muted-foreground flex size-10 items-center justify-center rounded-full [&_svg]:size-5\">\r\n          {icon}\r\n        </div>\r\n      ) : null}\r\n      <div className=\"space-y-1\">\r\n        <p className=\"text-foreground text-sm font-medium\">{title}</p>\r\n        {description ? (\r\n          <p className=\"text-muted-foreground mx-auto max-w-sm text-sm text-balance\">\r\n            {description}\r\n          </p>\r\n        ) : null}\r\n      </div>\r\n      {action ? <div className=\"pt-1\">{action}</div> : null}\r\n    </div>\r\n  )\r\n}\r\n\r\nexport { EmptyState }\r\n"
+    }
+  ]
+}

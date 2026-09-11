@@ -21,9 +21,9 @@ export default meta
 type Story = StoryObj
 
 const ROWS = [
-  { ref: "GFS-104882", carrier: "DPD", status: "Delivered", tone: "success" },
-  { ref: "GFS-104883", carrier: "Evri", status: "In transit", tone: "info" },
-  { ref: "GFS-104884", carrier: "Royal Mail", status: "Delayed", tone: "warning" },
+  { ref: "checkout-service", region: "London", status: "Ready", tone: "success" },
+  { ref: "web-storefront", region: "Frankfurt", status: "Building", tone: "info" },
+  { ref: "image-worker", region: "Virginia", status: "Queued", tone: "warning" },
 ] as const
 
 /**
@@ -35,23 +35,23 @@ export const ListPage: Story = {
     <div className="mx-auto max-w-5xl">
       <PageHeader
         eyebrow="Operations"
-        title="Shipments"
-        description="Every consignment booked through the carrier proxy host."
+        title="Projects"
+        description="Every project deployed through Acme."
         actions={
           <>
             <Button variant="outline" size="sm">
               <DownloadIcon /> Export
             </Button>
             <Button size="sm">
-              <PlusIcon /> New shipment
+              <PlusIcon /> New project
             </Button>
           </>
         }
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label="Booked today" value="1,284" trend={{ direction: "up", value: "+8.2%" }} />
-        <Stat label="In transit" value="613" />
+        <Stat label="Deployments today" value="1,284" trend={{ direction: "up", value: "+8.2%" }} />
+        <Stat label="Building now" value="6" />
         <Stat
           label="Failures"
           value="4"
@@ -68,8 +68,8 @@ export const ListPage: Story = {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Reference</TableHead>
-                <TableHead>Carrier</TableHead>
+                <TableHead>Project</TableHead>
+                <TableHead>Region</TableHead>
                 <TableHead className="text-right">Status</TableHead>
               </TableRow>
             </TableHeader>
@@ -77,7 +77,7 @@ export const ListPage: Story = {
               {ROWS.map((row) => (
                 <TableRow key={row.ref}>
                   <TableCell className="font-mono text-xs">{row.ref}</TableCell>
-                  <TableCell>{row.carrier}</TableCell>
+                  <TableCell>{row.region}</TableCell>
                   <TableCell className="text-right">
                     <Badge variant={row.tone}>{row.status}</Badge>
                   </TableCell>
@@ -89,8 +89,8 @@ export const ListPage: Story = {
         <TabsContent value="issues">
           <EmptyState
             icon={<TruckIcon />}
-            title="No issues right now"
-            description="Consignments that a carrier rejects or delays will collect here."
+            title="No failures right now"
+            description="Deployments that fail or roll back will collect here."
           />
         </TabsContent>
       </Tabs>

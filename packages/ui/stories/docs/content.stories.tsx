@@ -24,7 +24,7 @@ export const Blog: Story = {
         title="Why we split primary from brand"
         description="Lime on white is 1.4:1. One token for both the surface and the ink would have shipped an inaccessible link colour."
         tags={["Tokens", "Accessibility"]}
-        authors={[{ name: "John Clarke", role: "Engineering" }]}
+        authors={[{ name: "Sam Rivera", role: "Engineering" }]}
         date={<time dateTime="2026-09-11">11 September 2026</time>}
         readingTime="4 min read"
       />
@@ -47,7 +47,7 @@ export const BlogIndex: Story = {
             description: "Lime on white is 1.4:1.",
             date: "11 September 2026",
             readingTime: "4 min read",
-            authors: [{ name: "John Clarke" }],
+            authors: [{ name: "Sam Rivera" }],
           },
           {
             href: "#",
@@ -56,7 +56,7 @@ export const BlogIndex: Story = {
             description: "The constraint that mattered was removing choices.",
             date: "2 September 2026",
             readingTime: "6 min read",
-            authors: [{ name: "A. Patel" }],
+            authors: [{ name: "Ava Chen" }],
           },
         ].map((post) => (
           <PostListItem key={post.title} {...post} />

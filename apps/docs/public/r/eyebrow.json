@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "eyebrow",
+  "type": "registry:ui",
+  "title": "Eyebrow",
+  "description": "Small uppercase monospace label that sits above a heading.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://glow-ui.dev/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/eyebrow.tsx",
+      "target": "components/ui/eyebrow.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\r\n\r\nimport { cn } from \"@/lib/utils\"\r\n\r\n/**\r\n * Small uppercase monospace label that sits above a heading.\r\n * The signature Glow accent — use it sparingly, once per section.\r\n *\r\n * ```tsx\r\n * <Eyebrow>01 / Where we started</Eyebrow>\r\n * <h2>Everything was a little different.</h2>\r\n * ```\r\n */\r\nfunction Eyebrow({\r\n  className,\r\n  tone = \"primary\",\r\n  ...props\r\n}: React.ComponentProps<\"p\"> & { tone?: \"primary\" | \"muted\" }) {\r\n  return (\r\n    <p\r\n      data-slot=\"eyebrow\"\r\n      className={cn(\r\n        \"eyebrow\",\r\n        tone === \"primary\" ? \"text-brand\" : \"text-muted-foreground\",\r\n        className\r\n      )}\r\n      {...props}\r\n    />\r\n  )\r\n}\r\n\r\nexport { Eyebrow }\r\n"
+    }
+  ]
+}

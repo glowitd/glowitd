@@ -31,9 +31,9 @@ export type CtaSectionProps = Omit<React.ComponentProps<"section">, "title"> & {
  *   layout="panel"
  *   tone="inverted"
  *   backdrop="glow"
- *   title="Consolidate your estate"
- *   description="Two days, one part-time developer, three proxies."
- *   actions={<Button size="lg">Book a demo</Button>}
+ *   title="Start shipping on Fridays"
+ *   description="Connect a repository and deploy in under a minute."
+ *   actions={<Button size="lg">Start free</Button>}
  *   footnote="No card required."
  * />
  * ```

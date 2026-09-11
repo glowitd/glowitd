@@ -39,14 +39,14 @@ export type HeroProps = Omit<React.ComponentProps<"section">, "title"> & {
  *
  * ```tsx
  * <Hero
- *   eyebrow="Carrier proxy host"
- *   title={<>Three proxies. <span className="text-brand">One deployable.</span></>}
- *   description="A shared framework, a shared test runner, and one place to reason over the estate."
+ *   eyebrow="Now generally available"
+ *   title={<>Ship on a Friday. <span className="text-brand">Roll back by lunch.</span></>}
+ *   description="Every branch gets a preview URL, and promoting ships the build you already reviewed."
  *   actions={<>
- *     <Button size="lg">Book a demo</Button>
- *     <Button size="lg" variant="outline">Read the case study</Button>
+ *     <Button size="lg">Start free</Button>
+ *     <Button size="lg" variant="outline">Read the docs</Button>
  *   </>}
- *   media={<BrowserFrame><Image src={shot} alt="The console" /></BrowserFrame>}
+ *   media={<BrowserFrame><Image src={shot} alt="The dashboard" /></BrowserFrame>}
  * />
  * ```
  */

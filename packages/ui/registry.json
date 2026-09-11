@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "glow",
-  "homepage": "https://glow.gfsdeliver.com",
+  "homepage": "https://glow-ui.dev",
   "items": [
     {
       "name": "utils",
@@ -30,7 +30,7 @@
       "title": "Accordion",
       "description": "Accordion from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -39,8 +39,8 @@
       "title": "Alert Dialog",
       "description": "Alert Dialog from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -49,7 +49,7 @@
       "title": "Alert",
       "description": "Alert from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -58,7 +58,7 @@
       "title": "Avatar",
       "description": "Avatar from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -67,7 +67,7 @@
       "title": "Badge",
       "description": "Badge from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -76,7 +76,7 @@
       "title": "Breadcrumb",
       "description": "Breadcrumb from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -85,7 +85,7 @@
       "title": "Button",
       "description": "Button from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -94,7 +94,7 @@
       "title": "Card",
       "description": "Card from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -103,8 +103,8 @@
       "title": "Carousel",
       "description": "Carousel from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -113,7 +113,7 @@
       "title": "Checkbox",
       "description": "Checkbox from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -122,7 +122,7 @@
       "title": "Code",
       "description": "Inline code and code blocks.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -131,8 +131,8 @@
       "title": "Command",
       "description": "Command from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/dialog.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/dialog.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -141,8 +141,8 @@
       "title": "Dialog",
       "description": "Dialog from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -151,7 +151,7 @@
       "title": "Dropdown Menu",
       "description": "Dropdown Menu from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -160,7 +160,7 @@
       "title": "EmptyState",
       "description": "The standard 'nothing here yet' block.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -169,7 +169,7 @@
       "title": "Eyebrow",
       "description": "Small uppercase monospace label that sits above a heading.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -178,8 +178,8 @@
       "title": "Form",
       "description": "Form from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/label.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/label.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -188,7 +188,7 @@
       "title": "Input",
       "description": "Input from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -197,7 +197,7 @@
       "title": "Kbd",
       "description": "A keyboard key.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -206,7 +206,7 @@
       "title": "Label",
       "description": "Label from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -215,8 +215,8 @@
       "title": "PageHeader",
       "description": "Consistent page title block with eyebrow, description and actions.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/eyebrow.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/eyebrow.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -225,8 +225,8 @@
       "title": "Pagination",
       "description": "Pagination from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -235,7 +235,7 @@
       "title": "Popover",
       "description": "Popover from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -244,7 +244,7 @@
       "title": "Progress",
       "description": "Progress from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -253,7 +253,7 @@
       "title": "Radio Group",
       "description": "Radio Group from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -262,7 +262,7 @@
       "title": "Scroll Area",
       "description": "Scroll Area from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -271,7 +271,7 @@
       "title": "Select",
       "description": "Select from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -280,7 +280,7 @@
       "title": "Separator",
       "description": "Separator from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -289,7 +289,7 @@
       "title": "Sheet",
       "description": "Sheet from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -298,7 +298,7 @@
       "title": "Skeleton",
       "description": "Skeleton from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -307,7 +307,7 @@
       "title": "Slider",
       "description": "Slider from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -323,7 +323,7 @@
       "title": "Spinner",
       "description": "Indeterminate loading indicator.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -332,7 +332,7 @@
       "title": "Stat",
       "description": "A single headline metric with an optional trend.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -341,7 +341,7 @@
       "title": "Switch",
       "description": "Switch from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -350,7 +350,7 @@
       "title": "Table",
       "description": "Table from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -359,7 +359,7 @@
       "title": "Tabs",
       "description": "Tabs from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -368,7 +368,7 @@
       "title": "Textarea",
       "description": "Textarea from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -377,8 +377,8 @@
       "title": "Toggle Group",
       "description": "Toggle Group from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/toggle.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/toggle.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -387,7 +387,7 @@
       "title": "Toggle",
       "description": "Toggle from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -396,7 +396,7 @@
       "title": "Tooltip",
       "description": "Tooltip from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -405,8 +405,8 @@
       "title": "GlowProvider",
       "description": "The single provider a Glow app needs: theming, tooltips and toasts.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/sonner.json",
-        "https://glow.gfsdeliver.com/r/tooltip.json"
+        "https://glow-ui.dev/r/sonner.json",
+        "https://glow-ui.dev/r/tooltip.json"
       ]
     },
     {
@@ -415,9 +415,9 @@
       "title": "ThemeToggle",
       "description": "Light / dark / system switcher.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/dropdown-menu.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/dropdown-menu.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -426,7 +426,7 @@
       "title": "Backdrop",
       "description": "Backdrop from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -435,9 +435,9 @@
       "title": "Bento",
       "description": "Bento from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/motion.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -446,11 +446,11 @@
       "title": "Content Cards",
       "description": "Content Cards from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/avatar.json",
-        "https://glow.gfsdeliver.com/r/badge.json",
-        "https://glow.gfsdeliver.com/r/motion.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/avatar.json",
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -459,11 +459,11 @@
       "title": "Cta",
       "description": "Cta from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/backdrop.json",
-        "https://glow.gfsdeliver.com/r/eyebrow.json",
-        "https://glow.gfsdeliver.com/r/motion.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/backdrop.json",
+        "https://glow-ui.dev/r/eyebrow.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -472,10 +472,10 @@
       "title": "Faq",
       "description": "Faq from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/accordion.json",
-        "https://glow.gfsdeliver.com/r/motion.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/accordion.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -484,9 +484,9 @@
       "title": "Feature",
       "description": "Feature from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/motion.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -495,11 +495,11 @@
       "title": "Hero",
       "description": "Hero from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/backdrop.json",
-        "https://glow.gfsdeliver.com/r/eyebrow.json",
-        "https://glow.gfsdeliver.com/r/motion.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/backdrop.json",
+        "https://glow-ui.dev/r/eyebrow.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -508,10 +508,10 @@
       "title": "Integrations",
       "description": "Integrations from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/badge.json",
-        "https://glow.gfsdeliver.com/r/motion.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -520,9 +520,9 @@
       "title": "Logo Cloud",
       "description": "Logo Cloud from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/motion.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -531,10 +531,10 @@
       "title": "Media",
       "description": "Media from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/eyebrow.json",
-        "https://glow.gfsdeliver.com/r/motion.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/eyebrow.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -543,7 +543,7 @@
       "title": "Motion",
       "description": "Motion from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -552,11 +552,11 @@
       "title": "Newsletter",
       "description": "Newsletter from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/input.json",
-        "https://glow.gfsdeliver.com/r/label.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/input.json",
+        "https://glow-ui.dev/r/label.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -565,11 +565,11 @@
       "title": "Pricing",
       "description": "Pricing from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/badge.json",
-        "https://glow.gfsdeliver.com/r/motion.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/separator.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/separator.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -578,9 +578,9 @@
       "title": "Process",
       "description": "Process from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/motion.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -589,8 +589,8 @@
       "title": "Section",
       "description": "Section from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/eyebrow.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/eyebrow.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -599,10 +599,10 @@
       "title": "Site Footer",
       "description": "Site Footer from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/separator.json",
-        "https://glow.gfsdeliver.com/r/site-nav.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/separator.json",
+        "https://glow-ui.dev/r/site-nav.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -611,10 +611,10 @@
       "title": "Site Nav",
       "description": "Site Nav from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/sheet.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/sheet.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -623,9 +623,9 @@
       "title": "Stats Band",
       "description": "Stats Band from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/motion.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -634,10 +634,10 @@
       "title": "Team",
       "description": "Team from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/avatar.json",
-        "https://glow.gfsdeliver.com/r/motion.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/avatar.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -646,10 +646,10 @@
       "title": "Testimonial",
       "description": "Testimonial from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/avatar.json",
-        "https://glow.gfsdeliver.com/r/motion.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/avatar.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -658,9 +658,9 @@
       "title": "Auth Layout",
       "description": "Auth Layout from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/backdrop.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/backdrop.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -669,11 +669,11 @@
       "title": "Auth Notice",
       "description": "Auth Notice from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/alert.json",
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/errors.json",
-        "https://glow.gfsdeliver.com/r/spinner.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/alert.json",
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/errors.json",
+        "https://glow-ui.dev/r/spinner.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -682,7 +682,7 @@
       "title": "Better Auth",
       "description": "Better Auth from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/providers.json"
+        "https://glow-ui.dev/r/providers.json"
       ]
     },
     {
@@ -698,8 +698,8 @@
       "title": "Password Field",
       "description": "Password Field from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/input.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/input.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -708,14 +708,14 @@
       "title": "Password Reset",
       "description": "Password Reset from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/alert.json",
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/errors.json",
-        "https://glow.gfsdeliver.com/r/form.json",
-        "https://glow.gfsdeliver.com/r/input.json",
-        "https://glow.gfsdeliver.com/r/password-field.json",
-        "https://glow.gfsdeliver.com/r/spinner.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/alert.json",
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/errors.json",
+        "https://glow-ui.dev/r/form.json",
+        "https://glow-ui.dev/r/input.json",
+        "https://glow-ui.dev/r/password-field.json",
+        "https://glow-ui.dev/r/spinner.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -731,17 +731,17 @@
       "title": "Sign In Form",
       "description": "Sign In Form from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/alert.json",
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/checkbox.json",
-        "https://glow.gfsdeliver.com/r/errors.json",
-        "https://glow.gfsdeliver.com/r/form.json",
-        "https://glow.gfsdeliver.com/r/input.json",
-        "https://glow.gfsdeliver.com/r/password-field.json",
-        "https://glow.gfsdeliver.com/r/providers.json",
-        "https://glow.gfsdeliver.com/r/social-buttons.json",
-        "https://glow.gfsdeliver.com/r/spinner.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/alert.json",
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/checkbox.json",
+        "https://glow-ui.dev/r/errors.json",
+        "https://glow-ui.dev/r/form.json",
+        "https://glow-ui.dev/r/input.json",
+        "https://glow-ui.dev/r/password-field.json",
+        "https://glow-ui.dev/r/providers.json",
+        "https://glow-ui.dev/r/social-buttons.json",
+        "https://glow-ui.dev/r/spinner.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -750,17 +750,17 @@
       "title": "Sign Up Form",
       "description": "Sign Up Form from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/alert.json",
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/checkbox.json",
-        "https://glow.gfsdeliver.com/r/errors.json",
-        "https://glow.gfsdeliver.com/r/form.json",
-        "https://glow.gfsdeliver.com/r/input.json",
-        "https://glow.gfsdeliver.com/r/password-field.json",
-        "https://glow.gfsdeliver.com/r/providers.json",
-        "https://glow.gfsdeliver.com/r/social-buttons.json",
-        "https://glow.gfsdeliver.com/r/spinner.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/alert.json",
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/checkbox.json",
+        "https://glow-ui.dev/r/errors.json",
+        "https://glow-ui.dev/r/form.json",
+        "https://glow-ui.dev/r/input.json",
+        "https://glow-ui.dev/r/password-field.json",
+        "https://glow-ui.dev/r/providers.json",
+        "https://glow-ui.dev/r/social-buttons.json",
+        "https://glow-ui.dev/r/spinner.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -769,10 +769,10 @@
       "title": "Social Buttons",
       "description": "Social Buttons from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/providers.json",
-        "https://glow.gfsdeliver.com/r/spinner.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/providers.json",
+        "https://glow-ui.dev/r/spinner.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -781,10 +781,10 @@
       "title": "Blog",
       "description": "Blog from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/avatar.json",
-        "https://glow.gfsdeliver.com/r/badge.json",
-        "https://glow.gfsdeliver.com/r/separator.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/avatar.json",
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/separator.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -793,7 +793,7 @@
       "title": "Callout",
       "description": "Callout from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -802,8 +802,8 @@
       "title": "Changelog",
       "description": "Changelog from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/badge.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -812,9 +812,9 @@
       "title": "Code Block",
       "description": "Code Block from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/use-copy-to-clipboard.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/use-copy-to-clipboard.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -823,10 +823,10 @@
       "title": "Component Preview",
       "description": "Component Preview from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/tabs.json",
-        "https://glow.gfsdeliver.com/r/toggle-group.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/tabs.json",
+        "https://glow-ui.dev/r/toggle-group.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -835,8 +835,8 @@
       "title": "Doc Cards",
       "description": "Doc Cards from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/badge.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -845,9 +845,9 @@
       "title": "Doc Page",
       "description": "Doc Page from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/badge.json",
-        "https://glow.gfsdeliver.com/r/separator.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/separator.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -856,11 +856,11 @@
       "title": "Doc Search",
       "description": "Doc Search from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/command.json",
-        "https://glow.gfsdeliver.com/r/kbd.json",
-        "https://glow.gfsdeliver.com/r/spinner.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/command.json",
+        "https://glow-ui.dev/r/kbd.json",
+        "https://glow-ui.dev/r/spinner.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -869,8 +869,8 @@
       "title": "Endpoint",
       "description": "Endpoint from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/badge.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -879,7 +879,7 @@
       "title": "File Tree",
       "description": "File Tree from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -888,10 +888,10 @@
       "title": "Install Command",
       "description": "Install Command from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/tabs.json",
-        "https://glow.gfsdeliver.com/r/use-copy-to-clipboard.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/tabs.json",
+        "https://glow-ui.dev/r/use-copy-to-clipboard.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -900,20 +900,20 @@
       "title": "Mdx Components",
       "description": "Mdx Components from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/accordion.json",
-        "https://glow.gfsdeliver.com/r/badge.json",
-        "https://glow.gfsdeliver.com/r/callout.json",
-        "https://glow.gfsdeliver.com/r/changelog.json",
-        "https://glow.gfsdeliver.com/r/code-block.json",
-        "https://glow.gfsdeliver.com/r/component-preview.json",
-        "https://glow.gfsdeliver.com/r/doc-cards.json",
-        "https://glow.gfsdeliver.com/r/endpoint.json",
-        "https://glow.gfsdeliver.com/r/file-tree.json",
-        "https://glow.gfsdeliver.com/r/install-command.json",
-        "https://glow.gfsdeliver.com/r/props-table.json",
-        "https://glow.gfsdeliver.com/r/steps.json",
-        "https://glow.gfsdeliver.com/r/tabs.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/accordion.json",
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/callout.json",
+        "https://glow-ui.dev/r/changelog.json",
+        "https://glow-ui.dev/r/code-block.json",
+        "https://glow-ui.dev/r/component-preview.json",
+        "https://glow-ui.dev/r/doc-cards.json",
+        "https://glow-ui.dev/r/endpoint.json",
+        "https://glow-ui.dev/r/file-tree.json",
+        "https://glow-ui.dev/r/install-command.json",
+        "https://glow-ui.dev/r/props-table.json",
+        "https://glow-ui.dev/r/steps.json",
+        "https://glow-ui.dev/r/tabs.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -922,8 +922,8 @@
       "title": "Props Table",
       "description": "Props Table from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/badge.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -932,7 +932,7 @@
       "title": "Prose",
       "description": "Prose from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -941,7 +941,7 @@
       "title": "Steps",
       "description": "Steps from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -950,7 +950,7 @@
       "title": "Toc",
       "description": "Toc from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -959,10 +959,10 @@
       "title": "Version Switcher",
       "description": "Version Switcher from the Glow design system.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/badge.json",
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/dropdown-menu.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/dropdown-menu.json",
+        "https://glow-ui.dev/r/utils.json"
       ]
     },
     {
@@ -978,100 +978,100 @@
       "title": "Glow (everything)",
       "description": "The entire Glow design system: theme, hooks and every component.",
       "registryDependencies": [
-        "https://glow.gfsdeliver.com/r/glow-theme.json",
-        "https://glow.gfsdeliver.com/r/accordion.json",
-        "https://glow.gfsdeliver.com/r/alert.json",
-        "https://glow.gfsdeliver.com/r/alert-dialog.json",
-        "https://glow.gfsdeliver.com/r/auth-layout.json",
-        "https://glow.gfsdeliver.com/r/auth-notice.json",
-        "https://glow.gfsdeliver.com/r/avatar.json",
-        "https://glow.gfsdeliver.com/r/backdrop.json",
-        "https://glow.gfsdeliver.com/r/badge.json",
-        "https://glow.gfsdeliver.com/r/bento.json",
-        "https://glow.gfsdeliver.com/r/better-auth.json",
-        "https://glow.gfsdeliver.com/r/blog.json",
-        "https://glow.gfsdeliver.com/r/breadcrumb.json",
-        "https://glow.gfsdeliver.com/r/button.json",
-        "https://glow.gfsdeliver.com/r/callout.json",
-        "https://glow.gfsdeliver.com/r/card.json",
-        "https://glow.gfsdeliver.com/r/carousel.json",
-        "https://glow.gfsdeliver.com/r/changelog.json",
-        "https://glow.gfsdeliver.com/r/checkbox.json",
-        "https://glow.gfsdeliver.com/r/code.json",
-        "https://glow.gfsdeliver.com/r/code-block.json",
-        "https://glow.gfsdeliver.com/r/command.json",
-        "https://glow.gfsdeliver.com/r/component-preview.json",
-        "https://glow.gfsdeliver.com/r/content-cards.json",
-        "https://glow.gfsdeliver.com/r/cta.json",
-        "https://glow.gfsdeliver.com/r/dialog.json",
-        "https://glow.gfsdeliver.com/r/doc-cards.json",
-        "https://glow.gfsdeliver.com/r/doc-page.json",
-        "https://glow.gfsdeliver.com/r/doc-search.json",
-        "https://glow.gfsdeliver.com/r/dropdown-menu.json",
-        "https://glow.gfsdeliver.com/r/empty-state.json",
-        "https://glow.gfsdeliver.com/r/endpoint.json",
-        "https://glow.gfsdeliver.com/r/errors.json",
-        "https://glow.gfsdeliver.com/r/eyebrow.json",
-        "https://glow.gfsdeliver.com/r/faq.json",
-        "https://glow.gfsdeliver.com/r/feature.json",
-        "https://glow.gfsdeliver.com/r/file-tree.json",
-        "https://glow.gfsdeliver.com/r/form.json",
-        "https://glow.gfsdeliver.com/r/hero.json",
-        "https://glow.gfsdeliver.com/r/input.json",
-        "https://glow.gfsdeliver.com/r/install-command.json",
-        "https://glow.gfsdeliver.com/r/integrations.json",
-        "https://glow.gfsdeliver.com/r/kbd.json",
-        "https://glow.gfsdeliver.com/r/label.json",
-        "https://glow.gfsdeliver.com/r/logo-cloud.json",
-        "https://glow.gfsdeliver.com/r/mdx-components.json",
-        "https://glow.gfsdeliver.com/r/media.json",
-        "https://glow.gfsdeliver.com/r/motion.json",
-        "https://glow.gfsdeliver.com/r/newsletter.json",
-        "https://glow.gfsdeliver.com/r/page-header.json",
-        "https://glow.gfsdeliver.com/r/pagination.json",
-        "https://glow.gfsdeliver.com/r/password-field.json",
-        "https://glow.gfsdeliver.com/r/password-reset.json",
-        "https://glow.gfsdeliver.com/r/popover.json",
-        "https://glow.gfsdeliver.com/r/pricing.json",
-        "https://glow.gfsdeliver.com/r/process.json",
-        "https://glow.gfsdeliver.com/r/progress.json",
-        "https://glow.gfsdeliver.com/r/props-table.json",
-        "https://glow.gfsdeliver.com/r/prose.json",
-        "https://glow.gfsdeliver.com/r/providers.json",
-        "https://glow.gfsdeliver.com/r/radio-group.json",
-        "https://glow.gfsdeliver.com/r/scroll-area.json",
-        "https://glow.gfsdeliver.com/r/section.json",
-        "https://glow.gfsdeliver.com/r/select.json",
-        "https://glow.gfsdeliver.com/r/separator.json",
-        "https://glow.gfsdeliver.com/r/sheet.json",
-        "https://glow.gfsdeliver.com/r/sign-in-form.json",
-        "https://glow.gfsdeliver.com/r/sign-up-form.json",
-        "https://glow.gfsdeliver.com/r/site-footer.json",
-        "https://glow.gfsdeliver.com/r/site-nav.json",
-        "https://glow.gfsdeliver.com/r/skeleton.json",
-        "https://glow.gfsdeliver.com/r/slider.json",
-        "https://glow.gfsdeliver.com/r/social-buttons.json",
-        "https://glow.gfsdeliver.com/r/sonner.json",
-        "https://glow.gfsdeliver.com/r/spinner.json",
-        "https://glow.gfsdeliver.com/r/stat.json",
-        "https://glow.gfsdeliver.com/r/stats-band.json",
-        "https://glow.gfsdeliver.com/r/steps.json",
-        "https://glow.gfsdeliver.com/r/switch.json",
-        "https://glow.gfsdeliver.com/r/table.json",
-        "https://glow.gfsdeliver.com/r/tabs.json",
-        "https://glow.gfsdeliver.com/r/team.json",
-        "https://glow.gfsdeliver.com/r/testimonial.json",
-        "https://glow.gfsdeliver.com/r/textarea.json",
-        "https://glow.gfsdeliver.com/r/theme-provider.json",
-        "https://glow.gfsdeliver.com/r/theme-toggle.json",
-        "https://glow.gfsdeliver.com/r/toc.json",
-        "https://glow.gfsdeliver.com/r/toggle.json",
-        "https://glow.gfsdeliver.com/r/toggle-group.json",
-        "https://glow.gfsdeliver.com/r/tooltip.json",
-        "https://glow.gfsdeliver.com/r/use-copy-to-clipboard.json",
-        "https://glow.gfsdeliver.com/r/use-media-query.json",
-        "https://glow.gfsdeliver.com/r/utils.json",
-        "https://glow.gfsdeliver.com/r/version-switcher.json"
+        "https://glow-ui.dev/r/glow-theme.json",
+        "https://glow-ui.dev/r/accordion.json",
+        "https://glow-ui.dev/r/alert.json",
+        "https://glow-ui.dev/r/alert-dialog.json",
+        "https://glow-ui.dev/r/auth-layout.json",
+        "https://glow-ui.dev/r/auth-notice.json",
+        "https://glow-ui.dev/r/avatar.json",
+        "https://glow-ui.dev/r/backdrop.json",
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/bento.json",
+        "https://glow-ui.dev/r/better-auth.json",
+        "https://glow-ui.dev/r/blog.json",
+        "https://glow-ui.dev/r/breadcrumb.json",
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/callout.json",
+        "https://glow-ui.dev/r/card.json",
+        "https://glow-ui.dev/r/carousel.json",
+        "https://glow-ui.dev/r/changelog.json",
+        "https://glow-ui.dev/r/checkbox.json",
+        "https://glow-ui.dev/r/code.json",
+        "https://glow-ui.dev/r/code-block.json",
+        "https://glow-ui.dev/r/command.json",
+        "https://glow-ui.dev/r/component-preview.json",
+        "https://glow-ui.dev/r/content-cards.json",
+        "https://glow-ui.dev/r/cta.json",
+        "https://glow-ui.dev/r/dialog.json",
+        "https://glow-ui.dev/r/doc-cards.json",
+        "https://glow-ui.dev/r/doc-page.json",
+        "https://glow-ui.dev/r/doc-search.json",
+        "https://glow-ui.dev/r/dropdown-menu.json",
+        "https://glow-ui.dev/r/empty-state.json",
+        "https://glow-ui.dev/r/endpoint.json",
+        "https://glow-ui.dev/r/errors.json",
+        "https://glow-ui.dev/r/eyebrow.json",
+        "https://glow-ui.dev/r/faq.json",
+        "https://glow-ui.dev/r/feature.json",
+        "https://glow-ui.dev/r/file-tree.json",
+        "https://glow-ui.dev/r/form.json",
+        "https://glow-ui.dev/r/hero.json",
+        "https://glow-ui.dev/r/input.json",
+        "https://glow-ui.dev/r/install-command.json",
+        "https://glow-ui.dev/r/integrations.json",
+        "https://glow-ui.dev/r/kbd.json",
+        "https://glow-ui.dev/r/label.json",
+        "https://glow-ui.dev/r/logo-cloud.json",
+        "https://glow-ui.dev/r/mdx-components.json",
+        "https://glow-ui.dev/r/media.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/newsletter.json",
+        "https://glow-ui.dev/r/page-header.json",
+        "https://glow-ui.dev/r/pagination.json",
+        "https://glow-ui.dev/r/password-field.json",
+        "https://glow-ui.dev/r/password-reset.json",
+        "https://glow-ui.dev/r/popover.json",
+        "https://glow-ui.dev/r/pricing.json",
+        "https://glow-ui.dev/r/process.json",
+        "https://glow-ui.dev/r/progress.json",
+        "https://glow-ui.dev/r/props-table.json",
+        "https://glow-ui.dev/r/prose.json",
+        "https://glow-ui.dev/r/providers.json",
+        "https://glow-ui.dev/r/radio-group.json",
+        "https://glow-ui.dev/r/scroll-area.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/select.json",
+        "https://glow-ui.dev/r/separator.json",
+        "https://glow-ui.dev/r/sheet.json",
+        "https://glow-ui.dev/r/sign-in-form.json",
+        "https://glow-ui.dev/r/sign-up-form.json",
+        "https://glow-ui.dev/r/site-footer.json",
+        "https://glow-ui.dev/r/site-nav.json",
+        "https://glow-ui.dev/r/skeleton.json",
+        "https://glow-ui.dev/r/slider.json",
+        "https://glow-ui.dev/r/social-buttons.json",
+        "https://glow-ui.dev/r/sonner.json",
+        "https://glow-ui.dev/r/spinner.json",
+        "https://glow-ui.dev/r/stat.json",
+        "https://glow-ui.dev/r/stats-band.json",
+        "https://glow-ui.dev/r/steps.json",
+        "https://glow-ui.dev/r/switch.json",
+        "https://glow-ui.dev/r/table.json",
+        "https://glow-ui.dev/r/tabs.json",
+        "https://glow-ui.dev/r/team.json",
+        "https://glow-ui.dev/r/testimonial.json",
+        "https://glow-ui.dev/r/textarea.json",
+        "https://glow-ui.dev/r/theme-provider.json",
+        "https://glow-ui.dev/r/theme-toggle.json",
+        "https://glow-ui.dev/r/toc.json",
+        "https://glow-ui.dev/r/toggle.json",
+        "https://glow-ui.dev/r/toggle-group.json",
+        "https://glow-ui.dev/r/tooltip.json",
+        "https://glow-ui.dev/r/use-copy-to-clipboard.json",
+        "https://glow-ui.dev/r/use-media-query.json",
+        "https://glow-ui.dev/r/utils.json",
+        "https://glow-ui.dev/r/version-switcher.json"
       ]
     }
   ]

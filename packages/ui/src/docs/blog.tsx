@@ -99,7 +99,7 @@ export type PostHeaderProps = Omit<React.ComponentProps<"header">, "title"> & {
  *   category="Engineering"
  *   title="Why we split primary from brand"
  *   description="Lime on white is 1.4:1."
- *   authors={[{ name: "John Clarke", role: "Engineering" }]}
+ *   authors={[{ name: "Sam Rivera", role: "Engineering" }]}
  *   date={<time dateTime="2026-09-11">11 September 2026</time>}
  *   readingTime="4 min read"
  * />

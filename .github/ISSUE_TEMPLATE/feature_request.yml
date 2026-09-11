@@ -1,0 +1,29 @@
+name: Feature request
+description: Propose a component, a prop, or a change to the system.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The problem, not the solution. What are you building, and where does Glow get in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like instead?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What did you try?
+      description: Composing existing components, `className`, `asChild` — and why it did not work.
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Before you file
+      options:
+        - label: I checked whether an existing component's `variant` or `size` covers this.
+          required: true
+        - label: I read AGENTS.md and this does not conflict with the five rules.
+          required: true

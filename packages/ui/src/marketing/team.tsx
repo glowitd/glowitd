@@ -96,7 +96,7 @@ const COLUMNS = {
  * <TeamGrid
  *   eyebrow="Team"
  *   title="Who you will actually work with"
- *   members={[{ name: "John Clarke", role: "Engineering", photoSrc: "/team/jc.jpg" }]}
+ *   members={[{ name: "Sam Rivera", role: "Engineering", photoSrc: "/team/sr.jpg" }]}
  * />
  * ```
  */

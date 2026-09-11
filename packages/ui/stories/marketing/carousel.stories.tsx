@@ -29,7 +29,7 @@ type Story = StoryObj
 export const LogoMarquee: Story = {
   name: "Logos — continuous",
   render: () => (
-    <LogoCloud title="Moving parcels for" layout="marquee" logos={LOGOS} speed={30} />
+    <LogoCloud title="Trusted by teams at" layout="marquee" logos={LOGOS} speed={30} />
   ),
 }
 

@@ -5,66 +5,67 @@ eyebrow: Reference
 ---
 
 The API components are `Endpoint`, `ParamTable` and `ResponseTable`. This page documents a
-real-looking endpoint so you can see the shape.
+fictional endpoint so you can see the shape.
 
 <Endpoint
   method="POST"
-  path="/v1/shipments/{id}/labels"
-  summary="Generate a carrier label for a consignment."
-  auth="shipments:write"
+  path="/v1/projects/{id}/deployments"
+  summary="Create a deployment from the current commit."
+  auth="deployments:write"
 />
 
-Labels are generated once and cached. Calling this twice for the same consignment returns
-the existing label rather than booking a second collection.
+Deployments are immutable. Creating one twice for the same commit returns the existing
+deployment rather than building again.
 
 <ParamTable
   title="Path parameters"
   params={[
-    { name: "id", type: "string", required: true, description: "The consignment id.", example: "GFS-104882" },
+    { name: "id", type: "string", required: true, description: "The project id.", example: "prj_01HQ8X" },
   ]}
 />
 
 <ParamTable
   title="Body"
   params={[
-    { name: "format", type: '"pdf" | "zpl" | "png"', required: true, description: "Label format. ZPL is what most warehouse printers want." },
-    { name: "size", type: '"6x4" | "a4"', description: "Defaults to the carrier's preferred size." },
+    { name: "ref", type: "string", required: true, description: "The git ref to build. A branch, a tag or a full SHA." },
+    { name: "target", type: '"preview" | "production"', description: "Defaults to preview." },
     { name: "idempotencyKey", type: "string", description: "Repeat a request safely. Keys are retained for 24 hours." },
   ]}
 />
 
 <ResponseTable
   responses={[
-    { status: 201, description: "Label generated. The body carries the label and a tracking number." },
-    { status: 200, description: "A label already existed; the cached one is returned." },
-    { status: 409, description: "The consignment is cancelled, so no label can be issued." },
-    { status: 422, description: "The carrier rejected the consignment — usually an invalid postcode." },
-    { status: 503, description: "The carrier is unavailable. Retry with backoff." },
+    { status: 201, description: "Deployment created. The body carries its id and URL." },
+    { status: 200, description: "A deployment already existed for this commit; the existing one is returned." },
+    { status: 409, description: "The project is archived, so no deployment can be created." },
+    { status: 422, description: "The build configuration is invalid — usually a missing build command." },
+    { status: 503, description: "The build queue is saturated. Retry with backoff." },
   ]}
 />
 
 ## Example
 
 ```bash title="Request"
-curl -X POST https://api.gfsdeliver.com/v1/shipments/GFS-104882/labels \
+curl -X POST https://api.example.com/v1/projects/prj_01HQ8X/deployments \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"format":"zpl","size":"6x4"}'
+  -d '{"ref":"main","target":"production"}'
 ```
 
 ```json title="Response"
 {
-  "id": "lbl_01HQ8X",
-  "consignment": "GFS-104882",
-  "carrier": "dpd",
-  "trackingNumber": "15502983746291",
-  "format": "zpl",
-  "url": "https://labels.gfsdeliver.com/lbl_01HQ8X.zpl",
-  "expiresAt": "2026-09-18T00:00:00Z"
+  "id": "dpl_01HQ8Y",
+  "project": "prj_01HQ8X",
+  "ref": "main",
+  "sha": "9f2c1a7",
+  "target": "production",
+  "state": "BUILDING",
+  "url": "https://checkout-service.example.app",
+  "createdAt": "2026-09-11T00:00:00Z"
 }
 ```
 
-<Callout type="warning" title="Label URLs expire">
-  Stored label URLs are valid for seven days. Fetch and persist the bytes if you need them
-  longer — re-requesting after expiry counts as a new generation.
+<Callout type="warning" title="Preview URLs are not permanent">
+  A preview deployment is garbage-collected 30 days after its branch is deleted. Promote it
+  or copy what you need before then.
 </Callout>

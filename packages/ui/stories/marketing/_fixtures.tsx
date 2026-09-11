@@ -1,11 +1,15 @@
 import * as React from "react"
 
 /**
- * Shared sample content for the marketing stories. Kept out of the library so
- * none of it ships — these are story fixtures, not components.
+ * Sample content for the marketing stories.
+ *
+ * The demo product is **Acme**, a fictional deployment platform. Using one
+ * coherent imaginary product — rather than lorem ipsum — is what makes these
+ * stories useful: you can see whether a block reads well with real sentences in
+ * it. Everything here is a placeholder; none of it ships.
  */
 
-/** A stand-in customer logo: a wordmark in the deck's mono face. */
+/** A stand-in customer logo: a wordmark in the system's mono face. */
 export function FakeLogo({ name }: { name: string }) {
   return (
     <span className="font-mono text-base font-semibold tracking-tight whitespace-nowrap">
@@ -14,13 +18,23 @@ export function FakeLogo({ name }: { name: string }) {
   )
 }
 
-export const CARRIERS = ["DPD", "Evri", "Royal Mail", "Amazon", "UPS", "DHL", "Yodel", "FedEx"]
+/** Deliberately well-known fictional companies, so nobody mistakes them for real customers. */
+export const COMPANIES = [
+  "Acme",
+  "Globex",
+  "Initech",
+  "Umbrella",
+  "Hooli",
+  "Vandelay",
+  "Soylent",
+  "Stark",
+]
 
-export const LOGOS = CARRIERS.map((name) => <FakeLogo key={name} name={name} />)
+export const LOGOS = COMPANIES.map((name) => <FakeLogo key={name} name={name} />)
 
 /** A placeholder screenshot: the grid backdrop with a lime bloom over it. */
 export function FakeShot({
-  label = "Shipments",
+  label = "Dashboard",
   ratio = "16/10",
 }: {
   label?: string
@@ -62,56 +76,51 @@ export function FakeShot({
 
 export const FEATURES = [
   {
-    title: "One import path",
-    description:
-      "Every component comes from @glow/ui. Nothing to look up, nothing to guess at.",
+    title: "Preview every branch",
+    description: "Every push gets its own URL, with the same data and the same edge network.",
   },
   {
-    title: "Tokens, not hex",
-    description:
-      "Components carry no raw colours, so a theme change is one file and dark mode is free.",
+    title: "Roll back instantly",
+    description: "Every deployment stays addressable, so reverting is a click rather than a revert.",
   },
   {
-    title: "Contrast enforced",
-    description:
-      "Every token pairing is audited against WCAG AA in both themes on every build.",
+    title: "Global by default",
+    description: "Your app runs in every region without a config file or a second thought.",
   },
   {
-    title: "Storybook included",
-    description: "Every component, every state, side by side in light and dark.",
+    title: "One command to start",
+    description: "Point Acme at a repository and it works out the rest.",
   },
   {
-    title: "Registry generated",
-    description:
-      "Pull any component into an app with the shadcn CLI. It is generated from source, so it cannot drift.",
+    title: "Logs that make sense",
+    description: "Structured, searchable and retained long enough to matter.",
   },
   {
-    title: "Server-first",
-    description:
-      "Blocks are Server Components. Only the bits that genuinely need the client ship JavaScript.",
+    title: "Costs you can predict",
+    description: "Usage is billed per seat, not per surprise.",
   },
 ]
 
 export const QUOTES = [
   {
     quote:
-      "Three proxies, two days, one part-time developer. The consolidation paid for itself before the sprint ended.",
-    author: "John Clarke",
-    role: "Engineering",
-    company: "GFS",
+      "We went from a release checklist to a merge button. Nobody has asked to go back.",
+    author: "Sam Rivera",
+    role: "Staff engineer",
+    company: "Globex",
   },
   {
     quote:
-      "Every inconsistency a human learns to work around is context an agent has to be told. Removing them made both faster.",
-    author: "A. Patel",
+      "Preview URLs killed the “works on my machine” conversation outright. Review is now design, product and engineering in one thread.",
+    author: "Ava Chen",
+    role: "Head of product",
+    company: "Initech",
+  },
+  {
+    quote:
+      "The first rollback took four seconds. I timed it, because I did not believe it.",
+    author: "Jordan Blake",
     role: "Platform lead",
-    company: "GFS",
-  },
-  {
-    quote:
-      "We stopped arguing about spacing in review. The tokens decided it, and the reviews got shorter.",
-    author: "M. Okonkwo",
-    role: "Frontend",
-    company: "GFS",
+    company: "Umbrella",
   },
 ]

@@ -1,7 +1,7 @@
 // Builds a shadcn-compatible registry straight from the library source, so the
 // registry can never drift from the components. Run: pnpm registry:build
 //
-// Output: apps/web/public/r/<name>.json  (served at <origin>/r/<name>.json)
+// Output: apps/docs/public/r/<name>.json (served at <origin>/r/<name>.json)
 //         packages/ui/registry.json      (the checked-in index)
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from "node:fs"
@@ -11,9 +11,12 @@ import { fileURLToPath } from "node:url"
 const here = dirname(fileURLToPath(import.meta.url))
 const UI = join(here, "..")
 const SRC = join(UI, "src")
-const OUT = join(UI, "..", "..", "apps", "web", "public", "r")
+const OUT = join(UI, "..", "..", "apps", "docs", "public", "r")
 
-const HOME = process.env.GLOW_REGISTRY_URL ?? "https://glow.gfsdeliver.com"
+// The public origin the registry is served from. Override at build time —
+// Vercel sets this from the deployment URL — so preview deploys advertise
+// themselves rather than production.
+const HOME = process.env.GLOW_REGISTRY_URL ?? "https://glow-ui.dev"
 
 /** Files whose imports must not be rewritten into registry dependencies. */
 const EXTERNAL_ONLY = new Set(["react", "react-dom"])

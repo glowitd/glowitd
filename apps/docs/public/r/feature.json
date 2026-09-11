@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "feature",
+  "type": "registry:ui",
+  "title": "Feature",
+  "description": "Feature from the Glow design system.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://glow-ui.dev/r/motion.json",
+    "https://glow-ui.dev/r/section.json",
+    "https://glow-ui.dev/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/marketing/feature.tsx",
+      "target": "components/marketing/feature.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { Section, SectionHeading } from \"@/components/marketing/section\"\nimport { Stagger, StaggerItem } from \"@/components/marketing/motion\"\n\nexport type FeatureCardProps = Omit<React.ComponentProps<\"div\">, \"title\"> & {\n  icon?: React.ReactNode\n  title: React.ReactNode\n  description?: React.ReactNode\n  /** A \"Read more\" link or similar. */\n  action?: React.ReactNode\n  /**\n   * \"plain\"  — no border, for dense grids of many small features. Default.\n   * \"card\"   — a bordered surface, for 3–6 larger features.\n   */\n  variant?: \"plain\" | \"card\"\n}\n\n/** One feature. Usually rendered by `FeatureGrid`, but usable on its own. */\nfunction FeatureCard({\n  className,\n  icon,\n  title,\n  description,\n  action,\n  variant = \"plain\",\n  ...props\n}: FeatureCardProps) {\n  return (\n    <div\n      data-slot=\"feature-card\"\n      className={cn(\n        \"flex flex-col gap-3\",\n        variant === \"card\" && \"bg-card border-border rounded-xl border p-6\",\n        className\n      )}\n      {...props}\n    >\n      {icon ? (\n        <div className=\"bg-accent text-accent-foreground flex size-10 items-center justify-center rounded-lg [&_svg]:size-5\">\n          {icon}\n        </div>\n      ) : null}\n      <h3 className=\"text-base font-semibold\">{title}</h3>\n      {description ? (\n        <p className=\"text-muted-foreground text-sm text-pretty\">{description}</p>\n      ) : null}\n      {action ? <div className=\"pt-1\">{action}</div> : null}\n    </div>\n  )\n}\n\nexport type FeatureGridProps = Omit<React.ComponentProps<\"section\">, \"title\"> & {\n  eyebrow?: React.ReactNode\n  title?: React.ReactNode\n  description?: React.ReactNode\n  features: FeatureCardProps[]\n  /** Default 3. Use 2 for long descriptions, 4 for short ones. */\n  columns?: 2 | 3 | 4\n  variant?: FeatureCardProps[\"variant\"]\n  align?: \"start\" | \"center\"\n  tone?: \"default\" | \"muted\" | \"inverted\"\n}\n\nconst COLUMNS = {\n  2: \"sm:grid-cols-2\",\n  3: \"sm:grid-cols-2 lg:grid-cols-3\",\n  4: \"sm:grid-cols-2 lg:grid-cols-4\",\n} as const\n\n/**\n * The workhorse \"what it does\" section.\n *\n * ```tsx\n * <FeatureGrid\n *   eyebrow=\"Why Glow\"\n *   title=\"One system, every app\"\n *   columns={3}\n *   variant=\"card\"\n *   features={[\n *     { icon: <LayersIcon />, title: \"One import path\", description: \"…\" },\n *     …\n *   ]}\n * />\n * ```\n */\nfunction FeatureGrid({\n  className,\n  eyebrow,\n  title,\n  description,\n  features,\n  columns = 3,\n  variant = \"plain\",\n  align = \"start\",\n  tone = \"default\",\n  ...props\n}: FeatureGridProps) {\n  return (\n    <Section data-slot=\"feature-grid\" tone={tone} className={className} {...props}>\n      {title ? (\n        <SectionHeading\n          eyebrow={eyebrow}\n          title={title}\n          description={description}\n          align={align}\n          className=\"mb-14\"\n        />\n      ) : null}\n      <Stagger className={cn(\"grid gap-8\", COLUMNS[columns])}>\n        {features.map((feature, i) => (\n          <StaggerItem key={i}>\n            <FeatureCard {...feature} variant={feature.variant ?? variant} />\n          </StaggerItem>\n        ))}\n      </Stagger>\n    </Section>\n  )\n}\n\nexport { FeatureCard, FeatureGrid }\n"
+    }
+  ]
+}

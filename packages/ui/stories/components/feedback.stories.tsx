@@ -20,27 +20,27 @@ export const Alerts: Story = {
       <Alert>
         <InfoIcon />
         <AlertTitle>Heads up</AlertTitle>
-        <AlertDescription>Three proxies are queued for consolidation.</AlertDescription>
+        <AlertDescription>Three deployments are queued behind a running build.</AlertDescription>
       </Alert>
       <Alert variant="info">
         <InfoIcon />
         <AlertTitle>Scheduled maintenance</AlertTitle>
-        <AlertDescription>Bookings pause between 02:00 and 02:30 on Sunday.</AlertDescription>
+        <AlertDescription>Builds pause between 02:00 and 02:30 on Sunday.</AlertDescription>
       </Alert>
       <Alert variant="success">
         <CheckCircle2Icon />
         <AlertTitle>Deployed</AlertTitle>
-        <AlertDescription>carrier-proxy-host is live on production.</AlertDescription>
+        <AlertDescription>checkout-service is live in all four regions.</AlertDescription>
       </Alert>
       <Alert variant="warning">
         <TriangleAlertIcon />
         <AlertTitle>Rate limit close</AlertTitle>
-        <AlertDescription>92% of the hourly Evri quota is used.</AlertDescription>
+        <AlertDescription>92% of this month&rsquo;s build minutes are used.</AlertDescription>
       </Alert>
       <Alert variant="destructive">
         <XOctagonIcon />
-        <AlertTitle>Booking failed</AlertTitle>
-        <AlertDescription>The carrier rejected the consignment: invalid postcode.</AlertDescription>
+        <AlertTitle>Build failed</AlertTitle>
+        <AlertDescription>The build exited with code 1. See the logs for the failing step.</AlertDescription>
       </Alert>
     </div>
   ),
@@ -53,9 +53,9 @@ export const Badges: Story = {
       <Badge variant="secondary">Secondary</Badge>
       <Badge variant="outline">Outline</Badge>
       <Badge variant="muted">Muted</Badge>
-      <Badge variant="success">Delivered</Badge>
-      <Badge variant="warning">Delayed</Badge>
-      <Badge variant="info">In transit</Badge>
+      <Badge variant="success">Ready</Badge>
+      <Badge variant="warning">Queued</Badge>
+      <Badge variant="info">Building</Badge>
       <Badge variant="destructive">Failed</Badge>
     </div>
   ),
@@ -83,23 +83,23 @@ export const Loading: Story = {
 export const Toasts: Story = {
   render: () => (
     <div className="flex flex-wrap gap-3">
-      <Button onClick={() => toast("Consignment saved")}>Default</Button>
-      <Button variant="outline" onClick={() => toast.success("Booked with DPD")}>
+      <Button onClick={() => toast("Settings saved")}>Default</Button>
+      <Button variant="outline" onClick={() => toast.success("Deployed to production")}>
         Success
       </Button>
-      <Button variant="outline" onClick={() => toast.warning("Carrier responded slowly")}>
+      <Button variant="outline" onClick={() => toast.warning("Build took longer than usual")}>
         Warning
       </Button>
-      <Button variant="outline" onClick={() => toast.error("Carrier rejected the booking")}>
+      <Button variant="outline" onClick={() => toast.error("Build failed — see the logs")}>
         Error
       </Button>
       <Button
         variant="outline"
         onClick={() =>
           toast.promise(new Promise((r) => setTimeout(r, 1500)), {
-            loading: "Contacting carrier…",
-            success: "Label generated",
-            error: "Carrier timed out",
+            loading: "Building…",
+            success: "Deployed",
+            error: "Build timed out",
           })
         }
       >
@@ -114,9 +114,9 @@ export const Empty: Story = {
     <div className="max-w-xl">
       <EmptyState
         icon={<InboxIcon />}
-        title="No shipments yet"
-        description="Shipments appear here as soon as a carrier accepts a booking."
-        action={<Button size="sm">Create a booking</Button>}
+        title="No projects yet"
+        description="Projects appear here as soon as you connect a repository."
+        action={<Button size="sm">Connect a repository</Button>}
       />
     </div>
   ),

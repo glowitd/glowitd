@@ -9,7 +9,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-glow-mono", 
 
 export const metadata: Metadata = {
   title: { default: "Glow", template: "%s · Glow" },
-  description: "The shared design system for GFS Next.js apps.",
+  description: "An open-source design system for Next.js App Router apps.",
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

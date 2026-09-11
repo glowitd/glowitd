@@ -1,3 +1,0 @@
-/* The one and only stylesheet an app needs. It pulls in Tailwind, the Glow
-   token layer, and tells Tailwind to scan @glow/ui's source. */
-@import "@glow/ui/styles.css";

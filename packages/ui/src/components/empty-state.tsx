@@ -9,9 +9,9 @@ import { cn } from "../lib/utils"
  * ```tsx
  * <EmptyState
  *   icon={<InboxIcon />}
- *   title="No shipments yet"
- *   description="Shipments appear here once a carrier accepts a booking."
- *   action={<Button>Create a booking</Button>}
+ *   title="No projects yet"
+ *   description="Projects appear here once you connect a repository."
+ *   action={<Button>Connect a repository</Button>}
  * />
  * ```
  */

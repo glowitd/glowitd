@@ -7,7 +7,7 @@ import { Spinner } from "../../src/components/spinner"
 const meta = {
   title: "Components/Button",
   component: Button,
-  args: { children: "Book a collection" },
+  args: { children: "Create a project" },
   argTypes: {
     variant: {
       control: "select",
@@ -55,7 +55,7 @@ export const WithIcons: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-3">
       <Button>
-        <PlusIcon /> New shipment
+        <PlusIcon /> New project
       </Button>
       <Button variant="outline">
         Continue <ArrowRightIcon />

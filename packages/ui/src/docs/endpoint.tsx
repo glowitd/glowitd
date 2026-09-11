@@ -26,7 +26,7 @@ export type EndpointProps = React.ComponentProps<"div"> & {
   path: string
   /** One line: what the endpoint does. */
   summary?: React.ReactNode
-  /** "Requires the `shipments:write` scope." */
+  /** "Requires the `deployments:write` scope." */
   auth?: React.ReactNode
   deprecated?: boolean
 }
@@ -35,11 +35,11 @@ export type EndpointProps = React.ComponentProps<"div"> & {
  * The header for one HTTP endpoint in an API reference.
  *
  * ```mdx
- * <Endpoint method="POST" path="/v1/shipments/{id}/labels"
- *   summary="Generate a carrier label." auth="shipments:write" />
+ * <Endpoint method="POST" path="/v1/projects/{id}/deployments"
+ *   summary="Create a deployment." auth="deployments:write" />
  *
  * <ParamTable title="Path parameters" params={[
- *   { name: "id", type: "string", required: true, description: "The consignment id." },
+ *   { name: "id", type: "string", required: true, description: "The project id." },
  * ]} />
  * ```
  */

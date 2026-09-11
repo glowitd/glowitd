@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "steps",
+  "type": "registry:ui",
+  "title": "Steps",
+  "description": "Steps from the Glow design system.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://glow-ui.dev/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/docs/steps.tsx",
+      "target": "components/docs/steps.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n/**\n * A numbered walkthrough. In MDX, write headings and let the rail number them —\n * do not number the headings yourself:\n *\n * ```mdx\n * <Steps>\n *\n * ### Install the package\n * <InstallCommand packages=\"@glow/ui\" />\n *\n * ### Import the stylesheet\n * ```tsx\n * import \"@glow/ui/styles.css\"\n * ```\n *\n * </Steps>\n * ```\n *\n * The counter is CSS, so inserting a step renumbers the rest with no edits.\n *\n * Note that it counts **headings**, not children. MDX flattens a step into\n * sibling nodes — an `h3` followed by a paragraph followed by a code block —\n * so numbering every direct child would number the prose too.\n */\nfunction Steps({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"steps\"\n      className={cn(\n        \"border-border [counter-reset:step] relative my-6 mb-12 ml-4 border-l pl-8\",\n        // Each h3 — whether a direct child from MDX, or nested inside a <Step> —\n        // increments the counter and hangs a marker on the rail.\n        \"[&_h3]:relative [&_h3]:mt-10 [&_h3]:mb-3 [&_h3]:text-base [&_h3]:font-semibold\",\n        \"[&>h3:first-child]:mt-0 [&>[data-slot=step]:first-child_h3]:mt-0\",\n        \"[&_h3]:before:absolute [&_h3]:before:top-1/2 [&_h3]:before:-left-[2.9rem]\",\n        \"[&_h3]:before:-translate-y-1/2 [&_h3]:before:flex [&_h3]:before:size-7\",\n        \"[&_h3]:before:items-center [&_h3]:before:justify-center [&_h3]:before:rounded-full\",\n        \"[&_h3]:before:border [&_h3]:before:border-border [&_h3]:before:bg-background\",\n        \"[&_h3]:before:font-mono [&_h3]:before:text-xs [&_h3]:before:font-medium\",\n        \"[&_h3]:before:text-brand [&_h3]:before:[counter-increment:step]\",\n        \"[&_h3]:before:content-[counter(step)]\",\n        // A step's own content should not carry the heading's top margin.\n        \"[&>[data-slot=step]]:mt-10 [&>[data-slot=step]:first-child]:mt-0\",\n        \"[&>[data-slot=step]_h3]:mt-0\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport type StepProps = Omit<React.ComponentProps<\"div\">, \"title\"> & {\n  title?: React.ReactNode\n}\n\n/**\n * One step, for when you want explicit markup instead of MDX headings. The\n * `title` renders as the `h3` the counter looks for.\n *\n * Must be a child of `Steps`.\n */\nfunction Step({ className, title, children, ...props }: StepProps) {\n  return (\n    <div data-slot=\"step\" className={cn(className)} {...props}>\n      {title ? <h3>{title}</h3> : null}\n      {children}\n    </div>\n  )\n}\n\nexport { Step, Steps }\n"
+    }
+  ]
+}

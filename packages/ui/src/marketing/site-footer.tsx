@@ -30,7 +30,7 @@ export type SiteFooterProps = React.ComponentProps<"footer"> & {
  * ```tsx
  * <SiteFooter
  *   logo={<Wordmark />}
- *   description="Carrier integration, consolidated."
+ *   description="The deployment platform for teams."
  *   columns={[
  *     { title: "Product", links: [{ label: "Overview", href: "/product" }] },
  *     { title: "Company", links: [{ label: "About", href: "/about" }] },
@@ -100,7 +100,7 @@ function SiteFooter({
         <Separator />
 
         <div className="text-muted-foreground flex flex-col items-start justify-between gap-4 py-6 text-sm sm:flex-row sm:items-center">
-          <p>{legal ?? `© ${new Date().getFullYear()} GFS. All rights reserved.`}</p>
+          <p>{legal ?? `© ${new Date().getFullYear()}. All rights reserved.`}</p>
           {legalLinks ? (
             <div className="[&_a]:hover:text-foreground flex items-center gap-6 [&_a]:transition-colors">
               {legalLinks}

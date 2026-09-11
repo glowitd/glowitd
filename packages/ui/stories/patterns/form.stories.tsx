@@ -31,30 +31,30 @@ export default meta
 type Story = StoryObj
 
 const schema = z.object({
-  reference: z.string().min(3, "At least 3 characters."),
-  carrier: z.string().min(1, "Choose a carrier."),
-  postcode: z
+  name: z.string().min(3, "At least 3 characters."),
+  region: z.string().min(1, "Choose a region."),
+  slug: z
     .string()
-    .regex(/^[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$/i, "Enter a valid UK postcode."),
-  instructions: z.string().max(200, "Keep it under 200 characters.").optional(),
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Lowercase letters, numbers and hyphens only."),
+  notes: z.string().max(200, "Keep it under 200 characters.").optional(),
   // Not `.default(false)`: under zod 4 a default makes the *input* type optional
   // while the output stays required, and the resolver then disagrees with
   // `useForm<z.infer<...>>`. The initial value belongs in `defaultValues`.
-  signature: z.boolean(),
+  notify: z.boolean(),
 })
 
 type Values = z.infer<typeof schema>
 
-function BookingForm() {
+function CreateProjectForm() {
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { reference: "", carrier: "", postcode: "", instructions: "", signature: false },
+    defaultValues: { name: "", region: "", slug: "", notes: "", notify: false },
   })
 
   return (
     <Card className="max-w-lg">
       <CardHeader>
-        <CardTitle>Book a collection</CardTitle>
+        <CardTitle>Create a project</CardTitle>
         <CardDescription>
           Validation is driven by a zod schema — the canonical Glow form pattern.
         </CardDescription>
@@ -63,20 +63,20 @@ function BookingForm() {
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit((values) => {
-              toast.success("Booking submitted", { description: values.reference })
+              toast.success("Project created", { description: values.name })
             })}
             className="grid gap-5"
           >
             <FormField
               control={form.control}
-              name="reference"
+              name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Reference</FormLabel>
+                  <FormLabel>Project name</FormLabel>
                   <FormControl>
-                    <Input placeholder="GFS-000000" {...field} />
+                    <Input placeholder="Acme-000000" {...field} />
                   </FormControl>
-                  <FormDescription>Printed on the carrier label.</FormDescription>
+                  <FormDescription>Shown in the dashboard and on every deployment.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -84,20 +84,20 @@ function BookingForm() {
 
             <FormField
               control={form.control}
-              name="carrier"
+              name="region"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Carrier</FormLabel>
+                  <FormLabel>Primary region</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Choose a carrier" />
+                        <SelectValue placeholder="Choose a region" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="dpd">DPD</SelectItem>
-                      <SelectItem value="evri">Evri</SelectItem>
-                      <SelectItem value="royal-mail">Royal Mail</SelectItem>
+                      <SelectItem value="lhr">London</SelectItem>
+                      <SelectItem value="fra">Frankfurt</SelectItem>
+                      <SelectItem value="iad">Virginia</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -107,12 +107,12 @@ function BookingForm() {
 
             <FormField
               control={form.control}
-              name="postcode"
+              name="slug"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Collection postcode</FormLabel>
+                  <FormLabel>URL slug</FormLabel>
                   <FormControl>
-                    <Input placeholder="LS1 4AP" {...field} />
+                    <Input placeholder="checkout-service" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -121,12 +121,12 @@ function BookingForm() {
 
             <FormField
               control={form.control}
-              name="instructions"
+              name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Driver instructions</FormLabel>
+                  <FormLabel>Notes</FormLabel>
                   <FormControl>
-                    <Textarea rows={3} placeholder="Gate code 4821…" {...field} />
+                    <Textarea rows={3} placeholder="Anything the team should know…" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -135,13 +135,13 @@ function BookingForm() {
 
             <FormField
               control={form.control}
-              name="signature"
+              name="notify"
               render={({ field }) => (
                 <FormItem className="flex flex-row items-center gap-2 space-y-0">
                   <FormControl>
                     <Checkbox checked={field.value} onCheckedChange={field.onChange} />
                   </FormControl>
-                  <FormLabel className="font-normal">Require a signature</FormLabel>
+                  <FormLabel className="font-normal">Notify the team on every deployment</FormLabel>
                 </FormItem>
               )}
             />
@@ -159,4 +159,4 @@ function BookingForm() {
   )
 }
 
-export const ValidatedForm: Story = { render: () => <BookingForm /> }
+export const ValidatedForm: Story = { render: () => <CreateProjectForm /> }

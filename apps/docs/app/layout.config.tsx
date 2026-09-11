@@ -1,8 +1,11 @@
+import { BookIcon } from "lucide-react"
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared"
 
+import { site } from "@/lib/site"
+
 /**
- * Shared chrome for every Fumadocs layout: the wordmark and the top-level links.
- * Kept in one file so the docs, blog and changelog headers cannot drift.
+ * Shared chrome for every Fumadocs layout: the wordmark and the top-level
+ * links. Kept in one file so the docs, blog and changelog headers cannot drift.
  */
 export const baseOptions: BaseLayoutProps = {
   nav: {
@@ -13,9 +16,18 @@ export const baseOptions: BaseLayoutProps = {
       </span>
     ),
   },
+  githubUrl: site.github,
   links: [
     { text: "Docs", url: "/docs", active: "nested-url" },
+    { text: "Demo", url: "/demo", active: "nested-url" },
     { text: "Blog", url: "/blog", active: "nested-url" },
     { text: "Changelog", url: "/changelog", active: "nested-url" },
+    {
+      type: "icon",
+      icon: <BookIcon />,
+      text: "Storybook",
+      url: "https://storybook.glow-ui.dev",
+      external: true,
+    },
   ],
 }

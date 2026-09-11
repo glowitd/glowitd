@@ -36,11 +36,11 @@ const pad = (n: number) => String(n + 1).padStart(2, "0")
  * ```tsx
  * <ProcessSteps
  *   eyebrow="How it works"
- *   title="Three proxies, two days"
+ *   title="From repository to production in three steps"
  *   steps={[
- *     { title: "Audit the estate", description: "…" },
- *     { title: "Extract the shared framework", description: "…" },
- *     { title: "Fold the proxies in", description: "…" },
+ *     { title: "Connect a repository", description: "…" },
+ *     { title: "Push a branch", description: "…" },
+ *     { title: "Promote", description: "…" },
  *   ]}
  * />
  * ```

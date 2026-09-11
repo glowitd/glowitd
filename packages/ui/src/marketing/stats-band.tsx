@@ -50,9 +50,9 @@ const COLUMNS = {
  * <StatsBand
  *   tone="inverted"
  *   metrics={[
- *     { value: "3", label: "Proxies consolidated", hint: "In two days" },
- *     { value: "1", label: "Test runner", hint: "Vitest, everywhere" },
- *     { value: "41s", label: "Build time", hint: "Down from 2m 51s" },
+ *     { value: "4s", label: "Median rollback", hint: "No rebuild required" },
+ *     { value: "12×", label: "Deploy frequency", hint: "Versus their old pipeline" },
+ *     { value: "41s", label: "Median build", hint: "Down from 2m 51s" },
  *   ]}
  * />
  * ```

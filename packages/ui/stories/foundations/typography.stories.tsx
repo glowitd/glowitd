@@ -39,7 +39,7 @@ export const Scale: Story = {
       </div>
       <div className="space-y-2">
         <p className="text-sm">
-          Inline code reads as <Code>carrier-proxy-host</Code>, and keys as <Kbd>⌘</Kbd>{" "}
+          Inline code reads as <Code>acme-platform</Code>, and keys as <Kbd>⌘</Kbd>{" "}
           <Kbd>K</Kbd>.
         </p>
         <CodeBlock>{`pnpm add @glow/ui\nimport { Button } from "@glow/ui"`}</CodeBlock>

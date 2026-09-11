@@ -21,8 +21,8 @@ export type BrowserFrameProps = React.ComponentProps<"div"> & {
  * software" far faster than a bare image does.
  *
  * ```tsx
- * <BrowserFrame url="app.gfsdeliver.com/shipments">
- *   <Image src={shot} alt="The shipments list" />
+ * <BrowserFrame url="app.example.com/projects">
+ *   <Image src={shot} alt="The projects list" />
  * </BrowserFrame>
  * ```
  *

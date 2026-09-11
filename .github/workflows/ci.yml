@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck, contrast and builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      # Parses the token file and checks every foreground/background pairing the
+      # components can produce, in both themes, against WCAG AA.
+      - name: Contrast audit
+        run: pnpm check:contrast
+
+      # The registry and COMPONENTS.md are generated from source. If a component
+      # was added without regenerating them, the working tree is dirty here.
+      - name: Registry is up to date
+        run: |
+          pnpm registry:build
+          git diff --exit-code -- apps/docs/public/r packages/ui/registry.json packages/ui/COMPONENTS.md
+
+      - name: Build Storybook
+        run: pnpm build:storybook
+
+      - name: Build the docs site
+        run: pnpm --filter @glow/docs build
+        env:
+          # Next 16's type check needs more than the default heap on a monorepo
+          # this size.
+          NODE_OPTIONS: --max-old-space-size=8192

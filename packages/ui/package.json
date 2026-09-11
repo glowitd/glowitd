@@ -1,8 +1,30 @@
 {
   "name": "@glow/ui",
   "version": "0.1.0",
-  "description": "Glow \u2014 the shared design system and component library for GFS Next.js apps.",
-  "license": "UNLICENSED",
+  "description": "An open-source design system and component library for Next.js App Router apps, built on Tailwind CSS and shadcn/ui.",
+  "license": "MIT",
+  "author": "The Glow contributors",
+  "homepage": "https://glow-ui.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/glow-ui/glow.git",
+    "directory": "packages/ui"
+  },
+  "bugs": {
+    "url": "https://github.com/glow-ui/glow/issues"
+  },
+  "keywords": [
+    "design-system",
+    "component-library",
+    "react",
+    "nextjs",
+    "tailwindcss",
+    "shadcn",
+    "radix-ui",
+    "dark-mode",
+    "accessibility",
+    "typescript"
+  ],
   "sideEffects": [
     "**/*.css"
   ],
@@ -12,6 +34,9 @@
     "registry.json",
     "README.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./styles.css": "./src/styles/globals.css",

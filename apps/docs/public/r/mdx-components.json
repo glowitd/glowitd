@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "mdx-components",
+  "type": "registry:ui",
+  "title": "Mdx Components",
+  "description": "Mdx Components from the Glow design system.",
+  "dependencies": [
+    "@glow/ui",
+    "fumadocs-ui"
+  ],
+  "registryDependencies": [
+    "https://glow-ui.dev/r/accordion.json",
+    "https://glow-ui.dev/r/badge.json",
+    "https://glow-ui.dev/r/callout.json",
+    "https://glow-ui.dev/r/changelog.json",
+    "https://glow-ui.dev/r/code-block.json",
+    "https://glow-ui.dev/r/component-preview.json",
+    "https://glow-ui.dev/r/doc-cards.json",
+    "https://glow-ui.dev/r/endpoint.json",
+    "https://glow-ui.dev/r/file-tree.json",
+    "https://glow-ui.dev/r/install-command.json",
+    "https://glow-ui.dev/r/props-table.json",
+    "https://glow-ui.dev/r/steps.json",
+    "https://glow-ui.dev/r/tabs.json",
+    "https://glow-ui.dev/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/docs/mdx-components.tsx",
+      "target": "components/docs/mdx-components.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { Callout } from \"@/components/docs/callout\"\nimport { CodeBlock } from \"@/components/docs/code-block\"\nimport { ComponentPreview } from \"@/components/docs/component-preview\"\nimport { DocCard, DocCards } from \"@/components/docs/doc-cards\"\nimport { Endpoint, ParamTable, ResponseTable } from \"@/components/docs/endpoint\"\nimport { File, FileTree, Folder } from \"@/components/docs/file-tree\"\nimport { InstallCommand } from \"@/components/docs/install-command\"\nimport { PropsTable } from \"@/components/docs/props-table\"\nimport { Step, Steps } from \"@/components/docs/steps\"\nimport { Changelog, Release, ReleaseSection } from \"@/components/docs/changelog\"\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\nimport { Badge } from \"@/components/ui/badge\"\nimport {\n  Accordion,\n  AccordionContent,\n  AccordionItem,\n  AccordionTrigger,\n} from \"@/components/ui/accordion\"\n\n/**\n * Elements MDX produces that need Glow styling on top of the prose theme.\n * Mostly this is `pre`: the Shiki output needs the `CodeBlock` chrome around\n * it, with the filename and copy button read off the meta string.\n */\nconst elements = {\n  pre: ({\n    children,\n    title,\n    ...props\n  }: React.ComponentProps<\"pre\"> & { title?: string }) => {\n    // rehype-code puts the language on the inner <code> and the `title=\"…\"`\n    // meta on the <pre>. Both are optional.\n    const child = React.isValidElement(children)\n      ? (children as React.ReactElement<{ className?: string; children?: React.ReactNode }>)\n      : null\n    const lang = child?.props.className?.match(/language-(\\w+)/)?.[1]\n\n    return (\n      <CodeBlock filename={title} lang={lang} terminal={lang === \"bash\" || lang === \"sh\"}>\n        <pre {...props}>{children}</pre>\n      </CodeBlock>\n    )\n  },\n\n  // Headings get a scroll margin so an in-page anchor does not land under a\n  // sticky header. rehype-slug supplies the ids.\n  h2: ({ className, ...props }: React.ComponentProps<\"h2\">) => (\n    <h2 className={cn(\"scroll-mt-24\", className)} {...props} />\n  ),\n  h3: ({ className, ...props }: React.ComponentProps<\"h3\">) => (\n    <h3 className={cn(\"scroll-mt-24\", className)} {...props} />\n  ),\n  h4: ({ className, ...props }: React.ComponentProps<\"h4\">) => (\n    <h4 className={cn(\"scroll-mt-24\", className)} {...props} />\n  ),\n}\n\n/**\n * The Glow component map for MDX.\n *\n * ```tsx\n * // mdx-components.tsx\n * import { glowMdxComponents } from \"@glow/ui\"\n * import defaultComponents from \"fumadocs-ui/mdx\"\n *\n * export function getMDXComponents(components?: MDXComponents): MDXComponents {\n *   return { ...defaultComponents, ...glowMdxComponents, ...components }\n * }\n * ```\n *\n * Every entry is usable in `.mdx` with no import, which is the point — authors\n * write `<Callout type=\"warning\">`, not an import block at the top of each file.\n *\n * Spread it *after* Fumadocs' defaults so Glow wins where both define a name.\n */\nexport const glowMdxComponents = {\n  ...elements,\n\n  // Prose furniture\n  Callout,\n  CodeBlock,\n  InstallCommand,\n  Steps,\n  Step,\n  FileTree,\n  Folder,\n  File,\n  DocCards,\n  DocCard,\n  Badge,\n\n  // Interactive\n  ComponentPreview,\n  Tabs,\n  TabsList,\n  TabsTrigger,\n  TabsContent,\n  Accordion,\n  AccordionItem,\n  AccordionTrigger,\n  AccordionContent,\n\n  // API reference\n  PropsTable,\n  Endpoint,\n  ParamTable,\n  ResponseTable,\n\n  // Release notes\n  Changelog,\n  Release,\n  ReleaseSection,\n}\n\nexport type GlowMdxComponents = typeof glowMdxComponents\n"
+    }
+  ]
+}

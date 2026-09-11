@@ -17,33 +17,33 @@ type Story = StoryObj
 export const Bento: Story = {
   render: () => (
     <BentoGrid
-      eyebrow="The system"
+      eyebrow="The platform"
       title="Everything in one place"
-      description="Tokens, components, docs and a registry — one repo, one contract."
+      description="Builds, previews, logs and rollbacks — without four dashboards."
       align="center"
       items={[
         {
           span: "2x2",
           featured: true,
-          eyebrow: "Foundations",
-          title: "A palette with one source of truth",
+          eyebrow: "Previews",
+          title: "A URL for every branch",
           description:
-            "Semantic tokens re-point themselves between light and dark, so components need no dark: variants at all.",
-          media: <FakeShot label="Tokens" ratio="16/9" />,
+            "Every push builds and deploys to its own address, with the same runtime and the same data as production.",
+          media: <FakeShot label="Previews" ratio="16/9" />,
         },
         {
-          title: "One import path",
-          description: "import { Button } from \"@glow/ui\" — nothing else to remember.",
+          title: "Instant rollback",
+          description: "Every deployment stays addressable. Reverting is a click.",
         },
         {
-          title: "Contrast enforced",
-          description: "Every pairing audited against WCAG AA on every build.",
+          title: "Global by default",
+          description: "Runs in every region with no config file.",
         },
         {
           span: "2x1",
-          title: "Generated registry",
+          title: "Logs worth reading",
           description:
-            "Pull any component into an app with the shadcn CLI. Generated from source, so it cannot drift.",
+            "Structured, searchable, and retained long enough to be useful during an incident.",
         },
       ]}
     />
@@ -54,27 +54,28 @@ export const Process: Story = {
   render: () => (
     <ProcessSteps
       eyebrow="How it works"
-      title="Three proxies, two days"
-      description="The consolidation runs in the open, one carrier at a time."
+      title="From repository to production in four steps"
+      description="No YAML, no build server to babysit."
       steps={[
         {
-          title: "Audit the estate",
+          title: "Connect a repository",
           description:
-            "Catalogue every proxy: test runner, linter, framework adoption, and the conventions each author left behind.",
+            "Point Acme at GitHub, GitLab or Bitbucket. It detects the framework and infers the build.",
         },
         {
-          title: "Extract the shared framework",
+          title: "Push a branch",
           description:
-            "Pull the common API host into one package, with a single test runner and a single lint config.",
+            "Every push builds and deploys to its own preview URL, with the same runtime as production.",
         },
         {
-          title: "Fold the proxies in",
+          title: "Review it in the open",
           description:
-            "Move each carrier across behind a flag, with traffic shifting carrier by carrier and nothing to roll back at once.",
+            "Share the URL. Design, product and engineering all look at the same thing before it merges.",
         },
         {
-          title: "Decommission",
-          description: "Drain the legacy deployments and delete them.",
+          title: "Promote",
+          description:
+            "Merging promotes the build that was already reviewed. Nothing is rebuilt, so nothing changes.",
         },
       ]}
     />
@@ -89,19 +90,19 @@ export const History: Story = {
       entries={[
         {
           date: "Sept 2026",
-          title: "Marketing blocks",
-          description: "Hero, CTA, pricing, bento, carousel — the whole marketing surface.",
+          title: "Regional failover",
+          description: "Traffic shifts automatically when a region degrades.",
           current: true,
         },
         {
           date: "Aug 2026",
-          title: "Glow 0.1",
-          description: "Tokens, 36 components, Storybook and a generated shadcn registry.",
+          title: "Structured logs",
+          description: "Searchable, with 30-day retention on every plan.",
         },
         {
           date: "July 2026",
-          title: "Carrier proxy host",
-          description: "Three proxies consolidated onto one deployable in two days.",
+          title: "Acme 1.0",
+          description: "Previews, rollbacks and the CLI, generally available.",
         },
       ]}
     />
@@ -122,40 +123,40 @@ export const Stories: Story = {
     >
       {[
         {
-          logo: <FakeLogo name="DPD" />,
-          title: "Cutting booking latency by two thirds",
-          description: "One shared host removed three round trips from every consignment.",
+          logo: <FakeLogo name="Globex" />,
+          title: "From a release checklist to a merge button",
+          description: "Deploys went from a Thursday ritual to something nobody schedules.",
           metrics: [
-            { value: "-68%", label: "p95 latency" },
-            { value: "3", label: "Services removed" },
+            { value: "-68%", label: "Lead time" },
+            { value: "12×", label: "Deploy frequency" },
           ],
-          tags: ["Carrier", "Platform"],
+          tags: ["Platform", "DX"],
           href: "#",
-          media: <FakeShot label="DPD" ratio="16/9" />,
+          media: <FakeShot label="Globex" ratio="16/9" />,
         },
         {
-          logo: <FakeLogo name="Evri" />,
-          title: "One test runner across the estate",
-          description: "Jest and Vitest both existed. Now only one does.",
+          logo: <FakeLogo name="Initech" />,
+          title: "Review moved out of the pull request",
+          description: "Preview URLs put product and design in the loop before merge, not after.",
           metrics: [
-            { value: "41s", label: "CI time" },
-            { value: "1", label: "Runner" },
+            { value: "40%", label: "Fewer revert PRs" },
+            { value: "2 days", label: "To adopt" },
           ],
-          tags: ["Tooling"],
+          tags: ["Previews"],
           href: "#",
-          media: <FakeShot label="Evri" ratio="16/9" />,
+          media: <FakeShot label="Initech" ratio="16/9" />,
         },
         {
-          logo: <FakeLogo name="Royal Mail" />,
-          title: "A front end an agent can navigate",
-          description: "Consistent conventions turned out to matter more to agents than to people.",
+          logo: <FakeLogo name="Umbrella" />,
+          title: "Four seconds to roll back",
+          description: "An incident that used to take an afternoon now takes a coffee.",
           metrics: [
-            { value: "2 days", label: "To ship" },
-            { value: "0", label: "Regressions" },
+            { value: "4s", label: "Rollback" },
+            { value: "0", label: "Rebuilds" },
           ],
-          tags: ["Agents", "DX"],
+          tags: ["Reliability"],
           href: "#",
-          media: <FakeShot label="Royal Mail" ratio="16/9" />,
+          media: <FakeShot label="Umbrella" ratio="16/9" />,
         },
       ].map((story) => (
         <CaseStudyCard key={story.title} {...story} />
@@ -170,35 +171,35 @@ export const Blog: Story = {
       {[
         {
           category: "Engineering",
-          title: "Why we split primary from brand",
+          title: "Why we stopped rebuilding on promote",
           excerpt:
-            "Lime on white is 1.4:1. Keeping one token for both the surface and the ink would have shipped an inaccessible link colour.",
+            "The build you reviewed and the build you shipped were different artefacts. Now they are the same one.",
           date: "11 Sept 2026",
           readingTime: "4 min",
-          author: { name: "John Clarke" },
+          author: { name: "Sam Rivera" },
           href: "#",
-          media: <FakeShot label="Tokens" ratio="16/9" />,
+          media: <FakeShot label="Builds" ratio="16/9" />,
         },
         {
-          category: "Design systems",
-          title: "A component library agents can actually use",
+          category: "Product",
+          title: "Preview URLs are a review tool, not a preview",
           excerpt:
-            "Five rules, one import path, and a generated index. The constraint that mattered was removing choices.",
+            "The URL was never the point. Getting three disciplines looking at one thing was.",
           date: "2 Sept 2026",
           readingTime: "6 min",
-          author: { name: "A. Patel" },
+          author: { name: "Ava Chen" },
           href: "#",
-          media: <FakeShot label="Agents" ratio="16/9" />,
+          media: <FakeShot label="Previews" ratio="16/9" />,
         },
         {
           category: "Platform",
-          title: "Three proxies, two days",
-          excerpt: "What consolidating the carrier estate actually took, hour by hour.",
+          title: "What four seconds of rollback actually costs",
+          excerpt: "Keeping every deployment addressable is not free. Here is the bill.",
           date: "20 Aug 2026",
           readingTime: "9 min",
-          author: { name: "M. Okonkwo" },
+          author: { name: "Jordan Blake" },
           href: "#",
-          media: <FakeShot label="Proxies" ratio="16/9" />,
+          media: <FakeShot label="Rollback" ratio="16/9" />,
         },
       ].map((post) => (
         <BlogCard key={post.title} {...post} />
@@ -210,29 +211,19 @@ export const Blog: Story = {
 export const Integrations: Story = {
   render: () => (
     <IntegrationGrid
-      eyebrow="Carriers"
-      title="Every carrier, one contract"
-      description="Book, track and label across the estate without learning four APIs."
+      eyebrow="Integrations"
+      title="Works with what you already use"
+      description="Connect a repository, wire up alerts, and leave the rest alone."
       variant="cards"
       columns={3}
-      action={<Button variant="outline">See all carriers</Button>}
+      action={<Button variant="outline">See all integrations</Button>}
       integrations={[
-        { name: "DPD", logo: <FakeLogo name="DPD" />, description: "Next day and 48 hour.", href: "#" },
-        { name: "Evri", logo: <FakeLogo name="Evri" />, description: "Economy and returns.", href: "#" },
-        {
-          name: "Royal Mail",
-          logo: <FakeLogo name="RM" />,
-          description: "Tracked 24 and 48.",
-          href: "#",
-        },
-        {
-          name: "Amazon",
-          logo: <FakeLogo name="AMZN" />,
-          description: "Shipping and Buy with Prime.",
-          href: "#",
-        },
-        { name: "UPS", logo: <FakeLogo name="UPS" />, description: "International express.", status: "Beta" },
-        { name: "DHL", logo: <FakeLogo name="DHL" />, description: "Cross-border.", status: "Coming soon" },
+        { name: "Acme CLI", logo: <FakeLogo name="CLI" />, description: "Deploy from a terminal.", href: "#" },
+        { name: "Globex CI", logo: <FakeLogo name="GBX" />, description: "Build on your own runners.", href: "#" },
+        { name: "Initech Alerts", logo: <FakeLogo name="INI" />, description: "Page the right person.", href: "#" },
+        { name: "Umbrella SSO", logo: <FakeLogo name="UMB" />, description: "SAML and SCIM.", href: "#" },
+        { name: "Hooli Metrics", logo: <FakeLogo name="HOO" />, description: "Ship spans and traces.", status: "Beta" },
+        { name: "Vandelay Store", logo: <FakeLogo name="VAN" />, description: "Object storage.", status: "Coming soon" },
       ]}
     />
   ),
@@ -245,9 +236,20 @@ export const IntegrationTiles: Story = {
       tone="muted"
       title="Works with your stack"
       columns={6}
-      integrations={["DPD", "Evri", "Royal Mail", "Amazon", "UPS", "DHL", "Yodel", "FedEx", "TNT", "GLS", "Hermes", "ParcelForce"].map(
-        (name) => ({ name, logo: <FakeLogo name={name.slice(0, 4).toUpperCase()} /> })
-      )}
+      integrations={[
+        "Acme",
+        "Globex",
+        "Initech",
+        "Umbrella",
+        "Hooli",
+        "Vandelay",
+        "Soylent",
+        "Stark",
+        "Cyberdyne",
+        "Tyrell",
+        "Wayne",
+        "Wonka",
+      ].map((name) => ({ name, logo: <FakeLogo name={name.slice(0, 4).toUpperCase()} /> }))}
     />
   ),
 }
@@ -257,12 +259,12 @@ export const Team: Story = {
     <TeamGrid
       eyebrow="Team"
       title="Who you will actually work with"
-      description="Small, senior, and the same people from the review to the release."
+      description="Small, senior, and the same people from the trial to the rollout."
       members={[
-        { name: "John Clarke", role: "Engineering", bio: "Carrier platform and the design system." },
-        { name: "A. Patel", role: "Platform lead", bio: "Consolidation, CI and the shared host." },
-        { name: "M. Okonkwo", role: "Frontend", bio: "Components, accessibility and Storybook." },
-        { name: "S. Nowak", role: "Delivery", bio: "Keeps two-day reviews to two days." },
+        { name: "Sam Rivera", role: "Engineering", bio: "Builds, previews and the CLI." },
+        { name: "Ava Chen", role: "Product", bio: "Decides what not to build." },
+        { name: "Jordan Blake", role: "Platform", bio: "Regions, failover and the boring reliability work." },
+        { name: "Priya Raman", role: "Support", bio: "Answers before you finish typing." },
       ]}
     />
   ),
@@ -273,7 +275,7 @@ export const Newsletter: Story = {
     <NewsletterSection
       eyebrow="Newsletter"
       title="Keep up with what we ship"
-      description="Occasional notes on the design system and the carrier platform."
+      description="Occasional notes on the platform. No launch emails."
       note="One email a month. Unsubscribe any time."
       onSubscribe={async () => {
         await new Promise((r) => setTimeout(r, 900))

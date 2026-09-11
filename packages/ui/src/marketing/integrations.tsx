@@ -43,11 +43,11 @@ const COLUMNS = {
  *
  * ```tsx
  * <IntegrationGrid
- *   eyebrow="Carriers"
- *   title="Every carrier, one contract"
+ *   eyebrow="Integrations"
+ *   title="Works with what you already use"
  *   variant="cards"
  *   integrations={[
- *     { name: "DPD", logo: <DpdMark />, description: "Next day and 48 hour.", href: "/carriers/dpd" },
+ *     { name: "GitHub", logo: <GitHubMark />, description: "Deploy on push.", href: "/integrations/github" },
  *   ]}
  * />
  * ```

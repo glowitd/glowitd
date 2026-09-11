@@ -5,7 +5,7 @@ import { Container, Section } from "./section"
 import { Reveal } from "./motion"
 
 export type LogoCloudProps = Omit<React.ComponentProps<"section">, "title"> & {
-  /** Line above the logos: "Trusted by teams shipping 40m parcels a year". */
+  /** Line above the logos: "Trusted by teams at". */
   title?: React.ReactNode
   /**
    * One element per customer. Supply the logo however you like — an SVG,
@@ -55,9 +55,9 @@ function LogoItem({
  *
  * ```tsx
  * <LogoCloud
- *   title="Moving parcels for"
+ *   title="Trusted by teams at"
  *   layout="marquee"
- *   logos={[<DpdLogo key="dpd" />, <EvriLogo key="evri" />, …]}
+ *   logos={[<AcmeLogo key="acme" />, <GlobexLogo key="globex" />, …]}
  * />
  * ```
  *

@@ -8,7 +8,7 @@ import { cn } from "../lib/utils"
  *
  * ```tsx
  * <Eyebrow>01 / Where we started</Eyebrow>
- * <h2>The proxies were all similar.</h2>
+ * <h2>Everything was a little different.</h2>
  * ```
  */
 function Eyebrow({

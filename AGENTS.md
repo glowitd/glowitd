@@ -1,6 +1,6 @@
 # Glow — instructions for coding agents
 
-Glow is the shared design system for GFS Next.js apps. Read this before writing any UI.
+Glow is an open-source design system for Next.js App Router apps. Read this before writing any UI.
 
 If you follow the five rules in **The contract** below, the result will be visually correct
 in light and dark mode, accessible, and consistent with every other Glow app — without you
@@ -79,10 +79,10 @@ copy still tracks Glow's tokens.
 
 ```tsx
 <PageHeader
-  eyebrow="Operations"
-  title="Shipments"
-  description="Every consignment booked through the carrier proxy host."
-  actions={<Button size="sm"><PlusIcon /> New shipment</Button>}
+  eyebrow="Workspace"
+  title="Projects"
+  description="Everything your team has deployed."
+  actions={<Button size="sm"><PlusIcon /> New project</Button>}
 />
 ```
 
@@ -138,7 +138,7 @@ Fonts are optional. If you skip `next/font`, Glow falls back to system sans and 
 
 **Theme switcher** — `<ThemeToggle />`. Reading the theme in code: `const { resolvedTheme } = useTheme()`.
 
-**Toasts** — `import { toast } from "@glow/ui"`, then `toast.success("Booked with DPD")`.
+**Toasts** — `import { toast } from "@glow/ui"`, then `toast.success("Deployed")`.
 Also `toast.error`, `toast.warning`, `toast.promise`.
 
 **Forms** — react-hook-form + zod, wired through `Form` / `FormField` / `FormItem` /
@@ -420,7 +420,7 @@ defaults win. The symptom is unreadable body text in dark mode.
 To own and edit a component's source rather than import it:
 
 ```bash
-npx shadcn@latest add https://glow.gfsdeliver.com/r/button.json
+npx shadcn@latest add https://glow-ui.dev/r/button.json
 ```
 
 Install the whole system that way with `.../r/glow.json`, or just the tokens with
@@ -434,12 +434,14 @@ drifts. Items land at `components/ui/*`, `lib/*` and `hooks/*` in the target app
 | Task | Command |
 | --- | --- |
 | Storybook (every component, light/dark/side-by-side) | `pnpm storybook` |
-| Live kitchen-sink app | `pnpm dev` → http://localhost:3100 |
-| Docs site | `pnpm docs` → http://localhost:3200 |
+| Docs site, demos and registry | `pnpm docs` → http://localhost:3200 |
 | Types | `pnpm typecheck` |
 | Contrast audit of every token pair, both themes | `pnpm check:contrast` |
 | Both of the above | `pnpm check` |
 | Rebuild the registry + `COMPONENTS.md` | `pnpm registry:build` |
+
+The registry is served from the docs site at `/r/*.json`, so `registry:build` writes into
+`apps/docs/public/r`. CI fails if a component was added without regenerating it.
 
 Rules for changing the library:
 

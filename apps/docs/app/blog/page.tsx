@@ -7,7 +7,7 @@ import { blogSource } from "@/lib/source"
 
 export const metadata = {
   title: "Blog",
-  description: "Notes on the design system and the carrier platform.",
+  description: "Notes on the design system — why it works the way it does.",
 }
 
 export default function BlogIndex() {

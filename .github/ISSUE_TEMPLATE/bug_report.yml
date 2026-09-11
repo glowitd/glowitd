@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in Glow does not behave as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. For security issues, do not use this form —
+        see [SECURITY.md](https://github.com/glow-ui/glow/blob/main/SECURITY.md).
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      description: Which export is affected?
+      placeholder: SignInForm
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: A minimal snippet, or a link to a CodeSandbox or StackBlitz.
+      render: tsx
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      description: Visual bugs are often only in one.
+      options: ["Both", "Light only", "Dark only", "Not applicable"]
+  - type: input
+    id: version
+    attributes:
+      label: "@glow/ui version"
+      placeholder: 0.3.0
+    validations:
+      required: true

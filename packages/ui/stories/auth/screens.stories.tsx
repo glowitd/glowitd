@@ -43,10 +43,10 @@ export const SignInSplit: Story = {
       footer={legal}
       aside={
         <AuthAside
-          header={<Eyebrow>Carrier proxy host</Eyebrow>}
-          quote="Three proxies, two days, one part-time developer. The consolidation paid for itself before the sprint ended."
-          author="John Clarke"
-          role="Engineering, GFS"
+          header={<Eyebrow>Acme platform</Eyebrow>}
+          quote="We went from a release checklist to a merge button. Nobody has asked to go back."
+          author="Sam Rivera"
+          role="Staff engineer, Globex"
         />
       }
     >
@@ -72,8 +72,8 @@ export const SignUpSplit: Story = {
       aside={
         <AuthAside
           header={<Eyebrow>Get started</Eyebrow>}
-          quote="One stylesheet, one provider, one import path."
-          author="The Glow design system"
+          quote="Connect a repository and you are deploying in under a minute."
+          author="The Acme team"
         />
       }
     >

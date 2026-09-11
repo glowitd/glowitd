@@ -104,7 +104,7 @@ export type TestimonialProps = Omit<React.ComponentProps<"section">, "title"> & 
  * <Testimonial
  *   layout="featured"
  *   tone="inverted"
- *   quotes={[{ quote: "Two days, one part-time developer.", author: "John Clarke", role: "Engineering", company: "GFS" }]}
+ *   quotes={[{ quote: "We shipped the rebrand in an afternoon.", author: "Sam Rivera", role: "Engineering", company: "Acme" }]}
  * />
  * ```
  */

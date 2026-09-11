@@ -48,14 +48,14 @@ export const Footer: Story = {
   render: () => (
     <SiteFooter
       logo={<Wordmark />}
-      description="Carrier integration, consolidated. One host, every carrier."
+      description="The deployment platform for teams that would rather be building."
       aside={<NewsletterForm className="mt-2 max-w-xs" note="One email a month." />}
       columns={[
         {
           title: "Product",
           links: [
             { label: "Overview", href: "#" },
-            { label: "Carriers", href: "#" },
+            { label: "Regions", href: "#" },
             { label: "Pricing", href: "#" },
             { label: "Changelog", href: "#" },
           ],
@@ -94,7 +94,7 @@ export const FooterInverted: Story = {
     <SiteFooter
       tone="inverted"
       logo={<Wordmark />}
-      description="Carrier integration, consolidated."
+      description="The deployment platform for teams."
       columns={[
         {
           title: "Product",
@@ -118,7 +118,7 @@ export const FooterInverted: Story = {
 export const Frames: Story = {
   render: () => (
     <div className="grid items-start gap-10 p-2 lg:grid-cols-[1.6fr_1fr]">
-      <BrowserFrame url="app.gfsdeliver.com/shipments">
+      <BrowserFrame url="app.acme.com/projects">
         <FakeShot />
       </BrowserFrame>
       <DeviceFrame>

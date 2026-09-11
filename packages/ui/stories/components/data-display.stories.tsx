@@ -34,14 +34,14 @@ export const Cards: Story = {
     <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle>Carrier proxy host</CardTitle>
-          <CardDescription>Three proxies, one deployable.</CardDescription>
+          <CardTitle>Checkout service</CardTitle>
+          <CardDescription>Deployed from main, 12 minutes ago.</CardDescription>
           <CardAction>
             <Badge variant="success">Live</Badge>
           </CardAction>
         </CardHeader>
         <CardContent className="text-muted-foreground text-sm">
-          A shared framework, a shared test runner, and one place to reason over the estate.
+          Serving from four regions. The last deployment took 41 seconds to build.
         </CardContent>
         <CardFooter className="justify-end gap-2">
           <Button variant="ghost" size="sm">
@@ -52,14 +52,14 @@ export const Cards: Story = {
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>Legacy proxies</CardTitle>
+          <CardTitle>Legacy worker</CardTitle>
           <CardDescription>Scheduled for decommission.</CardDescription>
           <CardAction>
             <Badge variant="warning">Draining</Badge>
           </CardAction>
         </CardHeader>
         <CardContent className="text-muted-foreground text-sm">
-          Traffic is being shifted carrier by carrier.
+          Traffic is being shifted region by region.
         </CardContent>
       </Card>
     </div>
@@ -70,36 +70,36 @@ export const Stats: Story = {
   render: () => (
     <div className="grid max-w-3xl gap-4 sm:grid-cols-3">
       <Stat
-        label="Proxies consolidated"
-        value="3"
-        trend={{ direction: "up", value: "+2 this week" }}
+        label="Deployments today"
+        value="248"
+        trend={{ direction: "up", value: "+18%" }}
       />
       <Stat
         label="Build time"
         value="41s"
         trend={{ direction: "down", value: "2m 10s faster", inverted: true }}
       />
-      <Stat label="Test suites" value="1" hint="Vitest, everywhere" />
+      <Stat label="Regions" value="4" hint="London, Frankfurt, Virginia, Sydney" />
     </div>
   ),
 }
 
 const ROWS = [
-  { ref: "GFS-104882", carrier: "DPD", status: "Delivered", tone: "success" },
-  { ref: "GFS-104883", carrier: "Evri", status: "In transit", tone: "info" },
-  { ref: "GFS-104884", carrier: "Royal Mail", status: "Delayed", tone: "warning" },
-  { ref: "GFS-104885", carrier: "Amazon", status: "Failed", tone: "destructive" },
+  { ref: "checkout-service", region: "London", status: "Ready", tone: "success" },
+  { ref: "web-storefront", region: "Frankfurt", status: "Building", tone: "info" },
+  { ref: "image-worker", region: "Virginia", status: "Queued", tone: "warning" },
+  { ref: "legacy-worker", region: "Sydney", status: "Failed", tone: "destructive" },
 ] as const
 
 export const Tables: Story = {
   render: () => (
     <div className="max-w-3xl">
       <Table>
-        <TableCaption>Consignments booked today.</TableCaption>
+        <TableCaption>Deployments in the last hour.</TableCaption>
         <TableHeader>
           <TableRow>
-            <TableHead>Reference</TableHead>
-            <TableHead>Carrier</TableHead>
+            <TableHead>Project</TableHead>
+            <TableHead>Region</TableHead>
             <TableHead className="text-right">Status</TableHead>
           </TableRow>
         </TableHeader>
@@ -107,7 +107,7 @@ export const Tables: Story = {
           {ROWS.map((row) => (
             <TableRow key={row.ref}>
               <TableCell className="font-mono text-xs">{row.ref}</TableCell>
-              <TableCell>{row.carrier}</TableCell>
+              <TableCell>{row.region}</TableCell>
               <TableCell className="text-right">
                 <Badge variant={row.tone}>{row.status}</Badge>
               </TableCell>
@@ -124,10 +124,10 @@ export const AvatarsAndDividers: Story = {
     <div className="max-w-sm space-y-4">
       <div className="flex items-center gap-3">
         <Avatar>
-          <AvatarFallback>JC</AvatarFallback>
+          <AvatarFallback>SR</AvatarFallback>
         </Avatar>
         <div>
-          <p className="text-sm font-medium">John Clarke</p>
+          <p className="text-sm font-medium">Sam Rivera</p>
           <p className="text-muted-foreground text-xs">Engineering</p>
         </div>
       </div>
@@ -136,7 +136,7 @@ export const AvatarsAndDividers: Story = {
         <div className="space-y-2 text-sm">
           {Array.from({ length: 12 }, (_, i) => (
             <p key={i} className="text-muted-foreground">
-              Tracking event {i + 1}
+              Deployment {i + 1}
             </p>
           ))}
         </div>

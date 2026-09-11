@@ -35,16 +35,16 @@ export const TabsExample: Story = {
       <TabsList>
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="events">Events</TabsTrigger>
-        <TabsTrigger value="label">Label</TabsTrigger>
+        <TabsTrigger value="logs">Logs</TabsTrigger>
       </TabsList>
       <TabsContent value="overview" className="text-muted-foreground text-sm">
-        One consignment, three carriers, a single host.
+        One project, four regions, one deployment.
       </TabsContent>
       <TabsContent value="events" className="text-muted-foreground text-sm">
-        Every tracking event the carrier has published.
+        Every build and deploy event, newest first.
       </TabsContent>
-      <TabsContent value="label" className="text-muted-foreground text-sm">
-        The generated shipping label.
+      <TabsContent value="logs" className="text-muted-foreground text-sm">
+        The build output and its logs.
       </TabsContent>
     </Tabs>
   ),
@@ -55,21 +55,23 @@ export const AccordionExample: Story = {
   render: () => (
     <Accordion type="single" collapsible className="max-w-xl">
       <AccordionItem value="a">
-        <AccordionTrigger>Stack drift</AccordionTrigger>
+        <AccordionTrigger>Which frameworks are supported?</AccordionTrigger>
         <AccordionContent>
-          Jest in some, Vitest in others. ESLint here, Biome there. No shared baseline.
+          Anything with a build command and an output directory. The common ones are detected
+          automatically.
         </AccordionContent>
       </AccordionItem>
       <AccordionItem value="b">
-        <AccordionTrigger>Framework optional</AccordionTrigger>
+        <AccordionTrigger>What happens when a build fails?</AccordionTrigger>
         <AccordionContent>
-          Some proxies never adopted the API host framework; others used only parts of it.
+          The previous deployment keeps serving traffic. A failed build never replaces a working
+          one.
         </AccordionContent>
       </AccordionItem>
       <AccordionItem value="c">
-        <AccordionTrigger>Split context</AccordionTrigger>
+        <AccordionTrigger>Can we bring our own CI?</AccordionTrigger>
         <AccordionContent>
-          Separate projects meant no single place to reason over the whole estate.
+          Yes. Build on your own runners and push the artefact, or let Acme build it.
         </AccordionContent>
       </AccordionItem>
     </Accordion>
@@ -85,11 +87,11 @@ export const Breadcrumbs: Story = {
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbLink href="#">Shipments</BreadcrumbLink>
+          <BreadcrumbLink href="#">Projects</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbPage>GFS-104882</BreadcrumbPage>
+          <BreadcrumbPage>checkout-service</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>

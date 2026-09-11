@@ -7,7 +7,7 @@ import { cn } from "../lib/utils"
  * A single headline metric. Group them in a `<div className="grid gap-4 sm:grid-cols-3">`.
  *
  * ```tsx
- * <Stat label="Proxies consolidated" value="3" trend={{ direction: "up", value: "+2 this week" }} />
+ * <Stat label="Deployments today" value="248" trend={{ direction: "up", value: "+18%" }} />
  * ```
  */
 function Stat({

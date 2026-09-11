@@ -35,17 +35,17 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 export const TextFields: Story = {
   render: () => (
     <div className="grid max-w-sm gap-5">
-      <Field label="Consignment reference" hint="Shown on the carrier label.">
-        <Input placeholder="GFS-000000" />
+      <Field label="Project name" hint="Shown in the dashboard.">
+        <Input placeholder="Acme-000000" />
       </Field>
       <Field label="Disabled">
         <Input placeholder="Read only" disabled />
       </Field>
-      <Field label="Invalid" hint="Must be a valid postcode.">
-        <Input defaultValue="XX" aria-invalid />
+      <Field label="Invalid" hint="Lowercase letters, numbers and hyphens only.">
+        <Input defaultValue="Checkout Service" aria-invalid />
       </Field>
       <Field label="Delivery instructions">
-        <Textarea placeholder="Leave in the porch…" rows={4} />
+        <Textarea placeholder="Anything the team should know…" rows={4} />
       </Field>
     </div>
   ),
@@ -54,27 +54,27 @@ export const TextFields: Story = {
 export const Choice: Story = {
   render: () => (
     <div className="grid max-w-sm gap-6">
-      <Field label="Carrier">
+      <Field label="Region">
         <Select defaultValue="dpd">
           <SelectTrigger>
-            <SelectValue placeholder="Choose a carrier" />
+            <SelectValue placeholder="Choose a region" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="dpd">DPD</SelectItem>
-            <SelectItem value="evri">Evri</SelectItem>
-            <SelectItem value="royal-mail">Royal Mail</SelectItem>
-            <SelectItem value="amazon">Amazon Logistics</SelectItem>
+            <SelectItem value="lhr">London</SelectItem>
+            <SelectItem value="fra">Frankfurt</SelectItem>
+            <SelectItem value="iad">Virginia</SelectItem>
+            <SelectItem value="syd">Sydney</SelectItem>
           </SelectContent>
         </Select>
       </Field>
 
       <div className="grid gap-3">
-        <Label>Service level</Label>
+        <Label>Plan</Label>
         <RadioGroup defaultValue="next-day" className="gap-3">
           {[
-            ["next-day", "Next day"],
-            ["48h", "48 hour"],
-            ["economy", "Economy"],
+            ["starter", "Starter"],
+            ["team", "Team"],
+            ["enterprise", "Enterprise"],
           ].map(([value, label]) => (
             <div key={value} className="flex items-center gap-2">
               <RadioGroupItem value={value} id={value} />
@@ -89,13 +89,13 @@ export const Choice: Story = {
       <div className="flex items-center gap-2">
         <Checkbox id="signature" defaultChecked />
         <Label htmlFor="signature" className="font-normal">
-          Require a signature
+          Notify the team
         </Label>
       </div>
 
       <div className="flex items-center justify-between">
         <Label htmlFor="notify" className="font-normal">
-          Email the recipient
+          Email the owner
         </Label>
         <Switch id="notify" defaultChecked />
       </div>
@@ -106,7 +106,7 @@ export const Choice: Story = {
 export const RangeAndToggles: Story = {
   render: () => (
     <div className="grid max-w-sm gap-6">
-      <Field label="Parcel weight (kg)">
+      <Field label="Storage limit (GB)">
         <Slider defaultValue={[12]} max={30} step={1} />
       </Field>
       <div className="flex items-center gap-2">

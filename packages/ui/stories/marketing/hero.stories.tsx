@@ -28,16 +28,16 @@ const actions = (
 
 export const Centered: Story = {
   args: {
-    eyebrow: "Carrier proxy host",
+    eyebrow: "Acme platform",
     title: (
       <>
-        Three proxies. <span className="text-brand">One deployable.</span>
+        Ship on a Friday. <span className="text-brand">Roll back by lunch.</span>
       </>
     ),
     description:
-      "A shared framework, a shared test runner, and one place to reason over the whole estate — for the people who maintain it and the agents who work on it.",
+      "Every branch gets a preview URL, every deployment stays addressable, and promoting ships the exact build you already reviewed.",
     actions,
-    footnote: "Two days. One part-time developer.",
+    footnote: "No card required. Free for personal projects.",
   },
 }
 
@@ -46,7 +46,7 @@ export const CenteredWithMedia: Story = {
     ...Centered.args,
     backdrop: "both",
     media: (
-      <BrowserFrame url="app.gfsdeliver.com/shipments">
+      <BrowserFrame url="app.acme.com/projects">
         <FakeShot />
       </BrowserFrame>
     ),
@@ -56,14 +56,14 @@ export const CenteredWithMedia: Story = {
 export const Split: Story = {
   args: {
     layout: "split",
-    eyebrow: "Design system",
-    title: "One system, every app",
+    eyebrow: "Previews",
+    title: "A URL for every branch",
     description:
-      "Glow gives every GFS front end the same tokens, the same components and the same rules — so a new app starts finished.",
+      "Share a link instead of a screenshot. Design, product and engineering review the same build before it merges.",
     actions,
     media: (
-      <BrowserFrame url="glow.gfsdeliver.com">
-        <FakeShot label="Glow" ratio="16/11" />
+      <BrowserFrame url="acme.com">
+        <FakeShot label="Previews" ratio="16/11" />
       </BrowserFrame>
     ),
   },
@@ -75,10 +75,10 @@ export const Inverted: Story = {
     tone: "inverted",
     backdrop: "both",
     size: "lg",
-    eyebrow: "Engineering review",
+    eyebrow: "Now generally available",
     footnote: (
       <span className="flex items-center gap-2">
-        <Badge variant="success">Live</Badge> carrier-proxy-host is in production
+        <Badge variant="success">Live</Badge> Regional failover is on by default
       </span>
     ),
   },

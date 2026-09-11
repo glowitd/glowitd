@@ -1,20 +1,34 @@
 {
-  "name": "glow-in-the-dark",
+  "name": "glow",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.3.0",
+  "description": "An open-source design system for Next.js App Router apps.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/glow-ui/glow.git"
+  },
+  "homepage": "https://glow-ui.dev",
+  "bugs": {
+    "url": "https://github.com/glow-ui/glow/issues"
+  },
   "packageManager": "pnpm@11.1.2",
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=10"
+  },
   "scripts": {
-    "dev": "pnpm --filter @glow/web dev",
+    "dev": "pnpm --filter @glow/docs dev",
+    "docs": "pnpm --filter @glow/docs dev",
     "storybook": "pnpm --filter @glow/ui storybook",
     "build": "pnpm -r build",
     "build:storybook": "pnpm --filter @glow/ui build-storybook",
     "registry:build": "pnpm --filter @glow/ui registry:build",
-    "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
     "check:contrast": "node scripts/check-contrast.mjs",
     "check": "pnpm typecheck && pnpm check:contrast",
-    "format": "prettier --write \"**/*.{ts,tsx,css,md,json}\"",
-    "docs": "pnpm --filter @glow/docs dev"
+    "format": "prettier --write \"**/*.{ts,tsx,css,md,mdx,json}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,css,md,mdx,json}\""
   },
   "devDependencies": {
     "prettier": "^3.4.2",

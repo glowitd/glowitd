@@ -10,3 +10,6 @@ storybook-static
 
 # fumadocs-mdx generates this from content/ on every install and build
 .source
+
+# TypeScript incremental build info
+*.tsbuildinfo

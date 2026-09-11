@@ -63,17 +63,17 @@ export const DialogExample: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button>Edit consignment</Button>
+        <Button>Edit project</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit consignment</DialogTitle>
-          <DialogDescription>Changes apply before the label is generated.</DialogDescription>
+          <DialogTitle>Edit project</DialogTitle>
+          <DialogDescription>Changes apply to the next deployment.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-2">
           <div className="grid gap-2">
-            <Label htmlFor="ref">Reference</Label>
-            <Input id="ref" defaultValue="GFS-104882" />
+            <Label htmlFor="ref">Project name</Label>
+            <Input id="ref" defaultValue="Checkout service" />
           </div>
         </div>
         <DialogFooter>
@@ -91,18 +91,18 @@ export const ConfirmDestructive: Story = {
   render: () => (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="destructive">Cancel booking</Button>
+        <Button variant="destructive">Delete project</Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Cancel this booking?</AlertDialogTitle>
+          <AlertDialogTitle>Delete this project?</AlertDialogTitle>
           <AlertDialogDescription>
-            The carrier will be notified and the label voided. This cannot be undone.
+            Every deployment and preview URL is removed immediately. This cannot be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Keep booking</AlertDialogCancel>
-          <AlertDialogAction>Cancel booking</AlertDialogAction>
+          <AlertDialogCancel>Keep project</AlertDialogCancel>
+          <AlertDialogAction>Delete project</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -119,12 +119,12 @@ export const SheetExample: Story = {
       <SheetContent>
         <SheetHeader>
           <SheetTitle>Filters</SheetTitle>
-          <SheetDescription>Narrow the shipment list.</SheetDescription>
+          <SheetDescription>Narrow the project list.</SheetDescription>
         </SheetHeader>
         <div className="grid gap-4 px-4">
           <div className="grid gap-2">
-            <Label htmlFor="carrier-filter">Carrier</Label>
-            <Input id="carrier-filter" placeholder="Any" />
+            <Label htmlFor="region-filter">Region</Label>
+            <Input id="region-filter" placeholder="Any" />
           </div>
         </div>
       </SheetContent>
@@ -142,12 +142,12 @@ export const MenusAndPopovers: Story = {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          <DropdownMenuLabel>Consignment</DropdownMenuLabel>
+          <DropdownMenuLabel>Project</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>View label</DropdownMenuItem>
-          <DropdownMenuItem>Re-send tracking email</DropdownMenuItem>
+          <DropdownMenuItem>View logs</DropdownMenuItem>
+          <DropdownMenuItem>Redeploy</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive">Void label</DropdownMenuItem>
+          <DropdownMenuItem variant="destructive">Delete project</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -167,7 +167,7 @@ export const MenusAndPopovers: Story = {
         <TooltipTrigger asChild>
           <Button variant="ghost">Hover me</Button>
         </TooltipTrigger>
-        <TooltipContent>Tracking refreshes every 15 minutes</TooltipContent>
+        <TooltipContent>Logs refresh every 15 seconds</TooltipContent>
       </Tooltip>
     </div>
   ),
@@ -179,16 +179,16 @@ export const CommandPalette: Story = {
       <CommandInput placeholder="Search commands…" />
       <CommandList>
         <CommandEmpty>No results.</CommandEmpty>
-        <CommandGroup heading="Shipments">
+        <CommandGroup heading="Projects">
           <CommandItem>
-            New booking <CommandShortcut>⌘N</CommandShortcut>
+            New project <CommandShortcut>⌘N</CommandShortcut>
           </CommandItem>
-          <CommandItem>Find by reference</CommandItem>
+          <CommandItem>Find a project</CommandItem>
         </CommandGroup>
-        <CommandGroup heading="Carriers">
-          <CommandItem>DPD</CommandItem>
-          <CommandItem>Evri</CommandItem>
-          <CommandItem>Royal Mail</CommandItem>
+        <CommandGroup heading="Regions">
+          <CommandItem>London</CommandItem>
+          <CommandItem>Frankfurt</CommandItem>
+          <CommandItem>Virginia</CommandItem>
         </CommandGroup>
       </CommandList>
     </Command>

@@ -11,29 +11,29 @@ export const Tiers: Story = {
   render: () => (
     <PricingTable
       eyebrow="Pricing"
-      title="Priced per developer, not per parcel"
-      description="Every plan includes the whole component library. You pay for support and scale."
+      title="Priced per developer, not per deploy"
+      description="Every plan includes unlimited deployments. You pay for seats and support."
       annualNote="Save 20%"
       footer="Prices exclude VAT. Annual plans are invoiced yearly."
       tiers={[
         {
           name: "Starter",
-          description: "For a single app and a small team.",
+          description: "For a side project or a small team.",
           price: { monthly: "£0", annual: "£0" },
           unit: "/month",
-          features: ["The full component library", "Storybook", "Community support"],
+          features: ["Unlimited deployments", "Preview URLs", "Community support"],
           action: <Button variant="outline">Start free</Button>,
         },
         {
           name: "Team",
-          description: "For an estate of apps with a shared design system.",
+          description: "For a team shipping every day.",
           price: { monthly: "£29", annual: "£24" },
           unit: "/user/month",
           annualNote: "billed £288 per user, yearly",
           featured: true,
           features: [
             "Everything in Starter",
-            "Private component registry",
+            "Regional failover",
             "SSO and audit logs",
             "Priority support, 1 business day",
           ],
@@ -41,13 +41,13 @@ export const Tiers: Story = {
         },
         {
           name: "Enterprise",
-          description: "For regulated estates and bespoke SLAs.",
+          description: "For regulated environments and bespoke SLAs.",
           price: "Custom",
           features: [
             "Everything in Team",
             "Dedicated engineer",
             "Custom SLAs and DPAs",
-            "On-premise registry",
+            "Self-hosted runners",
           ],
           action: <Button variant="outline">Talk to sales</Button>,
         },
@@ -59,22 +59,22 @@ export const Tiers: Story = {
 export const NoToggle: Story = {
   render: () => (
     <PricingTable
-      title="Two ways to work with us"
+      title="Two ways to get started"
       tiers={[
         {
-          name: "Review",
-          description: "A two-day audit of your front-end estate.",
-          price: "£4,000",
-          features: ["Estate audit", "Consolidation plan", "Written report"],
-          action: <Button variant="outline">Book a review</Button>,
+          name: "Pilot",
+          description: "A two-week trial on your own repositories.",
+          price: "Free",
+          features: ["The full platform", "Migration help", "A written report"],
+          action: <Button variant="outline">Start a pilot</Button>,
         },
         {
-          name: "Replatform",
-          description: "We do the consolidation with you.",
+          name: "Rollout",
+          description: "We migrate your repositories with you.",
           price: "From £25,000",
           featured: true,
           badge: "Most chosen",
-          features: ["Everything in Review", "Shared framework extracted", "Proxies folded in"],
+          features: ["Everything in Pilot", "Repositories migrated", "Team onboarded"],
           action: <Button>Talk to us</Button>,
         },
       ]}
@@ -90,12 +90,12 @@ export const Comparison: Story = {
       featuredIndex={1}
       groups={[
         {
-          title: "Components",
+          title: "Platform",
           rows: [
-            { label: "Full component library", values: [true, true, true] },
-            { label: "Marketing blocks", values: [true, true, true] },
-            { label: "Private registry", values: [false, true, true] },
-            { label: "Custom components built for you", values: [false, false, true] },
+            { label: "Unlimited deployments", values: [true, true, true] },
+            { label: "Preview URLs", values: [true, true, true] },
+            { label: "Regional failover", values: [false, true, true] },
+            { label: "Self-hosted runners", values: [false, false, true] },
           ],
         },
         {
@@ -111,7 +111,7 @@ export const Comparison: Story = {
           rows: [
             { label: "SSO", values: [false, true, true] },
             { label: "Audit logs", values: [false, true, true] },
-            { label: "On-premise deployment", values: [false, false, true] },
+            { label: "Self-hosted deployment", values: [false, false, true] },
           ],
         },
       ]}

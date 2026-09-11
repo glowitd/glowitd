@@ -3,14 +3,13 @@ title: Why we split primary from brand
 description: Lime on white is 1.4:1. One token for both the surface and the ink would have shipped an inaccessible link colour.
 date: "2026-09-11"
 category: Engineering
-authors: ["John Clarke"]
+authors: ["The Glow team"]
 readingTime: "4 min read"
 tags: ["Tokens", "Accessibility"]
 ---
 
-The brand colour is `#D4FB4F` — a lime taken straight from the Carrier Proxy Replatform
-deck. On the deck's near-black ground it is extraordinary: 15:1 against `#08090B`, bright
-enough to carry a headline.
+The brand colour is `#D4FB4F` — a lime. On the near-black ground it was designed for it
+is extraordinary: 15:1 against `#08090B`, bright enough to carry a headline.
 
 Then we built light mode.
 
@@ -30,8 +29,8 @@ So the token split in two:
   `primary-foreground`, a near-black, and the pair reads at 16.8:1 — in both themes,
   because the button does not change.
 - `brand` is lime as **ink**. A link, an icon, an eyebrow. In dark mode it is the same
-  bright lime. In light mode it is `#4A5A12`, the dark lime already in the deck's palette,
-  at 7.6:1 on white.
+  bright lime. In light mode it is `#4A5A12`, a dark lime from the same ramp, at 7.6:1 on
+  white.
 
 ```css title="globals.css"
 :root {

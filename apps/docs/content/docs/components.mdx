@@ -18,7 +18,7 @@ import { Button, Card, CardContent, PageHeader, toast } from "@glow/ui"
 
 ```tsx
 <Button asChild>
-  <Link href="/shipments">View shipments</Link>
+  <Link href="/projects">View projects</Link>
 </Button>
 ```
 
@@ -29,10 +29,10 @@ it through the registry so the copy still tracks Glow's tokens.
 
 ```tsx
 <PageHeader
-  eyebrow="Operations"
-  title="Shipments"
-  description="Every consignment booked through the carrier proxy host."
-  actions={<Button size="sm"><PlusIcon /> New shipment</Button>}
+  eyebrow="Workspace"
+  title="Projects"
+  description="Everything your team has deployed."
+  actions={<Button size="sm"><PlusIcon /> New project</Button>}
 />
 ```
 
@@ -51,9 +51,9 @@ it through the registry so the copy still tracks Glow's tokens.
 `Badge` for a chip, `Alert` for a whole message. Both take the same five tones.
 
 ```tsx
-<Badge variant="success">Delivered</Badge>
-<Badge variant="warning">Delayed</Badge>
-<Badge variant="info">In transit</Badge>
+<Badge variant="success">Ready</Badge>
+<Badge variant="warning">Queued</Badge>
+<Badge variant="info">Building</Badge>
 <Badge variant="destructive">Failed</Badge>
 <Badge variant="muted">Draft</Badge>
 ```
@@ -71,9 +71,9 @@ Different components, different jobs. Do not mix them.
 ```tsx
 <EmptyState
   icon={<InboxIcon />}
-  title="No shipments yet"
-  description="Shipments appear here once a carrier accepts a booking."
-  action={<Button size="sm">Create a booking</Button>}
+  title="No projects yet"
+  description="Projects appear here once you connect a repository."
+  action={<Button size="sm">Connect a repository</Button>}
 />
 ```
 
@@ -84,21 +84,21 @@ react-hook-form and zod, wired through `Form` / `FormField` / `FormItem` / `Form
 
 ```tsx
 const schema = z.object({
-  reference: z.string().min(3, "At least 3 characters."),
+  name: z.string().min(3, "At least 3 characters."),
 })
 
-const form = useForm({ resolver: zodResolver(schema), defaultValues: { reference: "" } })
+const form = useForm({ resolver: zodResolver(schema), defaultValues: { name: "" } })
 
 <Form {...form}>
   <form onSubmit={form.handleSubmit(onSubmit)}>
     <FormField
       control={form.control}
-      name="reference"
+      name="name"
       render={({ field }) => (
         <FormItem>
-          <FormLabel>Reference</FormLabel>
+          <FormLabel>Project name</FormLabel>
           <FormControl><Input {...field} /></FormControl>
-          <FormDescription>Printed on the carrier label.</FormDescription>
+          <FormDescription>Shown in the dashboard and on every deployment.</FormDescription>
           <FormMessage />
         </FormItem>
       )}
@@ -119,8 +119,8 @@ const form = useForm({ resolver: zodResolver(schema), defaultValues: { reference
 ```tsx
 import { toast } from "@glow/ui"
 
-toast.success("Booked with DPD")
-toast.promise(book(), { loading: "Contacting carrier…", success: "Label generated", error: "Carrier timed out" })
+toast.success("Deployed to production")
+toast.promise(deploy(), { loading: "Building…", success: "Deployed", error: "Build failed" })
 ```
 
 No `<Toaster />` needed — `GlowProvider` already mounted one.

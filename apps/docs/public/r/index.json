@@ -1,0 +1,1078 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "glow",
+  "homepage": "https://glow-ui.dev",
+  "items": [
+    {
+      "name": "utils",
+      "type": "registry:lib",
+      "title": "cn (class utility)",
+      "description": "The cn() helper every component uses.",
+      "registryDependencies": []
+    },
+    {
+      "name": "use-copy-to-clipboard",
+      "type": "registry:lib",
+      "title": "useCopyToClipboard",
+      "description": "useCopyToClipboard from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
+      "name": "use-media-query",
+      "type": "registry:lib",
+      "title": "useMediaQuery",
+      "description": "useMediaQuery from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Accordion from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "Alert Dialog",
+      "description": "Alert Dialog from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "Alert from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "Avatar from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "Badge from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Breadcrumb from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Button from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Card from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Carousel from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Checkbox from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "code",
+      "type": "registry:ui",
+      "title": "Code",
+      "description": "Inline code and code blocks.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command",
+      "description": "Command from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/dialog.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "Dialog from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown Menu",
+      "description": "Dropdown Menu from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "EmptyState",
+      "description": "The standard 'nothing here yet' block.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "eyebrow",
+      "type": "registry:ui",
+      "title": "Eyebrow",
+      "description": "Small uppercase monospace label that sits above a heading.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "form",
+      "type": "registry:ui",
+      "title": "Form",
+      "description": "Form from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/label.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Input from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "A keyboard key.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "Label from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "page-header",
+      "type": "registry:ui",
+      "title": "PageHeader",
+      "description": "Consistent page title block with eyebrow, description and actions.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/eyebrow.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Pagination from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Popover from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "Progress from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio Group",
+      "description": "Radio Group from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll Area",
+      "description": "Scroll Area from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Select from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "Separator from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "Sheet from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Skeleton from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Slider from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "sonner",
+      "type": "registry:ui",
+      "title": "Toaster (sonner)",
+      "description": "Toaster (sonner) from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "Indeterminate loading indicator.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "stat",
+      "type": "registry:ui",
+      "title": "Stat",
+      "description": "A single headline metric with an optional trend.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "Switch from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Table from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Tabs from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "Textarea from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "Toggle Group",
+      "description": "Toggle Group from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/toggle.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "toggle",
+      "type": "registry:ui",
+      "title": "Toggle",
+      "description": "Toggle from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Tooltip from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "theme-provider",
+      "type": "registry:ui",
+      "title": "GlowProvider",
+      "description": "The single provider a Glow app needs: theming, tooltips and toasts.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/sonner.json",
+        "https://glow-ui.dev/r/tooltip.json"
+      ]
+    },
+    {
+      "name": "theme-toggle",
+      "type": "registry:ui",
+      "title": "ThemeToggle",
+      "description": "Light / dark / system switcher.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/dropdown-menu.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "backdrop",
+      "type": "registry:ui",
+      "title": "Backdrop",
+      "description": "Backdrop from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "bento",
+      "type": "registry:ui",
+      "title": "Bento",
+      "description": "Bento from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "content-cards",
+      "type": "registry:ui",
+      "title": "Content Cards",
+      "description": "Content Cards from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/avatar.json",
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "cta",
+      "type": "registry:ui",
+      "title": "Cta",
+      "description": "Cta from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/backdrop.json",
+        "https://glow-ui.dev/r/eyebrow.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "faq",
+      "type": "registry:ui",
+      "title": "Faq",
+      "description": "Faq from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/accordion.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "feature",
+      "type": "registry:ui",
+      "title": "Feature",
+      "description": "Feature from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "hero",
+      "type": "registry:ui",
+      "title": "Hero",
+      "description": "Hero from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/backdrop.json",
+        "https://glow-ui.dev/r/eyebrow.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "integrations",
+      "type": "registry:ui",
+      "title": "Integrations",
+      "description": "Integrations from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "logo-cloud",
+      "type": "registry:ui",
+      "title": "Logo Cloud",
+      "description": "Logo Cloud from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "media",
+      "type": "registry:ui",
+      "title": "Media",
+      "description": "Media from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/eyebrow.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "motion",
+      "type": "registry:ui",
+      "title": "Motion",
+      "description": "Motion from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "newsletter",
+      "type": "registry:ui",
+      "title": "Newsletter",
+      "description": "Newsletter from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/input.json",
+        "https://glow-ui.dev/r/label.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "pricing",
+      "type": "registry:ui",
+      "title": "Pricing",
+      "description": "Pricing from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/separator.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "process",
+      "type": "registry:ui",
+      "title": "Process",
+      "description": "Process from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "section",
+      "type": "registry:ui",
+      "title": "Section",
+      "description": "Section from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/eyebrow.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "site-footer",
+      "type": "registry:ui",
+      "title": "Site Footer",
+      "description": "Site Footer from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/separator.json",
+        "https://glow-ui.dev/r/site-nav.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "site-nav",
+      "type": "registry:ui",
+      "title": "Site Nav",
+      "description": "Site Nav from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/sheet.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "stats-band",
+      "type": "registry:ui",
+      "title": "Stats Band",
+      "description": "Stats Band from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "team",
+      "type": "registry:ui",
+      "title": "Team",
+      "description": "Team from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/avatar.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "testimonial",
+      "type": "registry:ui",
+      "title": "Testimonial",
+      "description": "Testimonial from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/avatar.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "auth-layout",
+      "type": "registry:ui",
+      "title": "Auth Layout",
+      "description": "Auth Layout from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/backdrop.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "auth-notice",
+      "type": "registry:ui",
+      "title": "Auth Notice",
+      "description": "Auth Notice from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/alert.json",
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/errors.json",
+        "https://glow-ui.dev/r/spinner.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "better-auth",
+      "type": "registry:ui",
+      "title": "Better Auth",
+      "description": "Better Auth from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/providers.json"
+      ]
+    },
+    {
+      "name": "errors",
+      "type": "registry:ui",
+      "title": "Errors",
+      "description": "Errors from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
+      "name": "password-field",
+      "type": "registry:ui",
+      "title": "Password Field",
+      "description": "Password Field from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/input.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "password-reset",
+      "type": "registry:ui",
+      "title": "Password Reset",
+      "description": "Password Reset from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/alert.json",
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/errors.json",
+        "https://glow-ui.dev/r/form.json",
+        "https://glow-ui.dev/r/input.json",
+        "https://glow-ui.dev/r/password-field.json",
+        "https://glow-ui.dev/r/spinner.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "providers",
+      "type": "registry:ui",
+      "title": "Providers",
+      "description": "Providers from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
+      "name": "sign-in-form",
+      "type": "registry:ui",
+      "title": "Sign In Form",
+      "description": "Sign In Form from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/alert.json",
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/checkbox.json",
+        "https://glow-ui.dev/r/errors.json",
+        "https://glow-ui.dev/r/form.json",
+        "https://glow-ui.dev/r/input.json",
+        "https://glow-ui.dev/r/password-field.json",
+        "https://glow-ui.dev/r/providers.json",
+        "https://glow-ui.dev/r/social-buttons.json",
+        "https://glow-ui.dev/r/spinner.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "sign-up-form",
+      "type": "registry:ui",
+      "title": "Sign Up Form",
+      "description": "Sign Up Form from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/alert.json",
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/checkbox.json",
+        "https://glow-ui.dev/r/errors.json",
+        "https://glow-ui.dev/r/form.json",
+        "https://glow-ui.dev/r/input.json",
+        "https://glow-ui.dev/r/password-field.json",
+        "https://glow-ui.dev/r/providers.json",
+        "https://glow-ui.dev/r/social-buttons.json",
+        "https://glow-ui.dev/r/spinner.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "social-buttons",
+      "type": "registry:ui",
+      "title": "Social Buttons",
+      "description": "Social Buttons from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/providers.json",
+        "https://glow-ui.dev/r/spinner.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "blog",
+      "type": "registry:ui",
+      "title": "Blog",
+      "description": "Blog from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/avatar.json",
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/separator.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "callout",
+      "type": "registry:ui",
+      "title": "Callout",
+      "description": "Callout from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "changelog",
+      "type": "registry:ui",
+      "title": "Changelog",
+      "description": "Changelog from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code Block",
+      "description": "Code Block from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/use-copy-to-clipboard.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "component-preview",
+      "type": "registry:ui",
+      "title": "Component Preview",
+      "description": "Component Preview from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/tabs.json",
+        "https://glow-ui.dev/r/toggle-group.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "doc-cards",
+      "type": "registry:ui",
+      "title": "Doc Cards",
+      "description": "Doc Cards from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "doc-page",
+      "type": "registry:ui",
+      "title": "Doc Page",
+      "description": "Doc Page from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/separator.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "doc-search",
+      "type": "registry:ui",
+      "title": "Doc Search",
+      "description": "Doc Search from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/command.json",
+        "https://glow-ui.dev/r/kbd.json",
+        "https://glow-ui.dev/r/spinner.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "endpoint",
+      "type": "registry:ui",
+      "title": "Endpoint",
+      "description": "Endpoint from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "file-tree",
+      "type": "registry:ui",
+      "title": "File Tree",
+      "description": "File Tree from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "install-command",
+      "type": "registry:ui",
+      "title": "Install Command",
+      "description": "Install Command from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/tabs.json",
+        "https://glow-ui.dev/r/use-copy-to-clipboard.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "mdx-components",
+      "type": "registry:ui",
+      "title": "Mdx Components",
+      "description": "Mdx Components from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/accordion.json",
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/callout.json",
+        "https://glow-ui.dev/r/changelog.json",
+        "https://glow-ui.dev/r/code-block.json",
+        "https://glow-ui.dev/r/component-preview.json",
+        "https://glow-ui.dev/r/doc-cards.json",
+        "https://glow-ui.dev/r/endpoint.json",
+        "https://glow-ui.dev/r/file-tree.json",
+        "https://glow-ui.dev/r/install-command.json",
+        "https://glow-ui.dev/r/props-table.json",
+        "https://glow-ui.dev/r/steps.json",
+        "https://glow-ui.dev/r/tabs.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "props-table",
+      "type": "registry:ui",
+      "title": "Props Table",
+      "description": "Props Table from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "prose",
+      "type": "registry:ui",
+      "title": "Prose",
+      "description": "Prose from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "steps",
+      "type": "registry:ui",
+      "title": "Steps",
+      "description": "Steps from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "toc",
+      "type": "registry:ui",
+      "title": "Toc",
+      "description": "Toc from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "version-switcher",
+      "type": "registry:ui",
+      "title": "Version Switcher",
+      "description": "Version Switcher from the Glow design system.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/dropdown-menu.json",
+        "https://glow-ui.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "glow-theme",
+      "type": "registry:style",
+      "title": "Glow theme",
+      "description": "The complete Glow token layer — light and dark palettes plus Tailwind mapping.",
+      "registryDependencies": []
+    },
+    {
+      "name": "glow",
+      "type": "registry:style",
+      "title": "Glow (everything)",
+      "description": "The entire Glow design system: theme, hooks and every component.",
+      "registryDependencies": [
+        "https://glow-ui.dev/r/glow-theme.json",
+        "https://glow-ui.dev/r/accordion.json",
+        "https://glow-ui.dev/r/alert.json",
+        "https://glow-ui.dev/r/alert-dialog.json",
+        "https://glow-ui.dev/r/auth-layout.json",
+        "https://glow-ui.dev/r/auth-notice.json",
+        "https://glow-ui.dev/r/avatar.json",
+        "https://glow-ui.dev/r/backdrop.json",
+        "https://glow-ui.dev/r/badge.json",
+        "https://glow-ui.dev/r/bento.json",
+        "https://glow-ui.dev/r/better-auth.json",
+        "https://glow-ui.dev/r/blog.json",
+        "https://glow-ui.dev/r/breadcrumb.json",
+        "https://glow-ui.dev/r/button.json",
+        "https://glow-ui.dev/r/callout.json",
+        "https://glow-ui.dev/r/card.json",
+        "https://glow-ui.dev/r/carousel.json",
+        "https://glow-ui.dev/r/changelog.json",
+        "https://glow-ui.dev/r/checkbox.json",
+        "https://glow-ui.dev/r/code.json",
+        "https://glow-ui.dev/r/code-block.json",
+        "https://glow-ui.dev/r/command.json",
+        "https://glow-ui.dev/r/component-preview.json",
+        "https://glow-ui.dev/r/content-cards.json",
+        "https://glow-ui.dev/r/cta.json",
+        "https://glow-ui.dev/r/dialog.json",
+        "https://glow-ui.dev/r/doc-cards.json",
+        "https://glow-ui.dev/r/doc-page.json",
+        "https://glow-ui.dev/r/doc-search.json",
+        "https://glow-ui.dev/r/dropdown-menu.json",
+        "https://glow-ui.dev/r/empty-state.json",
+        "https://glow-ui.dev/r/endpoint.json",
+        "https://glow-ui.dev/r/errors.json",
+        "https://glow-ui.dev/r/eyebrow.json",
+        "https://glow-ui.dev/r/faq.json",
+        "https://glow-ui.dev/r/feature.json",
+        "https://glow-ui.dev/r/file-tree.json",
+        "https://glow-ui.dev/r/form.json",
+        "https://glow-ui.dev/r/hero.json",
+        "https://glow-ui.dev/r/input.json",
+        "https://glow-ui.dev/r/install-command.json",
+        "https://glow-ui.dev/r/integrations.json",
+        "https://glow-ui.dev/r/kbd.json",
+        "https://glow-ui.dev/r/label.json",
+        "https://glow-ui.dev/r/logo-cloud.json",
+        "https://glow-ui.dev/r/mdx-components.json",
+        "https://glow-ui.dev/r/media.json",
+        "https://glow-ui.dev/r/motion.json",
+        "https://glow-ui.dev/r/newsletter.json",
+        "https://glow-ui.dev/r/page-header.json",
+        "https://glow-ui.dev/r/pagination.json",
+        "https://glow-ui.dev/r/password-field.json",
+        "https://glow-ui.dev/r/password-reset.json",
+        "https://glow-ui.dev/r/popover.json",
+        "https://glow-ui.dev/r/pricing.json",
+        "https://glow-ui.dev/r/process.json",
+        "https://glow-ui.dev/r/progress.json",
+        "https://glow-ui.dev/r/props-table.json",
+        "https://glow-ui.dev/r/prose.json",
+        "https://glow-ui.dev/r/providers.json",
+        "https://glow-ui.dev/r/radio-group.json",
+        "https://glow-ui.dev/r/scroll-area.json",
+        "https://glow-ui.dev/r/section.json",
+        "https://glow-ui.dev/r/select.json",
+        "https://glow-ui.dev/r/separator.json",
+        "https://glow-ui.dev/r/sheet.json",
+        "https://glow-ui.dev/r/sign-in-form.json",
+        "https://glow-ui.dev/r/sign-up-form.json",
+        "https://glow-ui.dev/r/site-footer.json",
+        "https://glow-ui.dev/r/site-nav.json",
+        "https://glow-ui.dev/r/skeleton.json",
+        "https://glow-ui.dev/r/slider.json",
+        "https://glow-ui.dev/r/social-buttons.json",
+        "https://glow-ui.dev/r/sonner.json",
+        "https://glow-ui.dev/r/spinner.json",
+        "https://glow-ui.dev/r/stat.json",
+        "https://glow-ui.dev/r/stats-band.json",
+        "https://glow-ui.dev/r/steps.json",
+        "https://glow-ui.dev/r/switch.json",
+        "https://glow-ui.dev/r/table.json",
+        "https://glow-ui.dev/r/tabs.json",
+        "https://glow-ui.dev/r/team.json",
+        "https://glow-ui.dev/r/testimonial.json",
+        "https://glow-ui.dev/r/textarea.json",
+        "https://glow-ui.dev/r/theme-provider.json",
+        "https://glow-ui.dev/r/theme-toggle.json",
+        "https://glow-ui.dev/r/toc.json",
+        "https://glow-ui.dev/r/toggle.json",
+        "https://glow-ui.dev/r/toggle-group.json",
+        "https://glow-ui.dev/r/tooltip.json",
+        "https://glow-ui.dev/r/use-copy-to-clipboard.json",
+        "https://glow-ui.dev/r/use-media-query.json",
+        "https://glow-ui.dev/r/utils.json",
+        "https://glow-ui.dev/r/version-switcher.json"
+      ]
+    }
+  ]
+}

@@ -185,9 +185,9 @@ export const Api: Story = {
 
       <Endpoint
         method="POST"
-        path="/v1/shipments/{id}/labels"
-        summary="Generate a carrier label for a consignment."
-        auth="shipments:write"
+        path="/v1/projects/{id}/labels"
+        summary="Generate a region label for a project."
+        auth="projects:write"
       />
       <ParamTable
         title="Path parameters"
@@ -196,16 +196,16 @@ export const Api: Story = {
             name: "id",
             type: "string",
             required: true,
-            description: "The consignment id.",
-            example: "GFS-104882",
+            description: "The project id.",
+            example: "Acme-104882",
           },
         ]}
       />
       <ResponseTable
         responses={[
           { status: 201, description: "Label generated." },
-          { status: 409, description: "The consignment is cancelled." },
-          { status: 503, description: "The carrier is unavailable. Retry with backoff." },
+          { status: 409, description: "The project is cancelled." },
+          { status: 503, description: "The region is unavailable. Retry with backoff." },
         ]}
       />
     </div>
@@ -219,12 +219,12 @@ export const Preview: Story = {
         viewports
         code={
           <pre>
-            <code>{`<Button>Book a collection</Button>`}</code>
+            <code>{`<Button>Create a project</Button>`}</code>
           </pre>
         }
       >
         <div className="flex justify-center gap-3">
-          <Button>Book a collection</Button>
+          <Button>Create a project</Button>
           <Button variant="outline">Read the case study</Button>
         </div>
       </ComponentPreview>

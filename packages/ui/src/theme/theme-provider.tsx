@@ -16,6 +16,14 @@ export type GlowProviderProps = {
   enableSystem?: boolean
   /** Set false if you provide your own <Toaster />. Default: true. */
   toaster?: boolean
+  /**
+   * Set false when the host framework already owns the theme class on `<html>`
+   * — Fumadocs' `RootProvider`, for instance. Two theme providers fight over
+   * that class and the toggle ends up driving only one of them.
+   *
+   * Tooltips and the toast portal are still provided.
+   */
+  theme?: boolean
 }
 
 /**
@@ -45,7 +53,23 @@ export function GlowProvider({
   defaultTheme = "system",
   enableSystem = true,
   toaster = true,
+  theme = true,
 }: GlowProviderProps) {
+  const inner = (
+    <TooltipProvider delayDuration={200}>
+      {/* Entrance animations server-render at opacity 0. If scripts never run,
+          nothing would ever reveal them — so force them visible instead of
+          shipping a blank page. */}
+      <noscript>
+        <style>{NOSCRIPT_REVEAL}</style>
+      </noscript>
+      {children}
+      {toaster ? <Toaster position="bottom-right" richColors closeButton /> : null}
+    </TooltipProvider>
+  )
+
+  if (!theme) return inner
+
   return (
     <NextThemesProvider
       attribute="class"
@@ -53,16 +77,7 @@ export function GlowProvider({
       enableSystem={enableSystem}
       disableTransitionOnChange
     >
-      <TooltipProvider delayDuration={200}>
-        {/* Entrance animations server-render at opacity 0. If scripts never run,
-            nothing would ever reveal them — so force them visible instead of
-            shipping a blank page. */}
-        <noscript>
-          <style>{NOSCRIPT_REVEAL}</style>
-        </noscript>
-        {children}
-        {toaster ? <Toaster position="bottom-right" richColors closeButton /> : null}
-      </TooltipProvider>
+      {inner}
     </NextThemesProvider>
   )
 }

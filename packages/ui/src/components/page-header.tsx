@@ -7,8 +7,8 @@ import { Eyebrow } from "./eyebrow"
  * Consistent page title block. Every screen in a Glow app should open with one.
  *
  * ```tsx
- * <PageHeader eyebrow="Operations" title="Shipments" description="Everything in flight."
- *   actions={<Button>New shipment</Button>} />
+ * <PageHeader eyebrow="Workspace" title="Projects" description="Everything your team has deployed."
+ *   actions={<Button>New project</Button>} />
  * ```
  */
 function PageHeader({
