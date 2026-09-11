@@ -39,7 +39,7 @@ jobs:
       id-token: write
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # The changelog is generated from the commits since the last tag, so
           # the whole history and all tags have to be present.
