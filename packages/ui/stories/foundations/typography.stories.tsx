@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react"
 
-import { Code, CodeBlock } from "../../src/components/code"
+import { Code } from "../../src/components/code"
+import { CodeBlock } from "../../src/docs/code-block"
 import { Eyebrow } from "../../src/components/eyebrow"
 import { Kbd } from "../../src/components/kbd"
 

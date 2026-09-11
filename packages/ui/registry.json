@@ -776,6 +776,196 @@
       ]
     },
     {
+      "name": "blog",
+      "type": "registry:ui",
+      "title": "Blog",
+      "description": "Blog from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/avatar.json",
+        "https://glow.gfsdeliver.com/r/badge.json",
+        "https://glow.gfsdeliver.com/r/separator.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "callout",
+      "type": "registry:ui",
+      "title": "Callout",
+      "description": "Callout from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "changelog",
+      "type": "registry:ui",
+      "title": "Changelog",
+      "description": "Changelog from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/badge.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code Block",
+      "description": "Code Block from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/button.json",
+        "https://glow.gfsdeliver.com/r/use-copy-to-clipboard.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "component-preview",
+      "type": "registry:ui",
+      "title": "Component Preview",
+      "description": "Component Preview from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/button.json",
+        "https://glow.gfsdeliver.com/r/tabs.json",
+        "https://glow.gfsdeliver.com/r/toggle-group.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "doc-cards",
+      "type": "registry:ui",
+      "title": "Doc Cards",
+      "description": "Doc Cards from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/badge.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "doc-page",
+      "type": "registry:ui",
+      "title": "Doc Page",
+      "description": "Doc Page from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/badge.json",
+        "https://glow.gfsdeliver.com/r/separator.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "doc-search",
+      "type": "registry:ui",
+      "title": "Doc Search",
+      "description": "Doc Search from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/button.json",
+        "https://glow.gfsdeliver.com/r/command.json",
+        "https://glow.gfsdeliver.com/r/kbd.json",
+        "https://glow.gfsdeliver.com/r/spinner.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "endpoint",
+      "type": "registry:ui",
+      "title": "Endpoint",
+      "description": "Endpoint from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/badge.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "file-tree",
+      "type": "registry:ui",
+      "title": "File Tree",
+      "description": "File Tree from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "install-command",
+      "type": "registry:ui",
+      "title": "Install Command",
+      "description": "Install Command from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/button.json",
+        "https://glow.gfsdeliver.com/r/tabs.json",
+        "https://glow.gfsdeliver.com/r/use-copy-to-clipboard.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "mdx-components",
+      "type": "registry:ui",
+      "title": "Mdx Components",
+      "description": "Mdx Components from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/accordion.json",
+        "https://glow.gfsdeliver.com/r/badge.json",
+        "https://glow.gfsdeliver.com/r/callout.json",
+        "https://glow.gfsdeliver.com/r/changelog.json",
+        "https://glow.gfsdeliver.com/r/code-block.json",
+        "https://glow.gfsdeliver.com/r/component-preview.json",
+        "https://glow.gfsdeliver.com/r/doc-cards.json",
+        "https://glow.gfsdeliver.com/r/endpoint.json",
+        "https://glow.gfsdeliver.com/r/file-tree.json",
+        "https://glow.gfsdeliver.com/r/install-command.json",
+        "https://glow.gfsdeliver.com/r/props-table.json",
+        "https://glow.gfsdeliver.com/r/steps.json",
+        "https://glow.gfsdeliver.com/r/tabs.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "props-table",
+      "type": "registry:ui",
+      "title": "Props Table",
+      "description": "Props Table from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/badge.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "prose",
+      "type": "registry:ui",
+      "title": "Prose",
+      "description": "Prose from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "steps",
+      "type": "registry:ui",
+      "title": "Steps",
+      "description": "Steps from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "toc",
+      "type": "registry:ui",
+      "title": "Toc",
+      "description": "Toc from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "version-switcher",
+      "type": "registry:ui",
+      "title": "Version Switcher",
+      "description": "Version Switcher from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/badge.json",
+        "https://glow.gfsdeliver.com/r/button.json",
+        "https://glow.gfsdeliver.com/r/dropdown-menu.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
       "name": "glow-theme",
       "type": "registry:style",
       "title": "Glow theme",
@@ -799,29 +989,41 @@
         "https://glow.gfsdeliver.com/r/badge.json",
         "https://glow.gfsdeliver.com/r/bento.json",
         "https://glow.gfsdeliver.com/r/better-auth.json",
+        "https://glow.gfsdeliver.com/r/blog.json",
         "https://glow.gfsdeliver.com/r/breadcrumb.json",
         "https://glow.gfsdeliver.com/r/button.json",
+        "https://glow.gfsdeliver.com/r/callout.json",
         "https://glow.gfsdeliver.com/r/card.json",
         "https://glow.gfsdeliver.com/r/carousel.json",
+        "https://glow.gfsdeliver.com/r/changelog.json",
         "https://glow.gfsdeliver.com/r/checkbox.json",
         "https://glow.gfsdeliver.com/r/code.json",
+        "https://glow.gfsdeliver.com/r/code-block.json",
         "https://glow.gfsdeliver.com/r/command.json",
+        "https://glow.gfsdeliver.com/r/component-preview.json",
         "https://glow.gfsdeliver.com/r/content-cards.json",
         "https://glow.gfsdeliver.com/r/cta.json",
         "https://glow.gfsdeliver.com/r/dialog.json",
+        "https://glow.gfsdeliver.com/r/doc-cards.json",
+        "https://glow.gfsdeliver.com/r/doc-page.json",
+        "https://glow.gfsdeliver.com/r/doc-search.json",
         "https://glow.gfsdeliver.com/r/dropdown-menu.json",
         "https://glow.gfsdeliver.com/r/empty-state.json",
+        "https://glow.gfsdeliver.com/r/endpoint.json",
         "https://glow.gfsdeliver.com/r/errors.json",
         "https://glow.gfsdeliver.com/r/eyebrow.json",
         "https://glow.gfsdeliver.com/r/faq.json",
         "https://glow.gfsdeliver.com/r/feature.json",
+        "https://glow.gfsdeliver.com/r/file-tree.json",
         "https://glow.gfsdeliver.com/r/form.json",
         "https://glow.gfsdeliver.com/r/hero.json",
         "https://glow.gfsdeliver.com/r/input.json",
+        "https://glow.gfsdeliver.com/r/install-command.json",
         "https://glow.gfsdeliver.com/r/integrations.json",
         "https://glow.gfsdeliver.com/r/kbd.json",
         "https://glow.gfsdeliver.com/r/label.json",
         "https://glow.gfsdeliver.com/r/logo-cloud.json",
+        "https://glow.gfsdeliver.com/r/mdx-components.json",
         "https://glow.gfsdeliver.com/r/media.json",
         "https://glow.gfsdeliver.com/r/motion.json",
         "https://glow.gfsdeliver.com/r/newsletter.json",
@@ -833,6 +1035,8 @@
         "https://glow.gfsdeliver.com/r/pricing.json",
         "https://glow.gfsdeliver.com/r/process.json",
         "https://glow.gfsdeliver.com/r/progress.json",
+        "https://glow.gfsdeliver.com/r/props-table.json",
+        "https://glow.gfsdeliver.com/r/prose.json",
         "https://glow.gfsdeliver.com/r/providers.json",
         "https://glow.gfsdeliver.com/r/radio-group.json",
         "https://glow.gfsdeliver.com/r/scroll-area.json",
@@ -851,6 +1055,7 @@
         "https://glow.gfsdeliver.com/r/spinner.json",
         "https://glow.gfsdeliver.com/r/stat.json",
         "https://glow.gfsdeliver.com/r/stats-band.json",
+        "https://glow.gfsdeliver.com/r/steps.json",
         "https://glow.gfsdeliver.com/r/switch.json",
         "https://glow.gfsdeliver.com/r/table.json",
         "https://glow.gfsdeliver.com/r/tabs.json",
@@ -859,12 +1064,14 @@
         "https://glow.gfsdeliver.com/r/textarea.json",
         "https://glow.gfsdeliver.com/r/theme-provider.json",
         "https://glow.gfsdeliver.com/r/theme-toggle.json",
+        "https://glow.gfsdeliver.com/r/toc.json",
         "https://glow.gfsdeliver.com/r/toggle.json",
         "https://glow.gfsdeliver.com/r/toggle-group.json",
         "https://glow.gfsdeliver.com/r/tooltip.json",
         "https://glow.gfsdeliver.com/r/use-copy-to-clipboard.json",
         "https://glow.gfsdeliver.com/r/use-media-query.json",
-        "https://glow.gfsdeliver.com/r/utils.json"
+        "https://glow.gfsdeliver.com/r/utils.json",
+        "https://glow.gfsdeliver.com/r/version-switcher.json"
       ]
     }
   ]

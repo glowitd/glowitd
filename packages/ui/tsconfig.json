@@ -15,6 +15,6 @@
     "baseUrl": ".",
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", ".storybook", "scripts"],
+  "include": ["src", "stories", ".storybook", "scripts"],
   "exclude": ["node_modules"]
 }

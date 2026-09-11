@@ -47,7 +47,7 @@ import { Button, PageHeader, Stat } from "@glow/ui"
 ```
 
 Every export is listed in [`packages/ui/COMPONENTS.md`](packages/ui/COMPONENTS.md)
-(generated — 226 exports across 78 modules).
+(generated — 256 exports across 95 modules).
 
 ### Two layers
 
@@ -60,6 +60,12 @@ Every export is listed in [`packages/ui/COMPONENTS.md`](packages/ui/COMPONENTS.m
 Google, Microsoft, GitHub, Facebook and Bitbucket. Presentational — wire them to Better
 Auth with the one-line `createBetterAuthHandlers` adapter. Demo routes under
 [`apps/web/app/auth`](apps/web/app/auth).
+
+**Docs components** — `Prose`, `CodeBlock`, `InstallCommand`, `Callout`, `Steps`,
+`DocCards`, `FileTree`, `TableOfContents`, `PropsTable`, `Endpoint`, `ComponentPreview`,
+`DocSearch`, `PostHeader`, `Changelog`. For Fumadocs + Tailwind Typography + Shiki, with a
+theme bridge that runs Fumadocs entirely on Glow's tokens. Glow's own docs site is
+[`apps/docs`](apps/docs).
 
 **Marketing blocks** — whole bands of a landing page: `Hero`, `CtaSection`, `LogoCloud`,
 `FeatureGrid`, `SplitSection`, `BentoGrid`, `StatsBand`, `Testimonial`, `PricingTable`,
@@ -85,6 +91,7 @@ The registry is generated from this repo's source on every build, so it cannot d
 ```
 packages/ui     @glow/ui — tokens, components, hooks, Storybook, registry generator
 apps/web        kitchen-sink app; also hosts the registry at /r/*.json
+apps/docs       the docs site — Fumadocs, MDX, Shiki
 scripts         contrast audit
 ```
 
@@ -92,6 +99,7 @@ scripts         contrast audit
 | --- | --- |
 | `pnpm storybook` | Storybook on :6006 — every component, with a light / dark / side-by-side toolbar |
 | `pnpm dev` | The demo app on :3100 — kitchen sink at `/`, a landing page at `/marketing`, auth screens under `/auth` |
+| `pnpm docs` | The documentation site on :3200 |
 | `pnpm check` | Typecheck + contrast audit |
 | `pnpm check:contrast` | WCAG AA audit of every token pairing, in both themes |
 | `pnpm registry:build` | Regenerate the shadcn registry and `COMPONENTS.md` |
@@ -121,6 +129,10 @@ scripts         contrast audit
 - **Auth is presentational; Better Auth is an adapter.** `@glow/ui` has no `better-auth`
   dependency — the forms take plain callbacks, and `createBetterAuthHandlers` is a
   structurally-typed bridge. Storybook drives every auth state with no client at all.
+- **Fumadocs runs on Glow's tokens.** Its `shadcn.css` theme re-points `--color-fd-*` at
+  the exact token names Glow already defines, so the bridge only has to fill the gaps —
+  status colours, the overlay, diff highlighting. Re-theme the palette and the docs site
+  follows.
 - **Auth error copy never confirms an account exists.** `USER_NOT_FOUND` and
   `INVALID_PASSWORD` map to the same sentence, and a reset request always reports
   success — otherwise the screens become an account-enumeration oracle.

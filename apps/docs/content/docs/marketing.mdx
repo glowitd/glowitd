@@ -1,0 +1,76 @@
+---
+title: Marketing blocks
+description: Whole bands of a landing page. A page becomes a flat stack of them.
+eyebrow: Building
+---
+
+A block is a whole band: you give it content, it owns its background, spacing, heading and
+animation. A landing page has no layout code of its own.
+
+```tsx
+<SiteNav logo={<Wordmark />} links={links} actions={actions} />
+<main>
+  <Hero tone="inverted" backdrop="both" title={…} media={…} />
+  <LogoCloud title="Trusted by" layout="marquee" logos={logos} />
+  <StatsBand tone="muted" divided metrics={metrics} />
+  <FeatureGrid eyebrow="Why" title="…" variant="card" features={features} />
+  <SplitSection eyebrow="…" title="…" media={…} />
+  <SplitSection mediaSide="start" … />
+  <PricingTable tiers={tiers} annualNote="Save 20%" />
+  <Faq layout="split" items={items} />
+  <CtaSection layout="panel" backdrop="both" title="…" actions={…} />
+</main>
+<SiteFooter logo={<Wordmark />} columns={columns} />
+```
+
+## tone, not className
+
+Every block takes `tone`. Do not reach for `className` to change a background.
+
+| Tone | What it is |
+| --- | --- |
+| `default` | The page background. |
+| `muted` | A raised stripe. Alternate with `default` so bands separate without borders. |
+| `inverted` | Always dark, in **both** themes — the brand signature. |
+
+`inverted` works by putting the literal `dark` class on the band, which re-points every
+token underneath it. That is why an inverted CTA needs no special-casing inside.
+
+## Images are slots
+
+Blocks never fetch anything. Every visual is a `media` / `logo` / `photo` prop taking a
+ReactNode, so you choose `next/image`, `<img>` or an inline SVG, and you own
+`remotePatterns`.
+
+```tsx
+<Hero media={<BrowserFrame url="app.gfsdeliver.com"><Image src={shot} alt="The console" /></BrowserFrame>} />
+```
+
+Pass a real `alt`. The frames are decorative.
+
+## Never animate above the fold
+
+<Callout type="warning" title="An entrance animation server-renders at opacity 0">
+  It only becomes visible once JavaScript runs. For the hero — almost always the LCP
+  element — that means a blank first paint. `Hero` therefore does not animate by default.
+  Leave it that way, and pass `disabled` to `Reveal` for your own above-the-fold content.
+</Callout>
+
+`GlowProvider` also ships a `<noscript>` rule that reveals every animated element when
+scripts never run, so the page is never blank.
+
+## Two kinds of carousel
+
+They want different mechanics, and picking the wrong one is the usual mistake.
+
+- A **logo band** should scroll continuously and never need a click:
+  `<LogoCloud layout="marquee" />`. Pure CSS, no JavaScript, pauses on hover and stops for
+  reduced-motion visitors.
+- **Content the reader should actually read** wants controls, drag and keyboard support:
+  `<Carousel>` (embla).
+
+## Server components
+
+Blocks are Server Components. Only `SiteNav`, `PricingTable`, `NewsletterForm` and the
+motion primitives run on the client, because they hold state. Do not add `"use client"` to
+a page just to use a block.

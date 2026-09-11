@@ -1,0 +1,38 @@
+---
+title: "0.2.0"
+description: Marketing blocks and auth screens.
+version: "0.2.0"
+date: "2026-09-11"
+kind: minor
+---
+
+<ReleaseSection type="added">
+
+- 22 marketing blocks: `Hero`, `CtaSection`, `LogoCloud`, `FeatureGrid`, `SplitSection`, `BentoGrid`, `StatsBand`, `Testimonial`, `PricingTable`, `ComparisonTable`, `ProcessSteps`, `Timeline`, `ContentGrid`, `IntegrationGrid`, `TeamGrid`, `NewsletterSection`, `Faq`, `SiteNav`, `SiteFooter`, `BrowserFrame`, `DeviceFrame`.
+- Auth screens: `AuthLayout`, `SignInForm`, `SignUpForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `CheckEmail`, `VerifyEmailNotice`, `SocialButtons`, `PasswordField`.
+- `createBetterAuthHandlers` — a structurally-typed Better Auth adapter, so the library keeps no auth dependency.
+- A display type scale, `text-display-xs` through `text-display-2xl`.
+- `Reveal` / `Stagger` / `StaggerItem`, honouring `prefers-reduced-motion`.
+
+</ReleaseSection>
+
+<ReleaseSection type="changed">
+
+- `Section` gained `tone="inverted"` — a band that stays dark in both themes.
+- `Hero` no longer animates by default. An entrance animation server-renders at `opacity: 0`, which made the LCP element invisible until JavaScript ran.
+
+</ReleaseSection>
+
+<ReleaseSection type="fixed">
+
+- Five social providers left an orphan button on a second row; the grid now picks a column count that divides evenly.
+- The terms checkbox's accessible name came out as "I agree to the and ." — nested links are dropped from name-from-content, so it now derives an `aria-label` from the flattened node text.
+- Rich label text was spaced out by `Label`'s `flex gap-2` base.
+
+</ReleaseSection>
+
+<ReleaseSection type="security">
+
+- Auth error copy no longer distinguishes "no such account" from "wrong password", and password reset always reports success. Distinguishing them was an account-enumeration oracle.
+
+</ReleaseSection>

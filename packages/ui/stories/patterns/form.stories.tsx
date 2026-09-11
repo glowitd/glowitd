@@ -37,7 +37,10 @@ const schema = z.object({
     .string()
     .regex(/^[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$/i, "Enter a valid UK postcode."),
   instructions: z.string().max(200, "Keep it under 200 characters.").optional(),
-  signature: z.boolean().default(false),
+  // Not `.default(false)`: under zod 4 a default makes the *input* type optional
+  // while the output stays required, and the resolver then disagrees with
+  // `useForm<z.infer<...>>`. The initial value belongs in `defaultValues`.
+  signature: z.boolean(),
 })
 
 type Values = z.infer<typeof schema>

@@ -1,0 +1,113 @@
+---
+title: Docs components
+description: What this site is built from — and how to build one like it.
+eyebrow: Building
+badge: New
+---
+
+The docs layer covers developer documentation, blog posts and release notes. It is
+independent of Fumadocs: the search palette takes a search function, so it works with
+Fumadocs, Algolia or anything else.
+
+## Setting up a Fumadocs site
+
+Three imports, in this order:
+
+```css title="app/global.css"
+@import "tailwindcss";
+@import "@glow/ui/styles.css";
+@import "@glow/ui/fumadocs.css";
+@import "@glow/ui/prose.css";
+```
+
+<Callout type="tip" title="The bridge is almost free">
+  Fumadocs draws everything from `--color-fd-*`, and ships a `shadcn.css` theme that
+  re-points sixteen of those at the exact token names Glow already defines. The bridge
+  imports it and fills the handful it misses — status colours, the overlay, diff
+  highlighting. Fumadocs' layouts then run entirely on Glow's tokens.
+</Callout>
+
+Then hand Fumadocs the component map:
+
+```tsx title="mdx-components.tsx"
+import { glowMdxComponents } from "@glow/ui"
+import defaultComponents from "fumadocs-ui/mdx"
+
+export function getMDXComponents(components?: MDXComponents): MDXComponents {
+  return { ...defaultComponents, ...glowMdxComponents, ...components }
+}
+```
+
+Everything below is then usable in `.mdx` with no import.
+
+## Callouts
+
+<Callout type="note">A note: context the reader can skip.</Callout>
+<Callout type="info">Info: something to know, but not to act on.</Callout>
+<Callout type="tip">A tip: a better way to do what they are already doing.</Callout>
+<Callout type="warning">A warning: a foot-gun. They can proceed, carefully.</Callout>
+<Callout type="danger">Danger: data loss, a security hole, or it simply will not work.</Callout>
+
+Reserve `danger` for actual danger. A page where everything is red reads as a page where
+nothing is.
+
+## Code
+
+Fenced blocks get the chrome automatically — a filename from the meta string, a copy
+button on hover, and Shiki highlighting done at build time.
+
+````md
+```tsx title="app/layout.tsx"
+import { GlowProvider } from "@glow/ui"
+```
+````
+
+For install instructions, use `InstallCommand` rather than writing four blocks that drift
+apart the first time a package name changes:
+
+<InstallCommand packages="@glow/ui" />
+
+## Steps
+
+Wrap headings and let the rail number them. Inserting a step renumbers the rest with no
+edits, because the counter is CSS.
+
+<Steps>
+
+### First
+
+Do the first thing.
+
+### Second
+
+Then the second.
+
+</Steps>
+
+## API reference
+
+<PropsTable
+  title="Callout"
+  props={[
+    { name: "type", type: '"note" | "info" | "tip" | "warning" | "danger"', defaultValue: '"note"' },
+    { name: "title", type: "React.ReactNode", description: "Overrides the default heading for the type." },
+    { name: "icon", type: "React.ReactNode", description: "Replace the icon, or pass null for none." },
+  ]}
+/>
+
+## Search
+
+`DocSearch` owns the dialog, debouncing, keyboard shortcuts (⌘K and `/`) and the loading
+state. You supply the query function.
+
+```tsx
+<DocSearch
+  onSearch={async (q) => (await fetch(`/api/search?query=${q}`)).json()}
+  onSelect={(result) => router.push(result.url)}
+/>
+```
+
+<Callout type="info">
+  Results arrive ranked by the search index, so the palette turns cmdk's own fuzzy filter
+  off. Re-ranking a ranked list hides good matches.
+</Callout>

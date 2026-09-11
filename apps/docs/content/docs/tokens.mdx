@@ -1,0 +1,94 @@
+---
+title: Tokens
+description: The colour contract every component obeys, and the one rule that makes dark mode free.
+eyebrow: Foundations
+---
+
+Every colour in a Glow app comes from a semantic token, used through a Tailwind utility.
+No hex, no `rgb()`, no `bg-zinc-800`.
+
+## The tokens
+
+| Need | Use |
+| --- | --- |
+| Page background | `bg-background` |
+| Default text | `text-foreground` |
+| Secondary text | `text-muted-foreground` |
+| A card or panel | `bg-card text-card-foreground` |
+| Brand action | `bg-primary text-primary-foreground` |
+| Brand as **ink** | `text-brand` |
+| Quiet action | `bg-secondary text-secondary-foreground` |
+| Hover / highlight tint | `bg-accent text-accent-foreground` |
+| Subdued surface | `bg-muted text-muted-foreground` |
+| Danger | `bg-destructive text-destructive-foreground` |
+| Success / warning / info | `…-success`, `…-warning`, `…-info` |
+| Hairline | `border-border` |
+| Field boundary | `border-input` |
+| Focus ring | `ring-ring` |
+| Elevation | `bg-surface`, `bg-surface-raised`, `bg-surface-sunken` |
+
+## primary is not brand
+
+This is the one piece of the system that surprises people.
+
+<Callout type="info" title="Lime on white is 1.4:1">
+  The brand lime works beautifully as a *surface* with near-black text — 16.8:1 in both
+  themes. As *ink* on a white page it is unreadable. So the brand identity splits in two.
+</Callout>
+
+`primary` is lime as a **surface**: a button, a badge, a filled chip. Its label is
+`primary-foreground`, a near-black that holds in both themes.
+
+`brand` is lime as **ink**: a link, an icon, an eyebrow. In dark mode it is the same
+bright lime; in light mode it is the dark lime from the deck.
+
+```tsx
+// A brand-coloured button
+<Button>Book a collection</Button>          // bg-primary text-primary-foreground
+
+// A brand-coloured link
+<a className="text-brand">Read the case study</a>   // never text-primary
+```
+
+If you are colouring text or an icon with the brand, it is `text-brand`. Always.
+
+## Never write a dark: variant
+
+If you have used tokens, dark mode is already correct — the tokens re-point themselves.
+A `dark:` class in your code is a signal that you reached for a raw colour somewhere.
+
+```tsx
+// Wrong — two colours to maintain, and neither is a token
+<div className="bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100" />
+
+// Right — one declaration, correct in both themes
+<div className="bg-card text-card-foreground" />
+```
+
+The only legitimate `dark:` is when dark mode should do something genuinely *different* —
+swapping an image, say. That is rare.
+
+## Contrast is enforced
+
+`pnpm check:contrast` parses the token file and checks every pairing the components can
+produce, in both themes, against WCAG AA. It fails the build on a regression.
+
+```bash
+pnpm check:contrast
+```
+
+Boundary-contrast items — a hairline, the lime button's edge against white — are reported
+as advisory notes with the reasoning rather than failures, because a solid button with a
+16.8:1 label is identifiable by its contents.
+
+## Changing the palette
+
+One file: `packages/ui/src/styles/globals.css`. Edit the ramp, run the audit, done. The
+marketing blocks, the auth screens and this documentation site all re-theme together,
+because none of them contain a colour of their own.
+
+<Callout type="danger" title="Never name a utility `text-*` unless it is one">
+  `tailwind-merge` groups classes by prefix. A utility called `text-eyebrow` is read as a
+  text size or colour and silently stripped the moment a colour is applied alongside it.
+  This is why the eyebrow utility is `.eyebrow`.
+</Callout>

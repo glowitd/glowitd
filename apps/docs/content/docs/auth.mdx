@@ -1,0 +1,101 @@
+---
+title: Auth screens
+description: Email and password, magic links, and five social providers — wired to Better Auth with one adapter.
+eyebrow: Building
+---
+
+The auth components are **presentational**. They own validation, pending state, error copy
+and the success screens, and import nothing from `better-auth`.
+
+## The adapter
+
+One function is the whole bridge.
+
+```tsx title="lib/auth-client.ts"
+import { createAuthClient } from "better-auth/react"
+import { magicLinkClient, genericOAuthClient } from "better-auth/client/plugins"
+
+export const authClient = createAuthClient({
+  plugins: [magicLinkClient(), genericOAuthClient()],
+})
+```
+
+```tsx title="app/(auth)/sign-in/page.tsx"
+"use client"
+import { AuthHeader, AuthLayout, SignInForm, createBetterAuthHandlers } from "@glow/ui"
+import { authClient } from "@/lib/auth-client"
+
+const handlers = createBetterAuthHandlers(authClient, {
+  callbackURL: "/app",
+  resetPasswordURL: "/reset-password",
+})
+
+export default function SignInPage() {
+  return (
+    <AuthLayout variant="split" logo={<Wordmark />} aside={<AuthAside quote="…" author="…" />}>
+      <AuthHeader title="Sign in" description="Welcome back." />
+      <SignInForm
+        {...handlers}
+        methods={["password", "magic-link"]}
+        providers={["google", "microsoft", "github", "facebook", "bitbucket"]}
+        forgotPasswordHref="/forgot-password"
+        signUpHref="/sign-up"
+      />
+    </AuthLayout>
+  )
+}
+```
+
+Spread the same `handlers` onto every auth form — each picks what it needs and ignores the
+rest.
+
+## Handlers throw; the form catches
+
+Every `on*` callback may be async and should throw on failure. The form renders the message
+in an alert and clears its pending state.
+
+<Callout type="info">
+  Better Auth *returns* `{ data, error }` rather than throwing. The adapter converts a
+  returned error into a throw for you, so you never have to check twice.
+</Callout>
+
+## Never reveal whether an account exists
+
+<Callout type="danger" title="This is not a copy preference">
+  `errorMessage` maps `USER_NOT_FOUND` and `INVALID_PASSWORD` to the **same** sentence, and
+  `ForgotPasswordForm` reports success for any valid email. Distinguishing them hands an
+  attacker a working account-enumeration oracle — they can test which addresses are
+  registered, one request at a time. Do not "improve" this.
+</Callout>
+
+## Bitbucket is not a native provider
+
+Better Auth ships `google`, `microsoft`, `github` and `facebook` as first-class providers.
+Bitbucket needs the `genericOAuth` plugin and a different call.
+
+```ts
+// native
+authClient.signIn.social({ provider: "google" })
+
+// generic
+authClient.signIn.oauth2({ providerId: "bitbucket" })
+```
+
+The adapter routes it automatically. You still have to configure `genericOAuth()` on the
+server and `genericOAuthClient()` on the client — if you forget, the button throws a
+message that says exactly that.
+
+## Provider marks keep their own colours
+
+`src/auth/providers.tsx` is the one file in Glow allowed raw hex. A recoloured Google "G"
+is unrecognisable and against Google's brand terms. GitHub's mark is `currentColor` because
+it is monochrome by design, which is why it works in both themes.
+
+Check each provider's brand guidelines before a public launch — several restrict button
+wording and minimum sizes.
+
+## Password rules
+
+`minPasswordLength` styles the message. The real policy lives on the server, in Better
+Auth's `emailAndPassword.minPasswordLength`. Keep the two in step; the UI cannot enforce
+anything.

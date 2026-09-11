@@ -67,7 +67,7 @@ export {
   CardTitle,
 } from "./components/card"
 export { Checkbox } from "./components/checkbox"
-export { Code, CodeBlock } from "./components/code"
+export { Code } from "./components/code"
 export {
   Command,
   CommandDialog,
@@ -336,6 +336,67 @@ export {
   type BetterAuthHandlerOptions,
   type BetterAuthHandlers,
 } from "./auth/better-auth"
+
+/* ------------------------------------------------------------------ docs */
+/* Documentation, blog and release-note components. Fumadocs-independent — the
+   search palette takes a search function, so it works with Fumadocs, Algolia or
+   anything else. The Fumadocs theme bridge is a stylesheet: @glow/ui/fumadocs.css */
+
+export { Prose, type ProseProps } from "./docs/prose"
+export { CodeBlock, type CodeBlockProps } from "./docs/code-block"
+export {
+  InstallCommand,
+  MANAGERS,
+  type InstallCommandProps,
+  type PackageManager,
+} from "./docs/install-command"
+export { Callout, calloutVariants, type CalloutProps } from "./docs/callout"
+export { Step, Steps, type StepProps } from "./docs/steps"
+export { DocCard, DocCards, type DocCardProps, type DocCardsProps } from "./docs/doc-cards"
+export { File, FileTree, Folder, type FileProps, type FolderProps } from "./docs/file-tree"
+export { TableOfContents, type TableOfContentsProps, type TocItem } from "./docs/toc"
+export {
+  DocFooter,
+  DocHeader,
+  DocPager,
+  type DocHeaderProps,
+  type DocPagerLink,
+  type DocPagerProps,
+} from "./docs/doc-page"
+export { PropsTable, type PropDefinition, type PropsTableProps } from "./docs/props-table"
+export {
+  Endpoint,
+  ParamTable,
+  ResponseTable,
+  type EndpointProps,
+  type HttpMethod,
+  type ParamDefinition,
+  type ResponseDefinition,
+} from "./docs/endpoint"
+export { ComponentPreview, type ComponentPreviewProps } from "./docs/component-preview"
+export { DocSearch, type DocSearchProps, type SearchResult } from "./docs/doc-search"
+export {
+  VersionSwitcher,
+  type SwitcherOption,
+  type VersionSwitcherProps,
+} from "./docs/version-switcher"
+export {
+  PostHeader,
+  PostListItem,
+  PostMeta,
+  type Author,
+  type PostHeaderProps,
+  type PostListItemProps,
+} from "./docs/blog"
+export {
+  Changelog,
+  Release,
+  ReleaseSection,
+  type ReleaseKind,
+  type ReleaseProps,
+  type ReleaseSectionType,
+} from "./docs/changelog"
+export { glowMdxComponents, type GlowMdxComponents } from "./docs/mdx-components"
 
 /* Re-exported so apps never install `sonner` themselves. */
 export { toast } from "sonner"

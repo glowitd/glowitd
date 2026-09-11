@@ -13,7 +13,8 @@
     "typecheck": "pnpm -r typecheck",
     "check:contrast": "node scripts/check-contrast.mjs",
     "check": "pnpm typecheck && pnpm check:contrast",
-    "format": "prettier --write \"**/*.{ts,tsx,css,md,json}\""
+    "format": "prettier --write \"**/*.{ts,tsx,css,md,json}\"",
+    "docs": "pnpm --filter @glow/docs dev"
   },
   "devDependencies": {
     "prettier": "^3.4.2",

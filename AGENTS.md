@@ -336,6 +336,85 @@ ignores the rest.
 
 ---
 
+## Documentation sites
+
+The docs layer covers developer documentation, blog posts and release notes. It is
+**Fumadocs-independent** — `DocSearch` takes a search function, so it works with Fumadocs,
+Algolia or anything else — but there is a theme bridge for Fumadocs specifically.
+
+### Setting up a Fumadocs site
+
+Three imports, in this order:
+
+```css title="app/global.css"
+@import "tailwindcss";
+@import "@glow/ui/styles.css";
+@import "@glow/ui/fumadocs.css";
+```
+
+Then hand Fumadocs the component map, so authors write `<Callout>` with no import:
+
+```tsx title="mdx-components.tsx"
+import { glowMdxComponents } from "@glow/ui"
+import defaultComponents from "fumadocs-ui/mdx"
+
+export function getMDXComponents(components?: MDXComponents): MDXComponents {
+  return { ...defaultComponents, ...glowMdxComponents, ...components }
+}
+```
+
+### The stylesheets
+
+| Import | When |
+| --- | --- |
+| `@glow/ui/styles.css` | Always. The token layer. |
+| `@glow/ui/fumadocs.css` | A Fumadocs site. Brings the prose theme with it. |
+| `@glow/ui/prose.css` | Long-form content **without** Fumadocs. Registers Tailwind Typography. |
+
+**Never import both `fumadocs.css` and `prose.css`.** Fumadocs registers its own typography
+plugin; loading the official one as well defines `.prose` twice and the official light-mode
+defaults win. The symptom is unreadable body text in dark mode.
+
+### The components
+
+| Component | Job |
+| --- | --- |
+| `Prose` | Long-form content. `prose prose-glow`, sized `sm` / `base` / `lg` |
+| `CodeBlock` | Chrome around a code sample: filename bar, copy button, scrolling body |
+| `InstallCommand` | One snippet, four package managers, with copy |
+| `Callout` | `note` / `info` / `tip` / `warning` / `danger` |
+| `Steps` / `Step` | A numbered walkthrough. Counts **headings**, not children |
+| `DocCards` / `DocCard` | Link cards for a section landing page |
+| `FileTree` / `Folder` / `File` | Project structure, as a real `role="tree"` |
+| `TableOfContents` | "On this page", with scroll-spy |
+| `DocHeader` / `DocPager` / `DocFooter` | Page furniture |
+| `PropsTable` | Component API. Table on wide screens, cards on narrow |
+| `Endpoint` / `ParamTable` / `ResponseTable` | HTTP API reference |
+| `ComponentPreview` | A live component beside its source, with a preview-scoped theme toggle |
+| `DocSearch` | Command palette (⌘K, `/`). You supply the search function |
+| `VersionSwitcher` | Versions, locales or products |
+| `PostHeader` / `PostListItem` / `PostMeta` | Blog |
+| `Changelog` / `Release` / `ReleaseSection` | Release notes, Keep-a-Changelog vocabulary |
+| `glowMdxComponents` | The MDX map |
+
+### Rules for docs
+
+1. **Do not restyle Shiki.** Fumadocs' own `shiki.css` already binds `--shiki-light` /
+   `--shiki-dark` for block and inline code, line numbers, diffs and highlighted lines.
+   A second set of rules only fights it.
+2. **`Steps` numbers headings.** MDX flattens a step into sibling nodes — an `h3`, a
+   paragraph, a code block — so write headings and let the counter find them. Do not
+   number them yourself.
+3. **Reserve `danger` for actual danger.** A page where everything is red reads as a page
+   where nothing is.
+4. **Use `InstallCommand`, not four code blocks.** Hand-written manager variants drift
+   apart the first time a package name changes.
+5. **Extending Fumadocs' `frontmatterSchema` breaks under zod 4.** Its `_openapi` field
+   carries a recursive JSON type that blows TypeScript's instantiation depth. Declare the
+   frontmatter with a plain `z.object` instead — see `apps/docs/source.config.ts`.
+
+---
+
 ## Pulling components into an app (shadcn registry)
 
 To own and edit a component's source rather than import it:
@@ -356,6 +435,7 @@ drifts. Items land at `components/ui/*`, `lib/*` and `hooks/*` in the target app
 | --- | --- |
 | Storybook (every component, light/dark/side-by-side) | `pnpm storybook` |
 | Live kitchen-sink app | `pnpm dev` → http://localhost:3100 |
+| Docs site | `pnpm docs` → http://localhost:3200 |
 | Types | `pnpm typecheck` |
 | Contrast audit of every token pair, both themes | `pnpm check:contrast` |
 | Both of the above | `pnpm check` |

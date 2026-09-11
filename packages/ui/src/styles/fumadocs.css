@@ -1,0 +1,52 @@
+/* ============================================================================
+   GLOW × FUMADOCS
+   ----------------------------------------------------------------------------
+   Import this *after* `@glow/ui/styles.css` in a Fumadocs app:
+
+     @import "tailwindcss";
+     @import "@glow/ui/styles.css";
+     @import "@glow/ui/fumadocs.css";
+
+   Fumadocs UI draws everything from `--color-fd-*`. Its own `shadcn.css` theme
+   already re-points sixteen of those at the exact token names Glow defines
+   (`--background`, `--primary`, `--sidebar`, …), so importing it does most of
+   the work. What is left is the handful that theme does not cover: status
+   colours, the overlay, and code-diff highlighting.
+
+   The result is that Fumadocs' layouts run entirely on the Glow token layer —
+   change the palette in `globals.css` and the docs site follows, with no
+   separate dark-mode handling anywhere.
+
+   Deliberately NOT here: anything to do with Shiki. Fumadocs' own `shiki.css`
+   already binds `--shiki-light` / `--shiki-dark` for block and inline code,
+   line numbers, diffs and highlighted lines. Adding a second set of rules only
+   fights it — which is exactly what an earlier version of this file did.
+   ========================================================================== */
+
+@import "fumadocs-ui/css/shadcn.css";
+@import "fumadocs-ui/css/preset.css";
+
+/* Fumadocs' preset registers its own Tailwind Typography plugin, so we take the
+   Glow theme alone. Importing `@glow/ui/prose.css` here instead would register
+   the official plugin a second time and its light-mode defaults would win. */
+@import "./prose-theme.css";
+
+:root,
+.dark {
+  /* Status colours, used by Fumadocs callouts and banners. `shadcn.css` already
+     maps --color-fd-error to --destructive; these are the rest. */
+  --color-fd-info: var(--info);
+  --color-fd-success: var(--success);
+  --color-fd-warning: var(--warning);
+  --color-fd-idea: var(--brand);
+
+  /* Dialog and mobile-sidebar scrim. */
+  --color-fd-overlay: color-mix(in oklab, var(--glow-neutral-1000) 55%, transparent);
+
+  /* Diff highlighting in code blocks. Tinted surfaces rather than saturated
+     blocks — the code sitting on top still has to be readable. */
+  --color-fd-diff-add: color-mix(in oklab, var(--success) 14%, transparent);
+  --color-fd-diff-add-symbol: var(--success);
+  --color-fd-diff-remove: color-mix(in oklab, var(--destructive) 14%, transparent);
+  --color-fd-diff-remove-symbol: var(--destructive);
+}

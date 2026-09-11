@@ -1,0 +1,148 @@
+/* ============================================================================
+   GLOW PROSE THEME
+   ----------------------------------------------------------------------------
+   The `.prose-glow` modifier only — it assumes something has already registered
+   Tailwind Typography's `.prose` class. Two files import it:
+
+     @glow/ui/prose.css      registers the plugin, then this.  (plain apps)
+     @glow/ui/fumadocs.css   Fumadocs registers its own plugin, then this.
+
+   Keeping them separate matters: loading the official plugin in a Fumadocs app
+   defines `.prose` twice, and the official defaults — which are light-mode
+   greys — win. The symptom is unreadable body text in dark mode.
+   ========================================================================== */
+
+.prose-glow {
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-lead: var(--muted-foreground);
+  --tw-prose-links: var(--brand);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-counters: var(--muted-foreground);
+  --tw-prose-bullets: var(--border);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--foreground);
+  --tw-prose-quote-borders: var(--primary);
+  --tw-prose-captions: var(--muted-foreground);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-pre-code: var(--foreground);
+  --tw-prose-pre-bg: var(--surface-sunken);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+
+  /* Typography ships a parallel `--tw-prose-invert-*` set for dark mode. Glow
+     has no use for it — the tokens above already flip — so point the inverted
+     set at exactly the same values. That way `prose-invert`, if it ever creeps
+     into a page, is a no-op rather than a regression. */
+  --tw-prose-invert-body: var(--foreground);
+  --tw-prose-invert-headings: var(--foreground);
+  --tw-prose-invert-lead: var(--muted-foreground);
+  --tw-prose-invert-links: var(--brand);
+  --tw-prose-invert-bold: var(--foreground);
+  --tw-prose-invert-counters: var(--muted-foreground);
+  --tw-prose-invert-bullets: var(--border);
+  --tw-prose-invert-hr: var(--border);
+  --tw-prose-invert-quotes: var(--foreground);
+  --tw-prose-invert-quote-borders: var(--primary);
+  --tw-prose-invert-captions: var(--muted-foreground);
+  --tw-prose-invert-code: var(--foreground);
+  --tw-prose-invert-pre-code: var(--foreground);
+  --tw-prose-invert-pre-bg: var(--surface-sunken);
+  --tw-prose-invert-th-borders: var(--border);
+  --tw-prose-invert-td-borders: var(--border);
+
+  /* --- Glow's own adjustments to Typography's defaults ------------------- */
+
+  /* Headings are tighter and less bold than Typography's defaults, matching the
+     display scale used everywhere else. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* A hairline under h2 gives long pages a scannable rhythm. */
+  h2 {
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Anchor links revealed on hover, for headings given an id by rehype-slug. */
+  :is(h1, h2, h3, h4) > a[aria-hidden="true"] {
+    color: var(--muted-foreground);
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 150ms;
+  }
+  :is(h1, h2, h3, h4):hover > a[aria-hidden="true"],
+  :is(h1, h2, h3, h4) > a[aria-hidden="true"]:focus-visible {
+    opacity: 1;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Inline code: a chip, not a wall of monospace. Typography adds `` quotes by
+     default via ::before/::after — remove them. */
+  :not(pre) > code {
+    background-color: var(--muted);
+    border-radius: calc(var(--radius) - 4px);
+    padding: 0.15em 0.4em;
+    font-weight: 500;
+    font-size: 0.875em;
+  }
+  :not(pre) > code::before,
+  :not(pre) > code::after {
+    content: none;
+  }
+
+  /* Code blocks keep their own border so they read as objects on the page. */
+  pre {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  blockquote {
+    font-style: normal;
+    border-left-width: 2px;
+  }
+  blockquote p:first-of-type::before,
+  blockquote p:last-of-type::after {
+    content: none;
+  }
+
+  /* Wide tables scroll rather than forcing the page to. */
+  table {
+    display: block;
+    overflow-x: auto;
+    font-size: 0.875em;
+  }
+
+  /* Images and embeds get the same treatment as cards. */
+  img,
+  video {
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  /* Anything Glow renders inside prose (callouts, code blocks, cards) opts out
+     of Typography's spacing and colour so it keeps its own design. */
+  [data-glow-unstyled],
+  [data-slot="callout"],
+  [data-slot="code-block"],
+  [data-slot="steps"],
+  [data-slot="doc-cards"],
+  [data-slot="file-tree"],
+  [data-slot="props-table"],
+  [data-slot="component-preview"] {
+    color: var(--foreground);
+  }
+}

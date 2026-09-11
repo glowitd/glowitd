@@ -133,8 +133,10 @@ function SignUpForm({
             .string()
             .min(minPasswordLength, `Use at least ${minPasswordLength} characters.`)
         : z.string().optional().default(""),
+      // A literal `true` rather than a plain boolean, so an unticked box is a
+      // validation failure rather than a silently-accepted `false`.
       terms: terms
-        ? z.literal(true, { errorMap: () => ({ message: "You need to accept this to continue." }) })
+        ? z.literal(true, { error: "You need to accept this to continue." })
         : z.boolean().optional().default(false),
     }
     return z.object(shape)

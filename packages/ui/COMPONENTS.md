@@ -25,7 +25,7 @@ import { Button, Card, PageHeader } from "@glow/ui"
 | `components/button` | `Button`, `buttonVariants` |
 | `components/card` | `Card`, `CardAction`, `CardContent`, `CardDescription`, `CardFooter`, `CardHeader`, `CardTitle` |
 | `components/checkbox` | `Checkbox` |
-| `components/code` | `Code`, `CodeBlock` |
+| `components/code` | `Code` |
 | `components/command` | `Command`, `CommandDialog`, `CommandEmpty`, `CommandGroup`, `CommandInput`, `CommandItem`, `CommandList`, `CommandSeparator`, `CommandShortcut` |
 | `components/dialog` | `Dialog`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogFooter`, `DialogHeader`, `DialogTitle`, `DialogTrigger` |
 | `components/dropdown-menu` | `DropdownMenu`, `DropdownMenuCheckboxItem`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuLabel`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuShortcut`, `DropdownMenuSub`, `DropdownMenuSubContent`, `DropdownMenuSubTrigger`, `DropdownMenuTrigger` |
@@ -87,7 +87,24 @@ import { Button, Card, PageHeader } from "@glow/ui"
 | `auth/auth-notice` | `AuthNotice`, `CheckEmail`, `VerifyEmailNotice` |
 | `auth/errors` | `AUTH_ERROR_MESSAGES`, `errorMessage` |
 | `auth/better-auth` | `createBetterAuthHandlers` |
+| `docs/prose` | `Prose` |
+| `docs/code-block` | `CodeBlock` |
+| `docs/install-command` | `InstallCommand`, `MANAGERS` |
+| `docs/callout` | `Callout`, `calloutVariants` |
+| `docs/steps` | `Step`, `Steps` |
+| `docs/doc-cards` | `DocCard`, `DocCards` |
+| `docs/file-tree` | `File`, `FileTree`, `Folder` |
+| `docs/toc` | `TableOfContents` |
+| `docs/doc-page` | `DocFooter`, `DocHeader`, `DocPager` |
+| `docs/props-table` | `PropsTable` |
+| `docs/endpoint` | `Endpoint`, `ParamTable`, `ResponseTable` |
+| `docs/component-preview` | `ComponentPreview` |
+| `docs/doc-search` | `DocSearch` |
+| `docs/version-switcher` | `VersionSwitcher` |
+| `docs/blog` | `PostHeader`, `PostListItem`, `PostMeta` |
+| `docs/changelog` | `Changelog`, `Release`, `ReleaseSection` |
+| `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 226 exports across 78 modules.
+Total: 256 exports across 95 modules.
 

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "prose",
+  "type": "registry:ui",
+  "title": "Prose",
+  "description": "Prose from the Glow design system.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://glow.gfsdeliver.com/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/docs/prose.tsx",
+      "target": "components/docs/prose.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type ProseProps = React.ComponentProps<\"div\"> & {\n  /** Typography's size scale. Default \"base\"; \"lg\" suits a blog post. */\n  size?: \"sm\" | \"base\" | \"lg\"\n  /** Remove the max-width so the content fills its container. */\n  full?: boolean\n}\n\n/**\n * Long-form content — MDX output, a blog post, release notes.\n *\n * Requires `@glow/ui/prose.css` to be imported once in the app; that file adds\n * the Tailwind Typography plugin and themes it with Glow tokens, so light and\n * dark are handled without `prose-invert`.\n *\n * ```tsx\n * <Prose size=\"lg\">\n *   <MDXContent components={glowMdxComponents} />\n * </Prose>\n * ```\n *\n * Glow components rendered inside keep their own styling — the theme file opts\n * them out of Typography's rules.\n */\nfunction Prose({ className, size = \"base\", full = false, ...props }: ProseProps) {\n  return (\n    <div\n      data-slot=\"prose\"\n      className={cn(\n        \"prose prose-glow\",\n        size === \"sm\" && \"prose-sm\",\n        size === \"lg\" && \"prose-lg\",\n        full && \"max-w-none\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Prose }\n"
+    }
+  ]
+}

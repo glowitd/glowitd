@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "version-switcher",
+  "type": "registry:ui",
+  "title": "Version Switcher",
+  "description": "Version Switcher from the Glow design system.",
+  "dependencies": [
+    "lucide-react@^0.474.0"
+  ],
+  "registryDependencies": [
+    "https://glow.gfsdeliver.com/r/badge.json",
+    "https://glow.gfsdeliver.com/r/button.json",
+    "https://glow.gfsdeliver.com/r/dropdown-menu.json",
+    "https://glow.gfsdeliver.com/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/docs/version-switcher.tsx",
+      "target": "components/docs/version-switcher.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { CheckIcon, ChevronsUpDownIcon } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuLabel,\n  DropdownMenuSeparator,\n  DropdownMenuTrigger,\n} from \"@/components/ui/dropdown-menu\"\n\nexport type SwitcherOption = {\n  value: string\n  label: React.ReactNode\n  /** \"Latest\", \"LTS\", \"Archived\". */\n  badge?: React.ReactNode\n  /** Where choosing this goes. Omit and handle `onValueChange` instead. */\n  href?: string\n}\n\nexport type VersionSwitcherProps = {\n  options: SwitcherOption[]\n  value: string\n  onValueChange?: (value: string) => void\n  /** Menu heading — \"Version\", \"Language\", \"Product\". */\n  label?: React.ReactNode\n  align?: \"start\" | \"center\" | \"end\"\n  className?: string\n}\n\n/**\n * A compact switcher for docs versions, locales or products.\n *\n * ```tsx\n * <VersionSwitcher\n *   label=\"Version\"\n *   value=\"v2\"\n *   options={[\n *     { value: \"v2\", label: \"v2.0\", badge: \"Latest\", href: \"/docs\" },\n *     { value: \"v1\", label: \"v1.4\", badge: \"Archived\", href: \"/docs/v1\" },\n *   ]}\n * />\n * ```\n *\n * Renders real links when options carry `href`, so a version can be opened in\n * a new tab and the choice survives a hard refresh.\n */\nfunction VersionSwitcher({\n  options,\n  value,\n  onValueChange,\n  label,\n  align = \"start\",\n  className,\n}: VersionSwitcherProps) {\n  const current = options.find((option) => option.value === value) ?? options[0]\n\n  return (\n    <DropdownMenu>\n      <DropdownMenuTrigger asChild>\n        <Button\n          variant=\"outline\"\n          size=\"sm\"\n          className={cn(\"w-full justify-between gap-2 font-mono\", className)}\n        >\n          <span className=\"flex items-center gap-2 truncate\">\n            {current?.label}\n            {current?.badge ? (\n              <Badge variant=\"muted\" className=\"text-[10px]\">\n                {current.badge}\n              </Badge>\n            ) : null}\n          </span>\n          <ChevronsUpDownIcon className=\"text-muted-foreground size-3.5 shrink-0\" />\n        </Button>\n      </DropdownMenuTrigger>\n      <DropdownMenuContent align={align} className=\"min-w-[--radix-dropdown-menu-trigger-width]\">\n        {label ? (\n          <>\n            <DropdownMenuLabel>{label}</DropdownMenuLabel>\n            <DropdownMenuSeparator />\n          </>\n        ) : null}\n        {options.map((option) => {\n          const selected = option.value === value\n          const content = (\n            <>\n              <CheckIcon className={cn(\"size-4\", !selected && \"invisible\")} />\n              <span className=\"flex-1 font-mono\">{option.label}</span>\n              {option.badge ? (\n                <Badge variant=\"muted\" className=\"text-[10px]\">\n                  {option.badge}\n                </Badge>\n              ) : null}\n            </>\n          )\n\n          return (\n            <DropdownMenuItem\n              key={option.value}\n              onSelect={() => onValueChange?.(option.value)}\n              asChild={Boolean(option.href)}\n            >\n              {option.href ? <a href={option.href}>{content}</a> : content}\n            </DropdownMenuItem>\n          )\n        })}\n      </DropdownMenuContent>\n    </DropdownMenu>\n  )\n}\n\nexport { VersionSwitcher }\n"
+    }
+  ]
+}

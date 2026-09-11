@@ -1,0 +1,88 @@
+---
+title: A component library agents can actually use
+description: Five rules, one import path, and a generated index. The constraint that mattered was removing choices.
+date: "2026-09-02"
+category: Design systems
+authors: ["A. Patel"]
+readingTime: "6 min read"
+tags: ["Agents", "DX"]
+---
+
+The brief for Glow had an unusual line in it: make it simple to implement, *especially for
+agents*.
+
+That turned out to change almost every decision, and mostly in directions that helped
+people too.
+
+## Every choice is a chance to be inconsistent
+
+A human learns a codebase's conventions once and then stops thinking about them. An agent
+re-derives them from whatever it can see, every time. Anywhere the codebase offers two
+reasonable answers, it will sometimes pick each.
+
+So the design goal stopped being *flexibility* and became *removing choices*.
+
+- **One import path.** `@glow/ui` exports everything. There is no `@glow/ui/button` to get
+  wrong, and no barrel-versus-deep-import question to answer.
+- **No raw colours, ever.** Not "prefer tokens" — never. A rule with no exceptions needs no
+  judgement, and judgement is where drift comes from.
+- **No `dark:` variants.** Follows from the last one, and it means dark mode is not a
+  second surface anyone has to remember to check.
+
+## Write the rules down where they will be read
+
+`AGENTS.md` at the repository root, imported by `CLAUDE.md`. Five rules, a token table, and
+a worked example for each layer.
+
+The thing that makes it work is that it is *short*. A 2,000-line style guide is not read by
+anyone, human or otherwise. The whole contract fits on a screen:
+
+<Steps>
+
+### Import from `@glow/ui`. Only from `@glow/ui`.
+
+### Never write a raw colour.
+
+### Never write a `dark:` variant.
+
+### Compose, do not fork.
+
+### Start every page with `PageHeader`.
+
+</Steps>
+
+## Generate the index, do not write it
+
+`COMPONENTS.md` lists every exported symbol and the file it lives in. It is generated from
+the barrel on every build.
+
+A hand-maintained list of components is wrong within a fortnight, and a wrong list is worse
+than no list — it sends the reader looking for something that does not exist and, finding
+nothing, inventing it.
+
+The same applies to the shadcn registry: it is generated from the library source, so a
+component and its registry entry cannot disagree.
+
+## The failures are the interesting part
+
+Three bugs made it into the library that no amount of reading the code would have caught,
+and all three came from *looking at rendered output*:
+
+- A utility named `text-eyebrow` was silently stripped by `tailwind-merge`, which groups by
+  prefix and read it as a text colour.
+- `Label` is a flex container with `gap-2`, so a terms line with two links rendered with
+  gaps around each one.
+- A checkbox labelled by that rich text had the accessible name "I agree to the and ."
+  because nested interactive elements are dropped from name-from-content.
+
+<Callout type="warning" title="Conventions do not survive on trust">
+  Every convention in Glow that matters has something enforcing it: a contrast audit that
+  fails the build, a generated registry, a generated component index. The ones that rely on
+  people remembering are the ones that drift.
+</Callout>
+
+## Was it worth it?
+
+The honest answer is that the constraints made the library better for humans, and the
+enforcement made it better for agents. Those turned out to be different things, and both
+were necessary.

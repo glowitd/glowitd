@@ -64,6 +64,8 @@ function placement(dir, name, ext) {
       return { target: `components/marketing/${name}${ext}`, alias: `@/components/marketing/${name}` }
     case "auth":
       return { target: `components/auth/${name}${ext}`, alias: `@/components/auth/${name}` }
+    case "docs":
+      return { target: `components/docs/${name}${ext}`, alias: `@/components/docs/${name}` }
     default:
       throw new Error(`Unknown source dir: ${dir}`)
   }
@@ -72,7 +74,7 @@ function placement(dir, name, ext) {
 /** Every file the registry knows about, keyed by its registry item name. */
 function collectSources() {
   const items = new Map()
-  for (const dir of ["lib", "hooks", "components", "theme", "marketing", "auth"]) {
+  for (const dir of ["lib", "hooks", "components", "theme", "marketing", "auth", "docs"]) {
     for (const file of readdirSync(join(SRC, dir))) {
       if (!/\.tsx?$/.test(file)) continue
       if (file.endsWith(".stories.tsx")) continue

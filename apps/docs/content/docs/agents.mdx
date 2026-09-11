@@ -1,0 +1,72 @@
+---
+title: Rules for agents
+description: The whole contract in five rules. Read this before writing any UI.
+eyebrow: Reference
+---
+
+If you follow these five rules the result will be correct in light and dark mode,
+accessible, and consistent with every other Glow app — without making a single design
+decision.
+
+<Callout type="tip" title="This page mirrors AGENTS.md">
+  The repository's `AGENTS.md` is the source of truth and is what Claude Code and other
+  agents load automatically. This page is the human-readable copy.
+</Callout>
+
+## 1. Import from `@glow/ui`. Only from `@glow/ui`.
+
+```tsx
+import { Button, Card, PageHeader, toast } from "@glow/ui"
+```
+
+There are no sub-paths. The only other imports are the stylesheets:
+`@glow/ui/styles.css`, and `@glow/ui/prose.css` or `@glow/ui/fumadocs.css` if you need them.
+
+Do not install or import `@radix-ui/*`, `sonner`, `cmdk`, `class-variance-authority` or
+`next-themes` directly. Glow owns them. Icons come from `lucide-react` directly — that one
+is expected.
+
+## 2. Never write a raw colour
+
+No hex. No `rgb()`. No `bg-zinc-800`, `text-gray-500`, `border-slate-200`. Not even in
+inline styles. See [Tokens](/docs/tokens) for the full list.
+
+The one exception in the whole library is `src/auth/providers.tsx`, where social logos
+carry their brand colours.
+
+## 3. Never write a `dark:` variant
+
+If you obeyed rule 2, dark mode is already correct.
+
+## 4. Compose, do not fork
+
+Adjust with `className`, change the element with `asChild`, check `variant` and `size`
+before reaching for anything custom. Copy a component into your app only when you must
+change its *behaviour* — and do it through the registry.
+
+## 5. Start every page with `PageHeader`
+
+Or, on a marketing page, with `Hero`. One per page; it owns the `h1`.
+
+## Working on Glow itself
+
+| Task | Command |
+| --- | --- |
+| Storybook | `pnpm storybook` |
+| Demo app | `pnpm dev` |
+| Docs site | `pnpm docs` |
+| Types | `pnpm typecheck` |
+| Contrast audit | `pnpm check:contrast` |
+| Both | `pnpm check` |
+| Rebuild registry + `COMPONENTS.md` | `pnpm registry:build` |
+
+Rules for changing the library:
+
+- **Palette changes go in `globals.css` and nowhere else**, then run the contrast audit.
+- **Components must not contain raw colours either.**
+- **Never name a utility `text-*`** unless it really is a text colour or size —
+  `tailwind-merge` will strip it.
+- **Internal imports are relative** (`../lib/utils`), never `@/…`; consuming apps compile
+  this source and have no such alias.
+- Add a component to the right folder, export it from `src/index.ts`, add a story. The
+  registry and `COMPONENTS.md` pick it up automatically.

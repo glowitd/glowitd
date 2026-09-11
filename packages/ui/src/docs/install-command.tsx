@@ -1,0 +1,114 @@
+"use client"
+
+import * as React from "react"
+import { CheckIcon, CopyIcon } from "lucide-react"
+
+import { cn } from "../lib/utils"
+import { Button } from "../components/button"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/tabs"
+import { useCopyToClipboard } from "../hooks/use-copy-to-clipboard"
+
+export type PackageManager = "pnpm" | "npm" | "yarn" | "bun"
+
+const MANAGERS: PackageManager[] = ["pnpm", "npm", "yarn", "bun"]
+
+/** How each manager spells the three commands people actually paste. */
+const COMMANDS: Record<PackageManager, { add: string; run: string; exec: string }> = {
+  pnpm: { add: "pnpm add", run: "pnpm", exec: "pnpm dlx" },
+  npm: { add: "npm install", run: "npm run", exec: "npx" },
+  yarn: { add: "yarn add", run: "yarn", exec: "yarn dlx" },
+  bun: { add: "bun add", run: "bun run", exec: "bunx" },
+}
+
+export type InstallCommandProps = Omit<React.ComponentProps<"div">, "children"> & {
+  /**
+   * What comes after the verb — "@glow/ui", or "shadcn@latest add button".
+   */
+  children?: never
+  packages: string
+  /**
+   * "add"  — install a dependency. Default.
+   * "exec" — run a one-off binary (npx / pnpm dlx / bunx).
+   * "run"  — run a package script.
+   */
+  type?: "add" | "run" | "exec"
+  /** Flags appended to every variant, e.g. "-D". */
+  flags?: string
+  /** Which tab opens first. Default "pnpm". */
+  defaultManager?: PackageManager
+  /** Limit the tabs shown. Default: all four. */
+  managers?: PackageManager[]
+}
+
+/**
+ * The install snippet, in every package manager, with a copy button.
+ *
+ * ```tsx
+ * <InstallCommand packages="@glow/ui" />
+ * <InstallCommand type="exec" packages="shadcn@latest add https://…/r/button.json" />
+ * ```
+ *
+ * One component instead of four hand-written code blocks that drift apart the
+ * first time a package name changes.
+ */
+function InstallCommand({
+  className,
+  packages,
+  type = "add",
+  flags,
+  defaultManager = "pnpm",
+  managers = MANAGERS,
+  ...props
+}: InstallCommandProps) {
+  const { copied, copy } = useCopyToClipboard()
+  const [active, setActive] = React.useState<PackageManager>(defaultManager)
+
+  const commandFor = (manager: PackageManager) =>
+    [COMMANDS[manager][type], packages, flags].filter(Boolean).join(" ")
+
+  return (
+    <div
+      data-slot="install-command"
+      className={cn(
+        "border-border bg-surface-sunken relative my-6 overflow-hidden rounded-lg border",
+        className
+      )}
+      {...props}
+    >
+      <Tabs value={active} onValueChange={(value) => setActive(value as PackageManager)}>
+        <div className="border-border flex items-center justify-between border-b pr-2">
+          <TabsList className="h-10 gap-0 rounded-none border-0 bg-transparent p-0">
+            {managers.map((manager) => (
+              <TabsTrigger
+                key={manager}
+                value={manager}
+                className="data-[state=active]:border-primary data-[state=active]:bg-transparent h-10 rounded-none border-0 border-b-2 border-transparent px-4 font-mono text-xs data-[state=active]:shadow-none"
+              >
+                {manager}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => void copy(commandFor(active))}
+            aria-label={copied ? "Copied" : "Copy command"}
+          >
+            {copied ? <CheckIcon className="text-success" /> : <CopyIcon />}
+          </Button>
+        </div>
+
+        {managers.map((manager) => (
+          <TabsContent key={manager} value={manager} className="mt-0">
+            <pre className="overflow-x-auto p-4 font-mono text-[13px]">
+              <code>{commandFor(manager)}</code>
+            </pre>
+          </TabsContent>
+        ))}
+      </Tabs>
+    </div>
+  )
+}
+
+export { InstallCommand, MANAGERS }

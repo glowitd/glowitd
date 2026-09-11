@@ -1,0 +1,73 @@
+---
+title: Typography
+description: Two scales — one dense for applications, one large for marketing.
+eyebrow: Foundations
+---
+
+Glow ships two type scales because a product screen and a landing page want opposite
+things.
+
+## The app scale
+
+Dense and information-first. Body copy is 14px, not 16px, so tables and forms stay
+compact.
+
+| Role | Class |
+| --- | --- |
+| Page title | `text-2xl font-semibold tracking-tight` |
+| Section heading | `text-lg font-semibold` |
+| Label | `text-sm font-medium` |
+| Body | `text-sm` |
+| Caption | `text-xs text-muted-foreground` |
+
+`PageHeader` already picks the right sizes — use it rather than assembling a title by hand.
+
+## The display scale
+
+For marketing pages, where type has to carry a full viewport.
+
+| Class | Size |
+| --- | --- |
+| `text-display-xs` | 30px |
+| `text-display-sm` | 36px |
+| `text-display-md` | 48px |
+| `text-display-lg` | 60px |
+| `text-display-xl` | 72px |
+| `text-display-2xl` | 88px |
+
+Line heights tighten and tracking goes negative as the size grows, which is what display
+type wants. The marketing blocks choose for you; reach for these only in a custom band.
+
+## Families
+
+Two variables, set from `next/font`:
+
+```tsx
+const sans = Inter({ subsets: ["latin"], variable: "--font-glow-sans" })
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-glow-mono" })
+```
+
+Mono is not just for code. The deck's signature is uppercase monospace labels above
+headings — that is the `.eyebrow` utility, and the `Eyebrow` component that wraps it.
+
+```tsx
+<Eyebrow>01 / Where we started</Eyebrow>
+<h2>The proxies were all similar.</h2>
+```
+
+Use it once per section. Its whole value is that it is rare.
+
+## Long-form content
+
+Blog posts, release notes and MDX use Tailwind Typography, themed with Glow tokens:
+
+```tsx
+import { Prose } from "@glow/ui"
+
+<Prose size="lg">
+  <MDXContent />
+</Prose>
+```
+
+Import `@glow/ui/prose.css` once in the app. There is no `prose-invert` — the tokens
+already flip, so one declaration covers both themes.

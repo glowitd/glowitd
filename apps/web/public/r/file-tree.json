@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "file-tree",
+  "type": "registry:ui",
+  "title": "File Tree",
+  "description": "File Tree from the Glow design system.",
+  "dependencies": [
+    "lucide-react@^0.474.0"
+  ],
+  "registryDependencies": [
+    "https://glow.gfsdeliver.com/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/docs/file-tree.tsx",
+      "target": "components/docs/file-tree.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { ChevronRightIcon, FileIcon, FolderIcon, FolderOpenIcon } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\n\n/**\n * A project-structure diagram.\n *\n * ```mdx\n * <FileTree>\n *   <Folder name=\"app\" defaultOpen>\n *     <File name=\"layout.tsx\" note=\"imports the stylesheet\" />\n *     <File name=\"page.tsx\" />\n *   </Folder>\n *   <File name=\"next.config.ts\" highlight />\n * </FileTree>\n * ```\n *\n * Rendered as a real `ul`/`li` tree with `role=\"tree\"`, so a screen reader\n * announces the nesting rather than reading a wall of filenames.\n */\nfunction FileTree({ className, children, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"file-tree\"\n      className={cn(\n        \"border-border bg-surface-sunken my-6 overflow-hidden rounded-lg border p-3 font-mono text-[13px]\",\n        className\n      )}\n      {...props}\n    >\n      <ul role=\"tree\" className=\"m-0 list-none p-0\">\n        {children}\n      </ul>\n    </div>\n  )\n}\n\nexport type FolderProps = Omit<React.ComponentProps<\"li\">, \"title\"> & {\n  name: React.ReactNode\n  /** Start expanded. Default false. */\n  defaultOpen?: boolean\n  /** Grey it out — \"this is where your code goes, not ours\". */\n  muted?: boolean\n}\n\n/** A collapsible directory. */\nfunction Folder({ className, name, defaultOpen = false, muted, children, ...props }: FolderProps) {\n  const [open, setOpen] = React.useState(defaultOpen)\n\n  return (\n    <li role=\"treeitem\" aria-expanded={open} className={cn(\"list-none\", className)} {...props}>\n      <button\n        type=\"button\"\n        onClick={() => setOpen((value) => !value)}\n        className={cn(\n          \"hover:bg-accent focus-visible:ring-ring flex w-full items-center gap-1.5 rounded px-1.5 py-1 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none\",\n          muted && \"text-muted-foreground\"\n        )}\n      >\n        <ChevronRightIcon\n          className={cn(\"size-3.5 shrink-0 transition-transform\", open && \"rotate-90\")}\n          aria-hidden\n        />\n        {open ? (\n          <FolderOpenIcon className=\"text-brand size-4 shrink-0\" aria-hidden />\n        ) : (\n          <FolderIcon className=\"text-brand size-4 shrink-0\" aria-hidden />\n        )}\n        <span className=\"truncate\">{name}</span>\n      </button>\n      {open ? (\n        <ul role=\"group\" className=\"border-border m-0 ml-[1.1rem] list-none border-l pl-3\">\n          {children}\n        </ul>\n      ) : null}\n    </li>\n  )\n}\n\nexport type FileProps = Omit<React.ComponentProps<\"li\">, \"title\"> & {\n  name: React.ReactNode\n  /** A short trailing comment — what the file is for. */\n  note?: React.ReactNode\n  /** Mark the file this section is about. */\n  highlight?: boolean\n  muted?: boolean\n}\n\n/** A leaf file. */\nfunction File({ className, name, note, highlight, muted, ...props }: FileProps) {\n  return (\n    <li\n      role=\"treeitem\"\n      className={cn(\n        \"flex items-center gap-1.5 rounded px-1.5 py-1 pl-[1.35rem]\",\n        highlight && \"bg-primary/10 text-brand\",\n        muted && \"text-muted-foreground\",\n        className\n      )}\n      {...props}\n    >\n      <FileIcon className=\"text-muted-foreground size-4 shrink-0\" aria-hidden />\n      <span className=\"truncate\">{name}</span>\n      {note ? (\n        <span className=\"text-muted-foreground truncate text-xs\"># {note}</span>\n      ) : null}\n    </li>\n  )\n}\n\nexport { File, FileTree, Folder }\n"
+    }
+  ]
+}
