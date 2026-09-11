@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Thanks for taking the time. For security issues, do not use this form —
-        see [SECURITY.md](https://github.com/glowitd/glow/blob/main/SECURITY.md).
+        see [SECURITY.md](https://github.com/glowitd/glowitd/blob/main/SECURITY.md).
   - type: input
     id: component
     attributes:

@@ -124,21 +124,9 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          FILE="apps/docs/content/changelog/v${VERSION//./-}.mdx"
           {
             echo 'body<<GLOW_EOF'
-            # Strip the YAML frontmatter; what remains is the MDX body. Done in
-            # node rather than sed so a file without frontmatter passes through
-            # whole instead of being truncated to its first line.
-            node -e '
-              const fs = require("node:fs")
-              const source = fs.readFileSync(process.argv[1], "utf8")
-              process.stdout.write(source.replace(/^---?
-[\s\S]*??
----?
-/, "").trim())
-            ' "$FILE"
-            echo
+            node scripts/changelog-body.mjs "$VERSION"
             echo
             echo "**Full changelog:** https://glowitd.dev/changelog"
             echo 'GLOW_EOF'

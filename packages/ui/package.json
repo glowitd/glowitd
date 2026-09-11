@@ -7,11 +7,11 @@
   "homepage": "https://glowitd.dev",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/glowitd/glow.git",
+    "url": "git+https://github.com/glowitd/glowitd.git",
     "directory": "packages/ui"
   },
   "bugs": {
-    "url": "https://github.com/glowitd/glow/issues"
+    "url": "https://github.com/glowitd/glowitd/issues"
   },
   "keywords": [
     "design-system",

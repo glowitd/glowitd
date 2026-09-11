@@ -6,11 +6,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/glowitd/glow.git"
+    "url": "git+https://github.com/glowitd/glowitd.git"
   },
   "homepage": "https://glowitd.dev",
   "bugs": {
-    "url": "https://github.com/glowitd/glow/issues"
+    "url": "https://github.com/glowitd/glowitd/issues"
   },
   "packageManager": "pnpm@11.1.2",
   "engines": {

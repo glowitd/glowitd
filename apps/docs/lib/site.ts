@@ -19,7 +19,7 @@ export const site = {
   /** Canonical production origin. Used for metadata and the registry docs. */
   url: "https://glowitd.dev",
 
-  github: "https://github.com/glowitd/glow",
+  github: "https://github.com/glowitd/glowitd",
   npm: "https://www.npmjs.com/package/@glowitd/ui",
 
   /** The npm package apps install. */

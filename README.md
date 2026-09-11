@@ -9,7 +9,7 @@ one import path, and a semantic token layer that makes dark mode free.
 
 [![MIT licence](https://img.shields.io/badge/licence-MIT-D4FB4F)](LICENSE)
 [![npm](https://img.shields.io/npm/v/@glowitd/ui?color=D4FB4F)](https://www.npmjs.com/package/@glowitd/ui)
-[![CI](https://github.com/glowitd/glow/actions/workflows/ci.yml/badge.svg)](https://github.com/glowitd/glow/actions/workflows/ci.yml)
+[![CI](https://github.com/glowitd/glowitd/actions/workflows/ci.yml/badge.svg)](https://github.com/glowitd/glowitd/actions/workflows/ci.yml)
 
 [Documentation](https://glowitd.dev/docs) · [Components](https://glowitd.dev/demo) ·
 [Registry](https://glowitd.dev/r/index.json) · [Changelog](https://glowitd.dev/changelog) ·
@@ -135,8 +135,8 @@ contains a single `dark:` variant, and changing the palette is an edit to one fi
 ## Working on Glow
 
 ```bash
-git clone https://github.com/glowitd/glow.git
-cd glow && pnpm install
+git clone https://github.com/glowitd/glowitd.git
+cd glowitd && pnpm install
 ```
 
 | Command | What it does |
