@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme-provider",
+  "type": "registry:ui",
+  "title": "GlowProvider",
+  "description": "The single provider a Glow app needs: theming, tooltips and toasts.",
+  "dependencies": [
+    "@glow/ui",
+    "next-themes@^0.4.4"
+  ],
+  "registryDependencies": [
+    "https://glow.gfsdeliver.com/r/sonner.json",
+    "https://glow.gfsdeliver.com/r/tooltip.json"
+  ],
+  "files": [
+    {
+      "path": "src/theme/theme-provider.tsx",
+      "target": "components/theme-provider.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { ThemeProvider as NextThemesProvider, useTheme } from \"next-themes\"\n\nimport { TooltipProvider } from \"@/components/ui/tooltip\"\nimport { Toaster } from \"@/components/ui/sonner\"\n\nexport type GlowProviderProps = {\n  children: React.ReactNode\n  /** Initial theme when the visitor has no stored preference. Default: \"system\". */\n  defaultTheme?: \"light\" | \"dark\" | \"system\"\n  /** Set false to lock the app to `defaultTheme` and hide the toggle's effect. */\n  enableSystem?: boolean\n  /** Set false if you provide your own <Toaster />. Default: true. */\n  toaster?: boolean\n}\n\n/**\n * The single provider every Glow app needs.\n *\n * Wraps the app in theme switching (light/dark/system, no flash on load),\n * tooltip context, and the toast portal. There is nothing else to set up.\n *\n * ```tsx\n * // app/layout.tsx\n * import \"@glow/ui/styles.css\"\n * import { GlowProvider } from \"@glow/ui\"\n *\n * export default function RootLayout({ children }) {\n *   return (\n *     <html lang=\"en\" suppressHydrationWarning>\n *       <body>\n *         <GlowProvider>{children}</GlowProvider>\n *       </body>\n *     </html>\n *   )\n * }\n * ```\n */\nexport function GlowProvider({\n  children,\n  defaultTheme = \"system\",\n  enableSystem = true,\n  toaster = true,\n}: GlowProviderProps) {\n  return (\n    <NextThemesProvider\n      attribute=\"class\"\n      defaultTheme={defaultTheme}\n      enableSystem={enableSystem}\n      disableTransitionOnChange\n    >\n      <TooltipProvider delayDuration={200}>\n        {children}\n        {toaster ? <Toaster position=\"bottom-right\" richColors closeButton /> : null}\n      </TooltipProvider>\n    </NextThemesProvider>\n  )\n}\n\n/**\n * Read or set the active theme.\n * `theme` is the stored preference (\"light\" | \"dark\" | \"system\");\n * `resolvedTheme` is what is actually on screen (\"light\" | \"dark\").\n */\nexport { useTheme }\n"
+    }
+  ]
+}

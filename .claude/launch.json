@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "glow-web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@glow/web", "dev"],
+      "port": 3100
+    },
+    {
+      "name": "storybook",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@glow/ui", "storybook"],
+      "port": 6006
+    }
+  ]
+}

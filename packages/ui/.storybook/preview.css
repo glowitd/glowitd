@@ -1,0 +1,4 @@
+@import "../src/styles/globals.css";
+
+/* Storybook-only: let Tailwind see the class names used in stories. */
+@source "../stories/**/*.{ts,tsx}";

@@ -1,0 +1,9 @@
+node_modules
+dist
+.next
+out
+storybook-static
+*.tsbuildinfo
+.turbo
+.DS_Store
+.env*.local

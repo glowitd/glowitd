@@ -1,0 +1,71 @@
+import { Meta } from "@storybook/blocks"
+
+<Meta title="Foundations/Introduction" />
+
+# Glow
+
+The shared design system for GFS Next.js apps. One stylesheet, one provider, one import path.
+
+Built on **Tailwind CSS v4** and **shadcn/ui**, with a palette taken from the Carrier Proxy
+Replatform deck: a near-black cool-grey ramp and a single lime accent.
+
+---
+
+## Install
+
+```bash
+pnpm add @glow/ui
+```
+
+Then three things, once, in your app:
+
+```tsx
+// app/layout.tsx
+import "@glow/ui/styles.css"
+import { GlowProvider } from "@glow/ui"
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <GlowProvider>{children}</GlowProvider>
+      </body>
+    </html>
+  )
+}
+```
+
+```ts
+// next.config.ts
+export default { transpilePackages: ["@glow/ui"] }
+```
+
+That is the whole setup. `GlowProvider` gives you theme switching with no flash, tooltip
+context and the toast portal.
+
+---
+
+## The rules
+
+1. **Import everything from `@glow/ui`.** There are no sub-paths.
+2. **Never write a raw colour.** No hex, no `rgb()`, no `bg-zinc-800`. Only semantic
+   utilities — `bg-background`, `text-muted-foreground`, `border-border`,
+   `bg-primary text-primary-foreground`. They re-point themselves in dark mode, so a
+   component built this way needs no `dark:` variants at all.
+3. **Never add a `dark:` variant** unless you are genuinely doing something different in
+   dark mode. If you reach for one, you probably wanted a token.
+4. **Compose, do not fork.** Pass `className` to adjust spacing or width; use `asChild` to
+   change the rendered element. Only copy a component into your app when you truly need to
+   change its behaviour.
+5. **Start every page with `PageHeader`.** Keep screens consistent by default.
+
+---
+
+## What is here
+
+- **Foundations** — the colour tokens, ramps and type scale.
+- **Components** — every primitive, grouped by job.
+- **Patterns** — whole compositions: a validated form, a list page. Copy these.
+
+Use the **Theme** control in the toolbar to flip between light, dark, and a side-by-side
+view of both.

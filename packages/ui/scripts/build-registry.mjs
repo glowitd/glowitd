@@ -1,0 +1,257 @@
+// Builds a shadcn-compatible registry straight from the library source, so the
+// registry can never drift from the components. Run: pnpm registry:build
+//
+// Output: apps/web/public/r/<name>.json  (served at <origin>/r/<name>.json)
+//         packages/ui/registry.json      (the checked-in index)
+
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from "node:fs"
+import { join, dirname, basename, extname } from "node:path"
+import { fileURLToPath } from "node:url"
+
+const here = dirname(fileURLToPath(import.meta.url))
+const UI = join(here, "..")
+const SRC = join(UI, "src")
+const OUT = join(UI, "..", "..", "apps", "web", "public", "r")
+
+const HOME = process.env.GLOW_REGISTRY_URL ?? "https://glow.gfsdeliver.com"
+
+/** Files whose imports must not be rewritten into registry dependencies. */
+const EXTERNAL_ONLY = new Set(["react", "react-dom"])
+
+/** Human titles for the handful of names that do not read well title-cased. */
+const TITLES = {
+  utils: "cn (class utility)",
+  "theme-provider": "GlowProvider",
+  "theme-toggle": "ThemeToggle",
+  "empty-state": "EmptyState",
+  "page-header": "PageHeader",
+  "use-media-query": "useMediaQuery",
+  "use-copy-to-clipboard": "useCopyToClipboard",
+  sonner: "Toaster (sonner)",
+}
+
+const DESCRIPTIONS = {
+  "theme-provider": "The single provider a Glow app needs: theming, tooltips and toasts.",
+  "theme-toggle": "Light / dark / system switcher.",
+  "empty-state": "The standard 'nothing here yet' block.",
+  "page-header": "Consistent page title block with eyebrow, description and actions.",
+  stat: "A single headline metric with an optional trend.",
+  eyebrow: "Small uppercase monospace label that sits above a heading.",
+  spinner: "Indeterminate loading indicator.",
+  kbd: "A keyboard key.",
+  code: "Inline code and code blocks.",
+  utils: "The cn() helper every component uses.",
+}
+
+const titleCase = (n) =>
+  TITLES[n] ?? n.split("-").map((p) => p[0].toUpperCase() + p.slice(1)).join(" ")
+
+/**
+ * Where a source file lands in the consuming app, and how other files should
+ * import it once it is there.
+ */
+function placement(dir, name, ext) {
+  switch (dir) {
+    case "components":
+      return { target: `components/ui/${name}${ext}`, alias: `@/components/ui/${name}` }
+    case "lib":
+      return { target: `lib/${name}${ext}`, alias: `@/lib/${name}` }
+    case "hooks":
+      return { target: `hooks/${name}${ext}`, alias: `@/hooks/${name}` }
+    case "theme":
+      return { target: `components/${name}${ext}`, alias: `@/components/${name}` }
+    default:
+      throw new Error(`Unknown source dir: ${dir}`)
+  }
+}
+
+/** Every file the registry knows about, keyed by its registry item name. */
+function collectSources() {
+  const items = new Map()
+  for (const dir of ["lib", "hooks", "components", "theme"]) {
+    for (const file of readdirSync(join(SRC, dir))) {
+      if (!/\.tsx?$/.test(file)) continue
+      if (file.endsWith(".stories.tsx")) continue
+      const ext = extname(file)
+      const name = basename(file, ext)
+      if (dir === "lib" && name === "tokens") continue // shipped with the theme item
+      items.set(name, { name, dir, ext, path: join(SRC, dir, file) })
+    }
+  }
+  return items
+}
+
+const IMPORT_RE = /from\s+"([^"]+)"/g
+
+/**
+ * Rewrite this library's relative imports to the aliases the consuming app will
+ * have, and report which registry items and npm packages the file needs.
+ */
+function analyse(content, items) {
+  const dependencies = new Set()
+  const registryDependencies = new Set()
+
+  const rewritten = content.replace(IMPORT_RE, (match, spec) => {
+    if (spec.startsWith(".")) {
+      const name = basename(spec, extname(spec))
+      const dep = items.get(name)
+      if (!dep) throw new Error(`Unresolved local import: ${spec}`)
+      registryDependencies.add(name)
+      return `from "${placement(dep.dir, dep.name, dep.ext).alias}"`
+    }
+    if (!EXTERNAL_ONLY.has(spec)) {
+      // "@scope/pkg/sub" -> "@scope/pkg";  "pkg/sub" -> "pkg"
+      const pkg = spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]
+      dependencies.add(pkg)
+    }
+    return match
+  })
+
+  return { rewritten, dependencies: [...dependencies].sort(), registryDependencies }
+}
+
+/** Pin each npm dependency to the version this library was built against. */
+const pkg = JSON.parse(readFileSync(join(UI, "package.json"), "utf8"))
+const versionOf = (name) => {
+  const range = pkg.dependencies?.[name] ?? pkg.peerDependencies?.[name]
+  return range ? `${name}@${range}` : name
+}
+
+function build() {
+  const items = collectSources()
+  const registryItems = []
+
+  for (const item of items.values()) {
+    const raw = readFileSync(item.path, "utf8")
+    const { rewritten, dependencies, registryDependencies } = analyse(raw, items)
+    const { target } = placement(item.dir, item.name, item.ext)
+
+    registryItems.push({
+      $schema: "https://ui.shadcn.com/schema/registry-item.json",
+      name: item.name,
+      type: item.dir === "components" || item.dir === "theme" ? "registry:ui" : "registry:lib",
+      title: titleCase(item.name),
+      description: DESCRIPTIONS[item.name] ?? `${titleCase(item.name)} from the Glow design system.`,
+      dependencies: dependencies.map(versionOf),
+      registryDependencies: [...registryDependencies]
+        .sort()
+        .map((n) => `${HOME}/r/${n}.json`),
+      files: [
+        {
+          path: `src/${item.dir}/${item.name}${item.ext}`,
+          target,
+          type: item.dir === "components" || item.dir === "theme" ? "registry:ui" : "registry:lib",
+          content: rewritten,
+        },
+      ],
+    })
+  }
+
+  // The theme: the full token stylesheet, installable on its own.
+  registryItems.push({
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: "glow-theme",
+    type: "registry:style",
+    title: "Glow theme",
+    description: "The complete Glow token layer — light and dark palettes plus Tailwind mapping.",
+    dependencies: [versionOf("tw-animate-css")],
+    registryDependencies: [],
+    files: [
+      {
+        path: "src/styles/globals.css",
+        target: "app/globals.css",
+        type: "registry:file",
+        content: readFileSync(join(SRC, "styles", "globals.css"), "utf8"),
+      },
+      {
+        path: "src/lib/tokens.ts",
+        target: "lib/glow-tokens.ts",
+        type: "registry:lib",
+        content: readFileSync(join(SRC, "lib", "tokens.ts"), "utf8"),
+      },
+    ],
+  })
+
+  // "everything" — one command to install the whole system.
+  registryItems.push({
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: "glow",
+    type: "registry:style",
+    title: "Glow (everything)",
+    description: "The entire Glow design system: theme, hooks and every component.",
+    dependencies: [],
+    registryDependencies: [
+      `${HOME}/r/glow-theme.json`,
+      ...[...items.keys()].sort().map((n) => `${HOME}/r/${n}.json`),
+    ],
+    files: [],
+  })
+
+  rmSync(OUT, { recursive: true, force: true })
+  mkdirSync(OUT, { recursive: true })
+  for (const entry of registryItems) {
+    writeFileSync(join(OUT, `${entry.name}.json`), JSON.stringify(entry, null, 2) + "\n")
+  }
+
+  const index = {
+    $schema: "https://ui.shadcn.com/schema/registry.json",
+    name: "glow",
+    homepage: HOME,
+    items: registryItems.map(({ name, type, title, description, registryDependencies }) => ({
+      name,
+      type,
+      title,
+      description,
+      registryDependencies,
+    })),
+  }
+  writeFileSync(join(OUT, "index.json"), JSON.stringify(index, null, 2) + "\n")
+  writeFileSync(join(UI, "registry.json"), JSON.stringify(index, null, 2) + "\n")
+
+  writeComponentIndex(items)
+  console.log(`Registry built: ${registryItems.length} items -> ${OUT}`)
+}
+
+/**
+ * A flat, greppable list of every symbol `@glow/ui` exports and the file it
+ * lives in. Generated so it can never drift from the barrel.
+ */
+function writeComponentIndex(items) {
+  const barrel = readFileSync(join(SRC, "index.ts"), "utf8")
+  const rows = []
+
+  for (const m of barrel.matchAll(/export\s*\{([^}]+)\}\s*from\s*"([^"]+)"/g)) {
+    const from = m[2].replace(/^\.\//, "")
+    const names = m[1]
+      .split(",")
+      .map((n) => n.trim())
+      .filter(Boolean)
+      .filter((n) => !n.startsWith("type "))
+      .map((n) => n.split(/\s+as\s+/).pop().trim())
+      .filter(Boolean)
+    if (names.length) rows.push({ from, names })
+  }
+
+  const lines = [
+    "<!-- GENERATED by pnpm registry:build. Do not edit. -->",
+    "",
+    "# @glow/ui — exported symbols",
+    "",
+    "Every name below is imported from `@glow/ui` directly. There are no sub-paths.",
+    "",
+    "```ts",
+    'import { Button, Card, PageHeader } from "@glow/ui"',
+    "```",
+    "",
+    "| Source | Exports |",
+    "| --- | --- |",
+    ...rows.map((r) => `| \`${r.from}\` | ${r.names.map((n) => `\`${n}\``).join(", ")} |`),
+    "",
+    `Total: ${rows.reduce((n, r) => n + r.names.length, 0)} exports across ${rows.length} modules.`,
+    "",
+  ]
+
+  writeFileSync(join(UI, "COMPONENTS.md"), lines.join("\n") + "\n")
+}
+
+build()

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kbd",
+  "type": "registry:ui",
+  "title": "Kbd",
+  "description": "A keyboard key.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://glow.gfsdeliver.com/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/kbd.tsx",
+      "target": "components/ui/kbd.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n/** A keyboard key. `<Kbd>⌘</Kbd><Kbd>K</Kbd>` */\nfunction Kbd({ className, ...props }: React.ComponentProps<\"kbd\">) {\n  return (\n    <kbd\n      data-slot=\"kbd\"\n      className={cn(\n        \"bg-muted text-muted-foreground border-border pointer-events-none inline-flex h-5 min-w-5 select-none items-center justify-center gap-1 rounded border px-1.5 font-mono text-[10px] font-medium\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Kbd }\n"
+    }
+  ]
+}

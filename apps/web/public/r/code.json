@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "code",
+  "type": "registry:ui",
+  "title": "Code",
+  "description": "Inline code and code blocks.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://glow.gfsdeliver.com/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/code.tsx",
+      "target": "components/ui/code.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n/** Inline monospace code. */\nfunction Code({ className, ...props }: React.ComponentProps<\"code\">) {\n  return (\n    <code\n      data-slot=\"code\"\n      className={cn(\n        \"bg-muted text-foreground relative rounded px-[0.4em] py-[0.2em] font-mono text-[0.85em]\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\n/** A block of preformatted code with a scrolling container. */\nfunction CodeBlock({ className, children, ...props }: React.ComponentProps<\"pre\">) {\n  return (\n    <pre\n      data-slot=\"code-block\"\n      className={cn(\n        \"bg-surface-sunken border-border text-foreground overflow-x-auto rounded-lg border p-4 font-mono text-xs leading-relaxed\",\n        className\n      )}\n      {...props}\n    >\n      {children}\n    </pre>\n  )\n}\n\nexport { Code, CodeBlock }\n"
+    }
+  ]
+}

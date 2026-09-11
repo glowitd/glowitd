@@ -1,0 +1,202 @@
+# Glow — instructions for coding agents
+
+Glow is the shared design system for GFS Next.js apps. Read this before writing any UI.
+
+If you follow the five rules in **The contract** below, the result will be visually correct
+in light and dark mode, accessible, and consistent with every other Glow app — without you
+making a single design decision.
+
+---
+
+## The contract
+
+### 1. Import from `@glow/ui`. Only from `@glow/ui`.
+
+```tsx
+import { Button, Card, CardContent, PageHeader, toast } from "@glow/ui"
+```
+
+There are no sub-paths. The only other import is the stylesheet, once, in the root layout:
+`import "@glow/ui/styles.css"`.
+
+Do **not** install or import `@radix-ui/*`, `sonner`, `cmdk`, `class-variance-authority`,
+`lucide-react` wrappers, or `next-themes` directly. Glow already owns them. (Import icons
+from `lucide-react` directly — that one is expected.)
+
+The full list of exported names is in
+[`packages/ui/COMPONENTS.md`](packages/ui/COMPONENTS.md) — generated, always current.
+
+### 2. Never write a raw colour.
+
+No hex. No `rgb()`. No `bg-zinc-800`, `text-gray-500`, `border-slate-200`. Not even in
+inline styles.
+
+Use a semantic token utility. Each one re-points itself between light and dark, which is
+why rule 3 works:
+
+| Need | Use |
+| --- | --- |
+| Page background | `bg-background` |
+| Default text | `text-foreground` |
+| Secondary text | `text-muted-foreground` |
+| A card or panel | `bg-card text-card-foreground` |
+| Brand action (button, chip) | `bg-primary text-primary-foreground` |
+| Brand as **ink** (link, icon, eyebrow) | `text-brand` |
+| Quiet action | `bg-secondary text-secondary-foreground` |
+| Hover / highlight tint | `bg-accent text-accent-foreground` |
+| Subdued surface | `bg-muted text-muted-foreground` |
+| Danger | `bg-destructive text-destructive-foreground` or `text-destructive` |
+| Success / warning / info | `…-success`, `…-warning`, `…-info` (same pattern) |
+| Hairline | `border-border` |
+| Field boundary | `border-input` |
+| Focus ring | `ring-ring` |
+| Elevation | `bg-surface`, `bg-surface-raised`, `bg-surface-sunken` |
+| Chart series | `--chart-1` … `--chart-5` (via `chartColors()` for JS chart libraries) |
+
+`primary` is the lime, used as a **surface** with a near-black label in both themes.
+`brand` is the same brand identity used as **ink** — dark lime in light mode, bright lime in
+dark mode — because lime text on white is unreadable. If you are colouring text or an icon
+with the brand, it is `text-brand`, never `text-primary`.
+
+### 3. Never write a `dark:` variant.
+
+If you have obeyed rule 2, dark mode is already correct. A `dark:` class is a signal that
+you reached for a raw colour. The only legitimate use is when dark mode should do something
+genuinely *different* (e.g. swap an image), which is rare.
+
+### 4. Compose. Do not fork.
+
+- Adjust layout with `className` — it is merged safely, and your classes win.
+- Change the rendered element with `asChild`:
+  `<Button asChild><Link href="/x">Go</Link></Button>`
+- Need a variation? Check the component's `variant` and `size` props first.
+
+Only copy a component's source into an app when you must change its *behaviour*. Use
+`npx shadcn@latest add <registry-url>/r/<name>.json` to do that properly (see below), so the
+copy still tracks Glow's tokens.
+
+### 5. Start every page with `PageHeader`.
+
+```tsx
+<PageHeader
+  eyebrow="Operations"
+  title="Shipments"
+  description="Every consignment booked through the carrier proxy host."
+  actions={<Button size="sm"><PlusIcon /> New shipment</Button>}
+/>
+```
+
+---
+
+## Setting up a new app
+
+Three steps. There is no fourth.
+
+```bash
+pnpm add @glow/ui
+```
+
+```ts
+// next.config.ts — @glow/ui ships TypeScript source
+import type { NextConfig } from "next"
+const nextConfig: NextConfig = {
+  transpilePackages: ["@glow/ui"],
+  experimental: { optimizePackageImports: ["@glow/ui", "lucide-react"] },
+}
+export default nextConfig
+```
+
+```tsx
+// app/layout.tsx
+import { Inter, JetBrains_Mono } from "next/font/google"
+import { GlowProvider } from "@glow/ui"
+import "@glow/ui/styles.css"
+
+const sans = Inter({ subsets: ["latin"], variable: "--font-glow-sans", display: "swap" })
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-glow-mono", display: "swap" })
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
+      <body>
+        <GlowProvider>{children}</GlowProvider>
+      </body>
+    </html>
+  )
+}
+```
+
+`suppressHydrationWarning` on `<html>` is required — the theme script writes a class there
+before React hydrates. `GlowProvider` supplies theme switching, tooltip context and the
+toast portal; do not add `TooltipProvider` or `<Toaster />` yourself.
+
+Fonts are optional. If you skip `next/font`, Glow falls back to system sans and mono stacks.
+
+---
+
+## Recipes
+
+**Theme switcher** — `<ThemeToggle />`. Reading the theme in code: `const { resolvedTheme } = useTheme()`.
+
+**Toasts** — `import { toast } from "@glow/ui"`, then `toast.success("Booked with DPD")`.
+Also `toast.error`, `toast.warning`, `toast.promise`.
+
+**Forms** — react-hook-form + zod, wired through `Form` / `FormField` / `FormItem` /
+`FormLabel` / `FormControl` / `FormMessage`. The complete canonical example is
+`packages/ui/stories/patterns/form.stories.tsx`. Copy it.
+
+**Status** — `<Badge variant="success|warning|info|destructive|muted|secondary|outline">`.
+For a whole message, `<Alert variant="success|warning|info|destructive">`.
+
+**Empty lists** — `<EmptyState icon={…} title=… description=… action={…} />`. Never use
+`Alert` for an empty state; never use `EmptyState` for an error.
+
+**Metrics** — `<Stat label value trend={{ direction, value, inverted }} />`. Set
+`inverted` when going *up* is bad (error counts, latency).
+
+**Colours in JS** (chart libraries, canvas) — `import { chartColors, getToken } from "@glow/ui"`.
+Browser-only; returns `""` during SSR.
+
+**Server vs client** — every interactive component is already marked `"use client"`. Use
+them from Server Components freely. Only add `"use client"` to *your own* file when it has
+its own hooks or handlers.
+
+---
+
+## Pulling components into an app (shadcn registry)
+
+To own and edit a component's source rather than import it:
+
+```bash
+npx shadcn@latest add https://glow.gfsdeliver.com/r/button.json
+```
+
+Install the whole system that way with `.../r/glow.json`, or just the tokens with
+`.../r/glow-theme.json`. The registry is generated from this repo's source, so it never
+drifts. Items land at `components/ui/*`, `lib/*` and `hooks/*` in the target app.
+
+---
+
+## Working on Glow itself
+
+| Task | Command |
+| --- | --- |
+| Storybook (every component, light/dark/side-by-side) | `pnpm storybook` |
+| Live kitchen-sink app | `pnpm dev` → http://localhost:3100 |
+| Types | `pnpm typecheck` |
+| Contrast audit of every token pair, both themes | `pnpm check:contrast` |
+| Both of the above | `pnpm check` |
+| Rebuild the registry + `COMPONENTS.md` | `pnpm registry:build` |
+
+Rules for changing the library:
+
+- **Palette changes go in `packages/ui/src/styles/globals.css` and nowhere else.** Then run
+  `pnpm check:contrast` — it fails the build on any WCAG AA regression.
+- **Components must not contain raw colours either.** Same rule 2 applies inside the library.
+- **Never name a utility class `text-*` unless it really is a text colour or size.**
+  `tailwind-merge` groups by prefix and will silently strip it when a colour is applied
+  alongside. This is why the eyebrow utility is `.eyebrow`, not `.text-eyebrow`.
+- Add a new component to `src/components/`, export it from `src/index.ts`, and add a story
+  under `stories/`. The registry and `COMPONENTS.md` pick it up automatically.
+- Internal imports are **relative** (`../lib/utils`), never `@/…` — consuming apps compile
+  this source and have no such alias.

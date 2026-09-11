@@ -1,0 +1,297 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Tailwind v4 skips node_modules by default, so point it at this library's
+   source. This path is correct both in the monorepo and once installed. */
+@source "../**/*.{ts,tsx}";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================================
+   GLOW DESIGN SYSTEM — PRIMITIVE PALETTE
+   ----------------------------------------------------------------------------
+   Raw values. Never reference these directly in application code — always use
+   the semantic tokens below (--color-background, --color-primary, etc.).
+   The neutral ramp and the lime brand ramp are both derived from the
+   Carrier Proxy Replatform deck.
+   ========================================================================== */
+:root {
+  /* Brand — lime. 300 is the signature accent from the deck. */
+  --glow-lime-50: #fafeeb;
+  --glow-lime-100: #f2fdce;
+  --glow-lime-200: #e6fca2;
+  --glow-lime-300: #d4fb4f; /* deck: primary accent */
+  --glow-lime-400: #bee82f;
+  --glow-lime-500: #a3cc1c;
+  --glow-lime-600: #7e9f14;
+  --glow-lime-700: #5f7814;
+  --glow-lime-800: #4a5a12; /* deck */
+  --glow-lime-900: #3b480f; /* deck */
+  --glow-lime-950: #2b3408; /* deck */
+
+  /* Neutral — cool grey. Almost entirely lifted from the deck. */
+  --glow-neutral-0: #ffffff;
+  --glow-neutral-50: #f4f6f8; /* deck: light surface */
+  --glow-neutral-100: #e9edf1;
+  --glow-neutral-200: #dfe4ea; /* deck: body text on dark / light border */
+  --glow-neutral-300: #c6cdd6;
+  --glow-neutral-400: #9aa4b1; /* deck: muted text */
+  --glow-neutral-500: #5d6672; /* deck: subtle text */
+  --glow-neutral-600: #444c57;
+  --glow-neutral-700: #323840;
+  --glow-neutral-800: #23272e; /* deck: border */
+  --glow-neutral-900: #1e232a; /* deck: elevated surface */
+  --glow-neutral-950: #12151a; /* deck: card surface */
+  --glow-neutral-1000: #08090b; /* deck: page background */
+
+  /* Status — tuned to sit alongside the cool neutrals without fighting lime. */
+  --glow-red-300: #ff8a8a;
+  --glow-red-500: #e5484d;
+  --glow-red-700: #b01a20;
+  --glow-amber-300: #fbd24e;
+  --glow-amber-500: #d9a114;
+  --glow-amber-700: #8f6206;
+  --glow-emerald-300: #4ade9b;
+  --glow-emerald-500: #16a06a;
+  --glow-emerald-700: #0a6b46;
+  --glow-sky-300: #62c8f8;
+  --glow-sky-500: #1493d4;
+  --glow-sky-700: #0b5f8c;
+  --glow-violet-300: #b39bff;
+  --glow-violet-500: #7c5cfa;
+  --glow-violet-700: #5232c2;
+}
+
+/* ============================================================================
+   SEMANTIC TOKENS — LIGHT (default)
+   Derived from the dark palette: the neutral ramp is inverted, and the lime
+   accent is kept as a *surface* colour (lime with near-black text reads at
+   ~15:1 in both modes) while lime-800 carries accent *text* and focus rings,
+   where pure lime would fail contrast on white.
+   ========================================================================== */
+:root {
+  --radius: 0.5rem;
+
+  --background: var(--glow-neutral-0);
+  --foreground: var(--glow-neutral-950);
+
+  --card: var(--glow-neutral-0);
+  --card-foreground: var(--glow-neutral-950);
+
+  --popover: var(--glow-neutral-0);
+  --popover-foreground: var(--glow-neutral-950);
+
+  /* The brand action. Lime surface, near-black label — identical in both modes. */
+  --primary: var(--glow-lime-300);
+  --primary-foreground: var(--glow-neutral-1000);
+
+  /* The brand colour when it is the INK rather than the surface — links, icons,
+     eyebrows. Lime on white is unreadable, so light mode uses the dark lime. */
+  --brand: var(--glow-lime-800);
+
+  --secondary: var(--glow-neutral-50);
+  --secondary-foreground: var(--glow-neutral-900);
+
+  --muted: var(--glow-neutral-50);
+  --muted-foreground: var(--glow-neutral-500);
+
+  --accent: var(--glow-lime-100);
+  --accent-foreground: var(--glow-lime-900);
+
+  /* Status colours double as surfaces AND as text, so light mode uses the
+     700 shades: readable on white, and white is readable on them. */
+  --destructive: var(--glow-red-700);
+  --destructive-foreground: var(--glow-neutral-0);
+
+  --success: var(--glow-emerald-700);
+  --success-foreground: var(--glow-neutral-0);
+
+  --warning: var(--glow-amber-700);
+  --warning-foreground: var(--glow-neutral-0);
+
+  --info: var(--glow-sky-700);
+  --info-foreground: var(--glow-neutral-0);
+
+  --border: var(--glow-neutral-200);
+  --input: var(--glow-neutral-300); /* a shade darker than a hairline: fields must read as fields */
+  --ring: var(--glow-lime-800);
+
+  /* Surface elevation — use instead of hand-rolled greys. */
+  --surface: var(--glow-neutral-0);
+  --surface-raised: var(--glow-neutral-50);
+  --surface-sunken: var(--glow-neutral-100);
+
+  /* Charts — the 700 shades, so every series clears 3:1 on a white plot area. */
+  --chart-1: var(--glow-lime-700);
+  --chart-2: var(--glow-sky-700);
+  --chart-3: var(--glow-violet-700);
+  --chart-4: var(--glow-amber-700);
+  --chart-5: var(--glow-emerald-700);
+
+  /* Sidebar */
+  --sidebar: var(--glow-neutral-50);
+  --sidebar-foreground: var(--glow-neutral-950);
+  --sidebar-primary: var(--glow-lime-300);
+  --sidebar-primary-foreground: var(--glow-neutral-1000);
+  --sidebar-accent: var(--glow-neutral-100);
+  --sidebar-accent-foreground: var(--glow-neutral-900);
+  --sidebar-border: var(--glow-neutral-200);
+  --sidebar-ring: var(--glow-lime-800);
+}
+
+/* ============================================================================
+   SEMANTIC TOKENS — DARK (the deck's native palette)
+   ========================================================================== */
+.dark {
+  --background: var(--glow-neutral-1000); /* #08090B */
+  --foreground: var(--glow-neutral-50); /* #F4F6F8 */
+
+  --card: var(--glow-neutral-950); /* #12151A */
+  --card-foreground: var(--glow-neutral-200); /* #DFE4EA */
+
+  --popover: var(--glow-neutral-950);
+  --popover-foreground: var(--glow-neutral-50);
+
+  --primary: var(--glow-lime-300); /* #D4FB4F */
+  --primary-foreground: var(--glow-neutral-1000); /* #08090B */
+
+  --brand: var(--glow-lime-300); /* lime reads at ~15:1 on the dark ground */
+
+  --secondary: var(--glow-neutral-900); /* #1E232A */
+  --secondary-foreground: var(--glow-neutral-50);
+
+  --muted: var(--glow-neutral-900);
+  --muted-foreground: var(--glow-neutral-400); /* #9AA4B1 */
+
+  --accent: var(--glow-lime-950);
+  --accent-foreground: var(--glow-lime-300);
+
+  --destructive: var(--glow-red-300);
+  --destructive-foreground: var(--glow-neutral-1000);
+
+  --success: var(--glow-emerald-300);
+  --success-foreground: var(--glow-neutral-1000);
+
+  --warning: var(--glow-amber-300);
+  --warning-foreground: var(--glow-neutral-1000);
+
+  --info: var(--glow-sky-300);
+  --info-foreground: var(--glow-neutral-1000);
+
+  --border: var(--glow-neutral-800); /* #23272E */
+  --input: var(--glow-neutral-700); /* a shade lighter than a hairline: fields must read as fields */
+  --ring: var(--glow-lime-300);
+
+  --surface: var(--glow-neutral-950);
+  --surface-raised: var(--glow-neutral-900);
+  --surface-sunken: var(--glow-neutral-1000);
+
+  --chart-1: var(--glow-lime-300);
+  --chart-2: var(--glow-sky-300);
+  --chart-3: var(--glow-violet-300);
+  --chart-4: var(--glow-amber-300);
+  --chart-5: var(--glow-emerald-300);
+
+  --sidebar: var(--glow-neutral-950);
+  --sidebar-foreground: var(--glow-neutral-200);
+  --sidebar-primary: var(--glow-lime-300);
+  --sidebar-primary-foreground: var(--glow-neutral-1000);
+  --sidebar-accent: var(--glow-neutral-900);
+  --sidebar-accent-foreground: var(--glow-neutral-50);
+  --sidebar-border: var(--glow-neutral-800);
+  --sidebar-ring: var(--glow-lime-300);
+}
+
+/* ============================================================================
+   TAILWIND THEME MAPPING
+   Everything below becomes a utility: bg-background, text-muted-foreground,
+   border-border, rounded-lg, font-mono, etc.
+   ========================================================================== */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans: var(--font-glow-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif);
+  --font-mono: var(--font-glow-mono, ui-monospace, "SFMono-Regular", "Cascadia Mono", "Courier New", monospace);
+}
+
+/* ============================================================================
+   BASE
+   ========================================================================== */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  /* Keep the browser's own UI (scrollbars, form controls) in step with the theme. */
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+
+  ::selection {
+    background-color: var(--glow-lime-300);
+    color: var(--glow-neutral-1000);
+  }
+}
+
+@layer utilities {
+  /* The deck's signature: uppercase mono eyebrow text.
+     Deliberately NOT named `text-eyebrow` — tailwind-merge would read that as a
+     `text-*` size/colour class and strip it whenever a colour sits alongside. */
+  .eyebrow {
+    @apply font-mono text-xs font-medium tracking-[0.14em] uppercase;
+  }
+}

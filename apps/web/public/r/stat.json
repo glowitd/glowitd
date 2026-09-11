@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stat",
+  "type": "registry:ui",
+  "title": "Stat",
+  "description": "A single headline metric with an optional trend.",
+  "dependencies": [
+    "lucide-react@^0.474.0"
+  ],
+  "registryDependencies": [
+    "https://glow.gfsdeliver.com/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/stat.tsx",
+      "target": "components/ui/stat.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\nimport { TrendingDownIcon, TrendingUpIcon } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\n\n/**\n * A single headline metric. Group them in a `<div className=\"grid gap-4 sm:grid-cols-3\">`.\n *\n * ```tsx\n * <Stat label=\"Proxies consolidated\" value=\"3\" trend={{ direction: \"up\", value: \"+2 this week\" }} />\n * ```\n */\nfunction Stat({\n  className,\n  label,\n  value,\n  hint,\n  trend,\n  ...props\n}: React.ComponentProps<\"div\"> & {\n  label: React.ReactNode\n  value: React.ReactNode\n  hint?: React.ReactNode\n  trend?: { direction: \"up\" | \"down\"; value: React.ReactNode; /** Set when up is bad. */ inverted?: boolean }\n}) {\n  const good = trend ? (trend.inverted ? trend.direction === \"down\" : trend.direction === \"up\") : true\n  const TrendIcon = trend?.direction === \"down\" ? TrendingDownIcon : TrendingUpIcon\n\n  return (\n    <div\n      data-slot=\"stat\"\n      className={cn(\"bg-card border-border rounded-lg border p-4\", className)}\n      {...props}\n    >\n      <p className=\"eyebrow text-muted-foreground\">{label}</p>\n      <p className=\"text-foreground mt-2 text-3xl font-semibold tracking-tight tabular-nums\">\n        {value}\n      </p>\n      {trend ? (\n        <p\n          className={cn(\n            \"mt-1.5 flex items-center gap-1 text-xs font-medium tabular-nums\",\n            good ? \"text-success\" : \"text-destructive\"\n          )}\n        >\n          <TrendIcon className=\"size-3.5\" aria-hidden />\n          {trend.value}\n        </p>\n      ) : null}\n      {hint ? <p className=\"text-muted-foreground mt-1.5 text-xs\">{hint}</p> : null}\n    </div>\n  )\n}\n\nexport { Stat }\n"
+    }
+  ]
+}

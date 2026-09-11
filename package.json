@@ -1,0 +1,23 @@
+{
+  "name": "glow-in-the-dark",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@11.1.2",
+  "scripts": {
+    "dev": "pnpm --filter @glow/web dev",
+    "storybook": "pnpm --filter @glow/ui storybook",
+    "build": "pnpm -r build",
+    "build:storybook": "pnpm --filter @glow/ui build-storybook",
+    "registry:build": "pnpm --filter @glow/ui registry:build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "check": "pnpm typecheck && pnpm check:contrast",
+    "format": "prettier --write \"**/*.{ts,tsx,css,md,json}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "prettier-plugin-tailwindcss": "^0.6.11",
+    "typescript": "^5.7.3"
+  }
+}

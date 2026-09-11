@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-copy-to-clipboard",
+  "type": "registry:lib",
+  "title": "useCopyToClipboard",
+  "description": "useCopyToClipboard from the Glow design system.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/hooks/use-copy-to-clipboard.ts",
+      "target": "hooks/use-copy-to-clipboard.ts",
+      "type": "registry:lib",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\n/**\n * Copy text and expose a short-lived `copied` flag for button feedback.\n *\n * ```tsx\n * const { copied, copy } = useCopyToClipboard()\n * <Button onClick={() => copy(value)}>{copied ? \"Copied\" : \"Copy\"}</Button>\n * ```\n */\nexport function useCopyToClipboard({ timeout = 2000 } = {}) {\n  const [copied, setCopied] = React.useState(false)\n  const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)\n\n  React.useEffect(() => () => clearTimeout(timer.current), [])\n\n  const copy = React.useCallback(\n    async (value: string) => {\n      try {\n        await navigator.clipboard.writeText(value)\n        setCopied(true)\n        clearTimeout(timer.current)\n        timer.current = setTimeout(() => setCopied(false), timeout)\n        return true\n      } catch {\n        setCopied(false)\n        return false\n      }\n    },\n    [timeout]\n  )\n\n  return { copied, copy }\n}\n"
+    }
+  ]
+}
