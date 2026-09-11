@@ -1,0 +1,35 @@
+"use client"
+
+import { AuthAside, AuthHeader, AuthLayout, Eyebrow, SignUpForm } from "@glow/ui"
+
+import { demoHandlers } from "../demo-handlers"
+import { Wordmark } from "../shared"
+
+export default function SignUpPage() {
+  return (
+    <AuthLayout
+      variant="split"
+      asidePosition="start"
+      logo={<Wordmark />}
+      aside={
+        <AuthAside
+          header={<Eyebrow>Get started</Eyebrow>}
+          quote="One stylesheet, one provider, one import path."
+          author="The Glow design system"
+        />
+      }
+    >
+      <AuthHeader title="Create an account" description="Free while you evaluate." />
+      <SignUpForm
+        {...demoHandlers}
+        providers={["google", "microsoft", "github"]}
+        terms={
+          <>
+            I agree to the <a href="#">terms of service</a> and <a href="#">privacy policy</a>.
+          </>
+        }
+        signInHref="/auth/sign-in"
+      />
+    </AuthLayout>
+  )
+}

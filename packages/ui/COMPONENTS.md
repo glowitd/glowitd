@@ -77,7 +77,17 @@ import { Button, Card, PageHeader } from "@glow/ui"
 | `marketing/newsletter` | `NewsletterForm`, `NewsletterSection` |
 | `marketing/bento` | `BentoCard`, `BentoGrid` |
 | `marketing/media` | `BrowserFrame`, `DeviceFrame`, `SplitSection` |
+| `auth/auth-layout` | `AuthAside`, `AuthFooterLink`, `AuthHeader`, `AuthLayout` |
+| `auth/social-buttons` | `AuthDivider`, `SocialButton`, `SocialButtons` |
+| `auth/providers` | `NATIVE_PROVIDERS`, `SOCIAL_PROVIDERS` |
+| `auth/password-field` | `PasswordField`, `PasswordStrength`, `scorePassword` |
+| `auth/sign-in-form` | `SignInForm` |
+| `auth/sign-up-form` | `SignUpForm` |
+| `auth/password-reset` | `ForgotPasswordForm`, `ResetPasswordForm` |
+| `auth/auth-notice` | `AuthNotice`, `CheckEmail`, `VerifyEmailNotice` |
+| `auth/errors` | `AUTH_ERROR_MESSAGES`, `errorMessage` |
+| `auth/better-auth` | `createBetterAuthHandlers` |
 | `sonner` | `toast` |
 
-Total: 204 exports across 68 modules.
+Total: 226 exports across 78 modules.
 

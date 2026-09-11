@@ -47,12 +47,19 @@ import { Button, PageHeader, Stat } from "@glow/ui"
 ```
 
 Every export is listed in [`packages/ui/COMPONENTS.md`](packages/ui/COMPONENTS.md)
-(generated — 203 exports across 68 modules).
+(generated — 226 exports across 78 modules).
 
 ### Two layers
 
 **App components** — the shadcn/Radix primitives plus a few Glow additions: `Button`,
 `Card`, `Table`, `Form`, `PageHeader`, `Stat`, `EmptyState`, `Eyebrow`.
+
+**Auth screens** — `AuthLayout` (centred or split), `SignInForm`, `SignUpForm`,
+`ForgotPasswordForm`, `ResetPasswordForm`, `CheckEmail`, `VerifyEmailNotice`,
+`SocialButtons`, `PasswordField`. Email + password, magic link, and social sign-in with
+Google, Microsoft, GitHub, Facebook and Bitbucket. Presentational — wire them to Better
+Auth with the one-line `createBetterAuthHandlers` adapter. Demo routes under
+[`apps/web/app/auth`](apps/web/app/auth).
 
 **Marketing blocks** — whole bands of a landing page: `Hero`, `CtaSection`, `LogoCloud`,
 `FeatureGrid`, `SplitSection`, `BentoGrid`, `StatsBand`, `Testimonial`, `PricingTable`,
@@ -84,7 +91,7 @@ scripts         contrast audit
 | Command | What it does |
 | --- | --- |
 | `pnpm storybook` | Storybook on :6006 — every component, with a light / dark / side-by-side toolbar |
-| `pnpm dev` | The demo app on :3100 — kitchen sink at `/`, a full landing page at `/marketing` |
+| `pnpm dev` | The demo app on :3100 — kitchen sink at `/`, a landing page at `/marketing`, auth screens under `/auth` |
 | `pnpm check` | Typecheck + contrast audit |
 | `pnpm check:contrast` | WCAG AA audit of every token pairing, in both themes |
 | `pnpm registry:build` | Regenerate the shadcn registry and `COMPONENTS.md` |
@@ -111,6 +118,12 @@ scripts         contrast audit
   when scripts never run, so the page is never blank.
 - **`tone="inverted"` is always dark, in both themes.** It works by putting the literal
   `dark` class on the band, which re-points every token underneath it.
+- **Auth is presentational; Better Auth is an adapter.** `@glow/ui` has no `better-auth`
+  dependency — the forms take plain callbacks, and `createBetterAuthHandlers` is a
+  structurally-typed bridge. Storybook drives every auth state with no client at all.
+- **Auth error copy never confirms an account exists.** `USER_NOT_FOUND` and
+  `INVALID_PASSWORD` map to the same sentence, and a reset request always reports
+  success — otherwise the screens become an account-enumeration oracle.
 
 ## Licence
 

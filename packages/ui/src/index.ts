@@ -279,5 +279,63 @@ export {
   type SplitSectionProps,
 } from "./marketing/media"
 
+/* ------------------------------------------------------------------ auth */
+/* Presentational auth screens. They know nothing about Better Auth — they take
+   plain callbacks and own validation, pending and error state. Wire them with
+   `createBetterAuthHandlers`, or your own handlers, or neither (Storybook). */
+
+export {
+  AuthAside,
+  AuthFooterLink,
+  AuthHeader,
+  AuthLayout,
+  type AuthAsideProps,
+  type AuthHeaderProps,
+  type AuthLayoutProps,
+} from "./auth/auth-layout"
+export {
+  AuthDivider,
+  SocialButton,
+  SocialButtons,
+  type SocialButtonProps,
+  type SocialButtonsProps,
+  type SocialSignInHandler,
+} from "./auth/social-buttons"
+export {
+  NATIVE_PROVIDERS,
+  SOCIAL_PROVIDERS,
+  type SocialProvider,
+  type SocialProviderId,
+} from "./auth/providers"
+export {
+  PasswordField,
+  PasswordStrength,
+  scorePassword,
+  type PasswordFieldProps,
+} from "./auth/password-field"
+export { SignInForm, type SignInFormProps, type SignInMethod } from "./auth/sign-in-form"
+export { SignUpForm, type SignUpFormProps, type SignUpMethod } from "./auth/sign-up-form"
+export {
+  ForgotPasswordForm,
+  ResetPasswordForm,
+  type ForgotPasswordFormProps,
+  type ResetPasswordFormProps,
+} from "./auth/password-reset"
+export {
+  AuthNotice,
+  CheckEmail,
+  VerifyEmailNotice,
+  type AuthNoticeProps,
+  type CheckEmailProps,
+  type VerifyEmailNoticeProps,
+} from "./auth/auth-notice"
+export { AUTH_ERROR_MESSAGES, errorMessage } from "./auth/errors"
+export {
+  createBetterAuthHandlers,
+  type BetterAuthClientLike,
+  type BetterAuthHandlerOptions,
+  type BetterAuthHandlers,
+} from "./auth/better-auth"
+
 /* Re-exported so apps never install `sonner` themselves. */
 export { toast } from "sonner"

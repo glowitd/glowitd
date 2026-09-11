@@ -242,6 +242,100 @@ export default function Page() {
 
 ---
 
+## Auth screens
+
+The auth components are **presentational**. They own validation, pending state,
+error copy and the success screens; they know nothing about Better Auth and import
+nothing from it. You hand them callbacks.
+
+`createBetterAuthHandlers` is the bridge, and it is the only thing in Glow that knows
+Better Auth exists.
+
+```tsx
+// lib/auth-client.ts
+import { createAuthClient } from "better-auth/react"
+import { magicLinkClient, genericOAuthClient } from "better-auth/client/plugins"
+
+export const authClient = createAuthClient({
+  plugins: [magicLinkClient(), genericOAuthClient()],
+})
+```
+
+```tsx
+// app/(auth)/sign-in/page.tsx
+"use client"
+import { AuthAside, AuthHeader, AuthLayout, SignInForm, createBetterAuthHandlers } from "@glow/ui"
+import { authClient } from "@/lib/auth-client"
+
+const handlers = createBetterAuthHandlers(authClient, {
+  callbackURL: "/app",
+  resetPasswordURL: "/reset-password",
+})
+
+export default function SignInPage() {
+  return (
+    <AuthLayout variant="split" logo={<Wordmark />} aside={<AuthAside quote="…" author="…" />}>
+      <AuthHeader title="Sign in" description="Welcome back." />
+      <SignInForm
+        {...handlers}
+        methods={["password", "magic-link"]}
+        providers={["google", "microsoft", "github", "facebook", "bitbucket"]}
+        forgotPasswordHref="/forgot-password"
+        signUpHref="/sign-up"
+      />
+    </AuthLayout>
+  )
+}
+```
+
+Spread the same `handlers` onto every auth form — each picks out what it needs and
+ignores the rest.
+
+### The components
+
+| Component | Job |
+| --- | --- |
+| `AuthLayout` | The page shell. `variant="centred" \| "split"`; the split panel is hidden below `lg` |
+| `AuthAside` | Default contents of the split layout's dark brand panel |
+| `AuthHeader` | Title + description above a form |
+| `SignInForm` | `methods={["password"]}`, `["magic-link"]` or both, plus `providers` |
+| `SignUpForm` | Same methods, plus name field, password strength and a terms checkbox |
+| `ForgotPasswordForm` | Request a reset link |
+| `ResetPasswordForm` | Set a new password. Pass `invalidToken` when the URL has no token |
+| `CheckEmail` | "We've emailed you" — `kind="magic-link" \| "verification" \| "reset"`, with a rate-limited resend |
+| `VerifyEmailNotice` | The page a verification link lands on. `status="pending" \| "success" \| "error"` |
+| `SocialButtons` / `SocialButton` | Provider buttons; collapse to marks when there are 4+ |
+| `PasswordField` | Password input with a reveal toggle and optional strength meter |
+| `AuthNotice` | The generic "dead end" screen the notices above are built from |
+| `errorMessage` | Maps a Better Auth error code to copy a person can act on |
+
+### Rules for auth screens
+
+1. **Handlers throw; the form catches.** Every `on*` callback may be async and should
+   throw on failure. The form renders the message in an alert and clears its pending
+   state. `createBetterAuthHandlers` already converts Better Auth's returned
+   `{ error }` into a throw for you.
+2. **Never reveal whether an account exists.** `errorMessage` deliberately maps
+   `USER_NOT_FOUND` and `INVALID_PASSWORD` to the *same* sentence, and
+   `ForgotPasswordForm` reports success for any valid email. Do not "improve" this —
+   distinguishing them hands out a working account-enumeration oracle.
+3. **Bitbucket is not a native Better Auth provider.** It needs the `genericOAuth`
+   plugin on the server and `genericOAuthClient()` on the client; the adapter then
+   routes it to `signIn.oauth2({ providerId })` automatically. Everything else
+   (`google`, `microsoft`, `github`, `facebook`) goes through `signIn.social`.
+4. **Provider marks keep their own colours.** `src/auth/providers.tsx` is the one file
+   in Glow allowed raw hex — a recoloured Google "G" is unrecognisable and against
+   Google's brand terms. GitHub's mark is `currentColor` on purpose. Do not theme them,
+   and check each provider's brand guidelines before a public launch.
+5. **Password rules here are presentational.** `minPasswordLength` styles the message;
+   the real policy lives on the server in Better Auth's
+   `emailAndPassword.minPasswordLength`. Keep the two in step.
+6. **Read the reset token yourself.** `ResetPasswordForm` never touches the URL —
+   read `?token=` in the page, pass it to `createBetterAuthHandlers({ token })`, and
+   set `invalidToken` when it is missing.
+
+---
+
 ## Pulling components into an app (shadcn registry)
 
 To own and edit a component's source rather than import it:
