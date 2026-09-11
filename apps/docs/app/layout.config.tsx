@@ -13,6 +13,7 @@ export const baseOptions: BaseLayoutProps = {
       <span className="flex items-center gap-2">
         <span className="bg-primary size-3 rounded-sm" />
         <span className="font-mono text-sm font-semibold tracking-tight">glow</span>
+        <span className="text-muted-foreground font-mono text-xs">v{site.version}</span>
       </span>
     ),
   },

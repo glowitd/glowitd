@@ -12,7 +12,8 @@ one import path, and a semantic token layer that makes dark mode free.
 [![CI](https://github.com/glowitd/glow/actions/workflows/ci.yml/badge.svg)](https://github.com/glowitd/glow/actions/workflows/ci.yml)
 
 [Documentation](https://glowitd.dev/docs) · [Components](https://glowitd.dev/demo) ·
-[Registry](https://glowitd.dev/r/index.json) · [Changelog](https://glowitd.dev/changelog)
+[Registry](https://glowitd.dev/r/index.json) · [Changelog](https://glowitd.dev/changelog) ·
+[Versioning](https://glowitd.dev/docs/versioning)
 
 </div>
 
@@ -121,6 +122,13 @@ contains a single `dark:` variant, and changing the palette is an edit to one fi
 - **Auth error copy never confirms an account exists.** `USER_NOT_FOUND` and
   `INVALID_PASSWORD` map to the same sentence, and a reset request always reports success —
   otherwise the screens become an account-enumeration oracle.
+- **The changelog is generated, and checked.** Release notes come from the commits since the
+  last tag, bucketed by their conventional-commit type. A CI check fails if the package
+  version, the workspace root and the docs changelog ever disagree — which they did once,
+  silently, before the check existed.
+- **Published with Trusted Publishing.** No `NPM_TOKEN` exists in this repository; npm
+  verifies the workflow's OIDC identity directly, and every release carries a provenance
+  attestation.
 
 ---
 
@@ -138,6 +146,7 @@ cd glow && pnpm install
 | `pnpm check` | Typecheck + contrast audit |
 | `pnpm check:contrast` | WCAG AA audit of every token pairing, in both themes |
 | `pnpm registry:build` | Regenerate the shadcn registry and `COMPONENTS.md` |
+| `pnpm release <bump> --dry-run` | Preview the next release and its changelog entry |
 
 ```
 packages/ui     @glowitd/ui — tokens, components, hooks, Storybook, registry generator

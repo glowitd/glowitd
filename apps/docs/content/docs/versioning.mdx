@@ -1,0 +1,77 @@
+---
+title: Versioning
+description: What the version numbers mean, and what counts as a breaking change.
+eyebrow: Reference
+---
+
+Glow follows [semantic versioning](https://semver.org). The version on npm, the version in
+this site's header, and the release history on the [changelog](/changelog) all come from
+the same file — a check in CI fails the build if they ever disagree.
+
+<InstallCommand packages="@glowitd/ui" />
+
+## What counts as breaking
+
+A **major** release is one where an app that compiled before might not compile now, or
+looks different without you changing anything.
+
+| Change | Bump |
+| --- | --- |
+| Removing or renaming an export | major |
+| Removing a `variant`, `size` or other prop value | major |
+| Renaming a semantic token | major |
+| Changing a component's default rendered element | major |
+| Changing what a prop does | major |
+| Adding a component, a prop, or a variant | minor |
+| Adding a token | minor |
+| Changing a colour *value* while keeping the token name | minor |
+| Fixing a visual defect | patch |
+| Fixing an accessibility defect | patch |
+| Documentation and internal refactors | patch |
+
+<Callout type="info" title="Why a colour change is only a minor">
+  Token *names* are the contract; their values are not. Re-theming is the whole point of
+  the token layer, and a palette that could never change without a major release would be
+  a palette nobody dared improve. If a value changes, the release notes say so.
+</Callout>
+
+## Pre-1.0
+
+Glow is pre-1.0, which in practice means minor releases can contain breaking changes if
+they have to. They will always be listed in a callout at the top of the release entry, and
+we will avoid them where a deprecation would do instead.
+
+## Deprecations
+
+Something marked **Deprecated** keeps working for at least one minor release, and its entry
+says what to use instead. It is removed no earlier than the next major.
+
+```tsx
+// The deprecated prop still works, and the type carries the note.
+<Callout icon={<InfoIcon />}>…</Callout>
+```
+
+## The registry
+
+Components pulled in with the shadcn CLI are a **copy**, taken at the moment you ran the
+command. They do not update when the package does.
+
+```bash
+npx shadcn@latest add https://glowitd.dev/r/button.json
+```
+
+That is the trade: you own the file and can change it freely, and in exchange you pick up
+fixes by re-running the command and reading the diff. The registry is regenerated from the
+library source on every release, so it always matches the version it shipped with.
+
+<Callout type="tip">
+  Import from `@glowitd/ui` unless you genuinely need to change a component's *behaviour*.
+  Upgrades are then a version bump rather than a diff review.
+</Callout>
+
+## Release cadence
+
+There is no schedule. Releases happen when something is ready, triggered by hand from the
+repository's Actions tab. Every release is verified — typecheck, a WCAG AA contrast audit of
+every token pairing in both themes, a Storybook build and a docs build — before a version
+number is touched.

@@ -6,6 +6,10 @@
  * the generated registry JSON at build time from `GLOW_REGISTRY_URL`, so that
  * a preview deployment advertises itself rather than production.
  */
+// Read at build time from the package that actually gets published, so the
+// version shown on the site cannot drift from the one on npm.
+import pkg from "../../../packages/ui/package.json" with { type: "json" }
+
 export const site = {
   name: "Glow",
   tagline: "One system, every app",
@@ -20,6 +24,9 @@ export const site = {
 
   /** The npm package apps install. */
   package: "@glowitd/ui",
+
+  /** The current release. Comes from packages/ui/package.json. */
+  version: pkg.version,
 } as const
 
 /** The registry URL shown in the docs. Matches what `registry:build` emits. */

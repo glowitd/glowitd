@@ -439,9 +439,21 @@ drifts. Items land at `components/ui/*`, `lib/*` and `hooks/*` in the target app
 | Contrast audit of every token pair, both themes | `pnpm check:contrast` |
 | Both of the above | `pnpm check` |
 | Rebuild the registry + `COMPONENTS.md` | `pnpm registry:build` |
+| Verify version ↔ changelog consistency | `pnpm check:release` |
+| Preview a release without changing anything | `pnpm release <patch\|minor\|major> --dry-run` |
 
 The registry is served from the docs site at `/r/*.json`, so `registry:build` writes into
 `apps/docs/public/r`. CI fails if a component was added without regenerating it.
+
+**Commits use [Conventional Commits](https://www.conventionalcommits.org)** — `feat:`,
+`fix:`, `perf:`, `docs:`, `refactor:`, `deprecate:`, `remove:`, `security:`, and `!` or a
+`BREAKING CHANGE:` body line for breaking changes. The docs site's changelog is generated
+from these subjects, so a vague message becomes a vague release note. `chore`, `ci`,
+`build`, `test` and `style` are omitted from the changelog on purpose.
+
+**Never edit a version number by hand.** `packages/ui/package.json`, the workspace root and
+the changelog entry under `apps/docs/content/changelog/` must agree; `pnpm check:release`
+fails CI when they do not. Releases are cut by the Release workflow, which writes all three.
 
 Rules for changing the library:
 

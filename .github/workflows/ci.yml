@@ -33,6 +33,11 @@ jobs:
       - name: Contrast audit
         run: pnpm check:contrast
 
+      # Catches the version, the changelog and the docs site drifting apart —
+      # which they did once, silently, before this check existed.
+      - name: Release metadata is consistent
+        run: pnpm check:release
+
       # The registry and COMPONENTS.md are generated from source. If a component
       # was added without regenerating them, the working tree is dirty here.
       - name: Registry is up to date

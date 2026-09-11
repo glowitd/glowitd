@@ -1,0 +1,176 @@
+name: Release
+
+# Releases are deliberately manual. Run this from the Actions tab, pick the bump,
+# and it does the rest: verify, write the changelog entry, bump, tag, publish,
+# and open a GitHub Release.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version to increment
+        type: choice
+        required: true
+        default: patch
+        options: [patch, minor, major, prerelease]
+      summary:
+        description: One line for the changelog entry (optional — derived from the commits if blank)
+        type: string
+        required: false
+      dry_run:
+        description: Do everything except publish and push
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Verify, version and publish
+    runs-on: ubuntu-latest
+    environment: release
+
+    permissions:
+      # Push the version commit and the tag, and create the GitHub Release.
+      contents: write
+      # Mint the OIDC token npm Trusted Publishing exchanges for a short-lived
+      # credential. No NPM_TOKEN exists anywhere in this repository.
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The changelog is generated from the commits since the last tag, so
+          # the whole history and all tags have to be present.
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      # Trusted Publishing needs npm 11.5.1+; Node 22 still bundles npm 10.
+      - name: Update npm
+        run: npm install -g npm@latest
+
+      - run: pnpm install --frozen-lockfile
+
+      # ---------------------------------------------------------------------
+      # Everything below the line must pass before a version number is touched.
+      # A broken release is far more expensive than a delayed one.
+      # ---------------------------------------------------------------------
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Contrast audit
+        run: pnpm check:contrast
+
+      - name: Release metadata is consistent
+        run: pnpm check:release
+
+      - name: Registry is up to date
+        run: |
+          pnpm registry:build
+          git diff --exit-code -- apps/docs/public/r packages/ui/registry.json packages/ui/COMPONENTS.md
+
+      - name: Build Storybook
+        run: pnpm build:storybook
+
+      - name: Build the docs site
+        run: pnpm --filter @glowitd/docs build
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+
+      # ---------------------------------------------------------------------
+
+      - name: Write the changelog entry and bump the version
+        id: version
+        run: |
+          node scripts/release.mjs "${{ inputs.bump }}" \
+            ${{ inputs.summary && format('--summary "{0}"', inputs.summary) || '' }}
+
+      - name: Re-check consistency after the bump
+        run: pnpm check:release
+
+      - name: Commit and tag
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/ui/package.json package.json apps/docs/content/changelog
+          git commit -m "chore(release): v${VERSION}"
+          git tag -a "v${VERSION}" -m "v${VERSION}"
+
+      - name: Publish to npm
+        if: ${{ !inputs.dry_run }}
+        working-directory: packages/ui
+        # --provenance is implied by Trusted Publishing, but naming it means the
+        # build fails loudly if OIDC is ever misconfigured rather than quietly
+        # publishing an unattested package.
+        run: npm publish --access public --provenance
+
+      - name: Push the commit and the tag
+        if: ${{ !inputs.dry_run }}
+        run: git push --follow-tags origin HEAD:${{ github.ref_name }}
+
+      - name: Read the changelog entry for the release notes
+        id: notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          FILE="apps/docs/content/changelog/v${VERSION//./-}.mdx"
+          {
+            echo 'body<<GLOW_EOF'
+            # Strip the YAML frontmatter; what remains is the MDX body. Done in
+            # node rather than sed so a file without frontmatter passes through
+            # whole instead of being truncated to its first line.
+            node -e '
+              const fs = require("node:fs")
+              const source = fs.readFileSync(process.argv[1], "utf8")
+              process.stdout.write(source.replace(/^---?
+[\s\S]*??
+---?
+/, "").trim())
+            ' "$FILE"
+            echo
+            echo
+            echo "**Full changelog:** https://glowitd.dev/changelog"
+            echo 'GLOW_EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create the GitHub Release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v${VERSION}" \
+            --title "v${VERSION}" \
+            --notes "${{ steps.notes.outputs.body }}" \
+            ${{ inputs.bump == 'prerelease' && '--prerelease' || '' }}
+
+      - name: Summary
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          PREVIOUS: ${{ steps.version.outputs.previous }}
+          BREAKING: ${{ steps.version.outputs.breaking }}
+        run: |
+          {
+            echo "## ${{ inputs.dry_run && 'Dry run' || 'Released' }} v${VERSION}"
+            echo
+            echo "- Previous release: \`${PREVIOUS:-none}\`"
+            echo "- Breaking changes: ${BREAKING}"
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              echo
+              echo "Nothing was published or pushed."
+            else
+              echo "- npm: https://www.npmjs.com/package/@glowitd/ui/v/${VERSION}"
+              echo "- Changelog: https://glowitd.dev/changelog"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

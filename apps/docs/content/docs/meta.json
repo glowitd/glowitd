@@ -13,6 +13,7 @@
     "docs-components",
     "---Reference---",
     "agents",
-    "api-example"
+    "api-example",
+    "versioning"
   ]
 }

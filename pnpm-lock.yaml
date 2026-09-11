@@ -20,7 +20,7 @@ importers:
 
   apps/docs:
     dependencies:
-      '@glow/ui':
+      '@glowitd/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       fumadocs-core:

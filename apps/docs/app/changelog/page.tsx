@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { HomeLayout } from "fumadocs-ui/layouts/home"
 import { Changelog, Prose, Release } from "@glowitd/ui"
 
@@ -30,7 +31,12 @@ export default function ChangelogPage() {
           <p className="eyebrow text-brand">Releases</p>
           <h1 className="text-3xl font-semibold tracking-tight">Changelog</h1>
           <p className="text-fd-muted-foreground text-pretty">
-            Every version of Glow, newest first.
+            Every version of Glow, newest first. Generated from the commits in each
+            release — see{" "}
+            <Link href="/docs/versioning" className="text-brand underline-offset-4 hover:underline">
+              versioning
+            </Link>{" "}
+            for what the numbers mean.
           </p>
         </header>
 

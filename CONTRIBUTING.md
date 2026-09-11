@@ -103,11 +103,45 @@ component has any interactive part — it is the fastest way to catch a control 
   a screenshot.
 - **Report failures honestly.** If a check fails and you could not work out why, say so in
   the description. That is useful information, not an admission.
-- Commit messages: a short imperative subject, then a body explaining *why* if it is not
-  obvious. No prefix convention is enforced.
+CI runs typecheck, the contrast audit, the release-metadata check, a Storybook build and a
+docs build on every pull request. All five must pass.
 
-CI runs typecheck, the contrast audit, a Storybook build and a docs build on every pull
-request. All four must pass.
+---
+
+## Commit messages
+
+Glow uses [Conventional Commits](https://www.conventionalcommits.org). This is not
+bureaucracy: the changelog on the docs site is generated from these subjects, so a vague
+commit message becomes a vague changelog entry that nobody can act on.
+
+```
+feat(button): add a loading state
+fix: stop the tooltip flashing on mount
+feat(tokens)!: rename --brand to --brand-ink
+```
+
+| Type | Goes under | Use it for |
+| --- | --- | --- |
+| `feat` | Added | Anything new that a user of the package can reach |
+| `fix` | Fixed | A defect in existing behaviour |
+| `perf` | Changed | Same behaviour, measurably faster or smaller |
+| `refactor` | Changed | Internal restructuring with no behavioural change |
+| `docs` | Changed | The docs site, the README, doc comments |
+| `deprecate` | Deprecated | Something still works but is on its way out |
+| `remove` | Removed | Something that used to exist and no longer does |
+| `security` | Security | A vulnerability fix, or a hardening change |
+| `revert` | Changed | Undoing an earlier commit |
+| `chore`, `ci`, `build`, `test`, `style` | *(omitted)* | Housekeeping nobody upgrading needs to read about |
+
+**Breaking changes** get a `!` after the type — `feat(tokens)!:` — or a
+`BREAKING CHANGE:` line in the body. They are listed once, in a prominent callout at the
+top of the release entry, and they force a major bump.
+
+A commit without a conventional prefix is not rejected; it lands under **Changed** with its
+raw subject. That is a fallback, not a plan — it reads exactly as well as you would expect.
+
+The **scope** in brackets is optional and freeform; use the component or the area
+(`button`, `tokens`, `auth`, `marketing`, `docs`).
 
 ---
 
@@ -120,6 +154,57 @@ Be aware that `primary` and `brand` are deliberately different tokens: `primary`
 brand colour as a *surface* (with a near-black label), `brand` is the same identity as
 *ink* (links, icons, eyebrows). Lime text on white is 1.4:1, which is why the split exists.
 Collapsing them back into one token will fail the audit.
+
+---
+
+## Releasing
+
+Maintainers only. Releases are manual, from the **Actions** tab → **Release** →
+*Run workflow*. Pick `patch`, `minor` or `major` and optionally write a one-line summary.
+
+The workflow verifies everything first — typecheck, contrast, release metadata, a fresh
+registry, a Storybook build and a docs build — and only then touches a version number. A
+broken release costs far more than a delayed one.
+
+Then it:
+
+1. Generates `apps/docs/content/changelog/vX-Y-Z.mdx` from the commits since the last tag,
+   bucketed by their conventional-commit type.
+2. Writes the new version to both `package.json` files.
+3. Commits as `chore(release): vX.Y.Z` and tags `vX.Y.Z`.
+4. Publishes to npm with **Trusted Publishing** — the workflow's OIDC identity is exchanged
+   for a short-lived credential, so there is no `NPM_TOKEN` in this repository to leak or
+   rotate. Publishing also attaches a provenance attestation.
+5. Pushes the commit and the tag, and opens a GitHub Release using the changelog entry.
+
+Publishing happens *before* the push, so a failed publish leaves nothing tagged remotely.
+
+### Trying it without publishing
+
+Tick **dry run** in the workflow, or locally:
+
+```bash
+pnpm release minor --dry-run
+```
+
+That prints the commits it found, how it bucketed them, and the exact MDX it would write —
+and changes nothing.
+
+### If the bump looks wrong
+
+The script compares your choice against the commits and warns when they disagree — a
+breaking change with a `patch` bump, say. It warns rather than refuses, because there are
+legitimate reasons to override, but read the warning before you do.
+
+### Setting up Trusted Publishing
+
+One-time, on npmjs.com: **@glowitd/ui → Settings → Trusted Publisher → GitHub Actions**,
+with this repository and `release.yml` as the workflow. Note that npm requires the package
+to exist first, so the very first version has to be published by hand:
+
+```bash
+cd packages/ui && npm publish --access public
+```
 
 ---
 
