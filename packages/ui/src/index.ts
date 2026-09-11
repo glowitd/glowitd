@@ -177,5 +177,107 @@ export { Toggle, toggleVariants } from "./components/toggle"
 export { ToggleGroup, ToggleGroupItem } from "./components/toggle-group"
 export { Tooltip, TooltipContent, TooltipTrigger } from "./components/tooltip"
 
+export {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "./components/carousel"
+
+/* ------------------------------------------------------------- marketing */
+/* Larger, composed blocks for marketing pages. Each one is a whole band of a
+   page: give it content, drop it in a stack, done. */
+
+export {
+  Container,
+  INVERTED_PANEL,
+  Section,
+  SectionHeading,
+  containerVariants,
+  sectionVariants,
+} from "./marketing/section"
+export { Reveal, Stagger, StaggerItem, type MotionTag, type RevealProps } from "./marketing/motion"
+export {
+  GridBackdrop,
+  GlowBackdrop,
+  HairlineBackdrop,
+  type GridBackdropProps,
+  type GlowBackdropProps,
+} from "./marketing/backdrop"
+export { Hero, type HeroProps } from "./marketing/hero"
+export { CtaSection, type CtaSectionProps } from "./marketing/cta"
+export { LogoCloud, type LogoCloudProps } from "./marketing/logo-cloud"
+export {
+  FeatureCard,
+  FeatureGrid,
+  type FeatureCardProps,
+  type FeatureGridProps,
+} from "./marketing/feature"
+export {
+  Testimonial,
+  TestimonialCard,
+  type Quote,
+  type TestimonialProps,
+} from "./marketing/testimonial"
+export { Metric, StatsBand, type MetricProps, type StatsBandProps } from "./marketing/stats-band"
+export { Faq, type FaqItem, type FaqProps } from "./marketing/faq"
+export { SiteNav, type NavLink, type SiteNavProps } from "./marketing/site-nav"
+export { SiteFooter, type FooterColumn, type SiteFooterProps } from "./marketing/site-footer"
+export {
+  BillingToggle,
+  ComparisonTable,
+  PricingCard,
+  PricingTable,
+  type ComparisonGroup,
+  type ComparisonRow,
+  type ComparisonTableProps,
+  type PricingPeriod,
+  type PricingTier,
+  type PricingTableProps,
+} from "./marketing/pricing"
+export {
+  BlogCard,
+  CaseStudyCard,
+  ContentGrid,
+  type BlogCardProps,
+  type CaseStudyCardProps,
+  type ContentGridProps,
+} from "./marketing/content-cards"
+export {
+  ProcessSteps,
+  Timeline,
+  type ProcessStep,
+  type ProcessStepsProps,
+  type TimelineEntry,
+  type TimelineProps,
+} from "./marketing/process"
+export { TeamCard, TeamGrid, type TeamMember, type TeamGridProps } from "./marketing/team"
+export {
+  IntegrationGrid,
+  type Integration,
+  type IntegrationGridProps,
+} from "./marketing/integrations"
+export {
+  NewsletterForm,
+  NewsletterSection,
+  type NewsletterFormProps,
+  type NewsletterSectionProps,
+} from "./marketing/newsletter"
+export {
+  BentoCard,
+  BentoGrid,
+  type BentoCardProps,
+  type BentoGridProps,
+  type BentoSpan,
+} from "./marketing/bento"
+export {
+  BrowserFrame,
+  DeviceFrame,
+  SplitSection,
+  type BrowserFrameProps,
+  type SplitSectionProps,
+} from "./marketing/media"
+
 /* Re-exported so apps never install `sonner` themselves. */
 export { toast } from "sonner"

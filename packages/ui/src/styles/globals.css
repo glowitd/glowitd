@@ -256,6 +256,28 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
+  /* Marketing display scale. The app scale (text-sm body, text-2xl headings) is
+     deliberately dense; marketing pages need type that carries a full viewport.
+     Line heights are tight and tracking is negative, as display type wants. */
+  --text-display-xs: 1.875rem; /* 30 */
+  --text-display-xs--line-height: 1.2;
+  --text-display-xs--letter-spacing: -0.02em;
+  --text-display-sm: 2.25rem; /* 36 */
+  --text-display-sm--line-height: 1.15;
+  --text-display-sm--letter-spacing: -0.02em;
+  --text-display-md: 3rem; /* 48 */
+  --text-display-md--line-height: 1.1;
+  --text-display-md--letter-spacing: -0.025em;
+  --text-display-lg: 3.75rem; /* 60 */
+  --text-display-lg--line-height: 1.05;
+  --text-display-lg--letter-spacing: -0.03em;
+  --text-display-xl: 4.5rem; /* 72 */
+  --text-display-xl--line-height: 1;
+  --text-display-xl--letter-spacing: -0.035em;
+  --text-display-2xl: 5.5rem; /* 88 */
+  --text-display-2xl--line-height: 0.95;
+  --text-display-2xl--letter-spacing: -0.04em;
+
   --font-sans: var(--font-glow-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif);
   --font-mono: var(--font-glow-mono, ui-monospace, "SFMono-Regular", "Cascadia Mono", "Courier New", monospace);
 }
@@ -293,5 +315,61 @@
      `text-*` size/colour class and strip it whenever a colour sits alongside. */
   .eyebrow {
     @apply font-mono text-xs font-medium tracking-[0.14em] uppercase;
+  }
+
+  /* Marketing surfaces ---------------------------------------------------- */
+
+  /* A faint technical grid, the deck's background texture. */
+  .backdrop-grid {
+    background-image:
+      linear-gradient(to right, var(--border) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+    background-size: var(--backdrop-grid-size, 64px) var(--backdrop-grid-size, 64px);
+  }
+
+  /* A continuously scrolling row. The track must contain its children twice,
+     so translating by -50% lands exactly on the duplicate. */
+  .animate-marquee {
+    animation: glow-marquee var(--marquee-duration, 40s) linear infinite;
+  }
+  .animate-marquee-paused:hover .animate-marquee,
+  .animate-marquee-paused:focus-within .animate-marquee {
+    animation-play-state: paused;
+  }
+
+  /* Text clipped to a lime gradient. Decorative only — keep the element's own
+     colour readable if background-clip is unsupported. */
+  .text-gradient-brand {
+    background-image: linear-gradient(
+      100deg,
+      var(--glow-lime-300) 0%,
+      var(--glow-lime-500) 55%,
+      var(--glow-lime-300) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@keyframes glow-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Respect the visitor's motion preference everywhere, including CSS animations
+   the motion library does not control. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -98,6 +98,16 @@
       ]
     },
     {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Carousel from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/button.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
@@ -411,6 +421,238 @@
       ]
     },
     {
+      "name": "backdrop",
+      "type": "registry:ui",
+      "title": "Backdrop",
+      "description": "Backdrop from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "bento",
+      "type": "registry:ui",
+      "title": "Bento",
+      "description": "Bento from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/motion.json",
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "content-cards",
+      "type": "registry:ui",
+      "title": "Content Cards",
+      "description": "Content Cards from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/avatar.json",
+        "https://glow.gfsdeliver.com/r/badge.json",
+        "https://glow.gfsdeliver.com/r/motion.json",
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "cta",
+      "type": "registry:ui",
+      "title": "Cta",
+      "description": "Cta from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/backdrop.json",
+        "https://glow.gfsdeliver.com/r/eyebrow.json",
+        "https://glow.gfsdeliver.com/r/motion.json",
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "faq",
+      "type": "registry:ui",
+      "title": "Faq",
+      "description": "Faq from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/accordion.json",
+        "https://glow.gfsdeliver.com/r/motion.json",
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "feature",
+      "type": "registry:ui",
+      "title": "Feature",
+      "description": "Feature from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/motion.json",
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "hero",
+      "type": "registry:ui",
+      "title": "Hero",
+      "description": "Hero from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/backdrop.json",
+        "https://glow.gfsdeliver.com/r/eyebrow.json",
+        "https://glow.gfsdeliver.com/r/motion.json",
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "integrations",
+      "type": "registry:ui",
+      "title": "Integrations",
+      "description": "Integrations from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/badge.json",
+        "https://glow.gfsdeliver.com/r/motion.json",
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "logo-cloud",
+      "type": "registry:ui",
+      "title": "Logo Cloud",
+      "description": "Logo Cloud from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/motion.json",
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "media",
+      "type": "registry:ui",
+      "title": "Media",
+      "description": "Media from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/eyebrow.json",
+        "https://glow.gfsdeliver.com/r/motion.json",
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "motion",
+      "type": "registry:ui",
+      "title": "Motion",
+      "description": "Motion from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "newsletter",
+      "type": "registry:ui",
+      "title": "Newsletter",
+      "description": "Newsletter from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/button.json",
+        "https://glow.gfsdeliver.com/r/input.json",
+        "https://glow.gfsdeliver.com/r/label.json",
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "pricing",
+      "type": "registry:ui",
+      "title": "Pricing",
+      "description": "Pricing from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/badge.json",
+        "https://glow.gfsdeliver.com/r/motion.json",
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/separator.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "process",
+      "type": "registry:ui",
+      "title": "Process",
+      "description": "Process from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/motion.json",
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "section",
+      "type": "registry:ui",
+      "title": "Section",
+      "description": "Section from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/eyebrow.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "site-footer",
+      "type": "registry:ui",
+      "title": "Site Footer",
+      "description": "Site Footer from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/separator.json",
+        "https://glow.gfsdeliver.com/r/site-nav.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "site-nav",
+      "type": "registry:ui",
+      "title": "Site Nav",
+      "description": "Site Nav from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/button.json",
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/sheet.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "stats-band",
+      "type": "registry:ui",
+      "title": "Stats Band",
+      "description": "Stats Band from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/motion.json",
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "team",
+      "type": "registry:ui",
+      "title": "Team",
+      "description": "Team from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/avatar.json",
+        "https://glow.gfsdeliver.com/r/motion.json",
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
+      "name": "testimonial",
+      "type": "registry:ui",
+      "title": "Testimonial",
+      "description": "Testimonial from the Glow design system.",
+      "registryDependencies": [
+        "https://glow.gfsdeliver.com/r/avatar.json",
+        "https://glow.gfsdeliver.com/r/motion.json",
+        "https://glow.gfsdeliver.com/r/section.json",
+        "https://glow.gfsdeliver.com/r/utils.json"
+      ]
+    },
+    {
       "name": "glow-theme",
       "type": "registry:style",
       "title": "Glow theme",
@@ -428,38 +670,59 @@
         "https://glow.gfsdeliver.com/r/alert.json",
         "https://glow.gfsdeliver.com/r/alert-dialog.json",
         "https://glow.gfsdeliver.com/r/avatar.json",
+        "https://glow.gfsdeliver.com/r/backdrop.json",
         "https://glow.gfsdeliver.com/r/badge.json",
+        "https://glow.gfsdeliver.com/r/bento.json",
         "https://glow.gfsdeliver.com/r/breadcrumb.json",
         "https://glow.gfsdeliver.com/r/button.json",
         "https://glow.gfsdeliver.com/r/card.json",
+        "https://glow.gfsdeliver.com/r/carousel.json",
         "https://glow.gfsdeliver.com/r/checkbox.json",
         "https://glow.gfsdeliver.com/r/code.json",
         "https://glow.gfsdeliver.com/r/command.json",
+        "https://glow.gfsdeliver.com/r/content-cards.json",
+        "https://glow.gfsdeliver.com/r/cta.json",
         "https://glow.gfsdeliver.com/r/dialog.json",
         "https://glow.gfsdeliver.com/r/dropdown-menu.json",
         "https://glow.gfsdeliver.com/r/empty-state.json",
         "https://glow.gfsdeliver.com/r/eyebrow.json",
+        "https://glow.gfsdeliver.com/r/faq.json",
+        "https://glow.gfsdeliver.com/r/feature.json",
         "https://glow.gfsdeliver.com/r/form.json",
+        "https://glow.gfsdeliver.com/r/hero.json",
         "https://glow.gfsdeliver.com/r/input.json",
+        "https://glow.gfsdeliver.com/r/integrations.json",
         "https://glow.gfsdeliver.com/r/kbd.json",
         "https://glow.gfsdeliver.com/r/label.json",
+        "https://glow.gfsdeliver.com/r/logo-cloud.json",
+        "https://glow.gfsdeliver.com/r/media.json",
+        "https://glow.gfsdeliver.com/r/motion.json",
+        "https://glow.gfsdeliver.com/r/newsletter.json",
         "https://glow.gfsdeliver.com/r/page-header.json",
         "https://glow.gfsdeliver.com/r/pagination.json",
         "https://glow.gfsdeliver.com/r/popover.json",
+        "https://glow.gfsdeliver.com/r/pricing.json",
+        "https://glow.gfsdeliver.com/r/process.json",
         "https://glow.gfsdeliver.com/r/progress.json",
         "https://glow.gfsdeliver.com/r/radio-group.json",
         "https://glow.gfsdeliver.com/r/scroll-area.json",
+        "https://glow.gfsdeliver.com/r/section.json",
         "https://glow.gfsdeliver.com/r/select.json",
         "https://glow.gfsdeliver.com/r/separator.json",
         "https://glow.gfsdeliver.com/r/sheet.json",
+        "https://glow.gfsdeliver.com/r/site-footer.json",
+        "https://glow.gfsdeliver.com/r/site-nav.json",
         "https://glow.gfsdeliver.com/r/skeleton.json",
         "https://glow.gfsdeliver.com/r/slider.json",
         "https://glow.gfsdeliver.com/r/sonner.json",
         "https://glow.gfsdeliver.com/r/spinner.json",
         "https://glow.gfsdeliver.com/r/stat.json",
+        "https://glow.gfsdeliver.com/r/stats-band.json",
         "https://glow.gfsdeliver.com/r/switch.json",
         "https://glow.gfsdeliver.com/r/table.json",
         "https://glow.gfsdeliver.com/r/tabs.json",
+        "https://glow.gfsdeliver.com/r/team.json",
+        "https://glow.gfsdeliver.com/r/testimonial.json",
         "https://glow.gfsdeliver.com/r/textarea.json",
         "https://glow.gfsdeliver.com/r/theme-provider.json",
         "https://glow.gfsdeliver.com/r/theme-toggle.json",

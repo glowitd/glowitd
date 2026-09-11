@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stats-band",
+  "type": "registry:ui",
+  "title": "Stats Band",
+  "description": "Stats Band from the Glow design system.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://glow.gfsdeliver.com/r/motion.json",
+    "https://glow.gfsdeliver.com/r/section.json",
+    "https://glow.gfsdeliver.com/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/marketing/stats-band.tsx",
+      "target": "components/marketing/stats-band.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { Section, SectionHeading } from \"@/components/marketing/section\"\nimport { Stagger, StaggerItem } from \"@/components/marketing/motion\"\n\nexport type MetricProps = React.ComponentProps<\"div\"> & {\n  /** The number itself. Pre-format it — \"1,284\", \"99.98%\", \"41s\". */\n  value: React.ReactNode\n  label: React.ReactNode\n  /** One line of context under the label. */\n  hint?: React.ReactNode\n}\n\n/** One headline number. `Stat` is the app-side equivalent; this one is bigger. */\nfunction Metric({ className, value, label, hint, ...props }: MetricProps) {\n  return (\n    <div data-slot=\"metric\" className={cn(\"flex flex-col gap-1\", className)} {...props}>\n      <p className=\"text-display-sm sm:text-display-md font-semibold tracking-tight tabular-nums\">\n        {value}\n      </p>\n      <p className=\"text-sm font-medium\">{label}</p>\n      {hint ? <p className=\"text-muted-foreground text-sm text-pretty\">{hint}</p> : null}\n    </div>\n  )\n}\n\nexport type StatsBandProps = Omit<React.ComponentProps<\"section\">, \"title\"> & {\n  eyebrow?: React.ReactNode\n  title?: React.ReactNode\n  description?: React.ReactNode\n  metrics: MetricProps[]\n  columns?: 2 | 3 | 4\n  align?: \"start\" | \"center\"\n  tone?: \"default\" | \"muted\" | \"inverted\"\n  /** Hairlines between the metrics. Good on a plain band, noisy inside a card. */\n  divided?: boolean\n}\n\nconst COLUMNS = {\n  2: \"sm:grid-cols-2\",\n  3: \"sm:grid-cols-3\",\n  4: \"grid-cols-2 lg:grid-cols-4\",\n} as const\n\n/**\n * A row of proof numbers.\n *\n * ```tsx\n * <StatsBand\n *   tone=\"inverted\"\n *   metrics={[\n *     { value: \"3\", label: \"Proxies consolidated\", hint: \"In two days\" },\n *     { value: \"1\", label: \"Test runner\", hint: \"Vitest, everywhere\" },\n *     { value: \"41s\", label: \"Build time\", hint: \"Down from 2m 51s\" },\n *   ]}\n * />\n * ```\n */\nfunction StatsBand({\n  className,\n  eyebrow,\n  title,\n  description,\n  metrics,\n  columns = 3,\n  align = \"start\",\n  tone = \"default\",\n  divided = false,\n  ...props\n}: StatsBandProps) {\n  return (\n    <Section data-slot=\"stats-band\" tone={tone} className={className} {...props}>\n      {title ? (\n        <SectionHeading\n          eyebrow={eyebrow}\n          title={title}\n          description={description}\n          align={align}\n          className=\"mb-14\"\n        />\n      ) : null}\n      <Stagger\n        className={cn(\n          \"grid gap-10\",\n          COLUMNS[columns],\n          divided && \"sm:divide-border sm:gap-0 sm:divide-x\",\n          align === \"center\" && \"text-center\"\n        )}\n      >\n        {metrics.map((metric, i) => (\n          <StaggerItem key={i} className={cn(divided && \"sm:px-8 sm:first:pl-0 sm:last:pr-0\")}>\n            <Metric {...metric} />\n          </StaggerItem>\n        ))}\n      </Stagger>\n    </Section>\n  )\n}\n\nexport { Metric, StatsBand }\n"
+    }
+  ]
+}

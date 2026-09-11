@@ -56,7 +56,28 @@ import { Button, Card, PageHeader } from "@glow/ui"
 | `components/toggle` | `Toggle`, `toggleVariants` |
 | `components/toggle-group` | `ToggleGroup`, `ToggleGroupItem` |
 | `components/tooltip` | `Tooltip`, `TooltipContent`, `TooltipTrigger` |
+| `components/carousel` | `Carousel`, `CarouselContent`, `CarouselItem`, `CarouselNext`, `CarouselPrevious` |
+| `marketing/section` | `Container`, `INVERTED_PANEL`, `Section`, `SectionHeading`, `containerVariants`, `sectionVariants` |
+| `marketing/motion` | `Reveal`, `Stagger`, `StaggerItem` |
+| `marketing/backdrop` | `GridBackdrop`, `GlowBackdrop`, `HairlineBackdrop` |
+| `marketing/hero` | `Hero` |
+| `marketing/cta` | `CtaSection` |
+| `marketing/logo-cloud` | `LogoCloud` |
+| `marketing/feature` | `FeatureCard`, `FeatureGrid` |
+| `marketing/testimonial` | `Testimonial`, `TestimonialCard` |
+| `marketing/stats-band` | `Metric`, `StatsBand` |
+| `marketing/faq` | `Faq` |
+| `marketing/site-nav` | `SiteNav` |
+| `marketing/site-footer` | `SiteFooter` |
+| `marketing/pricing` | `BillingToggle`, `ComparisonTable`, `PricingCard`, `PricingTable` |
+| `marketing/content-cards` | `BlogCard`, `CaseStudyCard`, `ContentGrid` |
+| `marketing/process` | `ProcessSteps`, `Timeline` |
+| `marketing/team` | `TeamCard`, `TeamGrid` |
+| `marketing/integrations` | `IntegrationGrid` |
+| `marketing/newsletter` | `NewsletterForm`, `NewsletterSection` |
+| `marketing/bento` | `BentoCard`, `BentoGrid` |
+| `marketing/media` | `BrowserFrame`, `DeviceFrame`, `SplitSection` |
 | `sonner` | `toast` |
 
-Total: 156 exports across 47 modules.
+Total: 204 exports across 68 modules.
 

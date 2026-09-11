@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "backdrop",
+  "type": "registry:ui",
+  "title": "Backdrop",
+  "description": "Backdrop from the Glow design system.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://glow.gfsdeliver.com/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/marketing/backdrop.tsx",
+      "target": "components/marketing/backdrop.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n/**\n * Decorative backgrounds for marketing sections. All are `aria-hidden`,\n * absolutely positioned and `pointer-events-none` — drop one inside a\n * `Section` (which is `relative isolate`) and it sits behind the content.\n *\n * ```tsx\n * <Section tone=\"inverted\">\n *   <GridBackdrop fade />\n *   <GlowBackdrop position=\"top\" />\n *   …content…\n * </Section>\n * ```\n */\n\nexport type GridBackdropProps = React.ComponentProps<\"div\"> & {\n  /** Cell size in pixels. Default 64. */\n  size?: number\n  /** Fade the grid out towards the edges so it never meets a hard border. */\n  fade?: boolean\n}\n\n/** The deck's faint technical grid. */\nfunction GridBackdrop({ className, size = 64, fade = true, style, ...props }: GridBackdropProps) {\n  return (\n    <div\n      aria-hidden\n      data-slot=\"grid-backdrop\"\n      className={cn(\"backdrop-grid pointer-events-none absolute inset-0 -z-10 opacity-60\", className)}\n      style={\n        {\n          \"--backdrop-grid-size\": `${size}px`,\n          ...(fade\n            ? {\n                maskImage: \"radial-gradient(ellipse 80% 60% at 50% 40%, black 40%, transparent 100%)\",\n                WebkitMaskImage:\n                  \"radial-gradient(ellipse 80% 60% at 50% 40%, black 40%, transparent 100%)\",\n              }\n            : null),\n          ...style,\n        } as React.CSSProperties\n      }\n      {...props}\n    />\n  )\n}\n\nexport type GlowBackdropProps = React.ComponentProps<\"div\"> & {\n  position?: \"top\" | \"center\" | \"bottom\"\n  /** 0–100. Default 22 — enough to read as a glow, not enough to hurt contrast. */\n  intensity?: number\n}\n\nconst POSITION = {\n  top: \"at 50% 0%\",\n  center: \"at 50% 50%\",\n  bottom: \"at 50% 100%\",\n} as const\n\n/** A soft lime bloom. Keep `intensity` low: text sits on top of this. */\nfunction GlowBackdrop({\n  className,\n  position = \"top\",\n  intensity = 22,\n  style,\n  ...props\n}: GlowBackdropProps) {\n  return (\n    <div\n      aria-hidden\n      data-slot=\"glow-backdrop\"\n      className={cn(\"pointer-events-none absolute inset-0 -z-10\", className)}\n      style={{\n        backgroundImage: `radial-gradient(ellipse 60% 50% ${POSITION[position]}, color-mix(in oklab, var(--glow-lime-300) ${intensity}%, transparent), transparent 70%)`,\n        ...style,\n      }}\n      {...props}\n    />\n  )\n}\n\n/** A hairline that fades to nothing at both ends — for stacking dark bands. */\nfunction HairlineBackdrop({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      aria-hidden\n      data-slot=\"hairline-backdrop\"\n      className={cn(\n        \"pointer-events-none absolute inset-x-0 top-0 -z-10 h-px\",\n        \"bg-[linear-gradient(to_right,transparent,var(--border),transparent)]\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { GridBackdrop, GlowBackdrop, HairlineBackdrop }\n"
+    }
+  ]
+}

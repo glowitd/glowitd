@@ -60,6 +60,8 @@ function placement(dir, name, ext) {
       return { target: `hooks/${name}${ext}`, alias: `@/hooks/${name}` }
     case "theme":
       return { target: `components/${name}${ext}`, alias: `@/components/${name}` }
+    case "marketing":
+      return { target: `components/marketing/${name}${ext}`, alias: `@/components/marketing/${name}` }
     default:
       throw new Error(`Unknown source dir: ${dir}`)
   }
@@ -68,7 +70,7 @@ function placement(dir, name, ext) {
 /** Every file the registry knows about, keyed by its registry item name. */
 function collectSources() {
   const items = new Map()
-  for (const dir of ["lib", "hooks", "components", "theme"]) {
+  for (const dir of ["lib", "hooks", "components", "theme", "marketing"]) {
     for (const file of readdirSync(join(SRC, dir))) {
       if (!/\.tsx?$/.test(file)) continue
       if (file.endsWith(".stories.tsx")) continue
@@ -129,7 +131,7 @@ function build() {
     registryItems.push({
       $schema: "https://ui.shadcn.com/schema/registry-item.json",
       name: item.name,
-      type: item.dir === "components" || item.dir === "theme" ? "registry:ui" : "registry:lib",
+      type: item.dir === "lib" || item.dir === "hooks" ? "registry:lib" : "registry:ui",
       title: titleCase(item.name),
       description: DESCRIPTIONS[item.name] ?? `${titleCase(item.name)} from the Glow design system.`,
       dependencies: dependencies.map(versionOf),
@@ -140,7 +142,7 @@ function build() {
         {
           path: `src/${item.dir}/${item.name}${item.ext}`,
           target,
-          type: item.dir === "components" || item.dir === "theme" ? "registry:ui" : "registry:lib",
+          type: item.dir === "lib" || item.dir === "hooks" ? "registry:lib" : "registry:ui",
           content: rewritten,
         },
       ],

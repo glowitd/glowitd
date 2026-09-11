@@ -6,6 +6,8 @@ import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
 import { TooltipProvider } from "../components/tooltip"
 import { Toaster } from "../components/sonner"
 
+const NOSCRIPT_REVEAL = `[data-slot="reveal"],[data-slot="stagger"],[data-slot="stagger-item"]{opacity:1!important;transform:none!important}`
+
 export type GlowProviderProps = {
   children: React.ReactNode
   /** Initial theme when the visitor has no stored preference. Default: "system". */
@@ -52,6 +54,12 @@ export function GlowProvider({
       disableTransitionOnChange
     >
       <TooltipProvider delayDuration={200}>
+        {/* Entrance animations server-render at opacity 0. If scripts never run,
+            nothing would ever reveal them — so force them visible instead of
+            shipping a blank page. */}
+        <noscript>
+          <style>{NOSCRIPT_REVEAL}</style>
+        </noscript>
         {children}
         {toaster ? <Toaster position="bottom-right" richColors closeButton /> : null}
       </TooltipProvider>

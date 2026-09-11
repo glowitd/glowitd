@@ -163,6 +163,85 @@ its own hooks or handlers.
 
 ---
 
+## Marketing pages
+
+Marketing pages are built from **blocks**, not from primitives. A block is a whole band of
+a page: you give it content, it owns its background, spacing, heading and animation. A
+landing page is a flat stack of them with no layout code of your own.
+
+```tsx
+export default function Page() {
+  return (
+    <>
+      <SiteNav logo={<Wordmark />} links={…} actions={<><ThemeToggle /><Button size="sm">Book a demo</Button></>} />
+      <main>
+        <Hero tone="inverted" backdrop="both" eyebrow="…" title={…} description="…"
+              actions={…} media={<BrowserFrame url="app.example.com"><Image … /></BrowserFrame>} />
+        <LogoCloud title="Trusted by" layout="marquee" logos={logos} />
+        <StatsBand tone="muted" divided metrics={…} />
+        <FeatureGrid eyebrow="Why" title="…" variant="card" features={…} />
+        <SplitSection eyebrow="…" title="…" media={…} />
+        <SplitSection mediaSide="start" … />   {/* alternate sides */}
+        <PricingTable tiers={…} annualNote="Save 20%" />
+        <Faq layout="split" items={…} />
+        <CtaSection layout="panel" backdrop="both" title="…" actions={…} />
+      </main>
+      <SiteFooter logo={<Wordmark />} columns={…} />
+    </>
+  )
+}
+```
+
+### The blocks
+
+| Block | Job |
+| --- | --- |
+| `Hero` | Top of the page. One per page; it owns the `h1`. `layout="centered" \| "split"` |
+| `CtaSection` | The ask. `layout="band" \| "panel" \| "split"` |
+| `LogoCloud` | Customer logos. `layout="grid" \| "marquee"` — marquee is the carousel |
+| `FeatureGrid` / `FeatureCard` | "What it does" |
+| `SplitSection` | Copy one side, screenshot the other. Alternate `mediaSide` down the page |
+| `BentoGrid` / `BentoCard` | Mixed-size feature tiles. Vary `span` so there is a focal point |
+| `StatsBand` / `Metric` | Proof numbers |
+| `Testimonial` / `TestimonialCard` | `layout="featured"` (one big quote) or `"grid"` (a wall) |
+| `PricingTable` | Tiers. Give a tier `price={{ monthly, annual }}` and the toggle appears |
+| `ComparisonTable` | The detailed matrix under the pricing tiers |
+| `ProcessSteps` | "How it works". Renders a real `<ol>` |
+| `Timeline` | A dated history — changelog, roadmap |
+| `ContentGrid` + `CaseStudyCard` / `BlogCard` | Customer stories and posts |
+| `IntegrationGrid` | Partner/integration tiles or cards |
+| `TeamGrid` / `TeamCard` | The people page |
+| `NewsletterSection` / `NewsletterForm` | Email capture; owns its pending/error/success states |
+| `Faq` | Accordion questions. `layout="stacked" \| "split"` |
+| `SiteNav` / `SiteFooter` | Page chrome, with a sheet-based mobile menu |
+| `BrowserFrame` / `DeviceFrame` | Chrome around a screenshot |
+| `Section` / `Container` / `SectionHeading` | Build a band the blocks do not cover |
+| `GridBackdrop` / `GlowBackdrop` / `HairlineBackdrop` | Decorative backgrounds |
+| `Reveal` / `Stagger` / `StaggerItem` | Scroll-triggered motion |
+
+### Rules for marketing pages
+
+1. **You supply images; blocks never fetch them.** Every visual is a `media` / `logo` /
+   `photo` prop taking a ReactNode, so you choose `next/image`, `<img>` or an inline SVG and
+   you own `remotePatterns`. Pass a real `alt`; the frames are decorative.
+2. **`tone` controls the band's background**, not `className`. `"default"`, `"muted"`
+   (a raised stripe), `"inverted"` (always dark, in *both* themes — the brand signature).
+   Alternate `default` / `muted` down a page so bands separate without borders.
+3. **Never animate above the fold.** Entrance animations server-render at `opacity: 0` and
+   only appear once JavaScript runs. `Hero` therefore does not animate by default — leave it
+   that way. For your own above-the-fold content, pass `disabled` to `Reveal`.
+4. **Heading order is yours to keep straight.** `Hero` renders `h1`; every other block
+   renders `h2` for its title and `h3` inside cards. One `Hero` per page.
+5. **Blocks are Server Components.** Only `SiteNav`, `PricingTable`, `NewsletterForm` and the
+   motion primitives are client components, because they hold state. Do not add
+   `"use client"` to a page just to use a block.
+6. **Use the display scale for marketing type**: `text-display-xs` through `text-display-2xl`.
+   The app scale (`text-sm` body, `text-2xl` headings) is deliberately dense and will look
+   undersized on a landing page. Blocks already pick the right size — this is for your own
+   custom bands.
+
+---
+
 ## Pulling components into an app (shadcn registry)
 
 To own and edit a component's source rather than import it:

@@ -47,7 +47,19 @@ import { Button, PageHeader, Stat } from "@glow/ui"
 ```
 
 Every export is listed in [`packages/ui/COMPONENTS.md`](packages/ui/COMPONENTS.md)
-(generated — 156 exports across 47 modules).
+(generated — 203 exports across 68 modules).
+
+### Two layers
+
+**App components** — the shadcn/Radix primitives plus a few Glow additions: `Button`,
+`Card`, `Table`, `Form`, `PageHeader`, `Stat`, `EmptyState`, `Eyebrow`.
+
+**Marketing blocks** — whole bands of a landing page: `Hero`, `CtaSection`, `LogoCloud`,
+`FeatureGrid`, `SplitSection`, `BentoGrid`, `StatsBand`, `Testimonial`, `PricingTable`,
+`ComparisonTable`, `ProcessSteps`, `Timeline`, `ContentGrid`, `CaseStudyCard`, `BlogCard`,
+`IntegrationGrid`, `TeamGrid`, `NewsletterSection`, `Faq`, `SiteNav`, `SiteFooter`,
+`BrowserFrame`. A landing page is a flat stack of them — see
+[`apps/web/app/marketing/page.tsx`](apps/web/app/marketing/page.tsx) for a complete one.
 
 ### Or pull components in with the shadcn CLI
 
@@ -72,7 +84,7 @@ scripts         contrast audit
 | Command | What it does |
 | --- | --- |
 | `pnpm storybook` | Storybook on :6006 — every component, with a light / dark / side-by-side toolbar |
-| `pnpm dev` | The kitchen-sink app on :3100 |
+| `pnpm dev` | The demo app on :3100 — kitchen sink at `/`, a full landing page at `/marketing` |
 | `pnpm check` | Typecheck + contrast audit |
 | `pnpm check:contrast` | WCAG AA audit of every token pairing, in both themes |
 | `pnpm registry:build` | Regenerate the shadcn registry and `COMPONENTS.md` |
@@ -91,6 +103,14 @@ scripts         contrast audit
 - **Contrast is enforced, not hoped for.** `pnpm check:contrast` parses the token file and
   fails on any AA regression. Boundary-contrast items (hairlines, the lime button's edge)
   are reported as advisory notes with the reasoning.
+- **Marketing blocks are Server Components.** Only the pieces that hold state — `SiteNav`,
+  `PricingTable`, `NewsletterForm` and the motion primitives — run on the client.
+- **Nothing above the fold animates.** Entrance animations necessarily server-render at
+  `opacity: 0`, so `Hero` does not animate by default and the LCP element paints on first
+  byte. `GlowProvider` also ships a `<noscript>` rule that reveals every animated element
+  when scripts never run, so the page is never blank.
+- **`tone="inverted"` is always dark, in both themes.** It works by putting the literal
+  `dark` class on the band, which re-points every token underneath it.
 
 ## Licence
 
