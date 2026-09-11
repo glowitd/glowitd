@@ -4,13 +4,13 @@
     {
       "name": "docs",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@glow/docs", "dev"],
+      "runtimeArgs": ["--filter", "@glowitd/docs", "dev"],
       "port": 3200
     },
     {
       "name": "storybook",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@glow/ui", "storybook"],
+      "runtimeArgs": ["--filter", "@glowitd/ui", "storybook"],
       "port": 6006
     }
   ]

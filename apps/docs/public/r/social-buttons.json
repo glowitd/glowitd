@@ -6,10 +6,10 @@
   "description": "Social Buttons from the Glow design system.",
   "dependencies": [],
   "registryDependencies": [
-    "https://glow-ui.dev/r/button.json",
-    "https://glow-ui.dev/r/providers.json",
-    "https://glow-ui.dev/r/spinner.json",
-    "https://glow-ui.dev/r/utils.json"
+    "https://glowitd.dev/r/button.json",
+    "https://glowitd.dev/r/providers.json",
+    "https://glowitd.dev/r/spinner.json",
+    "https://glowitd.dev/r/utils.json"
   ],
   "files": [
     {

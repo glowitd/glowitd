@@ -6,10 +6,10 @@
   "description": "Site Footer from the Glow design system.",
   "dependencies": [],
   "registryDependencies": [
-    "https://glow-ui.dev/r/section.json",
-    "https://glow-ui.dev/r/separator.json",
-    "https://glow-ui.dev/r/site-nav.json",
-    "https://glow-ui.dev/r/utils.json"
+    "https://glowitd.dev/r/section.json",
+    "https://glowitd.dev/r/separator.json",
+    "https://glowitd.dev/r/site-nav.json",
+    "https://glowitd.dev/r/utils.json"
   ],
   "files": [
     {

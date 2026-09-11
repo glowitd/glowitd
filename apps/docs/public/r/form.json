@@ -9,8 +9,8 @@
     "react-hook-form@^7.54.2"
   ],
   "registryDependencies": [
-    "https://glow-ui.dev/r/label.json",
-    "https://glow-ui.dev/r/utils.json"
+    "https://glowitd.dev/r/label.json",
+    "https://glowitd.dev/r/utils.json"
   ],
   "files": [
     {

@@ -4,8 +4,8 @@
    The `.prose-glow` modifier only — it assumes something has already registered
    Tailwind Typography's `.prose` class. Two files import it:
 
-     @glow/ui/prose.css      registers the plugin, then this.  (plain apps)
-     @glow/ui/fumadocs.css   Fumadocs registers its own plugin, then this.
+     @glowitd/ui/prose.css      registers the plugin, then this.  (plain apps)
+     @glowitd/ui/fumadocs.css   Fumadocs registers its own plugin, then this.
 
    Keeping them separate matters: loading the official plugin in a Fumadocs app
    defines `.prose` twice, and the official defaults — which are light-mode

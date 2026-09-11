@@ -45,7 +45,7 @@ export type CodeBlockProps = React.ComponentProps<"figure"> & {
  * shell commands, where highlighting adds nothing.
  *
  * To highlight a *line*, add `data-highlighted-line` to it in the Shiki
- * transformer; the styling for that lives in `@glow/ui/fumadocs.css`.
+ * transformer; the styling for that lives in `@glowitd/ui/fumadocs.css`.
  */
 function CodeBlock({
   className,

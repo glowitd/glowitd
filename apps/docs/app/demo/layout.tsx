@@ -1,4 +1,4 @@
-import { GlowProvider } from "@glow/ui"
+import { GlowProvider } from "@glowitd/ui"
 
 /**
  * The demo routes are full-page examples, outside the docs chrome.

@@ -20,7 +20,7 @@ import {
   StatsBand,
   Testimonial,
   ThemeToggle,
-} from "@glow/ui"
+} from "@glowitd/ui"
 import {
   ArrowRightIcon,
   GaugeIcon,
@@ -41,7 +41,7 @@ export const metadata = {
 /**
  * A complete landing page for **Acme**, a fictional deployment platform.
  *
- * Everything here is a `@glow/ui` block with content passed in — there is no
+ * Everything here is a `@glowitd/ui` block with content passed in — there is no
  * layout or styling code on this page at all. The product is imaginary; the
  * point is to show the blocks carrying real sentences rather than lorem ipsum.
  */

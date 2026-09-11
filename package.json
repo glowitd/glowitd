@@ -6,11 +6,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/glow-ui/glow.git"
+    "url": "git+https://github.com/glowitd/glow.git"
   },
-  "homepage": "https://glow-ui.dev",
+  "homepage": "https://glowitd.dev",
   "bugs": {
-    "url": "https://github.com/glow-ui/glow/issues"
+    "url": "https://github.com/glowitd/glow/issues"
   },
   "packageManager": "pnpm@11.1.2",
   "engines": {
@@ -18,15 +18,17 @@
     "pnpm": ">=10"
   },
   "scripts": {
-    "dev": "pnpm --filter @glow/docs dev",
-    "docs": "pnpm --filter @glow/docs dev",
-    "storybook": "pnpm --filter @glow/ui storybook",
+    "dev": "pnpm --filter @glowitd/docs dev",
+    "docs": "pnpm --filter @glowitd/docs dev",
+    "storybook": "pnpm --filter @glowitd/ui storybook",
     "build": "pnpm -r build",
-    "build:storybook": "pnpm --filter @glow/ui build-storybook",
-    "registry:build": "pnpm --filter @glow/ui registry:build",
+    "build:storybook": "pnpm --filter @glowitd/ui build-storybook",
+    "registry:build": "pnpm --filter @glowitd/ui registry:build",
     "typecheck": "pnpm -r typecheck",
+    "check": "pnpm typecheck && pnpm check:contrast && pnpm check:release",
     "check:contrast": "node scripts/check-contrast.mjs",
-    "check": "pnpm typecheck && pnpm check:contrast",
+    "check:release": "node scripts/check-release.mjs",
+    "release": "node scripts/release.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,css,md,mdx,json}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,css,md,mdx,json}\""
   },

@@ -6,11 +6,11 @@
   "description": "Newsletter from the Glow design system.",
   "dependencies": [],
   "registryDependencies": [
-    "https://glow-ui.dev/r/button.json",
-    "https://glow-ui.dev/r/input.json",
-    "https://glow-ui.dev/r/label.json",
-    "https://glow-ui.dev/r/section.json",
-    "https://glow-ui.dev/r/utils.json"
+    "https://glowitd.dev/r/button.json",
+    "https://glowitd.dev/r/input.json",
+    "https://glowitd.dev/r/label.json",
+    "https://glowitd.dev/r/section.json",
+    "https://glowitd.dev/r/utils.json"
   ],
   "files": [
     {

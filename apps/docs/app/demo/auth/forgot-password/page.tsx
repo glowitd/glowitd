@@ -1,6 +1,6 @@
 "use client"
 
-import { AuthHeader, AuthLayout, ForgotPasswordForm } from "@glow/ui"
+import { AuthHeader, AuthLayout, ForgotPasswordForm } from "@glowitd/ui"
 
 import { demoHandlers } from "../demo-handlers"
 import { Wordmark } from "../shared"

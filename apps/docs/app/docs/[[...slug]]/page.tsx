@@ -5,7 +5,7 @@ import {
   DocsPage,
   DocsTitle,
 } from "fumadocs-ui/page"
-import { Badge } from "@glow/ui"
+import { Badge } from "@glowitd/ui"
 
 import { getMDXComponents } from "@/mdx-components"
 import { source } from "@/lib/source"

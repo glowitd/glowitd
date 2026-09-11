@@ -6,7 +6,7 @@
   "description": "Small uppercase monospace label that sits above a heading.",
   "dependencies": [],
   "registryDependencies": [
-    "https://glow-ui.dev/r/utils.json"
+    "https://glowitd.dev/r/utils.json"
   ],
   "files": [
     {

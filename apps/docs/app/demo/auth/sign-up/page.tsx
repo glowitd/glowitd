@@ -1,6 +1,6 @@
 "use client"
 
-import { AuthAside, AuthHeader, AuthLayout, Eyebrow, SignUpForm } from "@glow/ui"
+import { AuthAside, AuthHeader, AuthLayout, Eyebrow, SignUpForm } from "@glowitd/ui"
 
 import { demoHandlers } from "../demo-handlers"
 import { Wordmark } from "../shared"

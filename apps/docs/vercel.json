@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "cd ../.. && pnpm registry:build && pnpm --filter @glow/docs build",
+  "buildCommand": "cd ../.. && pnpm registry:build && pnpm --filter @glowitd/docs build",
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
   "framework": "nextjs",
   "headers": [

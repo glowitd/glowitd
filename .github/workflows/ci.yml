@@ -44,7 +44,7 @@ jobs:
         run: pnpm build:storybook
 
       - name: Build the docs site
-        run: pnpm --filter @glow/docs build
+        run: pnpm --filter @glowitd/docs build
         env:
           # Next 16's type check needs more than the default heap on a monorepo
           # this size.

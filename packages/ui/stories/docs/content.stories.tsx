@@ -11,7 +11,7 @@ export default meta
 type Story = StoryObj
 
 /**
- * `Prose` needs `@glow/ui/prose.css`, which registers the Tailwind Typography
+ * `Prose` needs `@glowitd/ui/prose.css`, which registers the Tailwind Typography
  * plugin. Storybook's stylesheet imports `globals.css` only, so this story
  * shows the components that sit *inside* prose rather than prose itself.
  */
@@ -152,8 +152,8 @@ export const ProseNote: Story = {
         <h2>Prose needs its stylesheet</h2>
         <p>
           This story renders the <code>Prose</code> wrapper, but Storybook only loads
-          <code> globals.css</code>. Import <code>@glow/ui/prose.css</code> in an app — or
-          <code> @glow/ui/fumadocs.css</code>, which brings the theme with it — and this
+          <code> globals.css</code>. Import <code>@glowitd/ui/prose.css</code> in an app — or
+          <code> @glowitd/ui/fumadocs.css</code>, which brings the theme with it — and this
           becomes fully styled long-form content.
         </p>
         <p>

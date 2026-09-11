@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation"
 import { Suspense } from "react"
-import { AuthHeader, AuthLayout, ResetPasswordForm, Spinner } from "@glow/ui"
+import { AuthHeader, AuthLayout, ResetPasswordForm, Spinner } from "@glowitd/ui"
 
 import { demoHandlers } from "../demo-handlers"
 import { Wordmark } from "../shared"

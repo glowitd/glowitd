@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { HomeLayout } from "fumadocs-ui/layouts/home"
-import { PostListItem } from "@glow/ui"
+import { PostListItem } from "@glowitd/ui"
 
 import { baseOptions } from "@/app/layout.config"
 import { blogSource } from "@/lib/source"

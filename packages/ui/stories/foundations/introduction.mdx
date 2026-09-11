@@ -14,15 +14,15 @@ lime accent, with light and dark derived from the same values.
 ## Install
 
 ```bash
-pnpm add @glow/ui
+pnpm add @glowitd/ui
 ```
 
 Then three things, once, in your app:
 
 ```tsx
 // app/layout.tsx
-import "@glow/ui/styles.css"
-import { GlowProvider } from "@glow/ui"
+import "@glowitd/ui/styles.css"
+import { GlowProvider } from "@glowitd/ui"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 ```ts
 // next.config.ts
-export default { transpilePackages: ["@glow/ui"] }
+export default { transpilePackages: ["@glowitd/ui"] }
 ```
 
 That is the whole setup. `GlowProvider` gives you theme switching with no flash, tooltip
@@ -47,7 +47,7 @@ context and the toast portal.
 
 ## The rules
 
-1. **Import everything from `@glow/ui`.** There are no sub-paths.
+1. **Import everything from `@glowitd/ui`.** There are no sub-paths.
 2. **Never write a raw colour.** No hex, no `rgb()`, no `bg-zinc-800`. Only semantic
    utilities — `bg-background`, `text-muted-foreground`, `border-border`,
    `bg-primary text-primary-foreground`. They re-point themselves in dark mode, so a

@@ -18,8 +18,8 @@ const meta: Meta = { title: "Docs/Components", parameters: { layout: "fullscreen
 export default meta
 type Story = StoryObj
 
-const SAMPLE = `import { GlowProvider } from "@glow/ui"
-import "@glow/ui/styles.css"
+const SAMPLE = `import { GlowProvider } from "@glowitd/ui"
+import "@glowitd/ui/styles.css"
 
 export default function RootLayout({ children }) {
   return <GlowProvider>{children}</GlowProvider>
@@ -45,11 +45,11 @@ export const Code: Story = {
       <CodeBlock filename="app/layout.tsx" code={SAMPLE}>
         {SAMPLE}
       </CodeBlock>
-      <CodeBlock terminal filename="Terminal" code="pnpm add @glow/ui">
-        pnpm add @glow/ui
+      <CodeBlock terminal filename="Terminal" code="pnpm add @glowitd/ui">
+        pnpm add @glowitd/ui
       </CodeBlock>
       <CodeBlock lang="json" noCopy>
-        {`{ "transpilePackages": ["@glow/ui"] }`}
+        {`{ "transpilePackages": ["@glowitd/ui"] }`}
       </CodeBlock>
     </div>
   ),
@@ -58,9 +58,9 @@ export const Code: Story = {
 export const Install: Story = {
   render: () => (
     <div className="flex max-w-2xl flex-col">
-      <InstallCommand packages="@glow/ui" />
+      <InstallCommand packages="@glowitd/ui" />
       <InstallCommand type="exec" packages="shadcn@latest add ./r/button.json" />
-      <InstallCommand type="run" packages="build" flags="--filter @glow/ui" />
+      <InstallCommand type="run" packages="build" flags="--filter @glowitd/ui" />
     </div>
   ),
 }
@@ -70,7 +70,7 @@ export const Walkthrough: Story = {
     <div className="max-w-2xl">
       <Steps>
         <Step title="Add the package">
-          <InstallCommand packages="@glow/ui" />
+          <InstallCommand packages="@glowitd/ui" />
         </Step>
         <Step title="Transpile it">
           <p className="text-muted-foreground text-sm">

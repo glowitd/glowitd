@@ -6,8 +6,8 @@
   "description": "Consistent page title block with eyebrow, description and actions.",
   "dependencies": [],
   "registryDependencies": [
-    "https://glow-ui.dev/r/eyebrow.json",
-    "https://glow-ui.dev/r/utils.json"
+    "https://glowitd.dev/r/eyebrow.json",
+    "https://glowitd.dev/r/utils.json"
   ],
   "files": [
     {

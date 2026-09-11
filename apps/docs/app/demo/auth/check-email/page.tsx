@@ -1,6 +1,6 @@
 "use client"
 
-import { AuthLayout, CheckEmail } from "@glow/ui"
+import { AuthLayout, CheckEmail } from "@glowitd/ui"
 
 import { Wordmark } from "../shared"
 

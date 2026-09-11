@@ -22,7 +22,7 @@ const COMMANDS: Record<PackageManager, { add: string; run: string; exec: string 
 
 export type InstallCommandProps = Omit<React.ComponentProps<"div">, "children"> & {
   /**
-   * What comes after the verb — "@glow/ui", or "shadcn@latest add button".
+   * What comes after the verb — "@glowitd/ui", or "shadcn@latest add button".
    */
   children?: never
   packages: string
@@ -44,7 +44,7 @@ export type InstallCommandProps = Omit<React.ComponentProps<"div">, "children"> 
  * The install snippet, in every package manager, with a copy button.
  *
  * ```tsx
- * <InstallCommand packages="@glow/ui" />
+ * <InstallCommand packages="@glowitd/ui" />
  * <InstallCommand type="exec" packages="shadcn@latest add https://…/r/button.json" />
  * ```
  *

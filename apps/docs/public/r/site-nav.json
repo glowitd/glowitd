@@ -8,10 +8,10 @@
     "lucide-react@^0.474.0"
   ],
   "registryDependencies": [
-    "https://glow-ui.dev/r/button.json",
-    "https://glow-ui.dev/r/section.json",
-    "https://glow-ui.dev/r/sheet.json",
-    "https://glow-ui.dev/r/utils.json"
+    "https://glowitd.dev/r/button.json",
+    "https://glowitd.dev/r/section.json",
+    "https://glowitd.dev/r/sheet.json",
+    "https://glowitd.dev/r/utils.json"
   ],
   "files": [
     {

@@ -1,17 +1,17 @@
 {
-  "name": "@glow/ui",
-  "version": "0.1.0",
+  "name": "@glowitd/ui",
+  "version": "0.3.0",
   "description": "An open-source design system and component library for Next.js App Router apps, built on Tailwind CSS and shadcn/ui.",
   "license": "MIT",
   "author": "The Glow contributors",
-  "homepage": "https://glow-ui.dev",
+  "homepage": "https://glowitd.dev",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/glow-ui/glow.git",
+    "url": "git+https://github.com/glowitd/glow.git",
     "directory": "packages/ui"
   },
   "bugs": {
-    "url": "https://github.com/glow-ui/glow/issues"
+    "url": "https://github.com/glowitd/glow/issues"
   },
   "keywords": [
     "design-system",

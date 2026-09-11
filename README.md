@@ -8,11 +8,11 @@ An open-source design system for Next.js App Router apps — one stylesheet, one
 one import path, and a semantic token layer that makes dark mode free.
 
 [![MIT licence](https://img.shields.io/badge/licence-MIT-D4FB4F)](LICENSE)
-[![npm](https://img.shields.io/npm/v/@glow/ui?color=D4FB4F)](https://www.npmjs.com/package/@glow/ui)
-[![CI](https://github.com/glow-ui/glow/actions/workflows/ci.yml/badge.svg)](https://github.com/glow-ui/glow/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@glowitd/ui?color=D4FB4F)](https://www.npmjs.com/package/@glowitd/ui)
+[![CI](https://github.com/glowitd/glow/actions/workflows/ci.yml/badge.svg)](https://github.com/glowitd/glow/actions/workflows/ci.yml)
 
-[Documentation](https://glow-ui.dev/docs) · [Components](https://glow-ui.dev/demo) ·
-[Registry](https://glow-ui.dev/r/index.json) · [Changelog](https://glow-ui.dev/changelog)
+[Documentation](https://glowitd.dev/docs) · [Components](https://glowitd.dev/demo) ·
+[Registry](https://glowitd.dev/r/index.json) · [Changelog](https://glowitd.dev/changelog)
 
 </div>
 
@@ -22,18 +22,18 @@ Built on **Tailwind CSS v4**, **shadcn/ui** and **Radix**, for **Next.js App Rou
 React 19.
 
 ```bash
-pnpm add @glow/ui
+pnpm add @glowitd/ui
 ```
 
 ```ts
 // next.config.ts
-export default { transpilePackages: ["@glow/ui"] }
+export default { transpilePackages: ["@glowitd/ui"] }
 ```
 
 ```tsx
 // app/layout.tsx
-import "@glow/ui/styles.css"
-import { GlowProvider } from "@glow/ui"
+import "@glowitd/ui/styles.css"
+import { GlowProvider } from "@glowitd/ui"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -50,7 +50,7 @@ That is the entire setup. `GlowProvider` gives you light/dark/system switching w
 flash, tooltip context and the toast portal.
 
 ```tsx
-import { Button, PageHeader, Stat } from "@glow/ui"
+import { Button, PageHeader, Stat } from "@glowitd/ui"
 ```
 
 > **Coding agents:** read [`AGENTS.md`](AGENTS.md). It is the whole contract, in five rules.
@@ -68,14 +68,14 @@ import { Button, PageHeader, Stat } from "@glow/ui"
 | **Auth screens** | `SignInForm`, `SignUpForm`, password reset, magic links, five social providers — wired to Better Auth with a one-line adapter |
 | **Docs components** | `Prose`, `CodeBlock`, `Callout`, `Steps`, `PropsTable`, `DocSearch` — for Fumadocs, Tailwind Typography and Shiki |
 
-See them all running at [glow-ui.dev/demo](https://glow-ui.dev/demo).
+See them all running at [glowitd.dev/demo](https://glowitd.dev/demo).
 
 ### Or pull components in with the shadcn CLI
 
 ```bash
-npx shadcn@latest add https://glow-ui.dev/r/button.json   # one component
-npx shadcn@latest add https://glow-ui.dev/r/glow.json     # the whole system
-npx shadcn@latest add https://glow-ui.dev/r/glow-theme.json  # just the tokens
+npx shadcn@latest add https://glowitd.dev/r/button.json   # one component
+npx shadcn@latest add https://glowitd.dev/r/glow.json     # the whole system
+npx shadcn@latest add https://glowitd.dev/r/glow-theme.json  # just the tokens
 ```
 
 The registry is generated from this repository's source on every build, so it cannot
@@ -105,7 +105,7 @@ contains a single `dark:` variant, and changing the palette is an edit to one fi
 
 ## Decisions worth knowing
 
-- **One import path.** `@glow/ui` exports everything. No sub-paths to guess at.
+- **One import path.** `@glowitd/ui` exports everything. No sub-paths to guess at.
 - **Source, not a bundle.** The package ships TypeScript; your app compiles it via
   `transpilePackages`, so `"use client"` boundaries stay exactly where they were written.
 - **`primary` is not `brand`.** `primary` is the lime as a *surface* (near-black label,
@@ -127,7 +127,7 @@ contains a single `dark:` variant, and changing the palette is an edit to one fi
 ## Working on Glow
 
 ```bash
-git clone https://github.com/glow-ui/glow.git
+git clone https://github.com/glowitd/glow.git
 cd glow && pnpm install
 ```
 
@@ -140,7 +140,7 @@ cd glow && pnpm install
 | `pnpm registry:build` | Regenerate the shadcn registry and `COMPONENTS.md` |
 
 ```
-packages/ui     @glow/ui — tokens, components, hooks, Storybook, registry generator
+packages/ui     @glowitd/ui — tokens, components, hooks, Storybook, registry generator
 apps/docs       the docs site, the live demos, and the registry at /r/*.json
 scripts         the contrast audit
 ```

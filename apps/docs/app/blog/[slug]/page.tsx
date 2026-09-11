@@ -2,7 +2,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeftIcon } from "lucide-react"
 import { HomeLayout } from "fumadocs-ui/layouts/home"
-import { PostHeader, Prose } from "@glow/ui"
+import { PostHeader, Prose } from "@glowitd/ui"
 
 import { baseOptions } from "@/app/layout.config"
 import { blogSource } from "@/lib/source"

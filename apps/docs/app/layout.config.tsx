@@ -26,7 +26,7 @@ export const baseOptions: BaseLayoutProps = {
       type: "icon",
       icon: <BookIcon />,
       text: "Storybook",
-      url: "https://storybook.glow-ui.dev",
+      url: "https://storybook.glowitd.dev",
       external: true,
     },
   ],

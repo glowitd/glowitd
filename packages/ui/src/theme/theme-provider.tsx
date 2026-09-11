@@ -34,8 +34,8 @@ export type GlowProviderProps = {
  *
  * ```tsx
  * // app/layout.tsx
- * import "@glow/ui/styles.css"
- * import { GlowProvider } from "@glow/ui"
+ * import "@glowitd/ui/styles.css"
+ * import { GlowProvider } from "@glowitd/ui"
  *
  * export default function RootLayout({ children }) {
  *   return (

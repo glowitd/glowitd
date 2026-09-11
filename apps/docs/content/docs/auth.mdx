@@ -22,7 +22,7 @@ export const authClient = createAuthClient({
 
 ```tsx title="app/(auth)/sign-in/page.tsx"
 "use client"
-import { AuthHeader, AuthLayout, SignInForm, createBetterAuthHandlers } from "@glow/ui"
+import { AuthHeader, AuthLayout, SignInForm, createBetterAuthHandlers } from "@glowitd/ui"
 import { authClient } from "@/lib/auth-client"
 
 const handlers = createBetterAuthHandlers(authClient, {

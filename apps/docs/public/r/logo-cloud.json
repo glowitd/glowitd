@@ -6,9 +6,9 @@
   "description": "Logo Cloud from the Glow design system.",
   "dependencies": [],
   "registryDependencies": [
-    "https://glow-ui.dev/r/motion.json",
-    "https://glow-ui.dev/r/section.json",
-    "https://glow-ui.dev/r/utils.json"
+    "https://glowitd.dev/r/motion.json",
+    "https://glowitd.dev/r/section.json",
+    "https://glowitd.dev/r/utils.json"
   ],
   "files": [
     {

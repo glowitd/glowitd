@@ -1,11 +1,11 @@
 /**
- * @glow/ui — the Glow design system.
+ * @glowitd/ui — the Glow design system.
  *
  * Everything is exported from this one entry point. There are no sub-paths to
- * remember; `import { Button, Card, useTheme } from "@glow/ui"` always works.
+ * remember; `import { Button, Card, useTheme } from "@glowitd/ui"` always works.
  *
  * The stylesheet is separate and must be imported once, in the root layout:
- *   import "@glow/ui/styles.css"
+ *   import "@glowitd/ui/styles.css"
  */
 
 /* ---------------------------------------------------------------- theming */
@@ -340,7 +340,7 @@ export {
 /* ------------------------------------------------------------------ docs */
 /* Documentation, blog and release-note components. Fumadocs-independent — the
    search palette takes a search function, so it works with Fumadocs, Algolia or
-   anything else. The Fumadocs theme bridge is a stylesheet: @glow/ui/fumadocs.css */
+   anything else. The Fumadocs theme bridge is a stylesheet: @glowitd/ui/fumadocs.css */
 
 export { Prose, type ProseProps } from "./docs/prose"
 export { CodeBlock, type CodeBlockProps } from "./docs/code-block"

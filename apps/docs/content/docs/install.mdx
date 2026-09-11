@@ -8,19 +8,19 @@ eyebrow: Getting started
 
 ### Add the package
 
-<InstallCommand packages="@glow/ui" />
+<InstallCommand packages="@glowitd/ui" />
 
 ### Transpile it
 
-`@glow/ui` ships TypeScript source rather than a bundle, so `"use client"` boundaries stay
+`@glowitd/ui` ships TypeScript source rather than a bundle, so `"use client"` boundaries stay
 exactly where they were written. Next compiles it as part of your app.
 
 ```ts title="next.config.ts"
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@glow/ui"],
-  experimental: { optimizePackageImports: ["@glow/ui", "lucide-react"] },
+  transpilePackages: ["@glowitd/ui"],
+  experimental: { optimizePackageImports: ["@glowitd/ui", "lucide-react"] },
 }
 
 export default nextConfig
@@ -30,8 +30,8 @@ export default nextConfig
 
 ```tsx title="app/layout.tsx"
 import { Inter, JetBrains_Mono } from "next/font/google"
-import { GlowProvider } from "@glow/ui"
-import "@glow/ui/styles.css"
+import { GlowProvider } from "@glowitd/ui"
+import "@glowitd/ui/styles.css"
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-glow-sans", display: "swap" })
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-glow-mono", display: "swap" })
@@ -76,7 +76,7 @@ Fonts are optional. Skip `next/font` and Glow falls back to system sans and mono
 To own a component's source rather than import it, use the shadcn CLI against Glow's
 registry. It is generated from the library source on every build, so it cannot drift.
 
-<InstallCommand type="exec" packages="shadcn@latest add https://glow-ui.dev/r/button.json" />
+<InstallCommand type="exec" packages="shadcn@latest add https://glowitd.dev/r/button.json" />
 
 Install the whole system with `.../r/glow.json`, or just the token layer with
 `.../r/glow-theme.json`.

@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { BookIcon, LayoutTemplateIcon, NewspaperIcon, ShapesIcon, TagIcon } from "lucide-react"
 import { HomeLayout } from "fumadocs-ui/layouts/home"
-import { Button, DocCard, DocCards, InstallCommand } from "@glow/ui"
+import { Button, DocCard, DocCards, InstallCommand } from "@glowitd/ui"
 
 import { baseOptions } from "@/app/layout.config"
 import { site } from "@/lib/site"

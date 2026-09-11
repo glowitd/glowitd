@@ -6,7 +6,7 @@
   "description": "Inline code and code blocks.",
   "dependencies": [],
   "registryDependencies": [
-    "https://glow-ui.dev/r/utils.json"
+    "https://glowitd.dev/r/utils.json"
   ],
   "files": [
     {

@@ -63,7 +63,7 @@ const elements = {
  *
  * ```tsx
  * // mdx-components.tsx
- * import { glowMdxComponents } from "@glow/ui"
+ * import { glowMdxComponents } from "@glowitd/ui"
  * import defaultComponents from "fumadocs-ui/mdx"
  *
  * export function getMDXComponents(components?: MDXComponents): MDXComponents {

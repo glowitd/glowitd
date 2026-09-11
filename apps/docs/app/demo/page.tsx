@@ -40,7 +40,7 @@ import {
   TabsTrigger,
   Textarea,
   ThemeToggle,
-} from "@glow/ui"
+} from "@glowitd/ui"
 import {
   CheckCircle2Icon,
   DownloadIcon,
@@ -114,14 +114,14 @@ export default function Home() {
         />
 
         <Section id="install" title="Install">
-          <CodeBlock>{`pnpm add @glow/ui
+          <CodeBlock>{`pnpm add @glowitd/ui
 
 # next.config.ts
-export default { transpilePackages: ["@glow/ui"] }
+export default { transpilePackages: ["@glowitd/ui"] }
 
 # app/layout.tsx
-import "@glow/ui/styles.css"
-import { GlowProvider } from "@glow/ui"
+import "@glowitd/ui/styles.css"
+import { GlowProvider } from "@glowitd/ui"
 // <GlowProvider>{children}</GlowProvider>`}</CodeBlock>
           <p className="text-muted-foreground text-sm">
             Or pull individual components into a project with the shadcn CLI:{" "}
@@ -313,7 +313,7 @@ import { GlowProvider } from "@glow/ui"
 
       <footer className="border-border mt-10 border-t">
         <div className="text-muted-foreground mx-auto max-w-5xl px-6 py-6 text-xs">
-          Every component on this page comes from @glow/ui. Nothing here styles anything.
+          Every component on this page comes from @glowitd/ui. Nothing here styles anything.
         </div>
       </footer>
     </div>

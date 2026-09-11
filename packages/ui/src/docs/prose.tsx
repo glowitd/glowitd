@@ -12,7 +12,7 @@ export type ProseProps = React.ComponentProps<"div"> & {
 /**
  * Long-form content — MDX output, a blog post, release notes.
  *
- * Requires `@glow/ui/prose.css` to be imported once in the app; that file adds
+ * Requires `@glowitd/ui/prose.css` to be imported once in the app; that file adds
  * the Tailwind Typography plugin and themes it with Glow tokens, so light and
  * dark are handled without `prose-invert`.
  *

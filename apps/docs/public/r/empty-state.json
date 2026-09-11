@@ -6,7 +6,7 @@
   "description": "The standard 'nothing here yet' block.",
   "dependencies": [],
   "registryDependencies": [
-    "https://glow-ui.dev/r/utils.json"
+    "https://glowitd.dev/r/utils.json"
   ],
   "files": [
     {

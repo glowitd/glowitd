@@ -9,7 +9,7 @@ Glow is pre-1.0. Only the latest minor release receives security fixes.
 **Do not open a public issue.**
 
 Report vulnerabilities through
-[GitHub's private advisory form](https://github.com/glow-ui/glow/security/advisories/new).
+[GitHub's private advisory form](https://github.com/glowitd/glow/security/advisories/new).
 We aim to acknowledge within three working days and to ship a fix or a mitigation
 within fourteen.
 

@@ -1,5 +1,5 @@
 import { HomeLayout } from "fumadocs-ui/layouts/home"
-import { Changelog, Prose, Release } from "@glow/ui"
+import { Changelog, Prose, Release } from "@glowitd/ui"
 
 import { baseOptions } from "@/app/layout.config"
 import { changelogSource } from "@/lib/source"

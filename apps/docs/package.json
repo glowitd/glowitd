@@ -1,5 +1,5 @@
 {
-  "name": "@glow/docs",
+  "name": "@glowitd/docs",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@glow/ui": "workspace:*",
+    "@glowitd/ui": "workspace:*",
     "fumadocs-core": "^16.15.9",
     "fumadocs-mdx": "^15.4.0",
     "fumadocs-ui": "^16.15.9",

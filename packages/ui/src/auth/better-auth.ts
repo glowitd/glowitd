@@ -7,7 +7,7 @@
  * ```tsx
  * import { createAuthClient } from "better-auth/react"
  * import { magicLinkClient, genericOAuthClient } from "better-auth/client/plugins"
- * import { createBetterAuthHandlers, SignInForm } from "@glow/ui"
+ * import { createBetterAuthHandlers, SignInForm } from "@glowitd/ui"
  *
  * const authClient = createAuthClient({ plugins: [magicLinkClient(), genericOAuthClient()] })
  * const handlers = createBetterAuthHandlers(authClient, { callbackURL: "/app" })
@@ -16,7 +16,7 @@
  *             providers={["google", "microsoft", "bitbucket"]} />
  * ```
  *
- * `@glow/ui` does not depend on `better-auth`. The client is accepted
+ * `@glowitd/ui` does not depend on `better-auth`. The client is accepted
  * structurally — anything with the right method shapes works, which is also why
  * it is trivial to mock in Storybook.
  *

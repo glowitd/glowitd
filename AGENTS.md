@@ -10,14 +10,14 @@ making a single design decision.
 
 ## The contract
 
-### 1. Import from `@glow/ui`. Only from `@glow/ui`.
+### 1. Import from `@glowitd/ui`. Only from `@glowitd/ui`.
 
 ```tsx
-import { Button, Card, CardContent, PageHeader, toast } from "@glow/ui"
+import { Button, Card, CardContent, PageHeader, toast } from "@glowitd/ui"
 ```
 
 There are no sub-paths. The only other import is the stylesheet, once, in the root layout:
-`import "@glow/ui/styles.css"`.
+`import "@glowitd/ui/styles.css"`.
 
 Do **not** install or import `@radix-ui/*`, `sonner`, `cmdk`, `class-variance-authority`,
 `lucide-react` wrappers, or `next-themes` directly. Glow already owns them. (Import icons
@@ -93,15 +93,15 @@ copy still tracks Glow's tokens.
 Three steps. There is no fourth.
 
 ```bash
-pnpm add @glow/ui
+pnpm add @glowitd/ui
 ```
 
 ```ts
-// next.config.ts — @glow/ui ships TypeScript source
+// next.config.ts — @glowitd/ui ships TypeScript source
 import type { NextConfig } from "next"
 const nextConfig: NextConfig = {
-  transpilePackages: ["@glow/ui"],
-  experimental: { optimizePackageImports: ["@glow/ui", "lucide-react"] },
+  transpilePackages: ["@glowitd/ui"],
+  experimental: { optimizePackageImports: ["@glowitd/ui", "lucide-react"] },
 }
 export default nextConfig
 ```
@@ -109,8 +109,8 @@ export default nextConfig
 ```tsx
 // app/layout.tsx
 import { Inter, JetBrains_Mono } from "next/font/google"
-import { GlowProvider } from "@glow/ui"
-import "@glow/ui/styles.css"
+import { GlowProvider } from "@glowitd/ui"
+import "@glowitd/ui/styles.css"
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-glow-sans", display: "swap" })
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-glow-mono", display: "swap" })
@@ -138,7 +138,7 @@ Fonts are optional. If you skip `next/font`, Glow falls back to system sans and 
 
 **Theme switcher** — `<ThemeToggle />`. Reading the theme in code: `const { resolvedTheme } = useTheme()`.
 
-**Toasts** — `import { toast } from "@glow/ui"`, then `toast.success("Deployed")`.
+**Toasts** — `import { toast } from "@glowitd/ui"`, then `toast.success("Deployed")`.
 Also `toast.error`, `toast.warning`, `toast.promise`.
 
 **Forms** — react-hook-form + zod, wired through `Form` / `FormField` / `FormItem` /
@@ -154,7 +154,7 @@ For a whole message, `<Alert variant="success|warning|info|destructive">`.
 **Metrics** — `<Stat label value trend={{ direction, value, inverted }} />`. Set
 `inverted` when going *up* is bad (error counts, latency).
 
-**Colours in JS** (chart libraries, canvas) — `import { chartColors, getToken } from "@glow/ui"`.
+**Colours in JS** (chart libraries, canvas) — `import { chartColors, getToken } from "@glowitd/ui"`.
 Browser-only; returns `""` during SSR.
 
 **Server vs client** — every interactive component is already marked `"use client"`. Use
@@ -264,7 +264,7 @@ export const authClient = createAuthClient({
 ```tsx
 // app/(auth)/sign-in/page.tsx
 "use client"
-import { AuthAside, AuthHeader, AuthLayout, SignInForm, createBetterAuthHandlers } from "@glow/ui"
+import { AuthAside, AuthHeader, AuthLayout, SignInForm, createBetterAuthHandlers } from "@glowitd/ui"
 import { authClient } from "@/lib/auth-client"
 
 const handlers = createBetterAuthHandlers(authClient, {
@@ -348,14 +348,14 @@ Three imports, in this order:
 
 ```css title="app/global.css"
 @import "tailwindcss";
-@import "@glow/ui/styles.css";
-@import "@glow/ui/fumadocs.css";
+@import "@glowitd/ui/styles.css";
+@import "@glowitd/ui/fumadocs.css";
 ```
 
 Then hand Fumadocs the component map, so authors write `<Callout>` with no import:
 
 ```tsx title="mdx-components.tsx"
-import { glowMdxComponents } from "@glow/ui"
+import { glowMdxComponents } from "@glowitd/ui"
 import defaultComponents from "fumadocs-ui/mdx"
 
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
@@ -367,9 +367,9 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
 
 | Import | When |
 | --- | --- |
-| `@glow/ui/styles.css` | Always. The token layer. |
-| `@glow/ui/fumadocs.css` | A Fumadocs site. Brings the prose theme with it. |
-| `@glow/ui/prose.css` | Long-form content **without** Fumadocs. Registers Tailwind Typography. |
+| `@glowitd/ui/styles.css` | Always. The token layer. |
+| `@glowitd/ui/fumadocs.css` | A Fumadocs site. Brings the prose theme with it. |
+| `@glowitd/ui/prose.css` | Long-form content **without** Fumadocs. Registers Tailwind Typography. |
 
 **Never import both `fumadocs.css` and `prose.css`.** Fumadocs registers its own typography
 plugin; loading the official one as well defines `.prose` twice and the official light-mode
@@ -420,7 +420,7 @@ defaults win. The symptom is unreadable body text in dark mode.
 To own and edit a component's source rather than import it:
 
 ```bash
-npx shadcn@latest add https://glow-ui.dev/r/button.json
+npx shadcn@latest add https://glowitd.dev/r/button.json
 ```
 
 Install the whole system that way with `.../r/glow.json`, or just the tokens with

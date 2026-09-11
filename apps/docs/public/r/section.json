@@ -8,8 +8,8 @@
     "class-variance-authority@^0.7.1"
   ],
   "registryDependencies": [
-    "https://glow-ui.dev/r/eyebrow.json",
-    "https://glow-ui.dev/r/utils.json"
+    "https://glowitd.dev/r/eyebrow.json",
+    "https://glowitd.dev/r/utils.json"
   ],
   "files": [
     {

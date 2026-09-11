@@ -8,7 +8,7 @@
     "motion@^13.2.0"
   ],
   "registryDependencies": [
-    "https://glow-ui.dev/r/utils.json"
+    "https://glowitd.dev/r/utils.json"
   ],
   "files": [
     {

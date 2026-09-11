@@ -4,10 +4,10 @@ description: Every app primitive, and the rules for composing them.
 eyebrow: Building
 ---
 
-Everything is exported from `@glow/ui`. There are no sub-paths.
+Everything is exported from `@glowitd/ui`. There are no sub-paths.
 
 ```tsx
-import { Button, Card, CardContent, PageHeader, toast } from "@glow/ui"
+import { Button, Card, CardContent, PageHeader, toast } from "@glowitd/ui"
 ```
 
 ## Compose, do not fork
@@ -117,7 +117,7 @@ const form = useForm({ resolver: zodResolver(schema), defaultValues: { name: "" 
 ## Toasts
 
 ```tsx
-import { toast } from "@glow/ui"
+import { toast } from "@glowitd/ui"
 
 toast.success("Deployed to production")
 toast.promise(deploy(), { loading: "Building…", success: "Deployed", error: "Build failed" })
@@ -130,7 +130,7 @@ No `<Toaster />` needed — `GlowProvider` already mounted one.
 For chart libraries and canvas, where CSS classes cannot reach:
 
 ```tsx
-import { chartColors, getToken } from "@glow/ui"
+import { chartColors, getToken } from "@glowitd/ui"
 
 const series = chartColors()          // the five chart tokens, resolved
 const border = getToken("border")     // one token, current theme

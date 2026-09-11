@@ -1,11 +1,11 @@
 /* The docs site's only stylesheet.
    Order matters: Tailwind, then Glow's tokens, then the Fumadocs bridge — which
    re-points every --color-fd-* at a Glow token and brings the prose theme with
-   it. Do not add @glow/ui/prose.css here: Fumadocs registers its own typography
+   it. Do not add @glowitd/ui/prose.css here: Fumadocs registers its own typography
    plugin, and a second one overrides it with light-mode defaults. */
 @import "tailwindcss";
-@import "@glow/ui/styles.css";
-@import "@glow/ui/fumadocs.css";
+@import "@glowitd/ui/styles.css";
+@import "@glowitd/ui/fumadocs.css";
 
 /* Fumadocs' compiled layouts need scanning for the classes they use. */
 @source "../node_modules/fumadocs-ui/dist/**/*.js";

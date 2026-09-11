@@ -63,7 +63,7 @@ export default defineConfig({
   mdxOptions: {
     // Shiki, with a theme per colour scheme. `defaultColor: false` makes it emit
     // --shiki-light / --shiki-dark custom properties on every token instead of a
-    // baked-in colour; `@glow/ui/fumadocs.css` binds those to the active theme.
+    // baked-in colour; `@glowitd/ui/fumadocs.css` binds those to the active theme.
     // So a block is highlighted once, at build time, and serves both themes with
     // no client-side re-render and no flash on toggle.
     rehypeCodeOptions: {

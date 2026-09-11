@@ -15,9 +15,9 @@ Three imports, in this order:
 
 ```css title="app/global.css"
 @import "tailwindcss";
-@import "@glow/ui/styles.css";
-@import "@glow/ui/fumadocs.css";
-@import "@glow/ui/prose.css";
+@import "@glowitd/ui/styles.css";
+@import "@glowitd/ui/fumadocs.css";
+@import "@glowitd/ui/prose.css";
 ```
 
 <Callout type="tip" title="The bridge is almost free">
@@ -30,7 +30,7 @@ Three imports, in this order:
 Then hand Fumadocs the component map:
 
 ```tsx title="mdx-components.tsx"
-import { glowMdxComponents } from "@glow/ui"
+import { glowMdxComponents } from "@glowitd/ui"
 import defaultComponents from "fumadocs-ui/mdx"
 
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
@@ -58,14 +58,14 @@ button on hover, and Shiki highlighting done at build time.
 
 ````md
 ```tsx title="app/layout.tsx"
-import { GlowProvider } from "@glow/ui"
+import { GlowProvider } from "@glowitd/ui"
 ```
 ````
 
 For install instructions, use `InstallCommand` rather than writing four blocks that drift
 apart the first time a package name changes:
 
-<InstallCommand packages="@glow/ui" />
+<InstallCommand packages="@glowitd/ui" />
 
 ## Steps
 

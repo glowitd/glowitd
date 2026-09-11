@@ -42,7 +42,7 @@ export const Scale: Story = {
           Inline code reads as <Code>acme-platform</Code>, and keys as <Kbd>⌘</Kbd>{" "}
           <Kbd>K</Kbd>.
         </p>
-        <CodeBlock>{`pnpm add @glow/ui\nimport { Button } from "@glow/ui"`}</CodeBlock>
+        <CodeBlock>{`pnpm add @glowitd/ui\nimport { Button } from "@glowitd/ui"`}</CodeBlock>
       </div>
     </div>
   ),

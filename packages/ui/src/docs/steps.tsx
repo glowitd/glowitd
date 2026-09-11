@@ -10,11 +10,11 @@ import { cn } from "../lib/utils"
  * <Steps>
  *
  * ### Install the package
- * <InstallCommand packages="@glow/ui" />
+ * <InstallCommand packages="@glowitd/ui" />
  *
  * ### Import the stylesheet
  * ```tsx
- * import "@glow/ui/styles.css"
+ * import "@glowitd/ui/styles.css"
  * ```
  *
  * </Steps>

@@ -30,7 +30,7 @@ Behaviour that is not acceptable:
 ## Enforcement
 
 Instances of abusive, harassing or otherwise unacceptable behaviour may be reported to
-the maintainers at conduct@glow-ui.dev. All complaints will be reviewed and investigated
+the maintainers at conduct@glowitd.dev. All complaints will be reviewed and investigated
 promptly and fairly, and the reporter's privacy and security will be respected.
 
 Maintainers who do not follow or enforce this code in good faith may face temporary or

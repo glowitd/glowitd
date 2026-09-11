@@ -6,8 +6,8 @@
   "description": "Props Table from the Glow design system.",
   "dependencies": [],
   "registryDependencies": [
-    "https://glow-ui.dev/r/badge.json",
-    "https://glow-ui.dev/r/utils.json"
+    "https://glowitd.dev/r/badge.json",
+    "https://glowitd.dev/r/utils.json"
   ],
   "files": [
     {

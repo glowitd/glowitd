@@ -1,4 +1,4 @@
-# @glow/ui
+# @glowitd/ui
 
 The Glow design system. See the [repo README](../../README.md) for the overview and
 [`AGENTS.md`](../../AGENTS.md) for the rules.
@@ -6,18 +6,18 @@ The Glow design system. See the [repo README](../../README.md) for the overview 
 ## Install
 
 ```bash
-pnpm add @glow/ui
+pnpm add @glowitd/ui
 ```
 
 ```ts
 // next.config.ts
-export default { transpilePackages: ["@glow/ui"] }
+export default { transpilePackages: ["@glowitd/ui"] }
 ```
 
 ```tsx
 // app/layout.tsx
-import "@glow/ui/styles.css"
-import { GlowProvider } from "@glow/ui"
+import "@glowitd/ui/styles.css"
+import { GlowProvider } from "@glowitd/ui"
 // wrap children in <GlowProvider>
 ```
 
@@ -25,9 +25,9 @@ import { GlowProvider } from "@glow/ui"
 
 | Path | Contents |
 | --- | --- |
-| `@glow/ui` | Everything — components, `cn`, hooks, `toast`, theming |
-| `@glow/ui/styles.css` | The token layer. Import once, in the root layout |
-| `@glow/ui/tokens` | `palette`, `getToken`, `chartColors`, `tokenVar` |
+| `@glowitd/ui` | Everything — components, `cn`, hooks, `toast`, theming |
+| `@glowitd/ui/styles.css` | The token layer. Import once, in the root layout |
+| `@glowitd/ui/tokens` | `palette`, `getToken`, `chartColors`, `tokenVar` |
 
 [`COMPONENTS.md`](./COMPONENTS.md) lists every exported symbol (generated).
 

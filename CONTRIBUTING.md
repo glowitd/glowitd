@@ -13,7 +13,7 @@ contract the whole library is built on, and it is short.
 Glow is a pnpm workspace. You need **Node 20+** and **pnpm 10+**.
 
 ```bash
-git clone https://github.com/glow-ui/glow.git
+git clone https://github.com/glowitd/glow.git
 cd glow
 pnpm install
 ```

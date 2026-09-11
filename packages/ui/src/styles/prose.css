@@ -3,14 +3,14 @@
    ----------------------------------------------------------------------------
    For apps that render long-form content and are NOT using Fumadocs:
 
-     @import "@glow/ui/styles.css";
-     @import "@glow/ui/prose.css";
+     @import "@glowitd/ui/styles.css";
+     @import "@glowitd/ui/prose.css";
 
    Then use the `Prose` component, or `prose prose-glow` directly.
 
    In a Fumadocs app do NOT import this — Fumadocs registers its own typography
    plugin, and a second `.prose` definition overrides it with light-mode
-   defaults. `@glow/ui/fumadocs.css` already pulls in the theme.
+   defaults. `@glowitd/ui/fumadocs.css` already pulls in the theme.
    ========================================================================== */
 
 @plugin "@tailwindcss/typography";

@@ -1,11 +1,11 @@
 /* ============================================================================
    GLOW × FUMADOCS
    ----------------------------------------------------------------------------
-   Import this *after* `@glow/ui/styles.css` in a Fumadocs app:
+   Import this *after* `@glowitd/ui/styles.css` in a Fumadocs app:
 
      @import "tailwindcss";
-     @import "@glow/ui/styles.css";
-     @import "@glow/ui/fumadocs.css";
+     @import "@glowitd/ui/styles.css";
+     @import "@glowitd/ui/fumadocs.css";
 
    Fumadocs UI draws everything from `--color-fd-*`. Its own `shadcn.css` theme
    already re-points sixteen of those at the exact token names Glow defines
@@ -27,7 +27,7 @@
 @import "fumadocs-ui/css/preset.css";
 
 /* Fumadocs' preset registers its own Tailwind Typography plugin, so we take the
-   Glow theme alone. Importing `@glow/ui/prose.css` here instead would register
+   Glow theme alone. Importing `@glowitd/ui/prose.css` here instead would register
    the official plugin a second time and its light-mode defaults would win. */
 @import "./prose-theme.css";
 

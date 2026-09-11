@@ -13,13 +13,13 @@ export const site = {
     "An open-source design system for Next.js App Router apps, built on Tailwind CSS and shadcn/ui.",
 
   /** Canonical production origin. Used for metadata and the registry docs. */
-  url: "https://glow-ui.dev",
+  url: "https://glowitd.dev",
 
-  github: "https://github.com/glow-ui/glow",
-  npm: "https://www.npmjs.com/package/@glow/ui",
+  github: "https://github.com/glowitd/glow",
+  npm: "https://www.npmjs.com/package/@glowitd/ui",
 
   /** The npm package apps install. */
-  package: "@glow/ui",
+  package: "@glowitd/ui",
 } as const
 
 /** The registry URL shown in the docs. Matches what `registry:build` emits. */
