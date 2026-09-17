@@ -1,0 +1,56 @@
+name: Chromatic
+
+# Publishes Storybook to Chromatic and runs visual regression tests against it.
+#
+# On a pull request: snapshots are compared to the baseline and the Chromatic
+# check reports what changed. The job itself does not fail on visual changes
+# (`exitZeroOnChanges` in chromatic.config.json) — reviewing them is the
+# Chromatic check's job, not this workflow's.
+#
+# On main: accepted automatically, which makes main the rolling baseline. Review
+# happens on the pull request, before merge.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: chromatic-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  chromatic:
+    name: Publish Storybook
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      # Lets Chromatic post its result as a check on the pull request.
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Chromatic needs the full history to find the baseline commit. With a
+          # shallow clone it cannot tell what changed and re-snapshots everything.
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The registry generator writes into apps/docs, not Storybook, so it is not
+      # needed here. Chromatic runs `build-storybook` itself via buildScriptName.
+
+      - name: Publish to Chromatic
+        uses: chromaui/action@v13
+        with:
+          projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+          # Where the Storybook lives in the workspace. Chromatic runs its build
+          # script from here.
+          workingDir: packages/ui

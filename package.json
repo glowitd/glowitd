@@ -23,6 +23,7 @@
     "storybook": "pnpm --filter @glowitd/ui storybook",
     "build": "pnpm -r build",
     "build:storybook": "pnpm --filter @glowitd/ui build-storybook",
+    "chromatic": "pnpm --filter @glowitd/ui chromatic",
     "registry:build": "pnpm --filter @glowitd/ui registry:build",
     "typecheck": "pnpm -r typecheck",
     "check": "pnpm typecheck && pnpm check:contrast && pnpm check:release",

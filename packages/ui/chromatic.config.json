@@ -1,0 +1,13 @@
+{
+  "$schema": "https://www.chromatic.com/config-file.schema.json",
+
+  "buildScriptName": "build-storybook",
+
+  "storybookBaseDir": "packages/ui",
+
+  "exitZeroOnChanges": true,
+
+  "autoAcceptChanges": "main",
+
+  "skip": "dependabot/**"
+}

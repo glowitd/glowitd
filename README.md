@@ -126,6 +126,9 @@ contains a single `dark:` variant, and changing the palette is an edit to one fi
   last tag, bucketed by their conventional-commit type. A CI check fails if the package
   version, the workspace root and the docs changelog ever disagree — which they did once,
   silently, before the check existed.
+- **Every story is visually tested, in both themes.** Chromatic snapshots all ~103 stories
+  in light and dark on every pull request. Entrance animations are switched off there, so a
+  block below the fold is captured rendered rather than at `opacity: 0`.
 - **Published with Trusted Publishing.** No `NPM_TOKEN` exists in this repository; npm
   verifies the workflow's OIDC identity directly, and every release carries a provenance
   attestation.
@@ -146,6 +149,7 @@ cd glowitd && pnpm install
 | `pnpm check` | Typecheck + contrast audit |
 | `pnpm check:contrast` | WCAG AA audit of every token pairing, in both themes |
 | `pnpm registry:build` | Regenerate the shadcn registry and `COMPONENTS.md` |
+| `pnpm chromatic` | Publish Storybook to Chromatic and run visual tests |
 | `pnpm release <bump> --dry-run` | Preview the next release and its changelog entry |
 
 ```

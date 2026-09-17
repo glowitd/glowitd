@@ -25,6 +25,7 @@ pnpm install
 | `pnpm check` | Typecheck every package, then audit contrast |
 | `pnpm check:contrast` | WCAG AA audit of every token pairing, in both themes |
 | `pnpm registry:build` | Regenerate the shadcn registry and `COMPONENTS.md` |
+| `pnpm chromatic` | Publish Storybook to Chromatic and run visual tests |
 | `pnpm build` | Build everything |
 
 Storybook is the fastest loop for component work. The docs site is the one to run when you
@@ -105,6 +106,46 @@ component has any interactive part — it is the fastest way to catch a control 
   the description. That is useful information, not an admission.
 CI runs typecheck, the contrast audit, the release-metadata check, a Storybook build and a
 docs build on every pull request. All five must pass.
+
+---
+
+## Visual regression tests
+
+Every story is published to [Chromatic](https://www.chromatic.com) on every pull request
+and snapshotted **in both themes**. If a change alters how anything looks, the Chromatic
+check on the pull request shows you exactly what and where.
+
+The job itself does not fail on visual changes — reviewing them is the Chromatic check's
+job. Approve or reject there. Merging to `main` accepts the new snapshots as the baseline,
+so review happens before merge, not after.
+
+### Running it yourself
+
+```bash
+CHROMATIC_PROJECT_TOKEN=<token> pnpm chromatic
+```
+
+Handy before opening a pull request if you have touched the token layer and want to see the
+blast radius.
+
+### Why animations are switched off there
+
+`Reveal`, `Stagger` and `StaggerItem` start at `opacity: 0` and reveal on scroll. In a
+snapshot that is two problems: the capture can land mid-animation, and anything below the
+fold never enters the viewport, so it would be captured invisible.
+
+`.storybook/preview.tsx` forces them visible when `isChromatic()` is true — the same rule
+`GlowProvider` ships in its `<noscript>` block, for the same reason. Chromatic pauses CSS
+animations itself, so the marquee and the spinners are already deterministic.
+
+If you add a new animated primitive, give it a `data-slot` and add that slot to the
+override, or its stories will snapshot blank.
+
+### Snapshot cost
+
+Snapshots = stories × modes. At ~103 stories and two themes that is ~206 per build. If it
+gets expensive, turn on TurboSnap (`onlyChanged` in `packages/ui/chromatic.config.json`)
+before dropping a mode — catching a regression in only one theme is most of the value here.
 
 ---
 
