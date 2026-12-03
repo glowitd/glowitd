@@ -13,7 +13,7 @@
       "path": "src/components/eyebrow.tsx",
       "target": "components/ui/eyebrow.tsx",
       "type": "registry:ui",
-      "content": "import * as React from \"react\"\r\n\r\nimport { cn } from \"@/lib/utils\"\r\n\r\n/**\r\n * Small uppercase monospace label that sits above a heading.\r\n * The signature Glow accent — use it sparingly, once per section.\r\n *\r\n * ```tsx\r\n * <Eyebrow>01 / Where we started</Eyebrow>\r\n * <h2>Everything was a little different.</h2>\r\n * ```\r\n */\r\nfunction Eyebrow({\r\n  className,\r\n  tone = \"primary\",\r\n  ...props\r\n}: React.ComponentProps<\"p\"> & { tone?: \"primary\" | \"muted\" }) {\r\n  return (\r\n    <p\r\n      data-slot=\"eyebrow\"\r\n      className={cn(\r\n        \"eyebrow\",\r\n        tone === \"primary\" ? \"text-brand\" : \"text-muted-foreground\",\r\n        className\r\n      )}\r\n      {...props}\r\n    />\r\n  )\r\n}\r\n\r\nexport { Eyebrow }\r\n"
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n/**\n * Small uppercase monospace label that sits above a heading.\n * The signature Glow accent — use it sparingly, once per section.\n *\n * ```tsx\n * <Eyebrow>01 / Where we started</Eyebrow>\n * <h2>Everything was a little different.</h2>\n * ```\n */\nfunction Eyebrow({\n  className,\n  tone = \"primary\",\n  ...props\n}: React.ComponentProps<\"p\"> & { tone?: \"primary\" | \"muted\" }) {\n  return (\n    <p\n      data-slot=\"eyebrow\"\n      className={cn(\n        \"eyebrow\",\n        tone === \"primary\" ? \"text-brand\" : \"text-muted-foreground\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Eyebrow }\n"
     }
   ]
 }
