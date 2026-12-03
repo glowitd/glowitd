@@ -6,7 +6,7 @@
   "description": "Carousel from the Glow design system.",
   "dependencies": [
     "embla-carousel-react@^8.6.0",
-    "lucide-react@^0.474.0"
+    "lucide-react@^1.43.0"
   ],
   "registryDependencies": [
     "https://glowitd.dev/r/button.json",

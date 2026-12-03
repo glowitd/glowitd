@@ -5,7 +5,7 @@
   "title": "Auth Notice",
   "description": "Auth Notice from the Glow design system.",
   "dependencies": [
-    "lucide-react@^0.474.0"
+    "lucide-react@^1.43.0"
   ],
   "registryDependencies": [
     "https://glowitd.dev/r/alert.json",

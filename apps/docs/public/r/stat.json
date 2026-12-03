@@ -5,7 +5,7 @@
   "title": "Stat",
   "description": "A single headline metric with an optional trend.",
   "dependencies": [
-    "lucide-react@^0.474.0"
+    "lucide-react@^1.43.0"
   ],
   "registryDependencies": [
     "https://glowitd.dev/r/utils.json"

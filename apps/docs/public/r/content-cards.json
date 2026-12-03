@@ -5,7 +5,7 @@
   "title": "Content Cards",
   "description": "Content Cards from the Glow design system.",
   "dependencies": [
-    "lucide-react@^0.474.0"
+    "lucide-react@^1.43.0"
   ],
   "registryDependencies": [
     "https://glowitd.dev/r/avatar.json",

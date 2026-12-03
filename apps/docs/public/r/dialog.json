@@ -5,7 +5,7 @@
   "title": "Dialog",
   "description": "Dialog from the Glow design system.",
   "dependencies": [
-    "lucide-react@^0.474.0",
+    "lucide-react@^1.43.0",
     "radix-ui@^1.6.7"
   ],
   "registryDependencies": [
