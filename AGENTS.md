@@ -33,6 +33,20 @@ The registry is served from the docs site at `/r/*.json`, so `registry:build` wr
 rewritten to GitHub). CI fails if a component or the contract changed without regenerating
 them.
 
+**The registry host is written in one place: `homepage` in `packages/ui/package.json`.**
+`registry:build` bakes it into every item URL and `registryDependencies` entry, and the docs
+site (`apps/docs/lib/site.ts`) uses it for metadata and the registry commands it shows. Two
+environment variables override it:
+
+| Variable | Read by | Effect |
+| --- | --- | --- |
+| `GLOW_REGISTRY_URL` | `registry:build` and the docs site | Moves the generated JSON and the commands in the docs together. Set it on preview deploys |
+| `NEXT_PUBLIC_REGISTRY_URL` | The docs site only | Overrides the host in the docs' commands, not in the JSON |
+
+To try the registry locally: `GLOW_REGISTRY_URL=http://localhost:3200 pnpm registry:build`,
+then `GLOW_REGISTRY_URL=http://localhost:3200 pnpm docs`. Do not commit the JSON that
+writes; CI expects it built against the default host.
+
 **Commits use [Conventional Commits](https://www.conventionalcommits.org)** — `feat:`,
 `fix:`, `perf:`, `docs:`, `refactor:`, `deprecate:`, `remove:`, `security:`, and `!` or a
 `BREAKING CHANGE:` footer for breaking changes. The docs site's changelog is generated

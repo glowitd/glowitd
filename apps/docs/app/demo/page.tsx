@@ -52,7 +52,7 @@ import {
   XOctagonIcon,
 } from "lucide-react"
 
-import { site } from "@/lib/site"
+import { registryItemUrl, site } from "@/lib/site"
 
 import { ButtonShowcase } from "./button-showcase"
 
@@ -167,7 +167,7 @@ import { GlowProvider } from "@glowitd/ui"
 // <GlowProvider>{children}</GlowProvider>`}</CodeBlock>
           <p className="text-muted-foreground text-sm">
             Or pull individual components into a project with the shadcn CLI:{" "}
-            <Code>npx shadcn@latest add {"<origin>"}/r/button.json</Code>
+            <Code>npx shadcn@latest add {registryItemUrl("button")}</Code>
           </p>
         </Section>
 

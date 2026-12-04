@@ -110,10 +110,23 @@ Fonts are optional. Skip `next/font` and Glow falls back to system sans and mono
 
 ## Pulling components in instead
 
-To own a component's source rather than import it, use the shadcn CLI against Glow's
-registry. It is generated from the library source on every build, so it cannot drift.
+Install the package unless you need to change how a component *behaves*. To own a
+component's source instead, copy it into your app with the shadcn CLI from Glow's registry.
+The registry is generated from the library source on every build, so it cannot drift, but a
+copy does not upgrade with the package.
 
-<InstallCommand type="exec" packages="shadcn@latest add https://glowitd.dev/r/button.json" />
+<Callout type="warning">
+  The public registry host is not live yet ([#13](https://github.com/glowitd/glowitd/issues/13)), so these commands fail until it is. To try the registry now, [serve it locally](/docs/registry#using-another-host).
+</Callout>
 
-Install the whole system with `.../r/glow.json`, or just the token layer with
-`.../r/glow-theme.json`.
+<RegistryCommand item="button" />
+
+Install the whole system:
+
+<RegistryCommand item="glow" />
+
+Or just the token layer:
+
+<RegistryCommand item="glow-theme" />
+
+[Registry](/docs/registry) lists every item and its command.
