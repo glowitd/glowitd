@@ -1,11 +1,11 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { BookIcon, HomeIcon, MapPinOffIcon } from "lucide-react"
-import { HomeLayout } from "fumadocs-ui/layouts/home"
 import { AuthNotice, Button } from "@glowitd/ui"
 
 import { baseOptions } from "@/app/layout.config"
 import { SearchButton } from "@/components/search-button"
+import { SiteLayout } from "@/components/site-layout"
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -18,9 +18,11 @@ export const metadata: Metadata = {
  */
 export default function NotFound() {
   return (
-    <HomeLayout {...baseOptions}>
-      {/* HomeLayout already renders the <main> landmark. */}
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-24">
+    <SiteLayout {...baseOptions}>
+      <main
+        id="main-content"
+        className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-24"
+      >
         <AuthNotice
           icon={<MapPinOffIcon />}
           title="Page not found"
@@ -43,7 +45,7 @@ export default function NotFound() {
             </>
           }
         />
-      </div>
-    </HomeLayout>
+      </main>
+    </SiteLayout>
   )
 }

@@ -93,7 +93,10 @@ export default defineConfig({
     // So a block is highlighted once, at build time, and serves both themes with
     // no client-side re-render and no flash on toggle.
     rehypeCodeOptions: {
-      themes: { light: "github-light", dark: "github-dark-default" },
+      // The "-default" variants, which are GitHub's current palettes: the older
+      // "github-light" puts red keywords and orange parameters below 4.5:1 on
+      // the code surface; "github-light-default" clears it.
+      themes: { light: "github-light-default", dark: "github-dark-default" },
       defaultColor: false,
       inline: "tailing-curly-colon",
     },

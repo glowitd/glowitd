@@ -27,7 +27,14 @@ export default async function Page(props: { params: Promise<{ slug?: string[] }>
     <DocsPage
       toc={page.data.toc}
       full={page.data.full}
-      tableOfContent={{ style: "clerk" }}
+      // Both tables of contents are labelled navigation landmarks.
+      tableOfContent={{
+        style: "clerk",
+        container: { role: "navigation", "aria-label": "On this page" },
+      }}
+      tableOfContentPopover={{
+        container: { role: "navigation", "aria-label": "On this page" },
+      }}
       breadcrumb={{ enabled: false }}
       editOnGithub={{
         owner: githubRepo.owner,

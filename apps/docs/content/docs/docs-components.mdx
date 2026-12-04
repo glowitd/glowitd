@@ -132,6 +132,11 @@ The counter numbers each `###` heading, not each child: MDX flattens a step into
 nodes — an `h3`, a paragraph, a code block — so numbering children would number the prose
 too. Write `### Install`, not `### 1. Install`.
 
+`Steps` counts `###` headings, so a walkthrough always sits under a `##` heading of its own,
+as it does here. When the steps are the whole page, give them one anyway ("Set up an app" on
+the install page): jumping from the page's `h1` straight to `h3` breaks the outline that
+screen readers and heading-based tools navigate by.
+
 <Steps>
 
 ### First

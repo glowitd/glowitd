@@ -66,9 +66,14 @@ export const BlogIndex: Story = {
   ),
 }
 
+/**
+ * Each version is an `h2` and each section an `h3`, so a screen reader can jump
+ * from release to release. The page supplies the `h1`.
+ */
 export const ReleaseNotes: Story = {
   render: () => (
     <div className="mx-auto max-w-4xl">
+      <h1 className="mb-10 text-3xl font-semibold tracking-tight">Changelog</h1>
       <Changelog>
         <Release
           version="0.3.0"
@@ -107,6 +112,34 @@ export const ReleaseNotes: Story = {
           <ReleaseSection type="security">
             <ul className="text-muted-foreground list-disc space-y-1 text-sm">
               <li>Auth error copy no longer reveals whether an account exists.</li>
+            </ul>
+          </ReleaseSection>
+        </Release>
+      </Changelog>
+    </div>
+  ),
+}
+
+/**
+ * Releases under a page's own `h2` take `headingLevel={3}`; their sections
+ * follow at `h4` without being told.
+ */
+export const ReleaseNotesNested: Story = {
+  render: () => (
+    <div className="mx-auto max-w-4xl">
+      <h2 className="mb-8 text-xl font-semibold tracking-tight">Recent releases</h2>
+      <Changelog>
+        <Release
+          headingLevel={3}
+          version="0.3.0"
+          kind="minor"
+          latest
+          summary="The documentation layer — Fumadocs, Tailwind Typography and Shiki."
+          date={<time dateTime="2026-09-11">11 September 2026</time>}
+        >
+          <ReleaseSection type="added">
+            <ul className="text-muted-foreground list-disc space-y-1 text-sm">
+              <li>Docs, blog and release-note components.</li>
             </ul>
           </ReleaseSection>
         </Release>

@@ -10,7 +10,6 @@ import {
   SunMoonIcon,
   TagIcon,
 } from "lucide-react"
-import { HomeLayout } from "fumadocs-ui/layouts/home"
 import {
   Badge,
   BrowserFrame,
@@ -34,6 +33,7 @@ import {
 } from "@glowitd/ui"
 
 import { baseOptions } from "@/app/layout.config"
+import { SiteLayout } from "@/components/site-layout"
 import { pageMetadata } from "@/lib/metadata"
 import { site } from "@/lib/site"
 
@@ -73,9 +73,8 @@ const WHY: FeatureCardProps[] = [
 
 export default function HomePage() {
   return (
-    <HomeLayout {...baseOptions}>
-      {/* HomeLayout already renders the <main> landmark. */}
-      <div className="flex flex-1 flex-col">
+    <SiteLayout {...baseOptions}>
+      <main id="main-content" className="flex flex-1 flex-col">
         <Hero
           layout="split"
           backdrop="grid"
@@ -184,8 +183,8 @@ export default function HomePage() {
             .
           </p>
         </Section>
-      </div>
-    </HomeLayout>
+      </main>
+    </SiteLayout>
   )
 }
 

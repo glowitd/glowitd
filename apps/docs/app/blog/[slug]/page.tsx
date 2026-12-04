@@ -1,10 +1,10 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeftIcon } from "lucide-react"
-import { HomeLayout } from "fumadocs-ui/layouts/home"
 import { PostHeader, Prose } from "@glowitd/ui"
 
 import { baseOptions } from "@/app/layout.config"
+import { SiteLayout } from "@/components/site-layout"
 import { pageMetadata } from "@/lib/metadata"
 import { blogSource } from "@/lib/source"
 import { getMDXComponents } from "@/mdx-components"
@@ -17,8 +17,8 @@ export default async function BlogPost(props: { params: Promise<{ slug: string }
   const MDX = page.data.body
 
   return (
-    <HomeLayout {...baseOptions}>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
+    <SiteLayout {...baseOptions}>
+      <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
         <Link
           href="/blog"
           className="text-fd-muted-foreground hover:text-fd-foreground mb-8 inline-flex items-center gap-1.5 text-sm no-underline transition-colors"
@@ -49,7 +49,7 @@ export default async function BlogPost(props: { params: Promise<{ slug: string }
           <MDX components={getMDXComponents()} />
         </Prose>
       </main>
-    </HomeLayout>
+    </SiteLayout>
   )
 }
 
