@@ -12,7 +12,7 @@ and match the installed version. Point your app's own `AGENTS.md` or `CLAUDE.md`
 Glow is Tailwind CSS v4 only; Tailwind runs in your app's PostCSS pipeline.
 
 ```bash
-pnpm add @glowitd/ui
+pnpm add @glowitd/ui lucide-react
 pnpm add -D tailwindcss @tailwindcss/postcss
 ```
 
@@ -36,7 +36,7 @@ export default nextConfig
 ```
 
 ```css
-/* app/globals.css — the app's only stylesheet entry */
+/* app/globals.css — the app's only stylesheet entry; replace the whole file */
 @import "@glowitd/ui/styles.css";
 ```
 

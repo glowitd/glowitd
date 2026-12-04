@@ -1,8 +1,24 @@
 ---
 title: Install
-description: Adding Glow to a Next.js app.
+description: Add Glow to a new or existing Next.js App Router app in five steps, check that it worked, and fix the common setup mistakes.
 eyebrow: Getting started
 ---
+
+## Before you start
+
+Glow needs:
+
+- **Next.js 15 or later, using the App Router.** The Pages Router is not supported.
+- **React 19** and React DOM 19.
+- **Tailwind CSS v4**, run through PostCSS. Step 2 installs it. Tailwind v3 does not work.
+
+Starting from scratch, create the app with `create-next-app` and answer **no** to Tailwind:
+step 2 sets Tailwind up the way Glow needs it.
+
+<InstallCommand type="exec" packages="create-next-app@latest my-app --yes --no-tailwind" />
+
+If you already said yes, or are adding Glow to an existing app, follow the steps anyway. Each
+one says what to replace.
 
 ## Set up an app
 
@@ -10,7 +26,10 @@ eyebrow: Getting started
 
 ### Add the package
 
-<InstallCommand packages="@glowitd/ui" />
+<InstallCommand packages="@glowitd/ui lucide-react" />
+
+Glow uses `lucide-react` internally, and your app imports its icons from it directly. Install
+it yourself: under pnpm, a package's own dependencies are not importable from your app.
 
 ### Add Tailwind's PostCSS plugin
 
@@ -26,9 +45,10 @@ export default {
 }
 ```
 
-Without this file the app builds, but renders unstyled.
+Without this file the app does not build Glow's stylesheet: the dev server reports
+`Can't resolve 'tw-animate-css'`, or the page renders unstyled.
 
-### Transpile it
+### Let Next.js compile the package
 
 `@glowitd/ui` ships TypeScript source rather than a bundle, so `"use client"` boundaries stay
 exactly where they were written. Next compiles it as part of your app.
@@ -44,7 +64,13 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
+Keep any other options your `next.config.ts` already sets, such as `cacheComponents`. If it
+has a `turbopack.rules` entry for `@tailwindcss/turbopack` (from answering yes to Tailwind),
+delete that entry: `postcss.config.mjs` now runs Tailwind.
+
 ### Import the stylesheet
+
+Replace the **whole** contents of `app/globals.css` with one line:
 
 ```css title="app/globals.css"
 @import "@glowitd/ui/styles.css";
@@ -54,15 +80,18 @@ export default nextConfig
 this one line brings in Tailwind, the tokens and every utility the components use. Tailwind
 finds your app's files by itself.
 
-<Callout type="warning" title="Do not import Tailwind a second time">
-  `create-next-app` writes a `globals.css` that opens with `@import "tailwindcss";`. Replace
-  that line with the Glow import rather than keeping both: the extra import emits Tailwind's
-  base styles twice. For the same reason, keep `globals.css` as the app's only stylesheet
-  entry — each CSS file imported from a component is a separate Tailwind build. Your own
-  `@import`, `@source` and `@theme` lines go here, after the Glow import.
+<Callout type="warning" title="Delete what create-next-app put in globals.css">
+  The generated file sets `--background`, `--foreground` and a `body` font, which override
+  Glow's tokens: dark mode stops changing the page background. It may also open with
+  `@import "tailwindcss";`, which emits Tailwind's base styles twice. For the same reason,
+  keep `globals.css` as the app's only stylesheet entry — each CSS file imported from a
+  component is a separate Tailwind build. Your own `@import`, `@source`, `@theme` and
+  `@plugin` lines go here, after the Glow import.
 </Callout>
 
 ### Add the provider
+
+Replace `app/layout.tsx`:
 
 ```tsx title="app/layout.tsx"
 import { Inter, JetBrains_Mono } from "next/font/google"
@@ -83,8 +112,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
-</Steps>
-
 <Callout type="warning" title="suppressHydrationWarning is required">
   The theme script writes a class onto `<html>` before React hydrates. Without
   `suppressHydrationWarning` React will warn about the mismatch on every page load.
@@ -95,20 +122,82 @@ portal. Do not add `TooltipProvider` or `<Toaster />` yourself — you will end 
 
 Fonts are optional. Skip `next/font` and Glow falls back to system sans and mono stacks.
 
-## What the app looks like now
+### Check it works
+
+Replace `app/page.tsx`:
+
+```tsx title="app/page.tsx"
+import { Button, PageHeader, ThemeToggle } from "@glowitd/ui"
+import { PlusIcon } from "lucide-react"
+
+export default function Page() {
+  return (
+    <main className="mx-auto max-w-3xl p-8">
+      <PageHeader
+        eyebrow="Glow"
+        title="It works"
+        description="Styled, themed and ready."
+        actions={
+          <>
+            <ThemeToggle />
+            <Button size="sm"><PlusIcon /> New project</Button>
+          </>
+        }
+      />
+    </main>
+  )
+}
+```
+
+<InstallCommand type="run" packages="dev" />
+
+Open the app. In the light theme you should see a white page in Inter, a near-black title
+under a small dark-green `GLOW` eyebrow, and a lime **New project** button with a dark
+label. Choose **Dark** from the theme toggle: the page turns near-black, the text light and
+the eyebrow bright lime, while the button stays lime. The browser console should be empty.
+If anything differs, see [Troubleshooting](#troubleshooting).
+
+</Steps>
+
+## Resulting file structure
 
 <FileTree>
   <Folder name="app" defaultOpen>
     <File name="layout.tsx" note="imports globals.css and GlowProvider" highlight />
-    <File name="page.tsx" />
-    <File name="globals.css" note="imports @glowitd/ui/styles.css" highlight />
+    <File name="page.tsx" note="the check page" />
+    <File name="globals.css" note="only imports @glowitd/ui/styles.css" highlight />
   </Folder>
   <File name="next.config.ts" note="transpilePackages" highlight />
   <File name="postcss.config.mjs" note="@tailwindcss/postcss" highlight />
-  <File name="package.json" />
+  <File name="package.json" note="@glowitd/ui, lucide-react" />
 </FileTree>
 
-## Pulling components in instead
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `Module not found: Can't resolve 'lucide-react'` | `lucide-react` is a dependency of Glow, not of your app | Install `lucide-react` (step 1) |
+| `Can't resolve 'tw-animate-css'` in `globals.css`, or an unstyled page | No `postcss.config.mjs`, so Tailwind never runs | Add the file from step 2 |
+| The theme toggle changes, but the page stays white and the font is Arial | `create-next-app`'s `:root` variables and `body` styles are still in `globals.css` | Replace the whole file with the Glow import (step 4) |
+| Tailwind's base styles appear twice in devtools | A second `@import "tailwindcss"` alongside the Glow import | Delete it; `styles.css` already imports Tailwind |
+| Console: "A tree hydrated but some attributes of the server rendered HTML didn't match" | `suppressHydrationWarning` missing from `<html>` | Add it (step 5) |
+| `Cannot find module '@glowitd/ui/…'` | A deep import. Since 0.4.0 only the entry points listed in [Rules for agents](/docs/agents) resolve | Import from `@glowitd/ui` |
+| Long-form text is unreadable in dark mode | Both `@glowitd/ui/prose.css` and `@glowitd/ui/fumadocs.css` are imported | Import only one: `fumadocs.css` in a Fumadocs site, `prose.css` otherwise |
+
+## Upgrading
+
+Bump the package, then read the release's entry in the [changelog](/changelog) before you
+run the app. Breaking changes are listed in a callout at the top of each entry, with what to
+change.
+
+<InstallCommand packages="@glowitd/ui@latest" />
+
+The contract in `node_modules/@glowitd/ui/AGENTS.md` updates with the package, so a coding
+agent pointed at it picks up the new rules. Components you copied with the shadcn CLI do
+not update; [Versioning](/docs/versioning) explains what a version number promises and how
+to refresh a copy.
+
+## Alternative: copy components with the shadcn CLI
 
 Install the package unless you need to change how a component *behaves*. To own a
 component's source instead, copy it into your app with the shadcn CLI from Glow's registry.
