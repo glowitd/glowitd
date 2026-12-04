@@ -112,6 +112,13 @@ function CodeBlock({
           // Shiki emits its own <pre>; strip the margin and background it brings
           // so the figure's surface shows through.
           "[&_pre]:!bg-transparent [&_pre]:m-0 [&_pre]:p-4",
+          // Inside prose, Typography's inline-code chip (`.prose :where(code)`:
+          // background, border, padding, radius) also matches the <code> in the
+          // <pre>. That <code> is display: inline, so the chip paints once per
+          // line box. Fumadocs' plugin has no `pre code` reset, so do it here,
+          // whichever Typography plugin the app registered.
+          "[&_pre_code]:rounded-none [&_pre_code]:border-0 [&_pre_code]:bg-transparent [&_pre_code]:p-0",
+          "[&_pre_code]:[font-size:inherit] [&_pre_code]:[font-weight:inherit]",
           "[&_code]:font-mono",
           lineNumbers && [
             "[&_code]:grid [&_code]:[counter-reset:line]",
