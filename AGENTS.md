@@ -22,6 +22,7 @@ This file covers working on Glow itself.
 | Both of the above | `pnpm check` |
 | Rebuild the registry + `COMPONENTS.md` | `pnpm registry:build` |
 | Verify version ↔ changelog consistency | `pnpm check:release` |
+| Search ranking regression check, against a running docs site | `pnpm --filter @glowitd/docs check:search [url]` |
 | Preview a release without changing anything | `pnpm release <patch\|minor\|major> --dry-run` |
 
 The registry is served from the docs site at `/r/*.json`, so `registry:build` writes into
