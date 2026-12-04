@@ -4,7 +4,14 @@ import { HomeLayout } from "fumadocs-ui/layouts/home"
 import { Button, DocCard, DocCards, InstallCommand } from "@glowitd/ui"
 
 import { baseOptions } from "@/app/layout.config"
+import { pageMetadata } from "@/lib/metadata"
 import { site } from "@/lib/site"
+
+export const metadata = pageMetadata({
+  title: `${site.name}: ${site.tagline}`,
+  path: "/",
+  absoluteTitle: true,
+})
 
 export default function HomePage() {
   return (

@@ -3,12 +3,14 @@ import { HomeLayout } from "fumadocs-ui/layouts/home"
 import { PostListItem } from "@glowitd/ui"
 
 import { baseOptions } from "@/app/layout.config"
+import { pageMetadata } from "@/lib/metadata"
 import { blogSource } from "@/lib/source"
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Blog",
   description: "Notes on the design system — why it works the way it does.",
-}
+  path: "/blog",
+})
 
 export default function BlogIndex() {
   const posts = blogSource

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The lime square from the wordmark. A static asset cannot read the token
+       layer, so this is the one literal colour: --glow-lime-300 (#D4FB4F),
+       the value behind --primary in both themes. Keep it in step with
+       packages/ui/src/styles/globals.css. -->
+  <rect x="3" y="3" width="26" height="26" rx="7" fill="#D4FB4F" />
+</svg>
