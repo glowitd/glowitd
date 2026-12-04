@@ -61,6 +61,8 @@ export const Install: Story = {
       <InstallCommand packages="@glowitd/ui" />
       <InstallCommand type="exec" packages="shadcn@latest add ./r/button.json" />
       <InstallCommand type="run" packages="build" flags="--filter @glowitd/ui" />
+      {/* npm is not offered, so the first listed manager opens instead. */}
+      <InstallCommand packages="@glowitd/ui" managers={["pnpm", "bun"]} />
     </div>
   ),
 }
