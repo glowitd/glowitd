@@ -76,7 +76,7 @@ jobs:
       - name: Registry is up to date
         run: |
           pnpm registry:build
-          git diff --exit-code -- apps/docs/public/r packages/ui/registry.json packages/ui/COMPONENTS.md
+          git diff --exit-code -- apps/docs/public/r packages/ui/registry.json packages/ui/COMPONENTS.md apps/docs/public/AGENTS.md apps/docs/public/COMPONENTS.md
 
       - name: Build Storybook
         run: pnpm build:storybook
