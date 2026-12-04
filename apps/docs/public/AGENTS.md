@@ -103,6 +103,9 @@ copy still tracks Glow's tokens.
 />
 ```
 
+Its title is the page's `h1`. A view nested under another `h1` (a settings tab, a sheet)
+passes `as="h2"`, so the page keeps one `h1`.
+
 ---
 
 ## Setting up a new app
