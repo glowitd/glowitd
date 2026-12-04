@@ -34,7 +34,7 @@ import {
 import { FakeLogo, FakeShot, Wordmark } from "./fixtures"
 
 export const metadata = {
-  title: "Marketing blocks",
+  title: "Marketing demo",
   description: "A complete landing page, assembled only from Glow's marketing blocks.",
 }
 

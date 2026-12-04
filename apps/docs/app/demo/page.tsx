@@ -16,7 +16,6 @@ import {
   Code,
   CodeBlock,
   EmptyState,
-  Eyebrow,
   Input,
   Kbd,
   Label,
@@ -25,7 +24,6 @@ import {
   Separator,
   Skeleton,
   Slider,
-  Spinner,
   Stat,
   Switch,
   Table,
@@ -41,7 +39,10 @@ import {
   Textarea,
   ThemeToggle,
 } from "@glowitd/ui"
+import type { Metadata } from "next"
+import Link from "next/link"
 import {
+  ArrowRightIcon,
   CheckCircle2Icon,
   DownloadIcon,
   InboxIcon,
@@ -51,25 +52,51 @@ import {
   XOctagonIcon,
 } from "lucide-react"
 
+import { site } from "@/lib/site"
+
+import { ButtonShowcase } from "./button-showcase"
+
+export const metadata: Metadata = {
+  title: "Component demo",
+  description: "Every Glow primitive on one page, in both themes.",
+}
+
+// One scenario throughout, matching the docs: a team deploying projects.
 const DEPLOYMENTS = [
-  { ref: "PRJ-104882", region: "Acme", status: "Delivered", tone: "success" },
-  { ref: "PRJ-104883", region: "Globex", status: "In transit", tone: "info" },
-  { ref: "PRJ-104884", region: "Initech", status: "Delayed", tone: "warning" },
-  { ref: "PRJ-104885", region: "Umbrella", status: "Failed", tone: "destructive" },
+  { ref: "dpl_8f3k2a", project: "checkout-service", status: "Ready", tone: "success" },
+  { ref: "dpl_8f3k2b", project: "marketing-site", status: "Building", tone: "info" },
+  { ref: "dpl_8f3k2c", project: "billing-api", status: "Queued", tone: "warning" },
+  { ref: "dpl_8f3k2d", project: "search-worker", status: "Failed", tone: "destructive" },
 ] as const
 
+/**
+ * One band of the demo. The title is a real `h2` with the eyebrow look, and
+ * `docs` links to the page that explains what the band shows.
+ */
 function Section({
   id,
   title,
+  docs,
   children,
 }: {
   id: string
   title: string
+  docs: { href: string; label: string }
   children: React.ReactNode
 }) {
   return (
-    <section id={id} className="scroll-mt-20 space-y-4">
-      <Eyebrow>{title}</Eyebrow>
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 space-y-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id={`${id}-title`} className="eyebrow text-brand">
+          {title}
+        </h2>
+        <Link
+          href={docs.href}
+          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex items-center gap-1 rounded-sm text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
+        >
+          {docs.label} <ArrowRightIcon className="size-3" aria-hidden />
+        </Link>
+      </div>
       {children}
     </section>
   )
@@ -84,12 +111,12 @@ export default function Home() {
             <div className="bg-primary size-3 rounded-sm" />
             <span className="font-mono text-sm font-semibold tracking-tight">glow</span>
             <Badge variant="muted" className="ml-1 font-mono">
-              v0.1.0
+              v{site.version}
             </Badge>
           </div>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="sm" asChild>
-              <a href="/docs">Documentation</a>
+              <Link href="/docs">Documentation</Link>
             </Button>
             <ThemeToggle />
           </div>
@@ -103,17 +130,25 @@ export default function Home() {
           description="One stylesheet, one provider, one import path. Every colour below is a semantic token, so this page is identical in light and dark — flip the theme in the header."
           actions={
             <>
-              <Button variant="outline" size="sm">
-                <DownloadIcon /> Registry
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/docs/install#pulling-components-in-instead">
+                  <DownloadIcon /> Registry
+                </Link>
               </Button>
-              <Button size="sm">
-                <PlusIcon /> Start a project
+              <Button size="sm" asChild>
+                <Link href="/docs/install">
+                  <PlusIcon /> Start a project
+                </Link>
               </Button>
             </>
           }
         />
 
-        <Section id="install" title="Install">
+        <Section
+          id="install"
+          title="Install"
+          docs={{ href: "/docs/install", label: "Installation guide" }}
+        >
           <CodeBlock>{`pnpm add @glowitd/ui
 pnpm add -D tailwindcss @tailwindcss/postcss
 
@@ -136,14 +171,18 @@ import { GlowProvider } from "@glowitd/ui"
           </p>
         </Section>
 
-        <Section id="metrics" title="Stats">
+        <Section
+          id="metrics"
+          title="Stats"
+          docs={{ href: "/docs/components", label: "Components" }}
+        >
           <div className="grid gap-4 sm:grid-cols-3">
             <Stat
               label="Deployments today"
               value="1,284"
               trend={{ direction: "up", value: "+8.2%" }}
             />
-            <Stat label="In transit" value="613" hint="Across four regions" />
+            <Stat label="Building now" value="37" hint="Across four regions" />
             <Stat
               label="Failures"
               value="4"
@@ -152,34 +191,36 @@ import { GlowProvider } from "@glowitd/ui"
           </div>
         </Section>
 
-        <Section id="buttons" title="Buttons">
-          <div className="flex flex-wrap items-center gap-3">
-            <Button>Default</Button>
-            <Button variant="secondary">Secondary</Button>
-            <Button variant="outline">Outline</Button>
-            <Button variant="ghost">Ghost</Button>
-            <Button variant="link">Link</Button>
-            <Button variant="destructive">Destructive</Button>
-            <Button disabled>
-              <Spinner className="text-current" /> Saving
-            </Button>
-          </div>
+        <Section
+          id="buttons"
+          title="Buttons"
+          docs={{ href: "/docs/components#compose-do-not-fork", label: "Variants and asChild" }}
+        >
+          <ButtonShowcase />
         </Section>
 
-        <Section id="badges" title="Badges">
+        <Section
+          id="badges"
+          title="Badges"
+          docs={{ href: "/docs/components#status", label: "Status" }}
+        >
           <div className="flex flex-wrap items-center gap-2">
             <Badge>Default</Badge>
             <Badge variant="secondary">Secondary</Badge>
             <Badge variant="outline">Outline</Badge>
             <Badge variant="muted">Muted</Badge>
-            <Badge variant="success">Delivered</Badge>
-            <Badge variant="warning">Delayed</Badge>
-            <Badge variant="info">In transit</Badge>
+            <Badge variant="success">Ready</Badge>
+            <Badge variant="warning">Queued</Badge>
+            <Badge variant="info">Building</Badge>
             <Badge variant="destructive">Failed</Badge>
           </div>
         </Section>
 
-        <Section id="alerts" title="Alerts">
+        <Section
+          id="alerts"
+          title="Alerts"
+          docs={{ href: "/docs/components#status", label: "Status" }}
+        >
           <div className="grid gap-3">
             <Alert variant="info">
               <InfoIcon />
@@ -196,19 +237,23 @@ import { GlowProvider } from "@glowitd/ui"
             <Alert variant="warning">
               <TriangleAlertIcon />
               <AlertTitle>Rate limit close</AlertTitle>
-              <AlertDescription>92% of the hourly Globex quota is used.</AlertDescription>
+              <AlertDescription>92% of this hour&rsquo;s build minutes are used.</AlertDescription>
             </Alert>
             <Alert variant="destructive">
               <XOctagonIcon />
               <AlertTitle>Build failed</AlertTitle>
               <AlertDescription>
-                The region rejected the project: invalid postcode.
+                search-worker: <Code>next build</Code> exited with code 1.
               </AlertDescription>
             </Alert>
           </div>
         </Section>
 
-        <Section id="forms" title="Forms">
+        <Section
+          id="forms"
+          title="Forms"
+          docs={{ href: "/docs/components#forms", label: "Forms" }}
+        >
           <Card className="max-w-lg">
             <CardHeader>
               <CardTitle>Create a project</CardTitle>
@@ -219,31 +264,43 @@ import { GlowProvider } from "@glowitd/ui"
             </CardHeader>
             <CardContent className="grid gap-5">
               <div className="grid gap-2">
-                <Label htmlFor="ref">Reference</Label>
-                <Input id="ref" placeholder="Acme-000000" />
+                <Label htmlFor="name">Project name</Label>
+                <Input id="name" placeholder="checkout-service" />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="pc">Collection postcode</Label>
-                <Input id="pc" defaultValue="XX" aria-invalid />
-                <p className="text-destructive text-xs">Enter a valid UK postcode.</p>
+                <Label htmlFor="repo">Repository</Label>
+                <Input
+                  id="repo"
+                  defaultValue="acme/checkout"
+                  aria-invalid
+                  aria-describedby="repo-error"
+                />
+                <p id="repo-error" className="text-destructive text-xs">
+                  Enter the full repository URL.
+                </p>
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="notes">Driver instructions</Label>
-                <Textarea id="notes" rows={3} placeholder="Gate code 4821…" />
+                <Label htmlFor="env">Environment variables</Label>
+                <Textarea id="env" rows={3} placeholder="DATABASE_URL=…" />
               </div>
               <div className="grid gap-2">
-                <Label>Storage limit (GB)</Label>
-                <Slider defaultValue={[12]} max={30} step={1} />
+                <Label id="timeout-label">Build timeout (minutes)</Label>
+                <Slider
+                  defaultValue={[12]}
+                  max={30}
+                  step={1}
+                  aria-labelledby="timeout-label"
+                />
               </div>
               <div className="flex items-center gap-2">
-                <Checkbox id="sig" defaultChecked />
-                <Label htmlFor="sig" className="font-normal">
-                  Require a signature
+                <Checkbox id="previews" defaultChecked />
+                <Label htmlFor="previews" className="font-normal">
+                  Deploy a preview for every branch
                 </Label>
               </div>
               <div className="flex items-center justify-between">
                 <Label htmlFor="email" className="font-normal">
-                  Email the recipient
+                  Email me when a deployment fails
                 </Label>
                 <Switch id="email" defaultChecked />
               </div>
@@ -251,7 +308,11 @@ import { GlowProvider } from "@glowitd/ui"
           </Card>
         </Section>
 
-        <Section id="data" title="Data">
+        <Section
+          id="data"
+          title="Data"
+          docs={{ href: "/docs/components#empty-states-and-errors", label: "Empty states" }}
+        >
           <Tabs defaultValue="all">
             <TabsList>
               <TabsTrigger value="all">All</TabsTrigger>
@@ -261,8 +322,8 @@ import { GlowProvider } from "@glowitd/ui"
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Reference</TableHead>
-                    <TableHead>Region</TableHead>
+                    <TableHead>Deployment</TableHead>
+                    <TableHead>Project</TableHead>
                     <TableHead className="text-right">Status</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -270,7 +331,7 @@ import { GlowProvider } from "@glowitd/ui"
                   {DEPLOYMENTS.map((row) => (
                     <TableRow key={row.ref}>
                       <TableCell className="font-mono text-xs">{row.ref}</TableCell>
-                      <TableCell>{row.region}</TableCell>
+                      <TableCell>{row.project}</TableCell>
                       <TableCell className="text-right">
                         <Badge variant={row.tone}>{row.status}</Badge>
                       </TableCell>
@@ -283,14 +344,24 @@ import { GlowProvider } from "@glowitd/ui"
               <EmptyState
                 icon={<InboxIcon />}
                 title="No issues right now"
-                description="Projects a region rejects or delays will collect here."
-                action={<Button size="sm">Review regions</Button>}
+                description="Deployments that fail or stall will collect here."
+                action={
+                  <Button size="sm" asChild>
+                    <Link href="/docs/components#empty-states-and-errors">
+                      How empty states work
+                    </Link>
+                  </Button>
+                }
               />
             </TabsContent>
           </Tabs>
         </Section>
 
-        <Section id="misc" title="Odds and ends">
+        <Section
+          id="misc"
+          title="Odds and ends"
+          docs={{ href: "/docs/components", label: "Components" }}
+        >
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="space-y-3">
               <Progress value={64} />
@@ -302,7 +373,7 @@ import { GlowProvider } from "@glowitd/ui"
             <div className="space-y-3">
               <div className="flex items-center gap-3">
                 <Avatar>
-                  <AvatarFallback>JC</AvatarFallback>
+                  <AvatarFallback>SR</AvatarFallback>
                 </Avatar>
                 <div>
                   <p className="text-sm font-medium">Sam Rivera</p>
