@@ -22,7 +22,7 @@ pnpm install
 | --- | --- |
 | `pnpm storybook` | Storybook on :6006 — every component, with a light / dark / side-by-side toolbar |
 | `pnpm docs` | The documentation site on :3200, including the live demos |
-| `pnpm check` | Typecheck every package, then audit contrast |
+| `pnpm check` | Typecheck every package, then the contrast, merge, release and docs checks |
 | `pnpm check:contrast` | WCAG AA audit of every token pairing, in both themes |
 | `pnpm registry:build` | Regenerate the shadcn registry and `COMPONENTS.md` |
 | `pnpm chromatic` | Publish Storybook to Chromatic and run visual tests |
@@ -104,8 +104,12 @@ component has any interactive part — it is the fastest way to catch a control 
   a screenshot.
 - **Report failures honestly.** If a check fails and you could not work out why, say so in
   the description. That is useful information, not an admission.
-CI runs typecheck, the contrast audit, the release-metadata check, a Storybook build and a
-docs build on every pull request. All five must pass.
+- **Write the description to [`WRITING.md`](WRITING.md#pull-requests):** summary, what
+  changed, how it was verified, where the code disagreed with the issue, decisions for the
+  reviewer, and anything left undone.
+
+CI runs every step in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on every pull
+request, and all of them must pass.
 
 ---
 

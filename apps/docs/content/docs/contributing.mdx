@@ -75,30 +75,10 @@ See [Versioning](/docs/versioning) for what each kind of bump means.
 
 ## Writing docs
 
-These conventions apply to every page under `apps/docs/content/docs`. The blog and
-changelog can be looser.
-
-- **The `description` is one sentence saying what the page covers and for whom.** It is
-  shown under the title, used as the meta description and indexed for search, so it has to
-  make sense on its own.
-- **A heading names its subject.** "Set a band's background with `tone`", not "tone, not
-  className": search and the table of contents match on headings. When you rename one,
-  update every link to its anchor.
-- **Open every page with one orientation sentence:** what it covers and what to read first,
-  with a link. A page has to make sense if it is the only one read.
-- **Give a reason with every rule.** A rule without one gets "improved" away.
-- **Put the source beside every demo.** Wrap a fenced sample in `<ComponentPreview>` and the
-  site renders it live from that same code (see `apps/docs/lib/remark-preview.ts`), so the
-  two cannot drift. Never render a component with no source next to it.
-- **Write complete samples, named with `title=`.** A sample is a whole file, with its
-  imports, titled with its path in the app: `` ```tsx title="components/deploy-button.tsx" ``.
-  A fragment says it is one.
-- **Use the callout levels as defined on
-  [Docs components](/docs/docs-components#callouts-five-levels).** `danger` is only for a
-  security hole, data loss, or something that will not work.
-- **Write British English:** colour, behaviour, organisation.
-- **Never write an instruction that depends on position.** Not "above", "below" or "this
-  one": name the section, sample or component, and link it. Search and agents read pages
-  in pieces.
-- **Define a term where it is first used.** The shared ones are in the
-  [glossary](/docs#glossary).
+Docs pages, blog posts, changelog entries, the package docs and pull request descriptions
+all follow one guide:
+[`WRITING.md`](https://github.com/glowitd/glowitd/blob/main/WRITING.md) in the repository
+root. It covers the house voice, the anatomy of a docs page, the standard for code samples,
+how to quote figures and version ranges, and the checks to run before you open a pull
+request. Coding agents working in this repository read it too, so a page written to it
+should not need a second review for style.
