@@ -1,6 +1,6 @@
 ---
 title: Tokens
-description: The colour contract every component obeys, and the one rule that makes dark mode free.
+description: The colour contract every component obeys, how to re-theme it in your app, and the one rule that makes dark mode free.
 eyebrow: Foundations
 ---
 
@@ -15,21 +15,29 @@ No hex, no `rgb()`, no `bg-zinc-800`.
 | Default text | `text-foreground` |
 | Secondary text | `text-muted-foreground` |
 | A card or panel | `bg-card text-card-foreground` |
-| Brand action | `bg-primary text-primary-foreground` |
-| Brand as **ink** | `text-brand` |
+| Brand action (button, chip) | `bg-primary text-primary-foreground` |
+| Brand as **ink** (link, icon, eyebrow) | `text-brand` |
 | Quiet action | `bg-secondary text-secondary-foreground` |
 | Hover / highlight tint | `bg-accent text-accent-foreground` |
 | Subdued surface | `bg-muted text-muted-foreground` |
-| Danger | `bg-destructive text-destructive-foreground` |
-| Success / warning / info | `…-success`, `…-warning`, `…-info` |
+| Danger | `bg-destructive text-destructive-foreground` or `text-destructive` |
+| Success | `bg-success text-success-foreground` or `text-success` |
+| Warning | `bg-warning text-warning-foreground` or `text-warning` |
+| Info | `bg-info text-info-foreground` or `text-info` |
 | Hairline | `border-border` |
 | Field boundary | `border-input` |
 | Focus ring | `ring-ring` |
 | Elevation | `bg-surface`, `bg-surface-raised`, `bg-surface-sunken` |
+| Chart series | `fill-chart-1`, `fill-chart-2`, `fill-chart-3`, `fill-chart-4`, `fill-chart-5` (or `bg-`, `stroke-`, `text-`); `chartColors()` for JS chart libraries |
+
+Two more groups exist in the token file but are deliberately not in this table.
+`popover` / `popover-foreground` colour Glow's floating layers (menus, popovers, selects,
+the command palette, toasts): use those components rather than the tokens. `sidebar-*`
+is there for compatibility with shadcn/ui's sidebar; no Glow component uses it.
 
 ## primary is not brand
 
-This is the one piece of the system that surprises people.
+Colour text and icons with `text-brand`, never `text-primary`.
 
 <Callout type="info" title="Lime on white is 1.2:1">
   The brand lime works beautifully as a *surface* with near-black text — 16.8:1 in both
@@ -59,8 +67,6 @@ export function CaseStudyLinks() {
 }
 ```
 
-If you are colouring text or an icon with the brand, it is `text-brand`. Always.
-
 ## Never write a dark: variant
 
 If you have used tokens, dark mode is already correct — the tokens re-point themselves.
@@ -79,27 +85,112 @@ Two fragments of the same element, wrong and right:
 The only legitimate `dark:` is when dark mode should do something genuinely *different* —
 swapping an image, say. That is rare.
 
-## Contrast is enforced
+## What Glow guarantees
 
-`pnpm check:contrast` parses the token file and checks every pairing the components can
-produce, in both themes, against WCAG AA. It fails the build on a regression.
+Every pairing the components produce is audited against WCAG AA in both themes on every
+build of Glow: text at 4.5:1, the focus ring and each chart series at 3:1 against the page.
+Three boundary pairs — the hairline, the field border, and the lime button's edge against
+white — are reported as advisory rather than failures, because a solid button with a 16.8:1
+label is identifiable by its contents.
 
-```bash
-pnpm check:contrast
+The guarantee covers Glow's own palette. Once your app overrides a token, the contrast of
+that token is yours to check (see below).
+
+<Callout type="note" title="For Glow contributors">
+  The audit is `pnpm check:contrast` in the Glow repository. It reads Glow's own token
+  file, so it does not exist in your app and does not see your overrides. Changing Glow's
+  palette is covered in [CONTRIBUTING.md](https://github.com/glowitd/glowitd/blob/main/CONTRIBUTING.md#changing-the-palette).
+</Callout>
+
+## Theming your app
+
+Every token is a CSS custom property, and every utility in the table reads the property at
+runtime. To re-theme, redefine the properties in `app/globals.css`, after the Glow import.
+Nothing else changes: the components, blocks and auth screens pick the new values up.
+
+### Change individual tokens
+
+Override each token in **both** `:root` (light) and `.dark`, in that order:
+
+```css title="app/globals.css"
+@import "@glowitd/ui/styles.css";
+
+:root {
+  --primary: #ff5fa2;
+  --primary-foreground: #1a0010;
+  --brand: #a3004d;
+  --ring: #a3004d;
+  --radius: 0.75rem;
+}
+
+.dark {
+  --primary: #ff5fa2;
+  --primary-foreground: #1a0010;
+  --brand: #ff8fc0;
+  --ring: #ff8fc0;
+}
 ```
 
-Boundary-contrast items — a hairline, the lime button's edge against white — are reported
-as advisory notes with the reasoning rather than failures, because a solid button with a
-16.8:1 label is identifiable by its contents.
+Three rules make this work:
 
-## Changing the palette
+- **Write colour tokens in both blocks.** Your `:root` comes after Glow's `.dark`, so a
+  colour you set only in `:root` applies in dark mode too. `--radius` has no dark value, so
+  `:root` alone is enough for it.
+- **Put `.dark` after `:root`.** Both selectors match the `<html>` element in dark mode,
+  and the later one wins.
+- **Do not wrap the overrides in `@layer`.** Glow's tokens are unlayered, and unlayered
+  styles beat every layer, so an override inside `@layer base` is ignored.
 
-One file: `packages/ui/src/styles/globals.css`. Edit the ramp, run the audit, done. The
-marketing blocks, the auth screens and this documentation site all re-theme together,
-because none of them contain a colour of their own.
+### Change the brand colour everywhere
 
-<Callout type="danger" title="Never name a utility `text-*` unless it is one">
-  `tailwind-merge` groups classes by prefix. A utility called `text-eyebrow` is read as a
-  text size or colour and silently stripped the moment a colour is applied alongside it.
-  This is why the eyebrow utility is `.eyebrow`.
+The brand lime reaches further than `primary` and `brand`: `accent`, `ring`, `chart-1`, the
+text-selection highlight, `.text-gradient-brand` and `GlowBackdrop` all draw on the same
+ramp, `--glow-lime-50` to `--glow-lime-950`. To replace the brand colour everywhere, redefine
+the whole ramp, keeping its names:
+
+```css title="app/globals.css"
+@import "@glowitd/ui/styles.css";
+
+/* The brand ramp. Same names, new hue. One block covers both themes. */
+:root {
+  --glow-lime-50: #fff0f6;
+  --glow-lime-100: #ffdeeb;
+  --glow-lime-200: #fcc2d7;
+  --glow-lime-300: #ff5fa2; /* the accent: primary in both themes, brand in dark */
+  --glow-lime-400: #f06595;
+  --glow-lime-500: #e64980;
+  --glow-lime-600: #d6336c;
+  --glow-lime-700: #c2255c; /* chart-1, light */
+  --glow-lime-800: #a61e4d; /* brand and ring, light */
+  --glow-lime-900: #7a1238; /* accent-foreground, light */
+  --glow-lime-950: #4a0a22; /* accent, dark */
+}
+```
+
+The ramp is defined once, not per theme, so `:root` alone covers both. Keep the steps in
+the same light-to-dark order: the light theme takes its ink from the dark end of the ramp,
+and the dark theme from the light end.
+
+### What your app then owns
+
+Glow's contrast audit checks Glow's palette, not yours. After an override, check these
+pairs yourself, in both themes:
+
+| Pair | Minimum |
+| --- | --- |
+| `primary-foreground` on `primary` | 4.5:1 |
+| `brand` on `background`, and on `card` | 4.5:1 |
+| `accent-foreground` on `accent` | 4.5:1 |
+| `ring` on `background` | 3:1 |
+| Each `chart-*` on `background` | 3:1 |
+
+Add any other token you override to that list, against the surfaces it sits on.
+
+<Callout type="warning" title="Custom utilities named text-something get dropped">
+  Glow merges classes with `tailwind-merge`, which treats any class starting `text-` as a
+  text colour or size. If you write your own utility called, say, `text-label` and pass it
+  in a `className` that also carries a text colour, or to a component that sets one, one of
+  the two is silently removed — whichever comes first. Give your own utilities a name
+  without the `text-` prefix unless they really are a text colour or size. This is why
+  Glow's eyebrow utility is `.eyebrow`, not `.text-eyebrow`.
 </Callout>
