@@ -1,79 +1,137 @@
 ---
 title: Rules for agents
-description: The whole contract in five rules. Read this before writing any UI.
+description: Point Claude Code, Cursor, Copilot or any AGENTS.md-aware tool at Glow's contract, and check what it writes.
 eyebrow: Reference
 ---
 
-If you follow these five rules the result will be correct in light and dark mode,
-accessible, and consistent with every other Glow app — without making a single design
-decision.
+Glow ships its rules for coding agents as a file, `AGENTS.md`, inside the npm package. This
+page is for the person setting an agent up: where that file is, how to make your agent read
+it, what it asks for, and how to check the agent followed it.
 
-<Callout type="tip" title="This page mirrors AGENTS.md">
-  [`packages/ui/AGENTS.md`](https://github.com/glowitd/glowitd/blob/main/packages/ui/AGENTS.md)
-  is the source of truth. It ships in the npm package, so in your app it is at
-  `node_modules/@glowitd/ui/AGENTS.md` and matches the installed version — point your own
-  `AGENTS.md` or `CLAUDE.md` at it. This page is the human-readable copy. The raw markdown
-  is also served from this site at [`/AGENTS.md`](/AGENTS.md), with the generated export
-  index at [`/COMPONENTS.md`](/COMPONENTS.md).
-</Callout>
+## Where the contract lives
 
-## 1. Import from `@glowitd/ui`. Only from `@glowitd/ui`.
+- `node_modules/@glowitd/ui/AGENTS.md` is the contract: the five rules, app setup, recipes,
+  and the marketing, auth and docs layers.
+- `node_modules/@glowitd/ui/COMPONENTS.md` lists every exported name, generated from the
+  source.
 
-```tsx
-import { Button, Card, PageHeader, toast } from "@glowitd/ui"
+Both ship in the package, so they always match the version you have installed. Point your
+agent at these copies.
+
+The same two files are served from this site at [`/AGENTS.md`](/AGENTS.md) and
+[`/COMPONENTS.md`](/COMPONENTS.md), for an agent that has a URL but no installed package
+(for example, before you run `pnpm add`). They match the latest release, not necessarily
+yours. The served `AGENTS.md` is a verbatim copy, so its line "Relative links below resolve
+inside the package" is written for the installed file; on this site, links into `src` point
+to GitHub instead, and `./COMPONENTS.md` resolves to `/COMPONENTS.md`.
+
+## Wire it into your app
+
+Install Glow first (see [Install](/docs/install)), so the file exists. Then add the block
+for your tool. Each block only points at the contract and copies none of it, so upgrading
+Glow updates your agent's rules too.
+
+### Claude Code
+
+Claude Code imports a file into its instructions with `@path`. Add this line to the
+`CLAUDE.md` at your app's root:
+
+```md title="CLAUDE.md"
+@node_modules/@glowitd/ui/AGENTS.md
 ```
 
-Every component, hook and helper comes from the root. The only other entry points are the
-stylesheets — `@glowitd/ui/styles.css` always, plus `@glowitd/ui/prose.css` or
-`@glowitd/ui/fumadocs.css` if you need them (`prose-theme.css` is the theme those two already
-include) — and `@glowitd/ui/tokens`, which re-exports names the root already has. Import
-those from the root.
+The path is relative to the `CLAUDE.md` it is in. In a monorepo, put the line in the app's
+own `CLAUDE.md`, beside its `node_modules`.
 
-Do not install or import `@radix-ui/*`, `sonner`, `cmdk`, `class-variance-authority` or
-`next-themes` directly. Glow owns them. Icons come from `lucide-react` directly — that one
-is expected.
+### Any AGENTS.md-aware tool
 
-## 2. Never write a raw colour
+Codex, Cursor, GitHub Copilot and others read an `AGENTS.md` at the repository root. Add
+this paragraph to yours:
 
-No hex. No `rgb()`. No `bg-zinc-800`, `text-gray-500`, `border-slate-200`. Not even in
-inline styles. See [Tokens](/docs/tokens) for the full list.
+```md title="AGENTS.md"
+## UI
 
-The one exception in the whole library is `src/auth/providers.tsx`, where social logos
-carry their brand colours.
+This app uses the Glow design system (`@glowitd/ui`). Before writing or reviewing any UI,
+read `node_modules/@glowitd/ui/AGENTS.md` and follow it. It lists the rules, and
+`node_modules/@glowitd/ui/COMPONENTS.md` lists every exported name.
+```
 
-## 3. Never write a `dark:` variant
+By default, Claude Code reads `AGENTS.md` only when there is no `CLAUDE.md`. If you have
+both, make `CLAUDE.md` import `AGENTS.md` with `@AGENTS.md`, or use the Claude Code block
+above.
 
-If you obeyed rule 2, dark mode is already correct.
+### Cursor
 
-## 4. Compose, do not fork
+Cursor project rules live in `.cursor/rules` as `.mdc` files. `alwaysApply: true` includes
+the rule in every request, and `@` followed by a path points the agent at a file:
 
-Adjust with `className`, change the element with `asChild`, check `variant` and `size`
-before reaching for anything custom. Copy a component into your app only when you must
-change its *behaviour* — and do it through the registry.
+```md title=".cursor/rules/glow.mdc"
+---
+description: Glow design system rules for all UI code
+alwaysApply: true
+---
 
-## 5. Start every page with `PageHeader`
+This app uses the Glow design system (`@glowitd/ui`). Before writing or reviewing any UI,
+read @node_modules/@glowitd/ui/AGENTS.md and follow it. Every exported name is listed in
+@node_modules/@glowitd/ui/COMPONENTS.md.
+```
 
-Or, on a marketing page, with `Hero`. One per page; it owns the `h1`.
+### GitHub Copilot
 
-## Working on Glow itself
+Copilot reads repository instructions from `.github/copilot-instructions.md`, written as
+plain Markdown with no frontmatter:
 
-| Task | Command |
-| --- | --- |
-| Storybook | `pnpm storybook` |
-| Demo app | `pnpm dev` |
-| Docs site | `pnpm docs` |
-| Types | `pnpm typecheck` |
-| Contrast audit | `pnpm check:contrast` |
-| Both | `pnpm check` |
-| Rebuild registry + `COMPONENTS.md` | `pnpm registry:build` |
+```md title=".github/copilot-instructions.md"
+This app uses the Glow design system (`@glowitd/ui`). Before writing or reviewing any UI,
+read `node_modules/@glowitd/ui/AGENTS.md` and follow it. Every exported name is listed in
+`node_modules/@glowitd/ui/COMPONENTS.md`.
+```
 
-Rules for changing the library:
+## The five rules
 
-- **Palette changes go in `globals.css` and nowhere else**, then run the contrast audit.
-- **Components must not contain raw colours either.**
-- **Never name a utility `text-*`** unless it really is a text colour or size —
-  `tailwind-merge` will strip it.
-- **Internal imports are relative** (`../lib/utils`), never `@/…`; consuming apps compile
-  this source and have no such alias.
-- Add a component to the right folder, export it from `src/index.ts`, add a story. The
-  registry and `COMPONENTS.md` pick it up automatically.
+The full text, with its tables and examples, is in [the contract](/AGENTS.md). This is the
+short version, so you know what you are asking for.
+
+1. **Import from `@glowitd/ui`, and only from there.** Every component, hook and helper
+   comes from the root; the only sub-paths are the stylesheets and `tokens`. Do not install
+   or import `@radix-ui/*`, `sonner`, `cmdk`, `class-variance-authority` or `next-themes`
+   directly, because Glow already owns them. Icons from `lucide-react` are expected. See
+   [Components](/docs/components).
+2. **Never write a raw colour.** No hex, no `rgb()`, no `bg-zinc-800`, not even inline. Use
+   a semantic token utility such as `bg-card` or `text-muted-foreground`, because each one
+   re-points itself between light and dark. See [Tokens](/docs/tokens).
+3. **Never write a `dark:` variant.** If rule 2 is followed, dark mode is already correct.
+   The only legitimate use is when dark mode should do something genuinely different, such
+   as swap an image, which is rare. See
+   [Tokens](/docs/tokens#never-write-a-dark-variant).
+4. **Compose, do not fork.** Adjust layout with `className`, change the element with
+   `asChild`, and check `variant` and `size` first. Copy a component's source only to change
+   its behaviour, and then through the registry, so the copy still tracks Glow's tokens.
+   See [Components](/docs/components#compose-do-not-fork).
+5. **Start every page with `PageHeader`.** See
+   [Components](/docs/components#start-every-page-with-pageheader).
+
+Marketing pages are built from blocks, and have rules of their own: one `Hero` per page,
+which renders the `h1`. See [Marketing](/docs/marketing).
+
+## Check what the agent wrote
+
+Each rule leaves a trace you can search for. Run these from your app's root, adjusting the
+folders to your layout. Every hit is worth a look; some will be fine (a `#` in a URL, an
+image swapped with `dark:`).
+
+```bash title="Raw colours (rule 2)"
+grep -rnE --include='*.tsx' --include='*.ts' --include='*.css' \
+  '#[0-9a-fA-F]{3,8}\b|(rgb|hsl|oklch)a?\(|-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-[0-9]{2,3}\b|(bg|text|border|ring|fill|stroke)-(white|black)\b' \
+  app components
+```
+
+```bash title="dark: variants (rule 3)"
+grep -rn --include='*.tsx' --include='*.ts' 'dark:' app components
+```
+
+```bash title="Deep and direct imports (rule 1)"
+grep -rnE --include='*.tsx' --include='*.ts' \
+  "from ['\"](@glowitd/ui/|@radix-ui/|sonner|cmdk|class-variance-authority|next-themes)" \
+  app components
+```
