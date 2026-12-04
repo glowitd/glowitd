@@ -1,9 +1,9 @@
 import Link from "next/link"
 import { BookIcon, LayoutTemplateIcon, NewspaperIcon, ShapesIcon, TagIcon } from "lucide-react"
-import { HomeLayout } from "fumadocs-ui/layouts/home"
 import { Button, DocCard, DocCards, InstallCommand } from "@glowitd/ui"
 
 import { baseOptions } from "@/app/layout.config"
+import { SiteLayout } from "@/components/site-layout"
 import { pageMetadata } from "@/lib/metadata"
 import { site } from "@/lib/site"
 
@@ -15,8 +15,8 @@ export const metadata = pageMetadata({
 
 export default function HomePage() {
   return (
-    <HomeLayout {...baseOptions}>
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-8 px-6 py-24">
+    <SiteLayout {...baseOptions}>
+      <main id="main-content" className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-8 px-6 py-24">
         <div className="flex flex-col gap-4">
           <p className="eyebrow text-brand">Open-source design system</p>
           <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
@@ -87,6 +87,6 @@ export default function HomePage() {
           .
         </p>
       </main>
-    </HomeLayout>
+    </SiteLayout>
   )
 }

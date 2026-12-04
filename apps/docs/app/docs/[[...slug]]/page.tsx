@@ -20,7 +20,18 @@ export default async function Page(props: { params: Promise<{ slug?: string[] }>
   const MDX = page.data.body
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full} tableOfContent={{ style: "clerk" }}>
+    <DocsPage
+      toc={page.data.toc}
+      full={page.data.full}
+      // Both tables of contents are labelled navigation landmarks.
+      tableOfContent={{
+        style: "clerk",
+        container: { role: "navigation", "aria-label": "On this page" },
+      }}
+      tableOfContentPopover={{
+        container: { role: "navigation", "aria-label": "On this page" },
+      }}
+    >
       <div className="flex flex-wrap items-center gap-3">
         <DocsTitle>{page.data.title}</DocsTitle>
         {page.data.badge ? <Badge variant="muted">{page.data.badge}</Badge> : null}

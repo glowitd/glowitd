@@ -101,7 +101,12 @@ function InstallCommand({
 
         {managers.map((manager) => (
           <TabsContent key={manager} value={manager} className="mt-0">
-            <pre className="overflow-x-auto p-4 font-mono text-[13px]">
+            {/* Focusable so a keyboard user can scroll a command wider than the
+                screen; a scroll region nobody can reach hides the end of it. */}
+            <pre
+              tabIndex={0}
+              className="focus-visible:ring-ring overflow-x-auto p-4 font-mono text-[13px] focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+            >
               <code>{commandFor(manager)}</code>
             </pre>
           </TabsContent>

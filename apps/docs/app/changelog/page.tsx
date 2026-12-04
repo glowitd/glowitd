@@ -1,8 +1,8 @@
 import Link from "next/link"
-import { HomeLayout } from "fumadocs-ui/layouts/home"
 import { Changelog, Prose, Release } from "@glowitd/ui"
 
 import { baseOptions } from "@/app/layout.config"
+import { SiteLayout } from "@/components/site-layout"
 import { pageMetadata } from "@/lib/metadata"
 import { changelogSource } from "@/lib/source"
 import { getMDXComponents } from "@/mdx-components"
@@ -27,15 +27,15 @@ export default function ChangelogPage() {
     .sort((a, b) => compareVersions(a.data.version, b.data.version))
 
   return (
-    <HomeLayout {...baseOptions}>
-      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-16">
+    <SiteLayout {...baseOptions}>
+      <main id="main-content" className="mx-auto w-full max-w-4xl flex-1 px-6 py-16">
         <header className="mb-12 flex flex-col gap-2">
           <p className="eyebrow text-brand">Releases</p>
           <h1 className="text-3xl font-semibold tracking-tight">Changelog</h1>
           <p className="text-fd-muted-foreground text-pretty">
             Every version of Glow, newest first. Generated from the commits in each
             release — see{" "}
-            <Link href="/docs/versioning" className="text-brand underline-offset-4 hover:underline">
+            <Link href="/docs/versioning" className="text-brand underline underline-offset-4">
               versioning
             </Link>{" "}
             for what the numbers mean.
@@ -70,6 +70,6 @@ export default function ChangelogPage() {
           })}
         </Changelog>
       </main>
-    </HomeLayout>
+    </SiteLayout>
   )
 }

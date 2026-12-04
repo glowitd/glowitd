@@ -1,8 +1,8 @@
 import Link from "next/link"
-import { HomeLayout } from "fumadocs-ui/layouts/home"
 import { PostListItem } from "@glowitd/ui"
 
 import { baseOptions } from "@/app/layout.config"
+import { SiteLayout } from "@/components/site-layout"
 import { pageMetadata } from "@/lib/metadata"
 import { blogSource } from "@/lib/source"
 
@@ -18,8 +18,8 @@ export default function BlogIndex() {
     .sort((a, b) => b.data.date.localeCompare(a.data.date))
 
   return (
-    <HomeLayout {...baseOptions}>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
+    <SiteLayout {...baseOptions}>
+      <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
         <header className="mb-10 flex flex-col gap-2">
           <p className="eyebrow text-brand">Writing</p>
           <h1 className="text-3xl font-semibold tracking-tight">Blog</h1>
@@ -51,6 +51,6 @@ export default function BlogIndex() {
           ))}
         </div>
       </main>
-    </HomeLayout>
+    </SiteLayout>
   )
 }

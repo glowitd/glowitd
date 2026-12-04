@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google"
 import { RootProvider } from "fumadocs-ui/provider/next"
 
 import { DocsSiteFooter } from "@/components/site-footer"
+import { SkipLink } from "@/components/skip-link"
 import { defaultOgImage, feeds } from "@/lib/metadata"
 import { site } from "@/lib/site"
 
@@ -43,6 +44,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
       <body className="flex min-h-dvh flex-col">
+        {/* First in the tab order on every page. */}
+        <SkipLink />
         {/* Fumadocs' RootProvider owns theming here (it wraps next-themes itself),
             so this app uses it rather than GlowProvider — two theme providers
             would fight over the class on <html>. */}
