@@ -2,11 +2,35 @@ import { createMDX } from "fumadocs-mdx/next"
 
 const withMDX = createMDX()
 
+/** `Accept` asks for Markdown, e.g. `curl -H "Accept: text/markdown"`. */
+const wantsMarkdown = [{ type: "header", key: "accept", value: "(.*)text/markdown(.*)" }]
+
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
   transpilePackages: ["@glowitd/ui"],
   experimental: { optimizePackageImports: ["@glowitd/ui", "lucide-react"] },
+
+  /**
+   * The Markdown twin of every page lives under `/llms.mdx/…` (see
+   * `app/llms.mdx`). These rewrites put it at the page's own URL: append `.mdx`
+   * or `.md`, or send `Accept: text/markdown` to the HTML URL. `beforeFiles`, so
+   * they win over the `/docs/[[...slug]]` page.
+   */
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/docs.:ext(mdx|md)", destination: "/llms.mdx/docs" },
+        { source: "/docs/:path*.:ext(mdx|md)", destination: "/llms.mdx/docs/:path*" },
+        { source: "/blog/:slug.:ext(mdx|md)", destination: "/llms.mdx/blog/:slug" },
+        { source: "/changelog.:ext(mdx|md)", destination: "/llms.mdx/changelog" },
+        { source: "/docs", has: wantsMarkdown, destination: "/llms.mdx/docs" },
+        { source: "/docs/:path*", has: wantsMarkdown, destination: "/llms.mdx/docs/:path*" },
+        { source: "/blog/:slug", has: wantsMarkdown, destination: "/llms.mdx/blog/:slug" },
+        { source: "/changelog", has: wantsMarkdown, destination: "/llms.mdx/changelog" },
+      ],
+    }
+  },
 }
 
 export default withMDX(config)
