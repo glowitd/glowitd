@@ -80,8 +80,8 @@ function SiteNav({
 
           {links.length > 0 ? (
             <ul className="hidden items-center gap-1 md:flex">
-              {links.map((link) => (
-                <li key={link.href}>
+              {links.map((link, i) => (
+                <li key={`${i}:${link.href}`}>
                   <a
                     href={link.href}
                     aria-current={link.active ? "page" : undefined}
@@ -114,8 +114,8 @@ function SiteNav({
                     <SheetTitle>Menu</SheetTitle>
                   </SheetHeader>
                   <div className="flex flex-col gap-1 px-4">
-                    {links.map((link) => (
-                      <SheetClose asChild key={link.href}>
+                    {links.map((link, i) => (
+                      <SheetClose asChild key={`${i}:${link.href}`}>
                         <a
                           href={link.href}
                           aria-current={link.active ? "page" : undefined}

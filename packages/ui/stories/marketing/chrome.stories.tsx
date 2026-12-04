@@ -44,6 +44,7 @@ export const Nav: Story = {
   ),
 }
 
+// Every link here shares href "#": a footer must key its links safely when URLs repeat.
 export const Footer: Story = {
   render: () => (
     <SiteFooter

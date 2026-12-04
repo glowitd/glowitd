@@ -23,11 +23,7 @@ export default function SignUpPage() {
       <SignUpForm
         {...demoHandlers}
         providers={["google", "microsoft", "github"]}
-        terms={
-          <>
-            I agree to the <a href="#">terms of service</a> and <a href="#">privacy policy</a>.
-          </>
-        }
+        terms={<>I agree to the terms of service and privacy policy.</>}
         signInHref="/demo/auth/sign-in"
       />
     </AuthLayout>

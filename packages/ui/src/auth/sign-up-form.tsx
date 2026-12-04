@@ -24,6 +24,7 @@ import { PasswordField } from "./password-field"
 import { AuthDivider, SocialButtons, type SocialSignInHandler } from "./social-buttons"
 import type { SocialProviderId } from "./providers"
 import { errorMessage } from "./errors"
+import { withoutAuthHandlers } from "./handler-keys"
 
 export type SignUpMethod = "password" | "magic-link"
 
@@ -115,6 +116,7 @@ function SignUpForm({
   defaultEmail = "",
   ...props
 }: SignUpFormProps) {
+  const domProps = withoutAuthHandlers(props)
   const withPassword = methods.includes("password")
   const withMagicLink = methods.includes("magic-link")
   const [linkSentTo, setLinkSentTo] = React.useState<string | null>(null)
@@ -165,7 +167,7 @@ function SignUpForm({
 
   if (linkSentTo) {
     return (
-      <div data-slot="sign-up-form" className={cn("flex flex-col gap-4", className)} {...props}>
+      <div data-slot="sign-up-form" className={cn("flex flex-col gap-4", className)} {...domProps}>
         <Alert variant="success">
           <AlertDescription>
             We&rsquo;ve emailed a link to <strong>{linkSentTo}</strong>. Open it to finish
@@ -180,7 +182,7 @@ function SignUpForm({
   }
 
   return (
-    <div data-slot="sign-up-form" className={cn("flex flex-col gap-6", className)} {...props}>
+    <div data-slot="sign-up-form" className={cn("flex flex-col gap-6", className)} {...domProps}>
       {error || rootError ? (
         <Alert variant="destructive" role="alert">
           <AlertDescription>{error ?? rootError}</AlertDescription>

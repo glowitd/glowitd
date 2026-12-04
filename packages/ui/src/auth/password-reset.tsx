@@ -21,6 +21,7 @@ import { Input } from "../components/input"
 import { Spinner } from "../components/spinner"
 import { PasswordField } from "./password-field"
 import { errorMessage } from "./errors"
+import { withoutAuthHandlers } from "./handler-keys"
 
 /* -------------------------------------------------------------------------
    ForgotPasswordForm
@@ -42,7 +43,7 @@ const emailSchema = z.object({
  *
  * Reports success for **any** valid email, whether or not an account exists —
  * telling the visitor "no account with that email" would let anyone test which
- * addresses are registered. Better Auth's `forgetPassword` behaves the same way
+ * addresses are registered. Better Auth's `requestPasswordReset` behaves the same way
  * on the server.
  */
 function ForgotPasswordForm({
@@ -53,6 +54,7 @@ function ForgotPasswordForm({
   defaultEmail = "",
   ...props
 }: ForgotPasswordFormProps) {
+  const domProps = withoutAuthHandlers(props)
   const [sentTo, setSentTo] = React.useState<string | null>(null)
   const form = useForm<z.infer<typeof emailSchema>>({
     resolver: zodResolver(emailSchema),
@@ -75,7 +77,7 @@ function ForgotPasswordForm({
       <div
         data-slot="forgot-password-form"
         className={cn("flex flex-col gap-4", className)}
-        {...props}
+        {...domProps}
       >
         <Alert variant="success">
           <AlertDescription>
@@ -94,7 +96,7 @@ function ForgotPasswordForm({
     <div
       data-slot="forgot-password-form"
       className={cn("flex flex-col gap-6", className)}
-      {...props}
+      {...domProps}
     >
       {error || rootError ? (
         <Alert variant="destructive" role="alert">
@@ -186,6 +188,7 @@ function ResetPasswordForm({
   error,
   ...props
 }: ResetPasswordFormProps) {
+  const domProps = withoutAuthHandlers(props)
   const [done, setDone] = React.useState(false)
 
   const schema = React.useMemo(
@@ -214,7 +217,7 @@ function ResetPasswordForm({
       <div
         data-slot="reset-password-form"
         className={cn("flex flex-col gap-4", className)}
-        {...props}
+        {...domProps}
       >
         <Alert variant="destructive" role="alert">
           <AlertDescription>
@@ -236,7 +239,7 @@ function ResetPasswordForm({
       <div
         data-slot="reset-password-form"
         className={cn("flex flex-col gap-4", className)}
-        {...props}
+        {...domProps}
       >
         <Alert variant="success">
           <AlertDescription>
@@ -256,7 +259,7 @@ function ResetPasswordForm({
     <div
       data-slot="reset-password-form"
       className={cn("flex flex-col gap-6", className)}
-      {...props}
+      {...domProps}
     >
       {error || rootError ? (
         <Alert variant="destructive" role="alert">
