@@ -1,6 +1,7 @@
 {
   "title": "Documentation",
   "pages": [
+    "---Getting started---",
     "index",
     "install",
     "---Foundations---",
@@ -11,9 +12,9 @@
     "marketing",
     "auth",
     "docs-components",
+    "example-http-endpoint",
     "---Reference---",
     "agents",
-    "api-example",
     "versioning"
   ]
 }

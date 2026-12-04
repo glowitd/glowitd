@@ -9,6 +9,9 @@ import { Badge } from "@glowitd/ui"
 
 import { getMDXComponents } from "@/mdx-components"
 import { source } from "@/lib/source"
+import { githubRepo } from "@/lib/site"
+
+import { DocsBreadcrumb } from "./breadcrumb"
 
 export default async function Page(props: { params: Promise<{ slug?: string[] }> }) {
   const params = await props.params
@@ -18,7 +21,20 @@ export default async function Page(props: { params: Promise<{ slug?: string[] }>
   const MDX = page.data.body
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full} tableOfContent={{ style: "clerk" }}>
+    <DocsPage
+      toc={page.data.toc}
+      full={page.data.full}
+      tableOfContent={{ style: "clerk" }}
+      breadcrumb={{ enabled: false }}
+      editOnGithub={{
+        owner: githubRepo.owner,
+        repo: githubRepo.repo,
+        sha: githubRepo.branch,
+        path: `apps/docs/content/docs/${page.path}`,
+      }}
+      lastUpdate={page.data.lastModified}
+    >
+      <DocsBreadcrumb url={page.url} title={page.data.title} />
       <div className="flex flex-wrap items-center gap-3">
         <DocsTitle>{page.data.title}</DocsTitle>
         {page.data.badge ? <Badge variant="muted">{page.data.badge}</Badge> : null}

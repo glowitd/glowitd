@@ -3,9 +3,18 @@ import { DocsLayout } from "fumadocs-ui/layouts/docs"
 import { baseOptions } from "@/app/layout.config"
 import { source } from "@/lib/source"
 
+/**
+ * The docs layout has no top bar on desktop: its sidebar carries the site links
+ * above the page tree. A "Docs" link there only duplicates the tree below it and
+ * lights up beside the current page, so it is dropped here. The other links stay,
+ * so the sidebar (and the mobile drawer, which is the same component) still
+ * reaches the demo, blog and changelog.
+ */
+const links = baseOptions.links?.filter((link) => !("url" in link && link.url === "/docs"))
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <DocsLayout tree={source.pageTree} {...baseOptions}>
+    <DocsLayout tree={source.pageTree} {...baseOptions} links={links}>
       {children}
     </DocsLayout>
   )

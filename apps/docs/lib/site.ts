@@ -29,5 +29,9 @@ export const site = {
   version: pkg.version,
 } as const
 
+/** `site.github` split into the owner and repo that GitHub URLs are built from. */
+const [owner, repo] = new URL(site.github).pathname.split("/").filter(Boolean)
+export const githubRepo = { owner, repo, branch: "main" } as const
+
 /** The registry URL shown in the docs. Matches what `registry:build` emits. */
 export const registryUrl = process.env.NEXT_PUBLIC_REGISTRY_URL ?? site.url
