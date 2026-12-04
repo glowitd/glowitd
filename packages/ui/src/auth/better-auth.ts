@@ -40,20 +40,26 @@ type AuthResult = { data?: unknown; error?: { code?: string; message?: string } 
  * The subset of a Better Auth client this adapter uses. Every member is
  * optional: a project without the magic-link plugin simply gets no
  * `onMagicLink` handler back.
+ *
+ * Members are declared as methods on purpose. A real client's methods take
+ * specific argument objects (`{ email, password, ... }`), and TypeScript only
+ * accepts those against `Record<string, unknown>` under method bivariance; as
+ * function-typed properties, `createBetterAuthHandlers(authClient)` would not
+ * compile.
  */
 export type BetterAuthClientLike = {
   signIn?: {
-    email?: (args: Record<string, unknown>) => Promise<AuthResult>
-    social?: (args: Record<string, unknown>) => Promise<AuthResult>
-    magicLink?: (args: Record<string, unknown>) => Promise<AuthResult>
-    oauth2?: (args: Record<string, unknown>) => Promise<AuthResult>
+    email?(args: Record<string, unknown>): Promise<AuthResult>
+    social?(args: Record<string, unknown>): Promise<AuthResult>
+    magicLink?(args: Record<string, unknown>): Promise<AuthResult>
+    oauth2?(args: Record<string, unknown>): Promise<AuthResult>
   }
   signUp?: {
-    email?: (args: Record<string, unknown>) => Promise<AuthResult>
+    email?(args: Record<string, unknown>): Promise<AuthResult>
   }
-  forgetPassword?: (args: Record<string, unknown>) => Promise<AuthResult>
-  resetPassword?: (args: Record<string, unknown>) => Promise<AuthResult>
-  sendVerificationEmail?: (args: Record<string, unknown>) => Promise<AuthResult>
+  forgetPassword?(args: Record<string, unknown>): Promise<AuthResult>
+  resetPassword?(args: Record<string, unknown>): Promise<AuthResult>
+  sendVerificationEmail?(args: Record<string, unknown>): Promise<AuthResult>
 }
 
 export type BetterAuthHandlerOptions = {
