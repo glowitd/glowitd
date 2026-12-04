@@ -29,8 +29,20 @@ const elements = {
   pre: ({
     children,
     title,
+    // Props Fumadocs' rehype-code puts on the <pre> for its own CodeBlock.
+    // They are not DOM attributes, so take them off before spreading: `icon`
+    // is a language icon as an SVG string, `tab` belongs to code-block tabs,
+    // and `allowCopy="false"` is the `noCopy` meta.
+    icon: _icon,
+    tab: _tab,
+    allowCopy,
     ...props
-  }: React.ComponentProps<"pre"> & { title?: string }) => {
+  }: React.ComponentProps<"pre"> & {
+    title?: string
+    icon?: unknown
+    tab?: unknown
+    allowCopy?: string | boolean
+  }) => {
     // rehype-code puts the language on the inner <code> and the `title="…"`
     // meta on the <pre>. Both are optional.
     const child = React.isValidElement(children)
@@ -39,7 +51,12 @@ const elements = {
     const lang = child?.props.className?.match(/language-(\w+)/)?.[1]
 
     return (
-      <CodeBlock filename={title} lang={lang} terminal={lang === "bash" || lang === "sh"}>
+      <CodeBlock
+        filename={title}
+        lang={lang}
+        terminal={lang === "bash" || lang === "sh"}
+        noCopy={allowCopy === false || allowCopy === "false"}
+      >
         <pre {...props}>{children}</pre>
       </CodeBlock>
     )
