@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start -p 3200",
     "postinstall": "fumadocs-mdx",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:search": "node scripts/check-search.mjs"
   },
   "dependencies": {
     "@glowitd/ui": "workspace:*",

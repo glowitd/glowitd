@@ -24,6 +24,7 @@ This file covers working on Glow itself.
 | Verify version ↔ changelog consistency | `pnpm check:release` |
 | Every marketing, auth and docs export is named on its docs page | `pnpm check:docs` |
 | Types and all four checks above (contrast, merge, release, docs) | `pnpm check` |
+| Search ranking regression check, against a running docs site | `pnpm --filter @glowitd/docs check:search [url]` |
 | Preview a release without changing anything | `pnpm release <patch\|minor\|major> --dry-run` |
 
 The registry is served from the docs site at `/r/*.json`, so `registry:build` writes into
