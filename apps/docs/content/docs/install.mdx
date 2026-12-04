@@ -4,7 +4,10 @@ description: Add Glow to a new or existing Next.js App Router app in five steps,
 eyebrow: Getting started
 ---
 
-## Before you start
+This page takes a Next.js app from nothing to rendering Glow components in both themes. It
+assumes you know what Glow is; if not, start with the [introduction](/docs).
+
+## Requirements
 
 Glow needs:
 
@@ -75,10 +78,10 @@ Replace the **whole** contents of `app/globals.css` with one line:
 ```
 
 `styles.css` starts with `@import "tailwindcss"` and points Tailwind at Glow's own source, so
-this one line brings in Tailwind, the tokens and every utility the components use. Tailwind
-finds your app's files by itself.
+the single Glow import brings in Tailwind, the tokens and every utility the components use.
+Tailwind finds your app's files by itself.
 
-<Callout type="warning" title="Delete what create-next-app put in globals.css">
+<Callout type="warning" title="Delete what `create-next-app` put in `globals.css`">
   The generated file sets `--background`, `--foreground` and a `body` font, which override
   Glow's tokens: dark mode stops changing the page background. It may also open with
   `@import "tailwindcss";`, which emits Tailwind's base styles twice. For the same reason,
@@ -110,7 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
-<Callout type="warning" title="suppressHydrationWarning is required">
+<Callout type="warning" title="`suppressHydrationWarning` is required">
   The theme script writes a class onto `<html>` before React hydrates. Without
   `suppressHydrationWarning` React will warn about the mismatch on every page load.
 </Callout>
@@ -153,11 +156,11 @@ Open the app. In the light theme you should see a white page in Inter, a near-bl
 under a small dark-green `GLOW` eyebrow, and a lime **New project** button with a dark
 label. Choose **Dark** from the theme toggle: the page turns near-black, the text light and
 the eyebrow bright lime, while the button stays lime. The browser console should be empty.
-If anything differs, see [Troubleshooting](#troubleshooting).
+If anything differs, see [Troubleshooting setup errors](#troubleshooting-setup-errors).
 
 </Steps>
 
-## Resulting file structure
+## The files you end up with
 
 <FileTree>
   <Folder name="app" defaultOpen>
@@ -170,7 +173,7 @@ If anything differs, see [Troubleshooting](#troubleshooting).
   <File name="package.json" note="@glowitd/ui, lucide-react" />
 </FileTree>
 
-## Troubleshooting
+## Troubleshooting setup errors
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
@@ -182,7 +185,7 @@ If anything differs, see [Troubleshooting](#troubleshooting).
 | `Cannot find module '@glowitd/ui/…'` | A deep import. Since 0.4.0 only the entry points listed in [Rules for agents](/docs/agents) resolve | Import from `@glowitd/ui` |
 | Long-form text is unreadable in dark mode | Both `@glowitd/ui/prose.css` and `@glowitd/ui/fumadocs.css` are imported | Import only one: `fumadocs.css` in a Fumadocs site, `prose.css` otherwise |
 
-## Upgrading
+## Upgrading to a new version
 
 Bump the package, then read the release's entry in the [changelog](/changelog) before you
 run the app. Breaking changes are listed in a callout at the top of each entry, with what to
@@ -203,7 +206,7 @@ The registry is generated from the library source on every build, so it cannot d
 copy does not upgrade with the package.
 
 <Callout type="warning">
-  The public registry host is not live yet ([#13](https://github.com/glowitd/glowitd/issues/13)), so these commands fail until it is. To try the registry now, [serve it locally](/docs/registry#using-another-host).
+  The public registry host is not live yet ([#13](https://github.com/glowitd/glowitd/issues/13)), so these commands fail until it is. To try the registry now, [serve it locally](/docs/registry#serving-the-registry-from-another-host).
 </Callout>
 
 <RegistryCommand item="button" />

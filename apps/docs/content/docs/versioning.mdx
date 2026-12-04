@@ -1,17 +1,18 @@
 ---
 title: Versioning
-description: What the version numbers mean, and what counts as a breaking change.
+description: What a Glow version number promises — which changes are major, minor or patch, how pre-1.0 and deprecations work, and why registry copies do not update.
 eyebrow: Reference
 ---
 
-Glow follows [semantic versioning](https://semver.org). The version lives in three places —
+This page is for deciding whether an upgrade is safe. Glow follows
+[semantic versioning](https://semver.org). The version lives in three places —
 `packages/ui/package.json` (which this site's header reads), the workspace root
 `package.json`, and the entry on the [changelog](/changelog) — kept in agreement by
 `pnpm check:release`, which fails CI when they differ.
 
 <InstallCommand packages="@glowitd/ui" />
 
-## What counts as breaking
+## Which changes are major, minor or patch
 
 A **major** release is one where an app that compiled before might not compile now, or
 looks different without you changing anything.
@@ -36,13 +37,13 @@ looks different without you changing anything.
   a palette nobody dared improve. If a value changes, the release notes say so.
 </Callout>
 
-## Pre-1.0
+## What pre-1.0 means
 
 Glow is pre-1.0, which in practice means minor releases can contain breaking changes if
 they have to. They will always be listed in a callout at the top of the release entry, and
 we will avoid them where a deprecation would do instead.
 
-## Deprecations
+## How deprecations work
 
 Something marked **Deprecated** keeps working for at least one minor release, and its entry
 says what to use instead. It is removed no earlier than the next major.
@@ -55,7 +56,7 @@ A hypothetical fragment — nothing in Glow is deprecated today, and there is no
 <Widget oldName="compact" />
 ```
 
-## The registry
+## Registry copies do not update
 
 Components pulled in with the shadcn CLI are a **copy**, taken at the moment you ran the
 command. They do not update when the package does.
@@ -72,7 +73,7 @@ library source on every release, so it always matches the version it shipped wit
   Upgrades are then a version bump rather than a diff review.
 </Callout>
 
-## Release cadence
+## When releases happen
 
 There is no schedule. Releases happen when something is ready, triggered by hand from the
 repository's Actions tab. Every release is verified — typecheck, a WCAG AA contrast audit of

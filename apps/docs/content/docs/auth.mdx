@@ -1,8 +1,11 @@
 ---
 title: Auth screens
-description: Email and password, magic links, and five social providers — wired to Better Auth with one adapter.
+description: Sign-in, sign-up and password-reset screens for a Next.js app, wired to Better Auth — the components, the adapter, the server they expect, and the security rules.
 eyebrow: Building
 ---
+
+This page is for adding sign-in and account screens to an app that uses Better Auth. It
+assumes Glow is set up as in [Install](/docs/install).
 
 The auth components are **presentational**. They own validation, pending state, error copy
 and the success screens, and import nothing from `better-auth`. You hand them callbacks;
@@ -22,7 +25,7 @@ is sent; an address at `example.com` shows the error state.
   label="Open the sign-in demo"
 />
 
-## The components
+## Every auth component and its job
 
 {/* Source: packages/ui/AGENTS.md, "Auth screens". Keep the two in step;
     scripts/check-layer-docs.mjs fails CI if an export is missing from this page. */}
@@ -39,7 +42,7 @@ is sent; an address at `example.com` shows the error state.
 | `ResetPasswordForm` | Set a new password. Pass `invalidToken` when the URL has no token |
 | `CheckEmail` | "We've emailed you". `kind="magic-link" \| "verification" \| "reset"`, with a rate-limited resend |
 | `VerifyEmailNotice` | The page a verification link lands on. `status="pending" \| "success" \| "error"` |
-| `AuthNotice` | The generic "dead end" screen the two notices above are built from |
+| `AuthNotice` | The generic "dead end" screen `CheckEmail` and `VerifyEmailNotice` are built from |
 | `SocialButtons` / `SocialButton` | Provider buttons; with 4 or more they collapse to icon-only marks |
 | `AuthDivider` | The "or" rule between the social buttons and the email form |
 | `SOCIAL_PROVIDERS` / `NATIVE_PROVIDERS` | Every provider's label and mark, and the ids Better Auth supports natively |
@@ -49,9 +52,9 @@ is sent; an address at `example.com` shows the error state.
 | `AUTH_ERROR_MESSAGES` | The map `errorMessage` reads, so you can extend or translate it |
 | `createBetterAuthHandlers` | The adapter: a Better Auth client in, the forms' callbacks out |
 
-## The adapter
+## Connecting to Better Auth
 
-One function is the whole bridge. The client needs the plugins for the methods you offer:
+`createBetterAuthHandlers` is the adapter: one function is the whole connection. The client needs the plugins for the methods you offer:
 `magicLinkClient()` for magic links, `genericOAuthClient()` for Bitbucket.
 
 ```tsx title="lib/auth-client.ts"
@@ -103,9 +106,9 @@ export default function SignInPage() {
 Spread the same `handlers` onto every auth form — each picks what it needs and ignores the
 rest.
 
-## The server
+## The Better Auth server the client expects
 
-The client above assumes a Better Auth server with email and password, magic links, the
+The client in [Connecting to Better Auth](#connecting-to-better-auth) assumes a Better Auth server with email and password, magic links, the
 four native social providers and the `genericOAuth` plugin for Bitbucket. This is the
 minimum that matches it. `sendEmail` is your own mailer, and you still need a database:
 see Better Auth's [installation guide](https://www.better-auth.com/docs/installation).
@@ -211,14 +214,14 @@ Each piece has its own Better Auth page:
 
 <Callout type="warning" title="Checked against Better Auth 1.6">
   These samples type-check against `better-auth` 1.6.35. Better Auth 1.7 removed
-  `genericOAuthClient` and `signIn.oauth2`, so on 1.7 the client file above does not
+  `genericOAuthClient` and `signIn.oauth2`, so on 1.7 `lib/auth-client.ts` does not
   compile and the adapter's Bitbucket route has no endpoint to call. If you offer
   Bitbucket, pin `better-auth@1.6`. If you do not, remove `genericOAuthClient()` from the
   client and the rest type-checks on 1.7 too. See
   [Bitbucket is not a native provider](#bitbucket-is-not-a-native-provider).
 </Callout>
 
-## The other screens
+## Sign-up, check-email, forgot-password and reset-password pages
 
 ### Sign up
 
@@ -326,10 +329,11 @@ export default function ForgotPasswordPage() {
 }
 ```
 
-<Callout type="warning" title="Call requestPasswordReset yourself">
+<Callout type="warning" title="Call `requestPasswordReset` yourself">
   The adapter's `onRequestReset` calls `forgetPassword`, a name Better Auth 1.6 no longer
   serves, so a request through it fails. Until the adapter is updated, call
-  `authClient.requestPasswordReset` directly as above, and throw its `error`.
+  `authClient.requestPasswordReset` directly, as the forgot-password sample does, and throw
+  its `error`.
 </Callout>
 
 ### Reset password
@@ -381,7 +385,7 @@ in an alert and clears its pending state.
 
 ## Never reveal whether an account exists
 
-<Callout type="danger" title="This is not a copy preference">
+<Callout type="danger" title="Identical errors are a security control, not a copy preference">
   `errorMessage` maps `USER_NOT_FOUND` and `INVALID_PASSWORD` to the **same** sentence, and
   `ForgotPasswordForm` reports success for any valid email. Distinguishing them hands an
   attacker a working account-enumeration oracle — they can test which addresses are
@@ -408,7 +412,7 @@ server and `genericOAuthClient()` on the client — if you forget, the button th
 message that says exactly that.
 
 <Callout type="warning" title="Better Auth 1.7 changed this">
-  Everything above is Better Auth 1.6. Version 1.7 removed `genericOAuthClient` and
+  The routing described in this section is Better Auth 1.6. Version 1.7 removed `genericOAuthClient` and
   `signIn.oauth2`: generic providers now sign in through `signIn.social`. The adapter still
   calls `signIn.oauth2`, so on 1.7 the Bitbucket button fails. Pin `better-auth@1.6` if you
   offer Bitbucket. The four native providers already use `signIn.social` and are
@@ -424,7 +428,7 @@ it is monochrome by design, which is why it works in both themes.
 Check each provider's brand guidelines before a public launch — several restrict button
 wording and minimum sizes.
 
-## Password rules
+## Password length is enforced on the server
 
 `minPasswordLength` styles the message. The real policy lives on the server, in Better
 Auth's `emailAndPassword.minPasswordLength`. Keep the two in step; the UI cannot enforce

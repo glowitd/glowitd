@@ -1,8 +1,11 @@
 ---
 title: Forms
-description: Form, the fields that go in it, and how to wire them to react-hook-form and zod.
+description: Form and its fields — Input, Textarea, Label, Checkbox, RadioGroup, Select, Switch and Slider — validated with react-hook-form and zod.
 eyebrow: Components
 ---
+
+This page covers form fields and how to validate them. Each is imported from `@glowitd/ui`;
+[Components](/docs/components) has the rules for composing them.
 
 ## Form
 
@@ -94,7 +97,7 @@ Use it for text that runs to more than one line: descriptions, comments, commit 
 Use it to name any control that is not inside a `Form`; inside one, use `FormLabel`. Point
 it at the control with `htmlFor`.
 
-<Callout type="danger" title="A label containing links needs `block`">
+<Callout type="warning" title="A label containing links needs `block`">
   `Label` is a flex container with `gap-2`. Rich label text — a terms line with two links —
   comes out with gaps between every element. Add `block` to override it, and give the
   control an explicit `aria-label`: nested links are dropped from name-from-content, so

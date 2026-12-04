@@ -1,13 +1,14 @@
 ---
 title: Typography
-description: Two scales — one dense for applications, one large for marketing.
+description: Glow's two type scales — dense for app screens, large for marketing pages — plus the font families, the eyebrow label and long-form prose.
 eyebrow: Foundations
 ---
 
 Glow ships two type scales because a product screen and a landing page want opposite
-things.
+things. This page covers both, the fonts, and styling long-form content. Fonts are set up in
+[Install](/docs/install#add-the-provider).
 
-## The app scale
+## The app scale, for product screens
 
 Dense and information-first. Body copy is 14px, not 16px, so tables and forms stay
 compact.
@@ -24,7 +25,7 @@ compact.
 
 `PageHeader` already picks the right sizes — use it rather than assembling a title by hand.
 
-## The display scale
+## The display scale, for marketing pages
 
 For marketing pages, where type has to carry a full viewport.
 
@@ -42,7 +43,7 @@ For marketing pages, where type has to carry a full viewport.
 Line heights tighten and tracking goes negative as the size grows, which is what display
 type wants. The marketing blocks choose for you; reach for these only in a custom band.
 
-## Families
+## Font families
 
 Two variables, set from `next/font`. This is the top of the root layout; the whole file,
 which puts both variables on `<html>`, is on [Install](/docs/install).
@@ -74,9 +75,9 @@ export function StoryHeading() {
 
 </ComponentPreview>
 
-Use it once per section. Its whole value is that it is rare.
+Use it once per section: on every heading, it stops marking anything out.
 
-## Long-form content
+## Long-form content with `Prose`
 
 Blog posts, release notes and MDX use Tailwind Typography, themed with Glow tokens:
 

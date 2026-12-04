@@ -1,11 +1,16 @@
 ---
 title: Marketing blocks
-description: Whole bands of a landing page. A page becomes a flat stack of them.
+description: Build a landing page from Glow's marketing blocks — every block, and the rules for backgrounds, images, motion, headings and type.
 eyebrow: Building
 ---
 
-A block is a whole band: you give it content, it owns its background, spacing, heading and
-animation. A landing page has no layout code of its own.
+This page is for building landing pages. It assumes Glow is set up as in
+[Install](/docs/install).
+
+A landing page is a stack of **bands**: full-width horizontal sections, one under the next.
+A **block** is a component that renders a whole band: you give it content, and it owns its
+background, spacing, heading and animation. A landing page built from blocks has no layout
+code of its own.
 
 **See it live:** [/demo/marketing](/demo/marketing) is a whole landing page built from
 nothing but these blocks.
@@ -17,7 +22,8 @@ nothing but these blocks.
   label="Open the marketing demo"
 />
 
-The content is defined above the page so the stack itself stays readable. `Wordmark` and the
+The sample defines its content as constants before the `Page` component, so the stack
+itself stays readable. `Wordmark` and the
 screenshots are your own.
 
 ```tsx title="app/page.tsx"
@@ -153,7 +159,7 @@ export default function Page() {
 }
 ```
 
-## The blocks
+## Every block and its job
 
 {/* Source: packages/ui/AGENTS.md, "The blocks". Keep the two in step;
     scripts/check-layer-docs.mjs fails CI if an export is missing from this page. */}
@@ -182,11 +188,11 @@ export default function Page() {
 | `BrowserFrame` / `DeviceFrame` | Chrome around a screenshot: a browser window, a phone bezel |
 | `Section` / `Container` / `SectionHeading` | Build a band the blocks do not cover |
 | `sectionVariants` / `containerVariants` | The class recipes behind `Section` and `Container`, for an element that cannot be one |
-| `INVERTED_PANEL` | The class string that makes any element an always-dark panel (see `inverted` below) |
+| `INVERTED_PANEL` | The class string that makes any element an always-dark panel (see `tone="inverted"`) |
 | `GridBackdrop` / `GlowBackdrop` / `HairlineBackdrop` | Decorative backgrounds |
 | `Reveal` / `Stagger` / `StaggerItem` | Scroll-triggered motion |
 
-## tone, not className
+## Set a band's background with `tone`
 
 Every band takes `tone`. Do not reach for `className` to change a background.
 
@@ -200,7 +206,7 @@ Every band takes `tone`. Do not reach for `className` to change a background.
 `inverted` works by putting the literal `dark` class on the band, which re-points every
 token underneath it. That is why an inverted CTA needs no special-casing inside.
 
-## Images are slots
+## Supplying images
 
 Blocks never fetch anything. Every visual is a `media` / `logo` / `photo` prop taking a
 ReactNode, so you choose `next/image`, `<img>` or an inline SVG, and you own
@@ -255,12 +261,13 @@ visual size is the separate `size` prop.
 
 The app scale (`text-sm` body, `text-2xl` headings) is deliberately dense, and looks
 undersized on a landing page. Blocks already pick the right size. In a band of your own,
-use the [display scale](/docs/typography#the-display-scale), `text-display-xs` through
+use the [display scale](/docs/typography#the-display-scale-for-marketing-pages), `text-display-xs` through
 `text-display-2xl`, or let `SectionHeading` choose.
 
-## Two kinds of carousel
+## Choosing between `LogoCloud` marquee and `Carousel`
 
-They want different mechanics, and picking the wrong one is the usual mistake.
+Both scroll content sideways, but they want different mechanics, and picking the wrong one
+is the usual mistake.
 
 - A **logo band** should scroll continuously and never need a click:
   `<LogoCloud layout="marquee" />`. Pure CSS, no JavaScript, pauses on hover and stops for
@@ -268,7 +275,7 @@ They want different mechanics, and picking the wrong one is the usual mistake.
 - **Content the reader should actually read** wants controls, drag and keyboard support:
   `<Carousel>` (embla).
 
-## Server components
+## Which blocks are client components
 
 Blocks are Server Components. Only `SiteNav`, the pricing blocks (`PricingTable`,
 `PricingCard`, `BillingToggle`, `ComparisonTable`), the newsletter blocks (`NewsletterForm`,

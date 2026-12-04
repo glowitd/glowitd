@@ -25,7 +25,7 @@ yours. The served `AGENTS.md` is a verbatim copy, so its line "Relative links be
 inside the package" is written for the installed file; on this site, links into `src` point
 to GitHub instead, and `./COMPONENTS.md` resolves to `/COMPONENTS.md`.
 
-## Wire it into your app
+## Point your agent at the contract
 
 Install Glow first (see [Install](/docs/install)), so the file exists. Then add the block
 for your tool. Each block only points at the contract and copies none of it, so upgrading
@@ -57,8 +57,8 @@ read `node_modules/@glowitd/ui/AGENTS.md` and follow it. It lists the rules, and
 ```
 
 By default, Claude Code reads `AGENTS.md` only when there is no `CLAUDE.md`. If you have
-both, make `CLAUDE.md` import `AGENTS.md` with `@AGENTS.md`, or use the Claude Code block
-above.
+both, make `CLAUDE.md` import `AGENTS.md` with `@AGENTS.md`, or use the
+[Claude Code](#claude-code) block instead.
 
 ### Cursor
 
@@ -87,7 +87,7 @@ read `node_modules/@glowitd/ui/AGENTS.md` and follow it. Every exported name is 
 `node_modules/@glowitd/ui/COMPONENTS.md`.
 ```
 
-## The five rules
+## The five rules, in short
 
 The full text, with its tables and examples, is in [the contract](/AGENTS.md). This is the
 short version, so you know what you are asking for.
@@ -109,12 +109,12 @@ short version, so you know what you are asking for.
    its behaviour, and then through the [registry](/docs/registry), so the copy still tracks Glow's tokens.
    See [Components](/docs/components#compose-do-not-fork).
 5. **Start every page with `PageHeader`.** See
-   [Components](/docs/components#start-every-page-with-pageheader).
+   [`PageHeader`](/docs/components/layout#pageheader).
 
 Marketing pages are built from blocks, and have rules of their own: one `Hero` per page,
 which renders the `h1`. See [Marketing](/docs/marketing).
 
-## Check what the agent wrote
+## Check what the agent wrote with grep
 
 Each rule leaves a trace you can search for. Run these from your app's root, adjusting the
 folders to your layout. Every hit is worth a look; some will be fine (a `#` in a URL, an

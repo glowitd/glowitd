@@ -1,35 +1,36 @@
 ---
 title: Glow
-description: An open-source design system for Next.js App Router apps — one stylesheet, one provider, one import path.
+description: What Glow is, the four layers it ships, why it removes design choices, and the terms the rest of these docs use.
 eyebrow: Introduction
 ---
 
-Glow is built on **Tailwind CSS v4**, **shadcn/ui** and **Radix**, for the **Next.js App
-Router** and React 19.
+Glow is an open-source design system for **Next.js App Router** apps on React 19, built on
+**Tailwind CSS v4**, **shadcn/ui** and **Radix**. This page is the starting point: what Glow
+ships, why it works the way it does, and the terms every other page uses.
 
 The palette is a cool near-black neutral ramp and a single lime accent. Dark mode came
 first; light mode is derived from the same ramps, so the two are one set of values rather
 than two designs that have to be kept in step.
 
 <DocCards>
-  <DocCard href="/docs/install" title="Install" description="One package, one stylesheet, one provider." />
-  <DocCard href="/docs/tokens" title="Tokens" description="The colour contract every component obeys." />
-  <DocCard href="/docs/components" title="Components" description="Every app component, grouped by job." />
+  <DocCard href="/docs/install" title="Install" description="Add Glow to a Next.js app: one package, one stylesheet, one provider." />
+  <DocCard href="/docs/tokens" title="Tokens" description="The semantic colours every component uses, and how to re-theme them." />
+  <DocCard href="/docs/components" title="Components" description="Every app component, grouped by job, with live examples." />
   <DocCard href="/docs/agents" title="Rules for agents" description="Point your coding agent at the contract, and check its work." />
 </DocCards>
 
-## What you get
+## The four layers
 
-Four layers, all from one package.
+All four come from one package, `@glowitd/ui`.
 
 | Layer | What it covers |
 | --- | --- |
-| **App components** | Buttons, forms, tables, dialogs — the shadcn primitives plus `PageHeader`, `Stat`, `EmptyState`. |
-| **Marketing blocks** | Whole bands of a landing page: `Hero`, `PricingTable`, `BentoGrid`, `Faq`. |
-| **Auth screens** | Sign-in, sign-up, magic link, password reset — wired to Better Auth with one adapter. |
-| **Docs components** | What this site is built from. |
+| **[App components](/docs/components)** | Buttons, forms, tables, dialogs — the shadcn primitives plus `PageHeader`, `Stat`, `EmptyState`. |
+| **[Marketing blocks](/docs/marketing)** | Whole bands of a landing page: `Hero`, `PricingTable`, `BentoGrid`, `Faq`. |
+| **[Auth screens](/docs/auth)** | Sign-in, sign-up, magic link, password reset — wired to Better Auth with one adapter. |
+| **[Docs components](/docs/docs-components)** | Developer docs, blog posts and release notes: code blocks, callouts, steps, API tables, search. This site is built from them. |
 
-## The idea
+## Why Glow removes choices
 
 <Callout type="tip" title="One rule does most of the work">
   Never write a raw colour. Every component draws from semantic tokens that re-point
@@ -40,3 +41,19 @@ Four layers, all from one package.
 A fragmented front end is expensive for people and impossible for agents. Every
 inconsistency a human learns to work around is context an agent has to be told. Glow
 removes the choices so neither has to.
+
+## Glossary
+
+These terms are used across the docs without being defined again.
+
+| Term | Meaning |
+| --- | --- |
+| **Token** | A named colour or radius held in a CSS custom property, such as `--primary`, and used through a Tailwind utility such as `bg-primary`. Each colour token has a light and a dark value. See [Tokens](/docs/tokens). |
+| **Ramp** | A set of steps of one hue from light to dark, such as `--glow-lime-50` to `--glow-lime-950`. Tokens point at steps of a ramp. |
+| **Surface and ink** | A colour used as a background (surface) or as text and icons on one (ink). The brand lime is `primary` as a surface and `brand` as ink. |
+| **The contract** | The rules an app follows to stay consistent: `AGENTS.md` in the package. See [Rules for agents](/docs/agents). |
+| **Primitive** | One of the app components, such as `Button` or `Dialog`, as opposed to a block. |
+| **Block** | A marketing component that renders a whole band of a page with its own background, spacing and heading. See [Marketing blocks](/docs/marketing). |
+| **Band** | A full-width horizontal section of a landing page. A landing page is a stack of bands. |
+| **Eyebrow** | The small uppercase monospace label above a heading. See [`Eyebrow`](/docs/components/text#eyebrow). |
+| **The bridge** | `@glowitd/ui/fumadocs.css`, which points Fumadocs' colours at Glow's tokens. See [Docs components](/docs/docs-components#setting-up-a-fumadocs-site). |
