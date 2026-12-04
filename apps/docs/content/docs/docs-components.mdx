@@ -1,9 +1,12 @@
 ---
 title: Docs components
-description: Developer docs, blog posts and release notes — the components, and which of them this site uses.
+description: Glow's components for developer docs, blog posts and release notes — setting them up with Fumadocs, each component with its source, and which of them this site uses.
 eyebrow: Building
 badge: New
 ---
+
+This page is for building a documentation site, blog or changelog with Glow. It assumes Glow
+is set up as in [Install](/docs/install).
 
 The docs layer covers developer documentation, blog posts and release notes. It is
 independent of Fumadocs: the search palette takes a search function, so it works with
@@ -13,7 +16,7 @@ Fumadocs, Algolia or anything else.
 [HTTP endpoint example](/docs/example-http-endpoint) is a worked `Endpoint` example, and the
 [blog](/blog) and [changelog](/changelog) use the blog and release-notes components.
 
-## What this site uses
+## Which docs components this site uses
 
 This site runs on Fumadocs, and Fumadocs' own `DocsLayout` and `DocsPage` draw the
 sidebar, the "On this page" column, the previous/next links and the search dialog. Glow
@@ -24,12 +27,13 @@ supplies the rest:
   components work in MDX without an import.
 - **Blog:** `Prose`, `PostHeader` and `PostListItem`.
 - **Changelog:** `Changelog` and `Release`, with `ReleaseSection` in each entry.
+- **Live examples:** `ComponentPreview`. Each example on these pages renders the code on its
+  Code tab, so the two cannot disagree.
 
-`DocSearch`, `TableOfContents`, `DocHeader`, `DocPager`, `DocFooter`, `VersionSwitcher`
-and `ComponentPreview` are for sites that do not get those pieces from Fumadocs. This site
-uses none of them.
+`DocSearch`, `TableOfContents`, `DocHeader`, `DocPager`, `DocFooter` and `VersionSwitcher`
+are for sites that do not get those pieces from Fumadocs. This site uses none of them.
 
-## The components
+## Every docs component and its job
 
 {/* Source: packages/ui/AGENTS.md, "Documentation sites". Keep the two in step;
     scripts/check-layer-docs.mjs fails CI if an export is missing from this page. */}
@@ -78,7 +82,8 @@ official one as well lets its light-mode defaults win.
   highlighting. Fumadocs' layouts then run entirely on Glow's tokens.
 </Callout>
 
-Then hand Fumadocs the component map:
+`fumadocs.css` is the **bridge**: it points Fumadocs' colours at Glow's tokens. Then hand
+Fumadocs the component map:
 
 ```tsx title="mdx-components.tsx"
 import { glowMdxComponents } from "@glowitd/ui"
@@ -90,23 +95,46 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
 }
 ```
 
-Everything below is then usable in `.mdx` with no import.
+Every component in [the table](#every-docs-component-and-its-job) is then usable in `.mdx`
+with no import. The examples on this page are written as React components so they can
+render live; in an `.mdx` file, write the same elements without the `import` and the
+function around them.
 
-## Callouts
+## Callouts: five levels
 
-<Callout type="note">A note: context the reader can skip.</Callout>
-<Callout type="info">Info: something to know, but not to act on.</Callout>
-<Callout type="tip">A tip: a better way to do what they are already doing.</Callout>
-<Callout type="warning">A warning: a foot-gun. They can proceed, carefully.</Callout>
-<Callout type="danger">Danger: data loss, a security hole, or it simply will not work.</Callout>
+Each level has one job. Pick by what happens if the reader skips the callout:
+
+<ComponentPreview>
+
+```tsx title="components/callout-levels.tsx"
+import { Callout } from "@glowitd/ui"
+
+export function CalloutLevels() {
+  return (
+    <div className="w-full">
+      <Callout type="note">A note: context the reader can skip.</Callout>
+      <Callout type="info">Info: something to know, but not to act on.</Callout>
+      <Callout type="tip">A tip: a better way to do what they are already doing.</Callout>
+      <Callout type="warning">A warning: a foot-gun. They can proceed, carefully.</Callout>
+      <Callout type="danger">Danger: data loss, a security hole, or it simply will not work.</Callout>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
 
 Reserve `danger` for actual danger. A page where everything is red reads as a page where
 nothing is.
 
-## Code
+A string `title` can quote code in backticks, which render as inline code:
+`` title="A label containing links needs `block`" ``.
+
+## Code blocks and install commands
 
 Fenced blocks get the chrome automatically — a filename from the meta string, a copy
-button on hover, and Shiki highlighting done at build time.
+button on hover, and Shiki highlighting done at build time. Every code block on this page
+is written as a fence with a `title`, like this one for `app/layout.tsx`:
 
 **Do not restyle Shiki.** Fumadocs' own `shiki.css` already binds `--shiki-light` and
 `--shiki-dark` for block and inline code, line numbers, diffs and highlighted lines, which
@@ -121,9 +149,19 @@ import { GlowProvider } from "@glowitd/ui"
 For install instructions, use `InstallCommand` rather than writing four blocks that drift
 apart the first time a package name changes:
 
-<InstallCommand packages="@glowitd/ui" />
+<ComponentPreview>
 
-## Steps
+```tsx title="components/install-glow.tsx"
+import { InstallCommand } from "@glowitd/ui"
+
+export function InstallGlow() {
+  return <InstallCommand packages="@glowitd/ui" />
+}
+```
+
+</ComponentPreview>
+
+## Steps: numbered walkthroughs
 
 Wrap headings and let the rail number them. Inserting a step renumbers the rest with no
 edits, because the counter is CSS.
@@ -137,34 +175,70 @@ as it does here. When the steps are the whole page, give them one anyway ("Set u
 the install page): jumping from the page's `h1` straight to `h3` breaks the outline that
 screen readers and heading-based tools navigate by.
 
+<ComponentPreview>
+
+```tsx title="components/setup-steps.tsx"
+import { Steps } from "@glowitd/ui"
+
+export function SetupSteps() {
+  return (
+    <Steps className="w-full">
+      <h3>Install the package</h3>
+      <p>Add @glowitd/ui to the app.</p>
+      <h3>Import the stylesheet</h3>
+      <p>One line in app/globals.css.</p>
+    </Steps>
+  )
+}
+```
+
+</ComponentPreview>
+
+In an `.mdx` file the steps are plain headings between the tags:
+
+```mdx title="content/docs/setup.mdx"
 <Steps>
 
-### First
+### Install the package
 
-Do the first thing.
+Add `@glowitd/ui` to the app.
 
-### Second
+### Import the stylesheet
 
-Then the second.
+One line in `app/globals.css`.
 
 </Steps>
+```
 
-## API reference
+## Props tables and API reference
 
 `PropsTable` documents a component's props. For an HTTP API, use `Endpoint`, `ParamTable`
 and `ResponseTable`; [Example: documenting an HTTP endpoint](/docs/example-http-endpoint) is a
 worked example.
 
-<PropsTable
-  title="Callout"
-  props={[
-    { name: "type", type: '"note" | "info" | "tip" | "warning" | "danger"', defaultValue: '"note"' },
-    { name: "title", type: "React.ReactNode", description: "Overrides the default heading for the type." },
-    { name: "icon", type: "React.ReactNode", description: "Replace the icon, or pass null for none." },
-  ]}
-/>
+<ComponentPreview>
 
-## Frontmatter under zod 4
+```tsx title="components/callout-props.tsx"
+import { PropsTable } from "@glowitd/ui"
+
+export function CalloutProps() {
+  return (
+    <PropsTable
+      className="w-full"
+      title="Callout"
+      props={[
+        { name: "type", type: '"note" | "info" | "tip" | "warning" | "danger"', defaultValue: '"note"' },
+        { name: "title", type: "React.ReactNode", description: "Overrides the default heading for the type." },
+        { name: "icon", type: "React.ReactNode", description: "Replace the icon, or pass null for none." },
+      ]}
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+## Declaring frontmatter under zod 4
 
 Do not extend Fumadocs' `frontmatterSchema`. It carries an `_openapi` field whose recursive
 JSON type makes TypeScript stop with "type instantiation is excessively deep" as soon as you
@@ -191,10 +265,11 @@ export const docs = defineDocs({
 export default defineConfig()
 ```
 
-## Search
+## Search with `DocSearch`
 
 `DocSearch` owns the dialog, debouncing, keyboard shortcuts (⌘K and `/`) and the loading
-state. You supply the query function. This one calls a Fumadocs search route, which wraps
+state. You supply the query function. The `search` function in this sample calls a
+Fumadocs search route, which wraps
 each match in `<mark>` tags; `DocSearch` renders `content` as plain text, so strip them.
 
 ```tsx title="components/search.tsx"

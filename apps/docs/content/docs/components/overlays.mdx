@@ -1,8 +1,14 @@
 ---
 title: Overlays
-description: Dialog, AlertDialog, Sheet, Popover, Tooltip, DropdownMenu and Command — content that opens above the page.
+description: "Dialog, AlertDialog, Sheet, Popover, Tooltip, DropdownMenu and Command: which overlay fits which job, and the parts of each."
 eyebrow: Components
 ---
+
+This page covers the components that open above the page: dialogs, sheets, menus and
+tooltips. Each is imported from `@glowitd/ui`; [Components](/docs/components) has the rules
+for composing them.
+
+## Which overlay to use
 
 Most overlays open from a trigger part (`DialogTrigger`, `PopoverTrigger` and so on). Pass
 your own `Button` to it with `asChild`, so the trigger is one button rather than a button

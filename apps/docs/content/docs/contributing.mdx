@@ -1,6 +1,6 @@
 ---
 title: Contributing
-description: Commands, commit conventions and rules for changing Glow itself, rather than using it in an app.
+description: How to work on the Glow repository itself — commands, commit and version rules, rules for changing the library, and how to write these docs.
 eyebrow: Reference
 ---
 
@@ -13,7 +13,7 @@ want [Rules for agents](/docs/agents) and the rest of these docs instead.
   coding agent working on Glow reads. If the two disagree, that file wins.
 </Callout>
 
-## Commands
+## Repository commands
 
 Run these from the repository root.
 
@@ -24,7 +24,8 @@ Run these from the repository root.
 | Types | `pnpm typecheck` |
 | Contrast audit of every token pair, in both themes | `pnpm check:contrast` |
 | Version and changelog consistency | `pnpm check:release` |
-| All three checks above, as CI runs them | `pnpm check` |
+| Every marketing, auth and docs export is named on its docs page | `pnpm check:docs` |
+| Types, contrast, release and docs checks together, as CI runs them | `pnpm check` |
 | Rebuild the registry, `COMPONENTS.md` and this site's copies of the contract | `pnpm registry:build` |
 | Preview a release without changing anything | `pnpm release <patch\|minor\|major> --dry-run` |
 
@@ -36,7 +37,7 @@ The registry is served from this site at `/r/*.json`, so `registry:build` writes
 [`/COMPONENTS.md`](/COMPONENTS.md). CI fails if a component or the contract changed without
 regenerating them.
 
-## Commits
+## Commit messages
 
 Commits use [Conventional Commits](https://www.conventionalcommits.org): `feat:`, `fix:`,
 `perf:`, `docs:`, `refactor:`, `deprecate:`, `remove:`, `security:`, and `!` or a
@@ -44,7 +45,7 @@ Commits use [Conventional Commits](https://www.conventionalcommits.org): `feat:`
 from these subjects, so a vague message becomes a vague release note. `chore`, `ci`,
 `build`, `test` and `style` are left out of the changelog on purpose.
 
-## Versions
+## Version numbers
 
 Never edit a version number by hand. `packages/ui/package.json`, the workspace root and the
 changelog entry under `apps/docs/content/changelog/` must agree, and `pnpm check:release`
@@ -55,7 +56,7 @@ See [Versioning](/docs/versioning) for what each kind of bump means.
 
 - **Palette changes go in `packages/ui/src/styles/globals.css` and nowhere else.** Then run
   `pnpm check:contrast`; it fails the build on any WCAG AA regression.
-- **Components must not contain raw colours either.** [Rule 2](/docs/agents#the-five-rules)
+- **Components must not contain raw colours either.** [Rule 2](/docs/agents#the-five-rules-in-short)
   applies inside the library too.
 - **Never name a utility class `text-*` unless it really is a text colour or size.**
   `tailwind-merge` groups classes by prefix and silently strips it when a colour is applied
@@ -71,3 +72,33 @@ See [Versioning](/docs/versioning) for what each kind of bump means.
   must resolve inside `node_modules/@glowitd/ui`.** Link files the package ships (`src`,
   `COMPONENTS.md`) relatively (`./src/…`), and everything else by absolute GitHub URL
   (`https://github.com/glowitd/glowitd/blob/main/…`).
+
+## Writing docs
+
+These conventions apply to every page under `apps/docs/content/docs`. The blog and
+changelog can be looser.
+
+- **The `description` is one sentence saying what the page covers and for whom.** It is
+  shown under the title, used as the meta description and indexed for search, so it has to
+  make sense on its own.
+- **A heading names its subject.** "Set a band's background with `tone`", not "tone, not
+  className": search and the table of contents match on headings. When you rename one,
+  update every link to its anchor.
+- **Open every page with one orientation sentence:** what it covers and what to read first,
+  with a link. A page has to make sense if it is the only one read.
+- **Give a reason with every rule.** A rule without one gets "improved" away.
+- **Put the source beside every demo.** Wrap a fenced sample in `<ComponentPreview>` and the
+  site renders it live from that same code (see `apps/docs/lib/remark-preview.ts`), so the
+  two cannot drift. Never render a component with no source next to it.
+- **Write complete samples, named with `title=`.** A sample is a whole file, with its
+  imports, titled with its path in the app: `` ```tsx title="components/deploy-button.tsx" ``.
+  A fragment says it is one.
+- **Use the callout levels as defined on
+  [Docs components](/docs/docs-components#callouts-five-levels).** `danger` is only for a
+  security hole, data loss, or something that will not work.
+- **Write British English:** colour, behaviour, organisation.
+- **Never write an instruction that depends on position.** Not "above", "below" or "this
+  one": name the section, sample or component, and link it. Search and agents read pages
+  in pieces.
+- **Define a term where it is first used.** The shared ones are in the
+  [glossary](/docs#glossary).

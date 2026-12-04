@@ -1,8 +1,12 @@
 ---
 title: Theming and utilities
-description: Toggle and read the theme, use tokens from JavaScript, and the helpers and hooks that come with Glow.
+description: GlowProvider, ThemeToggle and useTheme for the theme; getToken, chartColors and tokenVar for colours in JavaScript; and the cn, media-query and clipboard helpers.
 eyebrow: Components
 ---
+
+This page covers the provider every Glow app needs, switching and reading the theme, using
+tokens from JavaScript, and Glow's helper hooks. Each is imported from `@glowitd/ui`;
+[Tokens](/docs/tokens) explains the colours they read.
 
 ## GlowProvider
 
@@ -89,7 +93,7 @@ export function AppearanceSetting() {
 
 `theme` and `resolvedTheme` are `undefined` during server rendering and the first client
 render. Wait until the component has mounted before rendering anything that depends on
-them, as above, or the server and client markup will not match.
+them, as `AppearanceSetting` does, or the server and client markup will not match.
 
 ## getToken, chartColors and tokenVar
 

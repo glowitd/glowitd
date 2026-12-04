@@ -1,18 +1,21 @@
 ---
 title: Registry
-description: Every item in Glow's shadcn registry, and the command that copies it into your app.
+description: Every item in Glow's shadcn registry with the command that copies it into your app, when to copy instead of install, and how to serve the registry from another host.
 eyebrow: Reference
 ---
 
+This page is for copying a Glow component's source into your app instead of importing it.
+[Components](/docs/components#compose-do-not-fork) explains when that is worth doing.
+
 <Callout type="warning">
-  The public registry host is not live yet ([#13](https://github.com/glowitd/glowitd/issues/13)), so these commands fail until it is. To try the registry now, [serve it locally](#using-another-host).
+  The public registry host is not live yet ([#13](https://github.com/glowitd/glowitd/issues/13)), so these commands fail until it is. To try the registry now, [serve it locally](#serving-the-registry-from-another-host).
 </Callout>
 
 Glow's registry serves every component, hook and helper as a
 [shadcn](https://ui.shadcn.com/docs/registry) registry item, so the shadcn CLI can copy its
 source into your app. Use it only when you need to change a component's *behaviour*;
 otherwise install the package, which upgrades with a version bump instead of a diff review.
-[Versioning](/docs/versioning#the-registry) explains the trade.
+[Versioning](/docs/versioning#registry-copies-do-not-update) explains the trade.
 
 It holds <RegistryCount /> items, generated from the library source on every build. The raw
 index is <RegistryIndexLink />, also served as `/r/registry.json`.
@@ -20,7 +23,7 @@ index is <RegistryIndexLink />, also served as `/r/registry.json`.
 Items land at `components/ui/*`, `lib/*` and `hooks/*` in your app. Each one pulls in the
 items it imports, so adding `button` also adds `utils`.
 
-## Bundles
+## Bundles: the whole system, or only the tokens
 
 The whole system in one command, or just the token layer:
 
@@ -28,15 +31,15 @@ The whole system in one command, or just the token layer:
 
 <RegistryItems type="registry:style" />
 
-## Components
+## Component items
 
 <RegistryItems type="registry:ui" />
 
-## Helpers and hooks
+## Helper and hook items
 
 <RegistryItems type="registry:lib" />
 
-## Using another host
+## Serving the registry from another host
 
 Every URL in the registry, including the dependencies inside each item, is written at build
 time from one origin: the `homepage` field of `packages/ui/package.json`. To serve the

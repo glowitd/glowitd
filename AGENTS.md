@@ -87,3 +87,19 @@ Rules for changing the library:
   resolve inside `node_modules/@glowitd/ui`.** Link files the package ships (`src`,
   `COMPONENTS.md`) relatively (`./src/…`); link everything else by absolute GitHub URL
   (`https://github.com/glowitd/glowitd/blob/main/…`).
+
+Rules for writing the docs (`apps/docs/content/docs`; the blog and changelog can be looser).
+The [Contributing page](apps/docs/content/docs/contributing.mdx) gives the reason for each:
+
+- One-sentence frontmatter `description` saying what the page covers and for whom.
+- Every `##` heading names its subject. Renaming one? Update links to its anchor.
+- Open each page with one orientation sentence: what it covers, what to read first.
+- Give a reason with every rule.
+- Source beside every demo: wrap a fenced sample in `<ComponentPreview>`, which renders it
+  live from that code (`apps/docs/lib/remark-preview.ts`). Never a demo without source.
+- Complete samples, titled with their path: `title="components/deploy-button.tsx"`.
+- Callout levels as defined on the docs-components page; `danger` only for a security hole,
+  data loss, or something that will not work.
+- British spelling. No instruction that depends on position ("above", "below", "this one"):
+  name the thing and link it. Define a term where it is first used; the glossary is on the
+  docs introduction page.

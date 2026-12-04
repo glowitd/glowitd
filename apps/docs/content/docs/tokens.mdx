@@ -1,13 +1,14 @@
 ---
 title: Tokens
-description: The colour contract every component obeys, how to re-theme it in your app, and the one rule that makes dark mode free.
+description: Every semantic colour token and its utility, why brand colour splits into primary and brand, how to re-theme an app, and what contrast Glow guarantees.
 eyebrow: Foundations
 ---
 
 Every colour in a Glow app comes from a semantic token, used through a Tailwind utility.
-No hex, no `rgb()`, no `bg-zinc-800`.
+No hex, no `rgb()`, no `bg-zinc-800`. This page lists the tokens and how to change them. It
+assumes Glow is set up as in [Install](/docs/install).
 
-## The tokens
+## Which token to use
 
 | Need | Use |
 | --- | --- |
@@ -40,7 +41,7 @@ under each sample is the colour the token resolves to in that theme:
 
 <TokenSwatches />
 
-## primary is not brand
+## `primary` is a surface, `brand` is ink
 
 Colour text and icons with `text-brand`, never `text-primary`.
 
@@ -72,7 +73,7 @@ export function CaseStudyLinks() {
 }
 ```
 
-## Never write a dark: variant
+## Never write a `dark:` variant
 
 If you have used tokens, dark mode is already correct — the tokens re-point themselves.
 A `dark:` class in your code is a signal that you reached for a raw colour somewhere.
@@ -88,9 +89,9 @@ Two fragments of the same element, wrong and right:
 ```
 
 The only legitimate `dark:` is when dark mode should do something genuinely *different* —
-swapping an image, say. That is rare.
+swapping an image, say.
 
-## What Glow guarantees
+## The contrast Glow guarantees
 
 Every pairing the components produce is audited against WCAG AA in both themes on every
 build of Glow: text at 4.5:1, the focus ring and each chart series at 3:1 against the page.
@@ -99,7 +100,7 @@ white — are reported as advisory rather than failures, because a solid button 
 label is identifiable by its contents.
 
 The guarantee covers Glow's own palette. Once your app overrides a token, the contrast of
-that token is yours to check (see below).
+that token is yours to check: see [What your app then owns](#what-your-app-then-owns).
 
 <Callout type="note" title="For Glow contributors">
   The audit is `pnpm check:contrast` in the Glow repository. It reads Glow's own token
@@ -191,7 +192,7 @@ pairs yourself, in both themes:
 
 Add any other token you override to that list, against the surfaces it sits on.
 
-<Callout type="warning" title="Custom utilities named text-something get dropped">
+<Callout type="warning" title="Custom utilities named `text-something` get dropped">
   Glow merges classes with `tailwind-merge`, which treats any class starting `text-` as a
   text colour or size. If you write your own utility called, say, `text-label` and pass it
   in a `className` that also carries a text colour, or to a component that sets one, one of

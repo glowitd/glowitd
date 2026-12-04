@@ -1,114 +1,112 @@
 ---
 title: "Example: documenting an HTTP endpoint"
-description: How Endpoint, ParamTable and ResponseTable document an HTTP route, shown on a worked example.
+description: How to document an HTTP endpoint with Endpoint, ParamTable and ResponseTable, shown on a worked example with the source of each part.
 eyebrow: Building
 ---
 
-<Callout type="note" title="This endpoint is fictional">
-  `POST /v1/projects/{id}/deployments` is not part of Glow, and Glow has no HTTP API. The
-  endpoint exists only to show the shape of an API reference page built from
-  [the docs components](/docs/docs-components). For Glow's own components and their props,
-  see [Components](/docs/components).
-</Callout>
+This page documents a fictional endpoint, `POST /v1/projects/{id}/deployments`, to show
+Glow's three HTTP API components together: `Endpoint`, `ParamTable` and `ResponseTable`.
+The endpoint is not part of Glow, and Glow has no HTTP API; for Glow's own components and
+their props, see [Components](/docs/components). The three components are part of the docs
+layer, which [Docs components](/docs/docs-components) sets up.
+Each example renders the code on its Code tab. In an `.mdx` file, write the same elements
+without the `import` and the function around them.
 
-An API reference page is built from three components: `Endpoint` for the route,
-`ParamTable` for its inputs and `ResponseTable` for its outcomes. Each one below is
-followed by the MDX that renders it.
+## The endpoint header: `Endpoint`
 
-## Endpoint
+`Endpoint` states the method, the path, a one-line summary and the scope it requires.
+Prose and callouts about the endpoint follow it.
 
-The method, path, a one-line summary and the permission it needs.
+<ComponentPreview>
 
-<Endpoint
-  method="POST"
-  path="/v1/projects/{id}/deployments"
-  summary="Create a deployment from the current commit."
-  auth="deployments:write"
-/>
+```tsx title="components/create-deployment.tsx"
+import { Callout, Endpoint } from "@glowitd/ui"
 
-```mdx title="MDX"
-<Endpoint
-  method="POST"
-  path="/v1/projects/{id}/deployments"
-  summary="Create a deployment from the current commit."
-  auth="deployments:write"
-/>
+export function CreateDeployment() {
+  return (
+    <div className="w-full">
+      <Endpoint
+        method="POST"
+        path="/v1/projects/{id}/deployments"
+        summary="Create a deployment from the current commit."
+        auth="deployments:write"
+      />
+      <p className="my-4 text-sm">
+        Deployments are immutable. Creating one twice for the same commit returns the existing
+        deployment rather than building again.
+      </p>
+      <Callout type="warning" title="Preview URLs are not permanent">
+        A preview deployment is garbage-collected 30 days after its branch is deleted. Promote it
+        or copy what you need before then.
+      </Callout>
+    </div>
+  )
+}
 ```
 
-Prose between the components carries the behaviour a table cannot: deployments are
-immutable, so creating one twice for the same commit returns the existing deployment rather
-than building again.
+</ComponentPreview>
 
-## Parameters
+## Parameters: `ParamTable`
 
-One `ParamTable` per location: path, query, headers, body.
+One `ParamTable` per kind of parameter: path, query, headers or body.
 
-<ParamTable
-  title="Path parameters"
-  params={[
-    { name: "id", type: "string", required: true, description: "The project id.", example: "prj_01HQ8X" },
-  ]}
-/>
+<ComponentPreview>
 
-```mdx title="MDX"
-<ParamTable
-  title="Path parameters"
-  params={[
-    { name: "id", type: "string", required: true, description: "The project id.", example: "prj_01HQ8X" },
-  ]}
-/>
+```tsx title="components/create-deployment-params.tsx"
+import { ParamTable } from "@glowitd/ui"
+
+export function CreateDeploymentParams() {
+  return (
+    <div className="w-full">
+      <ParamTable
+        title="Path parameters"
+        params={[
+          { name: "id", type: "string", required: true, description: "The project id.", example: "prj_01HQ8X" },
+        ]}
+      />
+      <ParamTable
+        title="Body"
+        params={[
+          { name: "ref", type: "string", required: true, description: "The git ref to build. A branch, a tag or a full SHA." },
+          { name: "target", type: '"preview" | "production"', description: "Defaults to preview." },
+          { name: "idempotencyKey", type: "string", description: "Repeat a request safely. Keys are retained for 24 hours." },
+        ]}
+      />
+    </div>
+  )
+}
 ```
 
-<ParamTable
-  title="Body"
-  params={[
-    { name: "ref", type: "string", required: true, description: "The git ref to build. A branch, a tag or a full SHA." },
-    { name: "target", type: '"preview" | "production"', description: "Defaults to preview." },
-    { name: "idempotencyKey", type: "string", description: "Repeat a request safely. Keys are retained for 24 hours." },
-  ]}
-/>
+</ComponentPreview>
 
-```mdx title="MDX"
-<ParamTable
-  title="Body"
-  params={[
-    { name: "ref", type: "string", required: true, description: "The git ref to build. A branch, a tag or a full SHA." },
-    { name: "target", type: '"preview" | "production"', description: "Defaults to preview." },
-    { name: "idempotencyKey", type: "string", description: "Repeat a request safely. Keys are retained for 24 hours." },
-  ]}
-/>
+## Responses: `ResponseTable`
+
+<ComponentPreview>
+
+```tsx title="components/create-deployment-responses.tsx"
+import { ResponseTable } from "@glowitd/ui"
+
+export function CreateDeploymentResponses() {
+  return (
+    <ResponseTable
+      className="w-full"
+      responses={[
+        { status: 201, description: "Deployment created. The body carries its id and URL." },
+        { status: 200, description: "A deployment already existed for this commit; the existing one is returned." },
+        { status: 409, description: "The project is archived, so no deployment can be created." },
+        { status: 422, description: "The build configuration is invalid — usually a missing build command." },
+        { status: 503, description: "The build queue is saturated. Retry with backoff." },
+      ]}
+    />
+  )
+}
 ```
 
-## Responses
+</ComponentPreview>
 
-Every status the endpoint can return, and what each one means for the caller.
+## Request and response examples
 
-<ResponseTable
-  responses={[
-    { status: 201, description: "Deployment created. The body carries its id and URL." },
-    { status: 200, description: "A deployment already existed for this commit; the existing one is returned." },
-    { status: 409, description: "The project is archived, so no deployment can be created." },
-    { status: 422, description: "The build configuration is invalid — usually a missing build command." },
-    { status: 503, description: "The build queue is saturated. Retry with backoff." },
-  ]}
-/>
-
-```mdx title="MDX"
-<ResponseTable
-  responses={[
-    { status: 201, description: "Deployment created. The body carries its id and URL." },
-    { status: 200, description: "A deployment already existed for this commit; the existing one is returned." },
-    { status: 409, description: "The project is archived, so no deployment can be created." },
-    { status: 422, description: "The build configuration is invalid — usually a missing build command." },
-    { status: 503, description: "The build queue is saturated. Retry with backoff." },
-  ]}
-/>
-```
-
-## Request and response
-
-Close with a request a reader can copy and the response it returns, as ordinary code blocks
-with a `title`.
+Ordinary fences, each with a `title`, show a request and what it returns:
 
 ```bash title="Request"
 curl -X POST https://api.example.com/v1/projects/prj_01HQ8X/deployments \
@@ -129,8 +127,3 @@ curl -X POST https://api.example.com/v1/projects/prj_01HQ8X/deployments \
   "createdAt": "2026-09-11T00:00:00Z"
 }
 ```
-
-<Callout type="warning" title="Preview URLs are not permanent">
-  A preview deployment is garbage-collected 30 days after its branch is deleted. Promote it
-  or copy what you need before then.
-</Callout>

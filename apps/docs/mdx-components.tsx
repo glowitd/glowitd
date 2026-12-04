@@ -16,21 +16,21 @@ import { TypeSpecimen } from "@/components/type-specimen"
 /**
  * The components every `.mdx` file can use without importing anything.
  * Glow's map goes after Fumadocs' so it wins wherever both define a name; the
- * site's own components (registry commands that know the registry host,
- * previews, swatches, type specimens, demo screenshots) go after that.
+ * site's own helpers (swatches, type specimens, demo screenshots, and the
+ * registry components, which know the registry host) go after that.
  */
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
   return {
     ...defaultComponents,
     ...glowMdxComponents,
-    RegistryCommand,
-    RegistryCount,
-    RegistryIndexLink,
-    RegistryItems,
     DocsPreview,
     TokenSwatches,
     TypeSpecimen,
     DemoShot,
+    RegistryCommand,
+    RegistryCount,
+    RegistryIndexLink,
+    RegistryItems,
     ...components,
   }
 }

@@ -1,8 +1,11 @@
 ---
 title: Components
-description: Every app component, grouped by job, and the rules for composing them.
+description: Every Glow app component, grouped by job, with how to import, compose and use them from Server Components.
 eyebrow: Building
 ---
+
+This section covers Glow's app components: the buttons, forms, tables and dialogs of a
+product screen. It assumes Glow is set up as in [Install](/docs/install).
 
 Everything is exported from `@glowitd/ui`. There are no per-component sub-paths.
 
@@ -25,7 +28,7 @@ This section covers the app layer. Landing pages, sign-in screens and documentat
 have their own components: see [Marketing](/docs/marketing), [Auth](/docs/auth) and
 [Docs components](/docs/docs-components).
 
-## What's in the box
+## Every component, by group
 
 | Group | Components |
 | --- | --- |
@@ -115,9 +118,9 @@ export function ViewProjects() {
 ```
 
 Only copy a component's source into your app when you must change its *behaviour*, and do
-it through the registry so the copy still tracks Glow's tokens.
+it through the [registry](/docs/registry) so the copy still tracks Glow's tokens.
 
-## Server and client components
+## Using components from Server Components
 
 Every interactive component is already marked `"use client"`, so a Server Component can
 render `Dialog`, `Tabs` or `DropdownMenu` as it is. Add `"use client"` to *your own* file
