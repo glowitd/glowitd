@@ -139,6 +139,12 @@ const PAIRS = [
   ["sidebar-accent-foreground", "sidebar-accent", 4.5, "AppShell active or hovered nav item"],
   ["muted-foreground", "surface", 4.5, "AppShell rail panel inactive item"],
   ["accent-foreground", "accent", 4.5, "AppShell rail panel active item"],
+  // ErrorState and StatusScreen: a status icon on its own 10% tint. A
+  // background written `[token, alpha, base]` is `bg-token/alpha` over `base`.
+  ["destructive", ["destructive", 0.1, "background"], 3, "ErrorState and StatusScreen error icon"],
+  ["destructive", ["destructive", 0.1, "card"], 3, "ErrorState icon in a card"],
+  ["warning", ["warning", 0.1, "background"], 3, "StatusScreen forbidden icon"],
+  ["info", ["info", 0.1, "background"], 3, "StatusScreen maintenance icon"],
   ...[1, 2, 3, 4, 5].map((n) => [`chart-${n}`, "background", 3, `chart series ${n}`]),
 ]
 
@@ -245,13 +251,16 @@ for (const [themeName, vars] of [
   console.log(`\n  ${themeName.toUpperCase()}`)
   for (const [fg, bg, min, label, advisory] of PAIRS) {
     const a = resolve(`--${fg}`, vars)
-    const b = resolve(`--${bg}`, vars)
+    const b = Array.isArray(bg)
+      ? over(resolve(`--${bg[0]}`, vars), bg[1], resolve(`--${bg[2]}`, vars))
+      : resolve(`--${bg}`, vars)
     const ratio = contrast(a, b)
     const ok = ratio >= min
     if (!ok && !advisory) failures++
     const mark = ok ? "PASS" : advisory ? "NOTE" : "FAIL"
+    const bgName = Array.isArray(bg) ? `${bg[0]}/${bg[1] * 100} over ${bg[2]}` : bg
     console.log(
-      `  ${mark}  ${ratio.toFixed(2).padStart(6)}:1  (min ${min})  ${fg} on ${bg} — ${label}`,
+      `  ${mark}  ${ratio.toFixed(2).padStart(6)}:1  (min ${min})  ${fg} on ${bgName} — ${label}`,
     )
   }
 
