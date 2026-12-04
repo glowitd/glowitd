@@ -1,8 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react"
+import { ChevronsUpDownIcon } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "../../src/components/avatar"
 import { Badge } from "../../src/components/badge"
 import { Button } from "../../src/components/button"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "../../src/components/collapsible"
 import {
   Card,
   CardAction,
@@ -142,5 +148,26 @@ export const AvatarsAndDividers: Story = {
         </div>
       </ScrollArea>
     </div>
+  ),
+}
+
+export const CollapsibleExample: Story = {
+  name: "Collapsible",
+  render: () => (
+    <Collapsible className="max-w-sm space-y-2">
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-sm font-medium">3 environment variables</p>
+        <CollapsibleTrigger asChild>
+          <Button variant="ghost" size="sm">
+            Show all <ChevronsUpDownIcon />
+          </Button>
+        </CollapsibleTrigger>
+      </div>
+      <div className="border-border rounded-md border px-3 py-2 font-mono text-sm">DATABASE_URL</div>
+      <CollapsibleContent className="space-y-2">
+        <div className="border-border rounded-md border px-3 py-2 font-mono text-sm">REDIS_URL</div>
+        <div className="border-border rounded-md border px-3 py-2 font-mono text-sm">SENTRY_DSN</div>
+      </CollapsibleContent>
+    </Collapsible>
   ),
 }
