@@ -6,7 +6,7 @@ import { blogSource } from "@/lib/source"
 /** One blog post as Markdown, at `/blog/<slug>.mdx`. */
 export const dynamic = "force-static"
 
-export async function GET(_request: Request, ctx: RouteContext<"/llms.mdx/blog/[slug]">) {
+export async function GET(_request: Request, ctx: { params: Promise<{ slug: string }> }) {
   const { slug } = await ctx.params
   const page = blogSource.getPage([slug])
   if (!page) notFound()

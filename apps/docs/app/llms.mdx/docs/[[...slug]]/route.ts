@@ -10,7 +10,7 @@ import { source } from "@/lib/source"
  */
 export const dynamic = "force-static"
 
-export async function GET(_request: Request, ctx: RouteContext<"/llms.mdx/docs/[[...slug]]">) {
+export async function GET(_request: Request, ctx: { params: Promise<{ slug?: string[] }> }) {
   const { slug } = await ctx.params
   const page = source.getPage(slug)
   if (!page) notFound()
