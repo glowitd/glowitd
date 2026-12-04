@@ -56,13 +56,12 @@ says what to use instead. It is removed no earlier than the next major.
 Components pulled in with the shadcn CLI are a **copy**, taken at the moment you ran the
 command. They do not update when the package does.
 
-```bash
-npx shadcn@latest add https://glowitd.dev/r/button.json
-```
+<RegistryCommand item="button" />
 
 That is the trade: you own the file and can change it freely, and in exchange you pick up
 fixes by re-running the command and reading the diff. The registry is regenerated from the
 library source on every release, so it always matches the version it shipped with.
+[Registry](/docs/registry) lists every item.
 
 <Callout type="tip">
   Import from `@glowitd/ui` unless you genuinely need to change a component's *behaviour*.

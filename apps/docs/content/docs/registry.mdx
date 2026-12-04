@@ -1,0 +1,54 @@
+---
+title: Registry
+description: Every item in Glow's shadcn registry, and the command that copies it into your app.
+eyebrow: Reference
+---
+
+<Callout type="warning">
+  The public registry host is not live yet ([#13](https://github.com/glowitd/glowitd/issues/13)), so these commands fail until it is. To try the registry now, [serve it locally](#using-another-host).
+</Callout>
+
+Glow's registry serves every component, hook and helper as a
+[shadcn](https://ui.shadcn.com/docs/registry) registry item, so the shadcn CLI can copy its
+source into your app. Use it only when you need to change a component's *behaviour*;
+otherwise install the package, which upgrades with a version bump instead of a diff review.
+[Versioning](/docs/versioning#the-registry) explains the trade.
+
+It holds <RegistryCount /> items, generated from the library source on every build. The raw
+index is <RegistryIndexLink />, also served as `/r/registry.json`.
+
+Items land at `components/ui/*`, `lib/*` and `hooks/*` in your app. Each one pulls in the
+items it imports, so adding `button` also adds `utils`.
+
+## Bundles
+
+The whole system in one command, or just the token layer:
+
+<RegistryCommand item="glow" />
+
+<RegistryItems type="registry:style" />
+
+## Components
+
+<RegistryItems type="registry:ui" />
+
+## Helpers and hooks
+
+<RegistryItems type="registry:lib" />
+
+## Using another host
+
+Every URL in the registry, including the dependencies inside each item, is written at build
+time from one origin: the `homepage` field of `packages/ui/package.json`. To serve the
+registry from a preview deployment or from your own machine, build it in a clone of the
+[Glow repository](https://github.com/glowitd/glowitd) with `GLOW_REGISTRY_URL` set, then
+run the docs site:
+
+```bash
+GLOW_REGISTRY_URL=http://localhost:3200 pnpm registry:build
+GLOW_REGISTRY_URL=http://localhost:3200 pnpm docs
+```
+
+The commands on this page, and every dependency URL inside the items, then point at
+`http://localhost:3200`. If you are working on Glow itself, do not commit the registry
+files that build writes.
