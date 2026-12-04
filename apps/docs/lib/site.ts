@@ -22,6 +22,12 @@ export const site = {
   github: "https://github.com/glowitd/glowitd",
   npm: "https://www.npmjs.com/package/@glowitd/ui",
 
+  /**
+   * Hosted Storybook. Unset until it has a host that resolves (#13); the header
+   * link only renders when `NEXT_PUBLIC_STORYBOOK_URL` is set.
+   */
+  storybook: process.env.NEXT_PUBLIC_STORYBOOK_URL || undefined,
+
   /** The npm package apps install. */
   package: "@glowitd/ui",
 

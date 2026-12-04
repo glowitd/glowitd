@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import { Inter, JetBrains_Mono } from "next/font/google"
 import { RootProvider } from "fumadocs-ui/provider/next"
 
+import { DocsSiteFooter } from "@/components/site-footer"
+
 import "./global.css"
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-glow-sans", display: "swap" })
@@ -19,7 +21,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Fumadocs' RootProvider owns theming here (it wraps next-themes itself),
             so this app uses it rather than GlowProvider — two theme providers
             would fight over the class on <html>. */}
-        <RootProvider>{children}</RootProvider>
+        <RootProvider>
+          {children}
+          <DocsSiteFooter />
+        </RootProvider>
       </body>
     </html>
   )

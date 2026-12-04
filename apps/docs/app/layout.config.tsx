@@ -1,11 +1,15 @@
-import { BookIcon } from "lucide-react"
-import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared"
+import { BookIcon, PackageIcon } from "lucide-react"
+import type { BaseLayoutProps, LinkItemType } from "fumadocs-ui/layouts/shared"
 
 import { site } from "@/lib/site"
 
 /**
  * Shared chrome for every Fumadocs layout: the wordmark and the top-level
  * links. Kept in one file so the docs, blog and changelog headers cannot drift.
+ *
+ * Every `type: "icon"` link needs a `label`: Fumadocs renders it as the link's
+ * `aria-label` and does not expose `text`, so without one a screen reader
+ * announces a bare link. (`githubUrl` adds its own, labelled "GitHub".)
  */
 export const baseOptions: BaseLayoutProps = {
   nav: {
@@ -25,10 +29,24 @@ export const baseOptions: BaseLayoutProps = {
     { text: "Changelog", url: "/changelog", active: "nested-url" },
     {
       type: "icon",
-      icon: <BookIcon />,
-      text: "Storybook",
-      url: "https://storybook.glowitd.dev",
+      icon: <PackageIcon />,
+      text: "npm",
+      label: "npm",
+      url: site.npm,
       external: true,
     },
+    // Only when it has a host that resolves: see `site.storybook`.
+    ...(site.storybook
+      ? [
+          {
+            type: "icon",
+            icon: <BookIcon />,
+            text: "Storybook",
+            label: "Storybook",
+            url: site.storybook,
+            external: true,
+          } satisfies LinkItemType,
+        ]
+      : []),
   ],
 }
