@@ -1,0 +1,138 @@
+---
+title: Overlays
+description: Dialog, AlertDialog, Sheet, Popover, Tooltip, DropdownMenu and Command — content that opens above the page.
+eyebrow: Components
+---
+
+Most overlays open from a trigger part (`DialogTrigger`, `PopoverTrigger` and so on). Pass
+your own `Button` to it with `asChild`, so the trigger is one button rather than a button
+inside a button.
+
+| Need | Use |
+| --- | --- |
+| A focused task that blocks the page until it is done or cancelled | `Dialog` |
+| Confirmation before something destructive or irreversible | `AlertDialog` |
+| A panel of detail or filters beside the page | `Sheet` |
+| A small form or detail anchored to a control, page still usable | `Popover` |
+| A short text label for a control, on hover or focus | `Tooltip` |
+| A list of actions or options from a button | `DropdownMenu` |
+| A searchable list of commands, often on ⌘K | `Command` |
+
+## Dialog
+
+Use it for a short task that needs the person's full attention: renaming a project,
+inviting a member. Everything behind it is inert until it closes. The parts are
+`DialogTrigger`, `DialogContent` (with a close button unless `showCloseButton={false}`),
+`DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter` and `DialogClose`.
+
+Always include a `DialogTitle`: it is the dialog's accessible name.
+
+```tsx title="components/rename-project-dialog.tsx"
+"use client"
+import { useState } from "react"
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Input,
+  Label,
+} from "@glowitd/ui"
+
+export function RenameProjectDialog({
+  name,
+  onRename,
+}: {
+  name: string
+  onRename: (name: string) => void
+}) {
+  const [value, setValue] = useState(name)
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">Rename</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Rename project</DialogTitle>
+          <DialogDescription>The new name shows in the dashboard and in deployment URLs.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-2">
+          <Label htmlFor="project-name">Name</Label>
+          <Input id="project-name" value={value} onChange={(e) => setValue(e.target.value)} />
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline">Cancel</Button>
+          </DialogClose>
+          <DialogClose asChild>
+            <Button onClick={() => onRename(value)}>Save</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+```
+
+## AlertDialog
+
+Use it to confirm an action that destroys data or cannot be undone: deleting a project,
+revoking a key. Unlike `Dialog` it cannot be dismissed by clicking outside, so the person
+has to choose. The parts are `AlertDialogTrigger`, `AlertDialogContent`,
+`AlertDialogHeader`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogFooter`,
+`AlertDialogCancel` and `AlertDialogAction`. The last two are buttons already and take
+`variant`, so a delete confirmation is `<AlertDialogAction variant="destructive">`.
+
+Say in the description exactly what will be lost, and label the action with the verb
+("Delete project"), not "OK".
+
+## Sheet
+
+Use it for a panel that slides in from an edge and holds more than a dialog should: a
+record's details, a filter set, the mobile navigation. `side` on `SheetContent` is `top`,
+`right` (the default), `bottom` or `left`. The other parts are `SheetTrigger`,
+`SheetHeader`, `SheetTitle`, `SheetDescription`, `SheetFooter` and `SheetClose`.
+
+## Popover
+
+Use it for a little interactive content anchored to a control, where the rest of the page
+stays usable: a date picker, a quick filter, a share link. Build it from `PopoverTrigger`
+and `PopoverContent`. If it only ever holds a line of text, use `Tooltip`.
+
+## Tooltip
+
+Use it to name an icon-only control or add a short hint, on hover and keyboard focus. Build
+it from `TooltipTrigger` and `TooltipContent`. A tooltip is invisible on touch screens, so
+never put anything there a person needs to finish a task. `GlowProvider` already supplies
+the tooltip provider; do not add one.
+
+## DropdownMenu
+
+Use it for a list of actions or options behind one button: a row's "more" menu, the
+account menu. The parts:
+
+- `DropdownMenuTrigger` and `DropdownMenuContent`, the button and the menu.
+- `DropdownMenuItem` for an action, with `DropdownMenuShortcut` for its key hint.
+- `DropdownMenuCheckboxItem` for an on/off option, and `DropdownMenuRadioGroup` with
+  `DropdownMenuRadioItem` for one-of-many.
+- `DropdownMenuLabel`, `DropdownMenuGroup` and `DropdownMenuSeparator` to organise them.
+- `DropdownMenuSub`, `DropdownMenuSubTrigger` and `DropdownMenuSubContent` for a nested menu.
+
+`ThemeToggle` is a `DropdownMenu`, if you want an example in the source.
+
+## Command
+
+Use it for a searchable list of commands or destinations: a ⌘K palette, a long picker with
+a filter box. `CommandDialog` shows it in a dialog, controlled with `open` and
+`onOpenChange` like `Dialog`; `Command` renders it inline. Inside go
+`CommandInput`, then `CommandList` holding `CommandGroup`s of `CommandItem`s (with
+`CommandShortcut` for key hints), `CommandSeparator` between groups and `CommandEmpty` for
+no matches. To search documentation, use `DocSearch` from the
+[docs components](/docs/docs-components), which is built on it.

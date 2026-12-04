@@ -55,7 +55,10 @@ Rules for changing the library:
   text size or colour (a new `--text-*` in `@theme`, or a `.text-*` class) must be
   registered in `packages/ui/src/lib/utils.ts`; `pnpm check:merge` fails until it is.
 - Add a new component to `src/components/`, export it from `src/index.ts`, and add a story
-  under `stories/`. The registry and `COMPONENTS.md` pick it up automatically.
+  under `stories/`. The registry and `COMPONENTS.md` pick it up automatically. An app-layer
+  component also needs a heading on its group's page in `apps/docs/content/docs/components/`
+  and a link in the overview table in that folder's `index.mdx`: `pnpm registry:build`
+  fails until it has both.
 - Internal imports are **relative** (`../lib/utils`), never `@/…` — consuming apps compile
   this source and have no such alias.
 - **`exports` in `packages/ui/package.json` lists every public entry point; there is no
