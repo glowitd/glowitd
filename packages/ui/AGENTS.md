@@ -370,23 +370,26 @@ export default function Page() {
 | `Hero` | Top of the page. One per page; it owns the `h1`. `layout="centered" \| "split"` |
 | `CtaSection` | The ask. `layout="band" \| "panel" \| "split"` |
 | `LogoCloud` | Customer logos. `layout="grid" \| "marquee"` — marquee is the carousel |
-| `FeatureGrid` / `FeatureCard` | "What it does" |
+| `FeatureGrid` / `FeatureCard` | "What it does". `variant="plain" \| "card"` |
 | `SplitSection` | Copy one side, screenshot the other. Alternate `mediaSide` down the page |
 | `BentoGrid` / `BentoCard` | Mixed-size feature tiles. Vary `span` so there is a focal point |
 | `StatsBand` / `Metric` | Proof numbers |
 | `Testimonial` / `TestimonialCard` | `layout="featured"` (one big quote) or `"grid"` (a wall) |
 | `PricingTable` | Tiers. Give a tier `price={{ monthly, annual }}` and the toggle appears |
+| `PricingCard` / `BillingToggle` | One tier, and the monthly/annual switch. `PricingTable` renders both; use them for a custom layout |
 | `ComparisonTable` | The detailed matrix under the pricing tiers |
-| `ProcessSteps` | "How it works". Renders a real `<ol>` |
+| `ProcessSteps` | "How it works". Renders a real `<ol>`. `layout="timeline" \| "horizontal"` |
 | `Timeline` | A dated history — changelog, roadmap |
 | `ContentGrid` + `CaseStudyCard` / `BlogCard` | Customer stories and posts |
-| `IntegrationGrid` | Partner/integration tiles or cards |
-| `TeamGrid` / `TeamCard` | The people page |
+| `IntegrationGrid` | Partner/integration logos. `variant="tiles" \| "cards"` |
+| `TeamGrid` / `TeamCard` | The people page. `variant="portrait" \| "row"` |
 | `NewsletterSection` / `NewsletterForm` | Email capture; owns its pending/error/success states |
 | `Faq` | Accordion questions. `layout="stacked" \| "split"` |
 | `SiteNav` / `SiteFooter` | Page chrome, with a sheet-based mobile menu |
 | `BrowserFrame` / `DeviceFrame` | Chrome around a screenshot |
 | `Section` / `Container` / `SectionHeading` | Build a band the blocks do not cover |
+| `sectionVariants` / `containerVariants` | The class recipes behind `Section` and `Container`, for an element that cannot be one |
+| `INVERTED_PANEL` | The class string that makes any element an always-dark panel, like `tone="inverted"` |
 | `GridBackdrop` / `GlowBackdrop` / `HairlineBackdrop` | Decorative backgrounds |
 | `Reveal` / `Stagger` / `StaggerItem` | Scroll-triggered motion |
 
@@ -402,12 +405,15 @@ export default function Page() {
    only appear once JavaScript runs. `Hero` therefore does not animate by default — leave it
    that way. For your own above-the-fold content, pass `disabled` to `Reveal`.
 4. **Heading order is yours to keep straight.** `Hero` renders `h1`; every other block
-   renders `h2` for its title and `h3` inside cards. One `Hero` per page.
+   renders `h2` for its title, and cards with a title (`FeatureCard`, `BentoCard`,
+   `PricingCard`, `CaseStudyCard`, `BlogCard`, process and timeline steps) render `h3`.
+   `LogoCloud`'s title and `SiteFooter`'s column titles are labels, not headings. One
+   `Hero` per page. In your own bands, `SectionHeading`'s `as` sets the level.
 5. **Blocks are Server Components.** Only `SiteNav`, the pricing blocks (`PricingTable`,
-   `ComparisonTable`), the newsletter blocks (`NewsletterForm`, `NewsletterSection`) and the
-   motion primitives are client components, because they hold state or share a file with
-   one that does. Do not add
-   `"use client"` to a page just to use a block.
+   `PricingCard`, `BillingToggle`, `ComparisonTable`), the newsletter blocks
+   (`NewsletterForm`, `NewsletterSection`) and the motion primitives are client components,
+   because they hold state or share a file with one that does. Do not add `"use client"`
+   to a page just to use a block.
 6. **Use the display scale for marketing type**: `text-display-xs` through `text-display-2xl`.
    The app scale (`text-sm` body, `text-2xl` headings) is deliberately dense and will look
    undersized on a landing page. Blocks already pick the right size — this is for your own
@@ -475,13 +481,19 @@ export default function SignInPage() {
 Spread the same `handlers` onto every auth form — each picks out what it needs and
 ignores the rest.
 
+The docs site's
+[Auth screens](https://github.com/glowitd/glowitd/blob/main/apps/docs/content/docs/auth.mdx)
+page has the matching Better Auth server configuration and complete sign-up, check-email,
+forgot-password and reset-password pages.
+
 ### The components
 
 | Component | Job |
 | --- | --- |
 | `AuthLayout` | The page shell. `variant="centred" \| "split"`; the split panel is hidden below `lg` |
 | `AuthAside` | Default contents of the split layout's dark brand panel |
-| `AuthHeader` | Title + description above a form |
+| `AuthHeader` | Title + description above a form. Renders an `h1` |
+| `AuthFooterLink` | The "Already have an account? Sign in" line under a form |
 | `SignInForm` | `methods={["password"]}`, `["magic-link"]` or both, plus `providers` |
 | `SignUpForm` | Same methods, plus name field, password strength and a terms checkbox |
 | `ForgotPasswordForm` | Request a reset link |
@@ -489,9 +501,14 @@ ignores the rest.
 | `CheckEmail` | "We've emailed you" — `kind="magic-link" \| "verification" \| "reset"`, with a rate-limited resend |
 | `VerifyEmailNotice` | The page a verification link lands on. `status="pending" \| "success" \| "error"` |
 | `SocialButtons` / `SocialButton` | Provider buttons; collapse to marks when there are 4+ |
+| `AuthDivider` | The "or" rule between the social buttons and the email form |
+| `SOCIAL_PROVIDERS` / `NATIVE_PROVIDERS` | Every provider's label and mark, and the ids Better Auth supports natively |
 | `PasswordField` | Password input with a reveal toggle and optional strength meter |
+| `PasswordStrength` / `scorePassword` | The meter on its own, and the rough 0–4 score behind it |
 | `AuthNotice` | The generic "dead end" screen the notices above are built from |
 | `errorMessage` | Maps a Better Auth error code to copy a person can act on |
+| `AUTH_ERROR_MESSAGES` | The map `errorMessage` reads, so you can extend or translate it |
+| `createBetterAuthHandlers` | The adapter: a Better Auth client in, the forms' callbacks out |
 
 ### Rules for auth screens
 
@@ -507,6 +524,10 @@ ignores the rest.
    plugin on the server and `genericOAuthClient()` on the client; the adapter then
    routes it to `signIn.oauth2({ providerId })` automatically. Everything else
    (`google`, `microsoft`, `github`, `facebook`) goes through `signIn.social`.
+   Generic OAuth providers, Bitbucket included, currently need Better Auth 1.2 to 1.6:
+   Better Auth 1.7 removed `genericOAuthClient` and `signIn.oauth2`, so on 1.7 the client
+   file above does not compile and the Bitbucket button fails. Pin `better-auth@1.6` if you
+   offer Bitbucket. Password reset works with Better Auth 1.2 to 1.7.
 4. **Provider marks keep their own colours.** [`src/auth/providers.tsx`](./src/auth/providers.tsx)
    is the one file in Glow allowed raw hex — a recoloured Google "G" is unrecognisable and
    against Google's brand terms. GitHub's mark is `currentColor` on purpose. Do not theme
@@ -515,8 +536,8 @@ ignores the rest.
    the real policy lives on the server in Better Auth's
    `emailAndPassword.minPasswordLength`. Keep the two in step.
 6. **Read the reset token yourself.** `ResetPasswordForm` never touches the URL —
-   read `?token=` in the page, pass it to `createBetterAuthHandlers(authClient, { token })`, and
-   set `invalidToken` when it is missing.
+   read `?token=` in the page, pass it as `createBetterAuthHandlers(authClient, { token })`,
+   and set `invalidToken` when it is missing.
 
 ---
 
@@ -569,8 +590,8 @@ defaults win. The symptom is unreadable body text in dark mode.
 | --- | --- |
 | `Prose` | Long-form content. `prose prose-glow`, sized `sm` / `base` / `lg` |
 | `CodeBlock` | Chrome around a code sample: filename bar, copy button, scrolling body |
-| `InstallCommand` | One snippet, four package managers, with copy |
-| `Callout` | `note` / `info` / `tip` / `warning` / `danger` |
+| `InstallCommand` | One snippet, four package managers, with copy. `MANAGERS` lists them |
+| `Callout` | `note` / `info` / `tip` / `warning` / `danger`. `calloutVariants` is its class recipe |
 | `Steps` / `Step` | A numbered walkthrough. Counts **headings**, not children |
 | `DocCards` / `DocCard` | Link cards for a section landing page |
 | `FileTree` / `Folder` / `File` | Project structure, as a real `role="tree"` |

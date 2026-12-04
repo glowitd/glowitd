@@ -7,6 +7,9 @@ eyebrow: Building
 A block is a whole band: you give it content, it owns its background, spacing, heading and
 animation. A landing page has no layout code of its own.
 
+**See it live:** [/demo/marketing](/demo/marketing) is a whole landing page built from
+nothing but these blocks.
+
 The content is defined above the page so the stack itself stays readable. `Wordmark` and the
 screenshots are your own.
 
@@ -143,6 +146,39 @@ export default function Page() {
 }
 ```
 
+## The blocks
+
+{/* Source: packages/ui/AGENTS.md, "The blocks". Keep the two in step;
+    scripts/check-layer-docs.mjs fails CI if an export is missing from this page. */}
+
+| Block | Job |
+| --- | --- |
+| `Hero` | Top of the page. One per page; it owns the `h1`. `layout="centered" \| "split"` |
+| `CtaSection` | The ask. `layout="band" \| "panel" \| "split"` |
+| `LogoCloud` | Customer logos. `layout="grid" \| "marquee"`; marquee is the carousel |
+| `FeatureGrid` / `FeatureCard` | "What it does". `variant="plain" \| "card"` |
+| `SplitSection` | Copy one side, screenshot the other. Alternate `mediaSide="start" \| "end"` down the page |
+| `BentoGrid` / `BentoCard` | Mixed-size feature tiles. Vary `span` (`"1x1"` … `"3x1"`) so there is a focal point |
+| `StatsBand` / `Metric` | Proof numbers |
+| `Testimonial` / `TestimonialCard` | `layout="featured"` (one big quote) or `"grid"` (a wall) |
+| `PricingTable` | Tiers. Give a tier `price={{ monthly, annual }}` and the toggle appears |
+| `PricingCard` / `BillingToggle` | One tier, and the monthly/annual switch. `PricingTable` renders both; use them for a custom layout |
+| `ComparisonTable` | The detailed matrix under the pricing tiers |
+| `ProcessSteps` | "How it works". Renders a real `<ol>`. `layout="timeline" \| "horizontal"` |
+| `Timeline` | A dated history: changelog, roadmap |
+| `ContentGrid` + `CaseStudyCard` / `BlogCard` | Customer stories and posts |
+| `IntegrationGrid` | Partner and integration logos. `variant="tiles" \| "cards"` |
+| `TeamGrid` / `TeamCard` | The people page. `variant="portrait" \| "row"` |
+| `NewsletterSection` / `NewsletterForm` | Email capture; owns its pending, error and success states |
+| `Faq` | Accordion questions. `layout="stacked" \| "split"` |
+| `SiteNav` / `SiteFooter` | Page chrome. `SiteNav` has a sheet-based mobile menu |
+| `BrowserFrame` / `DeviceFrame` | Chrome around a screenshot: a browser window, a phone bezel |
+| `Section` / `Container` / `SectionHeading` | Build a band the blocks do not cover |
+| `sectionVariants` / `containerVariants` | The class recipes behind `Section` and `Container`, for an element that cannot be one |
+| `INVERTED_PANEL` | The class string that makes any element an always-dark panel (see `inverted` below) |
+| `GridBackdrop` / `GlowBackdrop` / `HairlineBackdrop` | Decorative backgrounds |
+| `Reveal` / `Stagger` / `StaggerItem` | Scroll-triggered motion |
+
 ## tone, not className
 
 Every band takes `tone`. Do not reach for `className` to change a background.
@@ -196,6 +232,25 @@ Pass a real `alt`. The frames are decorative.
 `GlowProvider` also ships a `<noscript>` rule that reveals every animated element when
 scripts never run, so the page is never blank.
 
+## Heading order is yours to keep straight
+
+`Hero` renders the page's `h1`. Every other block renders its title as an `h2`, and cards
+with a title render an `h3`: `FeatureCard`, `BentoCard`, `PricingCard`, `CaseStudyCard`,
+`BlogCard`, and each step of `ProcessSteps` and `Timeline`. So use **one** `Hero` per page:
+a second one adds a second `h1`, and a screen reader's outline of the page stops making
+sense.
+
+`LogoCloud`'s title and `SiteFooter`'s column titles are small labels, not headings. When you
+build your own band, `SectionHeading` takes `as="h1" | "h2" | "h3"` to set the level; its
+visual size is the separate `size` prop.
+
+## Use the display scale in your own bands
+
+The app scale (`text-sm` body, `text-2xl` headings) is deliberately dense, and looks
+undersized on a landing page. Blocks already pick the right size. In a band of your own,
+use the [display scale](/docs/typography#the-display-scale), `text-display-xs` through
+`text-display-2xl`, or let `SectionHeading` choose.
+
 ## Two kinds of carousel
 
 They want different mechanics, and picking the wrong one is the usual mistake.
@@ -209,6 +264,7 @@ They want different mechanics, and picking the wrong one is the usual mistake.
 ## Server components
 
 Blocks are Server Components. Only `SiteNav`, the pricing blocks (`PricingTable`,
-`ComparisonTable`), the newsletter blocks (`NewsletterForm`, `NewsletterSection`) and the
-motion primitives run on the client, because they hold state or share a file with one that
-does. Do not add `"use client"` to a page just to use a block.
+`PricingCard`, `BillingToggle`, `ComparisonTable`), the newsletter blocks (`NewsletterForm`,
+`NewsletterSection`) and the motion primitives run on the client, because they hold state
+or share a file with one that does. Do not add `"use client"` to a page just to use a
+block.

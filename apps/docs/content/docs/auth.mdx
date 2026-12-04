@@ -5,11 +5,47 @@ eyebrow: Building
 ---
 
 The auth components are **presentational**. They own validation, pending state, error copy
-and the success screens, and import nothing from `better-auth`.
+and the success screens, and import nothing from `better-auth`. You hand them callbacks;
+`createBetterAuthHandlers` builds those callbacks from a Better Auth client, and it is the
+only thing in Glow that knows Better Auth exists.
+
+**See it live:** [sign in](/demo/auth/sign-in), [sign up](/demo/auth/sign-up),
+[forgot password](/demo/auth/forgot-password),
+[reset password](/demo/auth/reset-password?token=demo) and
+[check your email](/demo/auth/check-email). The demos run on stand-in handlers, so nothing
+is sent; an address at `example.com` shows the error state.
+
+## The components
+
+{/* Source: packages/ui/AGENTS.md, "Auth screens". Keep the two in step;
+    scripts/check-layer-docs.mjs fails CI if an export is missing from this page. */}
+
+| Component | Job |
+| --- | --- |
+| `AuthLayout` | The page shell. `variant="centred" \| "split"`; the split layout's brand panel is hidden below `lg` |
+| `AuthAside` | Default contents of the split layout's dark brand panel: a quote, its author and role |
+| `AuthHeader` | Title and description above a form. Renders an `h1` |
+| `AuthFooterLink` | The "Already have an account? Sign in" line under a form |
+| `SignInForm` | `methods={["password"]}`, `["magic-link"]` or both, plus `providers` |
+| `SignUpForm` | Same methods, plus a name field, password strength and a terms checkbox |
+| `ForgotPasswordForm` | Request a reset link |
+| `ResetPasswordForm` | Set a new password. Pass `invalidToken` when the URL has no token |
+| `CheckEmail` | "We've emailed you". `kind="magic-link" \| "verification" \| "reset"`, with a rate-limited resend |
+| `VerifyEmailNotice` | The page a verification link lands on. `status="pending" \| "success" \| "error"` |
+| `AuthNotice` | The generic "dead end" screen the two notices above are built from |
+| `SocialButtons` / `SocialButton` | Provider buttons; with 4 or more they collapse to icon-only marks |
+| `AuthDivider` | The "or" rule between the social buttons and the email form |
+| `SOCIAL_PROVIDERS` / `NATIVE_PROVIDERS` | Every provider's label and mark, and the ids Better Auth supports natively |
+| `PasswordField` | Password input with a reveal toggle and an optional strength meter |
+| `PasswordStrength` / `scorePassword` | The meter on its own, and the rough 0–4 score behind it |
+| `errorMessage` | Maps a Better Auth error code to copy a person can act on |
+| `AUTH_ERROR_MESSAGES` | The map `errorMessage` reads, so you can extend or translate it |
+| `createBetterAuthHandlers` | The adapter: a Better Auth client in, the forms' callbacks out |
 
 ## The adapter
 
-One function is the whole bridge.
+One function is the whole bridge. The client needs the plugins for the methods you offer:
+`magicLinkClient()` for magic links, `genericOAuthClient()` for Bitbucket.
 
 ```tsx title="lib/auth-client.ts"
 import { createAuthClient } from "better-auth/react"
@@ -64,8 +100,257 @@ Password reset works with Better Auth 1.2 to 1.7. Better Auth 1.4 removed `forge
 favour of `requestPasswordReset`; the adapter calls `requestPasswordReset` and falls back to
 `forgetPassword` on older clients, so you do not need to know which one you have.
 
-Generic OAuth providers, Bitbucket included, currently need Better Auth 1.2 to 1.6. Better
-Auth 1.7 removed `genericOAuthClient` and `signIn.oauth2`, which the Bitbucket route relies on.
+## The server
+
+The client above assumes a Better Auth server with email and password, magic links, the
+four native social providers and the `genericOAuth` plugin for Bitbucket. This is the
+minimum that matches it. `sendEmail` is your own mailer, and you still need a database:
+see Better Auth's [installation guide](https://www.better-auth.com/docs/installation).
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { genericOAuth, magicLink } from "better-auth/plugins"
+
+import { sendEmail } from "@/lib/email" // your own mailer
+
+export const auth = betterAuth({
+  // database: …  — your adapter, from the installation guide.
+  emailAndPassword: {
+    enabled: true,
+    // The real password policy. Keep the forms' `minPasswordLength` in step.
+    minPasswordLength: 8,
+    requireEmailVerification: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail({ to: user.email, subject: "Reset your password", text: url })
+    },
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendEmail({ to: user.email, subject: "Verify your email", text: url })
+    },
+  },
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    },
+    microsoft: {
+      clientId: process.env.MICROSOFT_CLIENT_ID!,
+      clientSecret: process.env.MICROSOFT_CLIENT_SECRET!,
+    },
+    github: {
+      clientId: process.env.GITHUB_CLIENT_ID!,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+    },
+    facebook: {
+      clientId: process.env.FACEBOOK_CLIENT_ID!,
+      clientSecret: process.env.FACEBOOK_CLIENT_SECRET!,
+    },
+  },
+  plugins: [
+    magicLink({
+      sendMagicLink: async ({ email, url }) => {
+        await sendEmail({ to: email, subject: "Your sign-in link", text: url })
+      },
+    }),
+    genericOAuth({
+      config: [
+        {
+          providerId: "bitbucket", // must match Glow's provider id
+          clientId: process.env.BITBUCKET_CLIENT_ID!,
+          clientSecret: process.env.BITBUCKET_CLIENT_SECRET!,
+          authorizationUrl: "https://bitbucket.org/site/oauth2/authorize",
+          tokenUrl: "https://bitbucket.org/site/oauth2/access_token",
+          scopes: ["account", "email"],
+          // Bitbucket's user endpoint has no email address, so fetch it separately.
+          getUserInfo: async (tokens) => {
+            const headers = { Authorization: `Bearer ${tokens.accessToken}` }
+            const [user, emails] = await Promise.all([
+              fetch("https://api.bitbucket.org/2.0/user", { headers }).then((r) => r.json()),
+              fetch("https://api.bitbucket.org/2.0/user/emails", { headers }).then((r) => r.json()),
+            ])
+            const primary = (
+              emails.values as { email: string; is_primary: boolean; is_confirmed: boolean }[]
+            ).find((e) => e.is_primary)
+            if (!primary) return null
+            return {
+              id: user.uuid,
+              name: user.display_name,
+              email: primary.email,
+              image: user.links?.avatar?.href,
+              emailVerified: primary.is_confirmed,
+            }
+          },
+        },
+      ],
+    }),
+  ],
+})
+```
+
+```ts title="app/api/auth/[...all]/route.ts"
+import { toNextJsHandler } from "better-auth/next-js"
+import { auth } from "@/lib/auth"
+
+export const { GET, POST } = toNextJsHandler(auth)
+```
+
+Each piece has its own Better Auth page:
+[email and password](https://www.better-auth.com/docs/authentication/email-password),
+[magic link](https://www.better-auth.com/docs/plugins/magic-link),
+[generic OAuth](https://www.better-auth.com/docs/plugins/generic-oauth), and the
+[Google](https://www.better-auth.com/docs/authentication/google),
+[Microsoft](https://www.better-auth.com/docs/authentication/microsoft),
+[GitHub](https://www.better-auth.com/docs/authentication/github) and
+[Facebook](https://www.better-auth.com/docs/authentication/facebook) providers.
+
+<Callout type="warning" title="Which Better Auth versions">
+  Password reset works with Better Auth 1.2 to 1.7. Generic OAuth providers, Bitbucket
+  included, currently need Better Auth 1.2 to 1.6: Better Auth 1.7 removed
+  `genericOAuthClient` and `signIn.oauth2`, so on 1.7 the client file above does not compile
+  and the Bitbucket route has no endpoint to call. If you offer Bitbucket, pin
+  `better-auth@1.6`. If you do not, remove `genericOAuthClient()` from the client. See
+  [Bitbucket is not a native provider](#bitbucket-is-not-a-native-provider).
+</Callout>
+
+## The other screens
+
+### Sign up
+
+With `requireEmailVerification` on, a new account has no session until its address is
+verified, so send the person to the check-email screen once the form succeeds.
+
+```tsx title="app/(auth)/sign-up/page.tsx"
+"use client"
+import { useRouter } from "next/navigation"
+import { AuthHeader, AuthLayout, SignUpForm, createBetterAuthHandlers } from "@glowitd/ui"
+import { authClient } from "@/lib/auth-client"
+import { Wordmark } from "@/components/wordmark" // your own logo component
+
+const handlers = createBetterAuthHandlers(authClient, { callbackURL: "/app" })
+
+export default function SignUpPage() {
+  const router = useRouter()
+
+  return (
+    <AuthLayout logo={<Wordmark />}>
+      <AuthHeader title="Create an account" description="Free while you evaluate." />
+      <SignUpForm
+        {...handlers}
+        onSignUp={async (values) => {
+          await handlers.onSignUp(values)
+          router.push(`/check-email?email=${encodeURIComponent(values.email)}`)
+        }}
+        providers={["google", "microsoft", "github"]}
+        terms={
+          <>
+            I agree to the <a href="/terms">terms of service</a> and{" "}
+            <a href="/privacy">privacy policy</a>.
+          </>
+        }
+        signInHref="/sign-in"
+      />
+    </AuthLayout>
+  )
+}
+```
+
+### Check your email
+
+`CheckEmail` shows the address so a typo is obvious, and its resend button waits 30 seconds
+between sends (`resendCooldown`).
+
+```tsx title="app/(auth)/check-email/page.tsx"
+"use client"
+import { use } from "react"
+import { AuthLayout, CheckEmail, createBetterAuthHandlers } from "@glowitd/ui"
+import { authClient } from "@/lib/auth-client"
+import { Wordmark } from "@/components/wordmark" // your own logo component
+
+const handlers = createBetterAuthHandlers(authClient, { callbackURL: "/app" })
+
+export default function CheckEmailPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ email?: string | string[] }>
+}) {
+  const { email } = use(searchParams)
+  const address = typeof email === "string" ? email : undefined
+
+  return (
+    <AuthLayout logo={<Wordmark />}>
+      <CheckEmail
+        kind="verification"
+        email={address}
+        onResend={address ? () => handlers.onResendVerification({ email: address }) : undefined}
+        changeEmailHref="/sign-up"
+      />
+    </AuthLayout>
+  )
+}
+```
+
+### Forgot password
+
+```tsx title="app/(auth)/forgot-password/page.tsx"
+"use client"
+import { AuthHeader, AuthLayout, ForgotPasswordForm, createBetterAuthHandlers } from "@glowitd/ui"
+import { authClient } from "@/lib/auth-client"
+import { Wordmark } from "@/components/wordmark" // your own logo component
+
+const handlers = createBetterAuthHandlers(authClient, { resetPasswordURL: "/reset-password" })
+
+export default function ForgotPasswordPage() {
+  return (
+    <AuthLayout logo={<Wordmark />}>
+      <AuthHeader
+        align="center"
+        title="Reset your password"
+        description="Enter your email and we'll send you a link."
+      />
+      <ForgotPasswordForm {...handlers} signInHref="/sign-in" />
+    </AuthLayout>
+  )
+}
+```
+
+### Reset password
+
+Better Auth's reset email points at `resetPasswordURL` with the one-time token in
+`?token=`. Read it in the page and pass it to the adapter; when it is missing, the link was
+wrong or Better Auth already rejected it.
+
+```tsx title="app/(auth)/reset-password/page.tsx"
+"use client"
+import { use } from "react"
+import { AuthHeader, AuthLayout, ResetPasswordForm, createBetterAuthHandlers } from "@glowitd/ui"
+import { authClient } from "@/lib/auth-client"
+import { Wordmark } from "@/components/wordmark" // your own logo component
+
+export default function ResetPasswordPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ token?: string | string[] }>
+}) {
+  const { token } = use(searchParams)
+  const valid = typeof token === "string" && token.length > 0
+  const handlers = createBetterAuthHandlers(authClient, { token: valid ? token : undefined })
+
+  return (
+    <AuthLayout logo={<Wordmark />}>
+      <AuthHeader align="center" title="Choose a new password" />
+      <ResetPasswordForm
+        {...handlers}
+        invalidToken={!valid}
+        requestNewLinkHref="/forgot-password"
+        signInHref="/sign-in"
+      />
+    </AuthLayout>
+  )
+}
+```
 
 ## Handlers throw; the form catches
 
@@ -74,7 +359,8 @@ in an alert and clears its pending state.
 
 <Callout type="info">
   Better Auth *returns* `{ data, error }` rather than throwing. The adapter converts a
-  returned error into a throw for you, so you never have to check twice.
+  returned error into a throw for you, so you never have to check twice. When you call the
+  client yourself, throw the `error` it returns.
 </Callout>
 
 ## Never reveal whether an account exists
@@ -105,6 +391,14 @@ The adapter routes it automatically. You still have to configure `genericOAuth()
 server and `genericOAuthClient()` on the client — if you forget, the button throws a
 message that says exactly that.
 
+<Callout type="warning" title="Bitbucket needs Better Auth 1.2 to 1.6">
+  Generic OAuth providers, Bitbucket included, currently need Better Auth 1.2 to 1.6.
+  Better Auth 1.7 removed `genericOAuthClient` and `signIn.oauth2`, which the Bitbucket route
+  relies on; on 1.7 generic providers sign in through `signIn.social` instead. Pin
+  `better-auth@1.6` if you offer Bitbucket. The four native providers already use
+  `signIn.social` and are unaffected.
+</Callout>
+
 ## Provider marks keep their own colours
 
 `src/auth/providers.tsx` is the one file in Glow allowed raw hex. A recoloured Google "G"
@@ -119,3 +413,11 @@ wording and minimum sizes.
 `minPasswordLength` styles the message. The real policy lives on the server, in Better
 Auth's `emailAndPassword.minPasswordLength`. Keep the two in step; the UI cannot enforce
 anything.
+
+## Read the reset token yourself
+
+`ResetPasswordForm` never touches the URL. Read `?token=` in the page, pass it to the
+adapter as `createBetterAuthHandlers(authClient, { token })`, and set `invalidToken` when it
+is missing, as in the [reset-password sample](#reset-password). Without a token the form
+shows a "this link is invalid or has expired" message and a link to request a new one,
+instead of a form that can only fail.

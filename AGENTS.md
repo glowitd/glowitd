@@ -20,9 +20,10 @@ This file covers working on Glow itself.
 | Types | `pnpm typecheck` |
 | Contrast audit of every token pair, both themes | `pnpm check:contrast` |
 | `cn()` merges every custom `text-*` utility correctly | `pnpm check:merge` |
-| All checks: types, contrast, merge and release metadata | `pnpm check` |
 | Rebuild the registry + `COMPONENTS.md` | `pnpm registry:build` |
 | Verify version ↔ changelog consistency | `pnpm check:release` |
+| Every marketing, auth and docs export is named on its docs page | `pnpm check:docs` |
+| Types and all four checks above (contrast, merge, release, docs) | `pnpm check` |
 | Preview a release without changing anything | `pnpm release <patch\|minor\|major> --dry-run` |
 
 The registry is served from the docs site at `/r/*.json`, so `registry:build` writes into

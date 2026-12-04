@@ -43,6 +43,11 @@ jobs:
       - name: Release metadata is consistent
         run: pnpm check:release
 
+      # The marketing, auth and docs-components pages copy their component tables
+      # from packages/ui/AGENTS.md. Fails when an export is missing from its page.
+      - name: Layer pages name every export
+        run: pnpm check:docs
+
       # The registry and COMPONENTS.md are generated from source. If a component
       # was added without regenerating them, the working tree is dirty here.
       - name: Registry is up to date
