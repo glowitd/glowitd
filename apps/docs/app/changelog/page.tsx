@@ -3,7 +3,7 @@ import { HomeLayout } from "fumadocs-ui/layouts/home"
 import { Changelog, Prose, Release } from "@glowitd/ui"
 
 import { baseOptions } from "@/app/layout.config"
-import { changelogSource } from "@/lib/source"
+import { getReleases } from "@/lib/source"
 import { getMDXComponents } from "@/mdx-components"
 
 export const metadata = {
@@ -11,18 +11,8 @@ export const metadata = {
   description: "Every Glow release.",
 }
 
-/** Semver descending, so the newest release is first. */
-function compareVersions(a: string, b: string) {
-  const parse = (v: string) => v.split(".").map((part) => Number.parseInt(part, 10) || 0)
-  const [aMajor, aMinor, aPatch] = parse(a)
-  const [bMajor, bMinor, bPatch] = parse(b)
-  return bMajor - aMajor || bMinor - aMinor || bPatch - aPatch
-}
-
 export default function ChangelogPage() {
-  const releases = changelogSource
-    .getPages()
-    .sort((a, b) => compareVersions(a.data.version, b.data.version))
+  const releases = getReleases()
 
   return (
     <HomeLayout {...baseOptions}>

@@ -25,6 +25,16 @@ yours. The served `AGENTS.md` is a verbatim copy, so its line "Relative links be
 inside the package" is written for the installed file; on this site, links into `src` point
 to GitHub instead, and `./COMPONENTS.md` resolves to `/COMPONENTS.md`.
 
+## Reading these docs as Markdown
+
+Every page on this site has a Markdown version, so an agent never has to parse the HTML.
+
+- [`/llms.txt`](/llms.txt) — the index, following the [llms.txt](https://llmstxt.org)
+  convention: the contract first, then every docs page, the registry, blog and changelog.
+- [`/llms-full.txt`](/llms-full.txt) — every docs page in one file.
+- Append `.mdx` to any page URL, e.g. [`/docs/install.mdx`](/docs/install.mdx), or request
+  the page itself with `Accept: text/markdown`.
+
 ## Wire it into your app
 
 Install Glow first (see [Install](/docs/install)), so the file exists. Then add the block

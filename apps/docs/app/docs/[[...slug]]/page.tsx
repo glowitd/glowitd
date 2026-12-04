@@ -5,9 +5,12 @@ import {
   DocsPage,
   DocsTitle,
 } from "fumadocs-ui/page"
+import { MarkdownCopyButton, ViewOptionsPopover } from "fumadocs-ui/layouts/docs/page"
 import { Badge } from "@glowitd/ui"
 
 import { getMDXComponents } from "@/mdx-components"
+import { markdownUrl } from "@/lib/markdown"
+import { site } from "@/lib/site"
 import { source } from "@/lib/source"
 import { githubRepo } from "@/lib/site"
 
@@ -40,6 +43,13 @@ export default async function Page(props: { params: Promise<{ slug?: string[] }>
         {page.data.badge ? <Badge variant="muted">{page.data.badge}</Badge> : null}
       </div>
       <DocsDescription>{page.data.description}</DocsDescription>
+      <div className="flex flex-wrap items-center gap-2 border-b border-border pb-6">
+        <MarkdownCopyButton markdownUrl={markdownUrl(page.url)} />
+        <ViewOptionsPopover
+          markdownUrl={markdownUrl(page.url)}
+          githubUrl={`${site.github}/blob/main/apps/docs/content/docs/${page.path}`}
+        />
+      </div>
       <DocsBody>
         <MDX components={getMDXComponents()} />
       </DocsBody>
@@ -55,5 +65,9 @@ export async function generateMetadata(props: { params: Promise<{ slug?: string[
   const params = await props.params
   const page = source.getPage(params.slug)
   if (!page) notFound()
-  return { title: page.data.title, description: page.data.description }
+  return {
+    title: page.data.title,
+    description: page.data.description,
+    alternates: { types: { "text/markdown": markdownUrl(page.url) } },
+  }
 }

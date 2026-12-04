@@ -18,6 +18,20 @@ const base = {
   full: z.boolean().optional(),
 }
 
+/**
+ * Every collection also compiles a Markdown twin of each page, read with
+ * `page.data.getText("processed", { components })` by the llms.txt and `.mdx`
+ * routes. `output: "function"` keeps each JSX element as a component call, so
+ * `lib/markdown.tsx` can give it a real Markdown form (four install commands, a
+ * props table, a file tree) instead of leaving raw JSX behind.
+ *
+ * `headingIds: false` drops the `[#slug]` suffix Fumadocs would add to every
+ * heading: its own syntax, and noise to any other Markdown reader.
+ */
+const postprocess = {
+  includeProcessedMarkdown: { output: "function" as const, headingIds: false },
+}
+
 /** Developer documentation. */
 export const docs = defineDocs({
   dir: "content/docs",
@@ -33,6 +47,7 @@ export const docs = defineDocs({
       /** Section label above the page title. */
       eyebrow: z.string().optional(),
     }),
+    postprocess,
   },
   meta: { schema: metaSchema },
 })
@@ -49,6 +64,7 @@ export const blog = defineDocs({
       readingTime: z.string().optional(),
       tags: z.array(z.string()).default([]),
     }),
+    postprocess,
   },
 })
 
@@ -62,6 +78,7 @@ export const changelog = defineDocs({
       date: z.string(),
       kind: z.enum(["major", "minor", "patch", "prerelease"]).default("minor"),
     }),
+    postprocess,
   },
 })
 
