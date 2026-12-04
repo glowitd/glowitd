@@ -282,8 +282,10 @@ export default function Page() {
    that way. For your own above-the-fold content, pass `disabled` to `Reveal`.
 4. **Heading order is yours to keep straight.** `Hero` renders `h1`; every other block
    renders `h2` for its title and `h3` inside cards. One `Hero` per page.
-5. **Blocks are Server Components.** Only `SiteNav`, `PricingTable`, `NewsletterForm` and the
-   motion primitives are client components, because they hold state. Do not add
+5. **Blocks are Server Components.** Only `SiteNav`, the pricing blocks (`PricingTable`,
+   `ComparisonTable`), the newsletter blocks (`NewsletterForm`, `NewsletterSection`) and the
+   motion primitives are client components, because they hold state or share a file with
+   one that does. Do not add
    `"use client"` to a page just to use a block.
 6. **Use the display scale for marketing type**: `text-display-xs` through `text-display-2xl`.
    The app scale (`text-sm` body, `text-2xl` headings) is deliberately dense and will look

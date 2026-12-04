@@ -48,7 +48,8 @@ it through the registry so the copy still tracks Glow's tokens.
 
 ## Status
 
-`Badge` for a chip, `Alert` for a whole message. Both take the same five tones.
+`Badge` for a chip, `Alert` for a whole message. They share four status tones: `success`,
+`warning`, `info`, `destructive`. `Badge` also has `muted`, `secondary` and `outline`.
 
 ```tsx
 <Badge variant="success">Ready</Badge>
@@ -56,6 +57,14 @@ it through the registry so the copy still tracks Glow's tokens.
 <Badge variant="info">Building</Badge>
 <Badge variant="destructive">Failed</Badge>
 <Badge variant="muted">Draft</Badge>
+```
+
+```tsx
+<Alert variant="warning">
+  <TriangleAlertIcon />
+  <AlertTitle>Build queued</AlertTitle>
+  <AlertDescription>Another deployment is running. This one starts when it finishes.</AlertDescription>
+</Alert>
 ```
 
 ## Empty states and errors
@@ -136,4 +145,5 @@ const series = chartColors()          // the five chart tokens, resolved
 const border = getToken("border")     // one token, current theme
 ```
 
-Browser-only; both return `""` during SSR.
+Browser-only. During SSR `getToken` returns `""` and `chartColors()` returns five empty
+strings — an array, so it is truthy. Call them in an effect, after the page has mounted.
