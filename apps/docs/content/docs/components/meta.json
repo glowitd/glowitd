@@ -1,6 +1,7 @@
 {
   "title": "Components",
   "pages": [
+    "app-shell",
     "actions",
     "forms",
     "data-display",
