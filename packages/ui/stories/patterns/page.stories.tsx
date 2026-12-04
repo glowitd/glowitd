@@ -97,3 +97,22 @@ export const ListPage: Story = {
     </div>
   ),
 }
+
+/**
+ * A PageHeader opening a view nested under the page's own `h1` — a settings
+ * tab, say. `as="h2"` keeps one `h1` per page; the title keeps its size.
+ */
+export const NestedView: Story = {
+  render: () => (
+    <div className="mx-auto max-w-5xl p-6">
+      <h1 className="sr-only">Settings</h1>
+      <PageHeader
+        as="h2"
+        eyebrow="Settings"
+        title="Billing"
+        description="Your plan, invoices and payment method."
+        actions={<Button size="sm">Change plan</Button>}
+      />
+    </div>
+  ),
+}
