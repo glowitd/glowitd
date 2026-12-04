@@ -1,0 +1,59 @@
+---
+title: Actions
+description: Button, Toggle and ToggleGroup — what a person clicks to make something happen.
+eyebrow: Components
+---
+
+## Button
+
+Use it for every action: submitting a form, opening a dialog, starting a deploy. Keep one
+`default` (lime) button per screen for the main action and make the rest quieter.
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `default`, `secondary`, `outline`, `ghost`, `destructive`, `link` |
+| `size` | `xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm`, `icon-lg` |
+| `asChild` | Render the child element (a `Link`, say) with button styling |
+
+An icon-only button has no text for a screen reader to announce, so give it an
+`aria-label`.
+
+```tsx title="components/project-actions.tsx"
+import Link from "next/link"
+import { PlusIcon, SettingsIcon } from "lucide-react"
+import { Button } from "@glowitd/ui"
+
+export function ProjectActions() {
+  return (
+    <div className="flex items-center gap-2">
+      <Button size="sm">
+        <PlusIcon /> New project
+      </Button>
+      <Button size="sm" variant="outline" asChild>
+        <Link href="/projects/import">Import</Link>
+      </Button>
+      <Button size="icon-sm" variant="ghost" aria-label="Project settings">
+        <SettingsIcon />
+      </Button>
+    </div>
+  )
+}
+```
+
+`buttonVariants` returns the class string for a given `variant` and `size`, for the rare
+element that cannot take `asChild`. Prefer `asChild`.
+
+## Toggle
+
+Use it for a single on/off button that stays pressed: bold in an editor toolbar, "show
+archived" above a list. Control it with `pressed` and `onPressedChange`.
+
+`variant` is `default` or `outline`; `size` is `sm`, `default` or `lg`. `toggleVariants`
+returns the classes, like `buttonVariants`.
+
+## ToggleGroup
+
+Use it for a row of toggles that work together. `type="single"` lets one be on at a time,
+which makes a segmented control (list or grid view); `type="multiple"` lets any number be
+on (bold, italic, underline). Each option is a `ToggleGroupItem`. `variant` and `size` on
+the group apply to every item.

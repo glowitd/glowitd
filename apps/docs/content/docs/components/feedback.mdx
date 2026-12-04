@@ -1,0 +1,107 @@
+---
+title: Feedback
+description: Alert, EmptyState, toast, Progress, Spinner and Skeleton — telling a person what is happening.
+eyebrow: Components
+---
+
+## Alert
+
+Use it for a message about the state of the page that stays until the state changes: a
+failed build, a billing problem, a queued job. Build it from an optional icon,
+`AlertTitle` and `AlertDescription`.
+
+`variant` is `default`, `success`, `warning`, `info` or `destructive`. The last four are the
+same status tones as [`Badge`](/docs/components/data-display#badge), so a chip and the
+message that explains it match.
+
+```tsx title="components/build-queued.tsx"
+import { TriangleAlertIcon } from "lucide-react"
+import { Alert, AlertDescription, AlertTitle } from "@glowitd/ui"
+
+export function BuildQueued() {
+  return (
+    <Alert variant="warning">
+      <TriangleAlertIcon />
+      <AlertTitle>Build queued</AlertTitle>
+      <AlertDescription>Another deployment is running. This one starts when it finishes.</AlertDescription>
+    </Alert>
+  )
+}
+```
+
+## EmptyState
+
+Use it where a list or a view has nothing to show yet: an empty list, no search results,
+an unconfigured feature. Give it an `icon`, a `title`, a `description` and usually an
+`action` that fills the space.
+
+<Callout type="warning">
+  `EmptyState` is for *nothing here yet*. `Alert` is for something that went wrong. Using
+  `Alert` for an empty list tells the reader they have a problem when they do not.
+</Callout>
+
+```tsx title="components/no-projects.tsx"
+import { InboxIcon } from "lucide-react"
+import { Button, EmptyState } from "@glowitd/ui"
+
+export function NoProjects() {
+  return (
+    <EmptyState
+      icon={<InboxIcon />}
+      title="No projects yet"
+      description="Projects appear here once you connect a repository."
+      action={<Button size="sm">Connect a repository</Button>}
+    />
+  )
+}
+```
+
+## toast and Toaster
+
+Use `toast` to confirm something a person just did, or to report the result of work that
+finished in the background: "Deployed", "Copied", "Could not save". It disappears on its
+own, so never put anything in a toast that the person must act on.
+
+```tsx title="components/deploy-button.tsx"
+"use client"
+import { Button, toast } from "@glowitd/ui"
+
+// Your own deploy call.
+const deploy = () => fetch("/api/deploy", { method: "POST" })
+
+export function DeployButton() {
+  return (
+    <Button
+      onClick={() =>
+        toast.promise(deploy(), { loading: "Building…", success: "Deployed", error: "Build failed" })
+      }
+    >
+      Deploy
+    </Button>
+  )
+}
+```
+
+`toast.success("Deployed to production")`, `toast.error`, `toast.warning` and `toast.info`
+take a message on their own.
+
+`Toaster` is the element toasts render into. `GlowProvider` already mounts one, so do not
+add your own. If you need different placement or options, pass `toaster={false}` to
+`GlowProvider` and render `<Toaster />` yourself.
+
+## Progress
+
+Use it for work with a known size: an upload, a migration, a quota. Pass `value` from 0 to
+100. When you cannot say how far along the work is, use `Spinner`.
+
+## Spinner
+
+Use it for short work of unknown length: a button that is submitting, a panel that is
+loading. `size` is `sm`, `default`, `lg` or `xl`. It has `role="status"` and announces
+"Loading"; pass `label` to say what is loading. `spinnerVariants` returns the classes.
+
+## Skeleton
+
+Use it as a placeholder in the shape of content that is about to arrive, so the layout does
+not jump when it does. Size each one with `className` (`h-4 w-48`, `size-10 rounded-full`)
+to match the text or avatar it stands in for.

@@ -46,7 +46,10 @@ Rules for changing the library:
   `tailwind-merge` groups by prefix and will silently strip it when a colour is applied
   alongside. This is why the eyebrow utility is `.eyebrow`, not `.text-eyebrow`.
 - Add a new component to `src/components/`, export it from `src/index.ts`, and add a story
-  under `stories/`. The registry and `COMPONENTS.md` pick it up automatically.
+  under `stories/`. The registry and `COMPONENTS.md` pick it up automatically. An app-layer
+  component also needs a heading on its group's page in `apps/docs/content/docs/components/`
+  and a link in the overview table in that folder's `index.mdx`: `pnpm registry:build`
+  fails until it has both.
 - Internal imports are **relative** (`../lib/utils`), never `@/…` — consuming apps compile
   this source and have no such alias.
 - **`exports` in `packages/ui/package.json` lists every public entry point; there is no

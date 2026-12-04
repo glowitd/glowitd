@@ -1,0 +1,172 @@
+---
+title: Forms
+description: Form, the fields that go in it, and how to wire them to react-hook-form and zod.
+eyebrow: Components
+---
+
+## Form
+
+Use it for any form that validates. `Form` wires react-hook-form and zod into Glow's
+field parts, so labels, descriptions and error messages are linked to the control for
+screen readers without any `id` plumbing.
+
+The parts: `Form` (the provider), `FormField` (one controlled field), `FormItem` (its
+wrapper), `FormLabel`, `FormControl` (wraps the input), `FormDescription` and
+`FormMessage` (the validation error). `useFormField` returns the current field's ids and
+error, for building a field part of your own.
+
+Glow uses react-hook-form and zod internally, but your app imports them, so it needs its
+own copies:
+
+<InstallCommand packages="react-hook-form zod @hookform/resolvers" />
+
+```tsx title="components/project-form.tsx"
+"use client"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import {
+  Button,
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  Input,
+  toast,
+} from "@glowitd/ui"
+
+const schema = z.object({
+  name: z.string().min(3, "At least 3 characters."),
+})
+
+type Values = z.infer<typeof schema>
+
+export function ProjectForm() {
+  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { name: "" } })
+
+  function onSubmit(values: Values) {
+    toast.success(`Created ${values.name}`)
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Project name</FormLabel>
+              <FormControl><Input {...field} /></FormControl>
+              <FormDescription>Shown in the dashboard and on every deployment.</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Button type="submit">Create project</Button>
+      </form>
+    </Form>
+  )
+}
+```
+
+A larger example, with a select, a textarea and a checkbox, is the
+[form pattern story](https://github.com/glowitd/glowitd/blob/main/packages/ui/stories/patterns/form.stories.tsx).
+
+## Input
+
+Use it for single-line text: names, emails, URLs, numbers. It takes every `<input>`
+attribute, so set `type`, `inputMode` and `autoComplete` as you would on the element.
+
+## Textarea
+
+Use it for text that runs to more than one line: descriptions, comments, commit messages.
+
+## Label
+
+Use it to name any control that is not inside a `Form`; inside one, use `FormLabel`. Point
+it at the control with `htmlFor`.
+
+<Callout type="danger" title="A label containing links needs `block`">
+  `Label` is a flex container with `gap-2`. Rich label text — a terms line with two links —
+  comes out with gaps between every element. Add `block` to override it, and give the
+  control an explicit `aria-label`: nested links are dropped from name-from-content, so
+  the accessible name arrives as "I agree to the and ."
+</Callout>
+
+## Checkbox
+
+Use it for an independent yes/no choice that takes effect when the form is submitted:
+"Email me about deploys", "I agree to the terms". Put a `Label` after it with a matching
+`htmlFor`. For a setting that applies at once, use `Switch`.
+
+## RadioGroup
+
+Use it to pick exactly one of a few options that should all be visible: a plan, a
+visibility level. Each option is a `RadioGroupItem` with its own `Label`. With more than
+five or six options, use `Select`.
+
+## Select
+
+Use it to pick one option from a list too long to show as radios: a region, a time zone.
+Build it from `SelectTrigger` and `SelectValue` (the closed state) and `SelectContent`,
+which holds `SelectItem`s, optionally grouped with `SelectGroup`, `SelectLabel` and
+`SelectSeparator`.
+
+```tsx title="components/region-select.tsx"
+import {
+  Label,
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@glowitd/ui"
+
+export function RegionSelect() {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor="region">Region</Label>
+      <Select name="region" defaultValue="iad1">
+        <SelectTrigger id="region" className="w-56">
+          <SelectValue placeholder="Choose a region" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            <SelectLabel>North America</SelectLabel>
+            <SelectItem value="iad1">Washington, D.C.</SelectItem>
+            <SelectItem value="sfo1">San Francisco</SelectItem>
+          </SelectGroup>
+          <SelectSeparator />
+          <SelectGroup>
+            <SelectLabel>Europe</SelectLabel>
+            <SelectItem value="lhr1">London</SelectItem>
+            <SelectItem value="fra1">Frankfurt</SelectItem>
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+    </div>
+  )
+}
+```
+
+`name` makes the value part of a native form submission, so this works in a Server
+Component form with a server action.
+
+## Switch
+
+Use it for a setting that takes effect the moment it is flipped: "Preview deployments",
+"Maintenance mode". `size` is `default` or `sm`. If nothing happens until a Save button is
+pressed, use `Checkbox` instead.
+
+## Slider
+
+Use it to choose a number in a range where the rough position matters more than the exact
+value: volume, opacity, a retention window. Show the value next to it. For an exact
+number, use an `Input` with `type="number"`.
