@@ -18,6 +18,9 @@ const OUT = join(UI, "..", "..", "apps", "docs", "public", "r")
 // themselves rather than production.
 const HOME = process.env.GLOW_REGISTRY_URL ?? "https://glowitd.dev"
 
+/** Read source as LF, so a Windows checkout with CRLF files builds the same output as CI. */
+const readSource = (path) => readFileSync(path, "utf8").replace(/\r\n/g, "\n")
+
 /** Files whose imports must not be rewritten into registry dependencies. */
 const EXTERNAL_ONLY = new Set(["react", "react-dom"])
 
@@ -131,7 +134,7 @@ function build() {
   const registryItems = []
 
   for (const item of items.values()) {
-    const raw = readFileSync(item.path, "utf8")
+    const raw = readSource(item.path)
     const { rewritten, dependencies, registryDependencies } = analyse(raw, items)
     const { target } = placement(item.dir, item.name, item.ext)
 
@@ -170,13 +173,13 @@ function build() {
         path: "src/styles/globals.css",
         target: "app/globals.css",
         type: "registry:file",
-        content: readFileSync(join(SRC, "styles", "globals.css"), "utf8"),
+        content: readSource(join(SRC, "styles", "globals.css")),
       },
       {
         path: "src/lib/tokens.ts",
         target: "lib/glow-tokens.ts",
         type: "registry:lib",
-        content: readFileSync(join(SRC, "lib", "tokens.ts"), "utf8"),
+        content: readSource(join(SRC, "lib", "tokens.ts")),
       },
     ],
   })
@@ -246,7 +249,8 @@ function writeComponentIndex(items) {
     "",
     "# @glowitd/ui — exported symbols",
     "",
-    "Every name below is imported from `@glowitd/ui` directly. There are no sub-paths.",
+    "Every name below is imported from `@glowitd/ui` directly. The only other entry points are the",
+    "stylesheets and `@glowitd/ui/tokens`, which re-exports names listed here — see [`AGENTS.md`](./AGENTS.md).",
     "",
     "```ts",
     'import { Button, Card, PageHeader } from "@glowitd/ui"',

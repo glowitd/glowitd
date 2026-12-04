@@ -25,5 +25,5 @@ body:
       options:
         - label: I checked whether an existing component's `variant` or `size` covers this.
           required: true
-        - label: I read AGENTS.md and this does not conflict with the five rules.
+        - label: I read [AGENTS.md](https://github.com/glowitd/glowitd/blob/main/packages/ui/AGENTS.md) and this does not conflict with the five rules.
           required: true

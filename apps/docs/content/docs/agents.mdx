@@ -9,8 +9,10 @@ accessible, and consistent with every other Glow app — without making a single
 decision.
 
 <Callout type="tip" title="This page mirrors AGENTS.md">
-  The repository's `AGENTS.md` is the source of truth and is what Claude Code and other
-  agents load automatically. This page is the human-readable copy.
+  [`packages/ui/AGENTS.md`](https://github.com/glowitd/glowitd/blob/main/packages/ui/AGENTS.md)
+  is the source of truth. It ships in the npm package, so in your app it is at
+  `node_modules/@glowitd/ui/AGENTS.md` and matches the installed version — point your own
+  `AGENTS.md` or `CLAUDE.md` at it. This page is the human-readable copy.
 </Callout>
 
 ## 1. Import from `@glowitd/ui`. Only from `@glowitd/ui`.
@@ -19,8 +21,11 @@ decision.
 import { Button, Card, PageHeader, toast } from "@glowitd/ui"
 ```
 
-There are no sub-paths. The only other imports are the stylesheets:
-`@glowitd/ui/styles.css`, and `@glowitd/ui/prose.css` or `@glowitd/ui/fumadocs.css` if you need them.
+Every component, hook and helper comes from the root. The only other entry points are the
+stylesheets — `@glowitd/ui/styles.css` always, plus `@glowitd/ui/prose.css` or
+`@glowitd/ui/fumadocs.css` if you need them (`prose-theme.css` is the theme those two already
+include) — and `@glowitd/ui/tokens`, which re-exports names the root already has. Import
+those from the root.
 
 Do not install or import `@radix-ui/*`, `sonner`, `cmdk`, `class-variance-authority` or
 `next-themes` directly. Glow owns them. Icons come from `lucide-react` directly — that one

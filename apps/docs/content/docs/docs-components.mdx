@@ -11,14 +11,20 @@ Fumadocs, Algolia or anything else.
 
 ## Setting up a Fumadocs site
 
-Three imports, in this order:
+Follow [Install](/docs/install) first, then add the bridge to `app/globals.css`, after the
+Glow import:
 
-```css title="app/global.css"
-@import "tailwindcss";
+```css title="app/globals.css"
 @import "@glowitd/ui/styles.css";
 @import "@glowitd/ui/fumadocs.css";
-@import "@glowitd/ui/prose.css";
+
+/* Fumadocs' compiled layouts need scanning for the classes they use. */
+@source "../node_modules/fumadocs-ui/dist/**/*.js";
 ```
+
+`styles.css` already imports Tailwind, so there is no `@import "tailwindcss"` here. Leave out
+`@glowitd/ui/prose.css` too: Fumadocs registers its own typography plugin, and loading the
+official one as well lets its light-mode defaults win.
 
 <Callout type="tip" title="The bridge is almost free">
   Fumadocs draws everything from `--color-fd-*`, and ships a `shadcn.css` theme that

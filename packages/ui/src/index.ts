@@ -1,11 +1,12 @@
 /**
  * @glowitd/ui — the Glow design system.
  *
- * Everything is exported from this one entry point. There are no sub-paths to
- * remember; `import { Button, Card, useTheme } from "@glowitd/ui"` always works.
+ * Everything is exported from this one entry point; there are no per-component
+ * sub-paths. `import { Button, Card, useTheme } from "@glowitd/ui"` always works.
  *
- * The stylesheet is separate and must be imported once, in the root layout:
- *   import "@glowitd/ui/styles.css"
+ * The stylesheet is separate and must be imported once, from the app's
+ * `app/globals.css` (it brings Tailwind with it):
+ *   @import "@glowitd/ui/styles.css";
  */
 
 /* ---------------------------------------------------------------- theming */

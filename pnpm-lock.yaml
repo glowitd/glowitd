@@ -93,9 +93,6 @@ importers:
       cmdk:
         specifier: ^1.0.4
         version: 1.1.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      cn:
-        specifier: ^0.2.6
-        version: 0.2.6
       embla-carousel-react:
         specifier: ^8.6.0
         version: 8.6.0(react@19.3.0)

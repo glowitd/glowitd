@@ -32,7 +32,9 @@
   "files": [
     "src",
     "registry.json",
-    "README.md"
+    "README.md",
+    "AGENTS.md",
+    "COMPONENTS.md"
   ],
   "publishConfig": {
     "access": "public"
@@ -41,10 +43,10 @@
     ".": "./src/index.ts",
     "./styles.css": "./src/styles/globals.css",
     "./tokens": "./src/lib/tokens.ts",
-    "./*": "./src/*",
     "./fumadocs.css": "./src/styles/fumadocs.css",
     "./prose.css": "./src/styles/prose.css",
-    "./prose-theme.css": "./src/styles/prose-theme.css"
+    "./prose-theme.css": "./src/styles/prose-theme.css",
+    "./package.json": "./package.json"
   },
   "scripts": {
     "storybook": "storybook dev -p 6006 --no-open",
@@ -60,7 +62,6 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.0.4",
-    "cn": "^0.2.6",
     "embla-carousel-react": "^8.6.0",
     "lucide-react": "^1.43.0",
     "motion": "^13.2.0",

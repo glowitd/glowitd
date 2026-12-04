@@ -115,12 +115,19 @@ export default function Home() {
 
         <Section id="install" title="Install">
           <CodeBlock>{`pnpm add @glowitd/ui
+pnpm add -D tailwindcss @tailwindcss/postcss
+
+# postcss.config.mjs
+export default { plugins: { "@tailwindcss/postcss": {} } }
 
 # next.config.ts
 export default { transpilePackages: ["@glowitd/ui"] }
 
+# app/globals.css (styles.css already imports Tailwind)
+@import "@glowitd/ui/styles.css";
+
 # app/layout.tsx
-import "@glowitd/ui/styles.css"
+import "./globals.css"
 import { GlowProvider } from "@glowitd/ui"
 // <GlowProvider>{children}</GlowProvider>`}</CodeBlock>
           <p className="text-muted-foreground text-sm">

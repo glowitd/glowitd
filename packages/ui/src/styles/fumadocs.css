@@ -1,9 +1,9 @@
 /* ============================================================================
    GLOW × FUMADOCS
    ----------------------------------------------------------------------------
-   Import this *after* `@glowitd/ui/styles.css` in a Fumadocs app:
+   Import this *after* `@glowitd/ui/styles.css` in a Fumadocs app (styles.css
+   already imports Tailwind, so the app does not):
 
-     @import "tailwindcss";
      @import "@glowitd/ui/styles.css";
      @import "@glowitd/ui/fumadocs.css";
 
