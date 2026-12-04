@@ -1,6 +1,6 @@
 ---
 title: Overlays
-description: "Dialog, AlertDialog, Sheet, Popover, Tooltip, DropdownMenu and Command: which overlay fits which job, and the parts of each."
+description: "Dialog, AlertDialog, Sheet, Popover, Tooltip, HoverCard, DropdownMenu, ContextMenu and Command: which overlay fits which job, and the parts of each."
 eyebrow: Components
 ---
 
@@ -21,7 +21,9 @@ inside a button.
 | A panel of detail or filters beside the page | `Sheet` |
 | A small form or detail anchored to a control, page still usable | `Popover` |
 | A short text label for a control, on hover or focus | `Tooltip` |
+| A preview of what a link points to, on hover or focus | `HoverCard` |
 | A list of actions or options from a button | `DropdownMenu` |
+| The same actions on right-click, as a shortcut | `ContextMenu` |
 | A searchable list of commands, often on ⌘K | `Command` |
 
 ## Dialog
@@ -119,6 +121,53 @@ it from `TooltipTrigger` and `TooltipContent`. A tooltip is invisible on touch s
 never put anything there a person needs to finish a task. `GlowProvider` already supplies
 the tooltip provider; do not add one.
 
+## HoverCard
+
+Use it to preview what a link points to while the pointer rests on it: a person behind
+their name, a project behind its link, a page behind a cross-reference. Build it from
+`HoverCardTrigger` and `HoverCardContent`, which is drawn on the same surface as
+`PopoverContent`. The trigger renders an `<a>`, so pass your `Link` to it with `asChild`.
+It opens after 700 ms and closes 300 ms after the pointer leaves; `openDelay` and
+`closeDelay` on `HoverCard` change both.
+
+<Callout type="warning" title="A hover card is for previews only">
+  A touch screen has no hover, so a tap follows the trigger's link instead. Keyboard focus
+  on the trigger opens the card, but focus cannot move into it. Put nothing in it that a
+  touch or keyboard user must reach: the page the trigger links to has to hold the same
+  information. For content a person interacts with, use `Popover`.
+</Callout>
+
+<ComponentPreview>
+
+```tsx title="components/popover-link.tsx"
+import Link from "next/link"
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@glowitd/ui"
+
+export function PopoverLink() {
+  return (
+    <p className="text-sm">
+      For a small form anchored to a button, use{" "}
+      <HoverCard>
+        <HoverCardTrigger asChild>
+          <Link href="/docs/components/overlays#popover" className="text-brand font-medium underline underline-offset-4">
+            Popover
+          </Link>
+        </HoverCardTrigger>
+        <HoverCardContent className="space-y-1 text-sm">
+          <p className="font-medium">Popover</p>
+          <p className="text-muted-foreground">
+            Interactive content anchored to a control. The rest of the page stays usable.
+          </p>
+        </HoverCardContent>
+      </HoverCard>
+      .
+    </p>
+  )
+}
+```
+
+</ComponentPreview>
+
 ## DropdownMenu
 
 Use it for a list of actions or options behind one button: a row's "more" menu, the
@@ -132,6 +181,78 @@ account menu. The parts:
 - `DropdownMenuSub`, `DropdownMenuSubTrigger` and `DropdownMenuSubContent` for a nested menu.
 
 `ThemeToggle` is a `DropdownMenu`, if you want an example in the source.
+
+## ContextMenu
+
+Use it for the actions on an object, opened by right-clicking it: a file in a list, a
+card on a board. It opens at the pointer. With keyboard focus on the trigger, Shift+F10
+or the Menu key opens it, so make the trigger focusable: a link or button already is, and
+any other element needs `tabIndex={0}`. On a touch screen it opens on a long press.
+
+The parts are `DropdownMenu`'s, renamed: `ContextMenuTrigger` (the area that opens it,
+pass your own element with `asChild`), `ContextMenuContent`, `ContextMenuItem` with
+`ContextMenuShortcut`, `ContextMenuCheckboxItem`, `ContextMenuRadioGroup` with
+`ContextMenuRadioItem`, `ContextMenuLabel`, `ContextMenuGroup`, `ContextMenuSeparator`, and
+`ContextMenuSub`, `ContextMenuSubTrigger` and `ContextMenuSubContent` for a nested menu.
+`ContextMenuItem` takes `variant="destructive"`, and items and labels take `inset`, as in
+`DropdownMenu`. The two menus share their class strings, so they look the same.
+
+A context menu is a shortcut, not the only way to an action: many people never
+right-click. Offer every action somewhere visible too, such as a row's `DropdownMenu`.
+
+<ComponentPreview>
+
+```tsx title="components/project-tile.tsx"
+"use client"
+import { useState } from "react"
+import { CopyIcon, ExternalLinkIcon, Trash2Icon } from "lucide-react"
+import {
+  ContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuTrigger,
+} from "@glowitd/ui"
+
+export function ProjectTile() {
+  const [pinned, setPinned] = useState(false)
+
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <div
+          tabIndex={0}
+          className="border-border text-muted-foreground focus-visible:ring-ring flex h-36 w-full max-w-xs items-center justify-center rounded-md border border-dashed text-sm outline-none focus-visible:ring-2"
+        >
+          Right-click, or focus and press Shift+F10
+        </div>
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-56">
+        <ContextMenuLabel>marketing-site</ContextMenuLabel>
+        <ContextMenuSeparator />
+        <ContextMenuItem>
+          <ExternalLinkIcon /> Open <ContextMenuShortcut>⌘O</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuItem>
+          <CopyIcon /> Copy URL
+        </ContextMenuItem>
+        <ContextMenuCheckboxItem checked={pinned} onCheckedChange={setPinned}>
+          Pin to dashboard
+        </ContextMenuCheckboxItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem variant="destructive">
+          <Trash2Icon /> Delete project
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  )
+}
+```
+
+</ComponentPreview>
 
 ## Command
 
