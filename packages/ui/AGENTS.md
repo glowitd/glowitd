@@ -129,10 +129,12 @@ export default {
 ```ts
 // next.config.ts
 import type { NextConfig } from "next"
+
 const nextConfig: NextConfig = {
   transpilePackages: ["@glowitd/ui"],
   experimental: { optimizePackageImports: ["@glowitd/ui", "lucide-react"] },
 }
+
 export default nextConfig
 ```
 
@@ -195,8 +197,9 @@ Also `toast.error`, `toast.warning`, `toast.promise`.
 [`stories/patterns/form.stories.tsx`](https://github.com/glowitd/glowitd/blob/main/packages/ui/stories/patterns/form.stories.tsx)
 in the Glow repo. Copy it.
 
-**Status** — `<Badge variant="success|warning|info|destructive|muted|secondary|outline">`.
-For a whole message, `<Alert variant="success|warning|info|destructive">`.
+**Status** — `<Badge variant="success|warning|info|destructive|muted|secondary|outline">`
+(`Badge` also has `default`, `ghost` and `link`). For a whole message,
+`<Alert variant="success|warning|info|destructive">`, or `default` for a neutral one.
 
 **Empty lists** — `<EmptyState icon={…} title=… description=… action={…} />`. Never use
 `Alert` for an empty state; never use `EmptyState` for an error.
@@ -205,7 +208,9 @@ For a whole message, `<Alert variant="success|warning|info|destructive">`.
 `inverted` when going *up* is bad (error counts, latency).
 
 **Colours in JS** (chart libraries, canvas) — `import { chartColors, getToken } from "@glowitd/ui"`.
-Browser-only; returns `""` during SSR.
+Both read computed styles, so call them in the browser: during SSR `getToken()` returns `""`
+and `chartColors()` returns five empty strings. For inline styles that must render on the
+server, use `tokenVar("primary")`, which returns `var(--primary)`.
 
 **Server vs client** — every interactive component is already marked `"use client"`. Use
 them from Server Components freely. Only add `"use client"` to *your own* file when it has
@@ -383,7 +388,7 @@ ignores the rest.
    the real policy lives on the server in Better Auth's
    `emailAndPassword.minPasswordLength`. Keep the two in step.
 6. **Read the reset token yourself.** `ResetPasswordForm` never touches the URL —
-   read `?token=` in the page, pass it to `createBetterAuthHandlers({ token })`, and
+   read `?token=` in the page, pass it to `createBetterAuthHandlers(authClient, { token })`, and
    set `invalidToken` when it is missing.
 
 ---

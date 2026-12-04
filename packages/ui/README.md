@@ -18,12 +18,21 @@ pnpm add -D tailwindcss @tailwindcss/postcss
 
 ```js
 // postcss.config.mjs
-export default { plugins: { "@tailwindcss/postcss": {} } }
+export default {
+  plugins: { "@tailwindcss/postcss": {} },
+}
 ```
 
 ```ts
 // next.config.ts
-export default { transpilePackages: ["@glowitd/ui"] }
+import type { NextConfig } from "next"
+
+const nextConfig: NextConfig = {
+  transpilePackages: ["@glowitd/ui"],
+  experimental: { optimizePackageImports: ["@glowitd/ui", "lucide-react"] },
+}
+
+export default nextConfig
 ```
 
 ```css
@@ -33,9 +42,22 @@ export default { transpilePackages: ["@glowitd/ui"] }
 
 ```tsx
 // app/layout.tsx
-import "./globals.css"
+import { Inter, JetBrains_Mono } from "next/font/google"
 import { GlowProvider } from "@glowitd/ui"
-// wrap children in <GlowProvider>
+import "./globals.css"
+
+const sans = Inter({ subsets: ["latin"], variable: "--font-glow-sans", display: "swap" })
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-glow-mono", display: "swap" })
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
+      <body>
+        <GlowProvider>{children}</GlowProvider>
+      </body>
+    </html>
+  )
+}
 ```
 
 `styles.css` already imports Tailwind and points it at Glow's own source, so `globals.css`
@@ -60,7 +82,7 @@ These are the only entry points; any other `@glowitd/ui/…` path fails to resol
 ## Layout
 
 ```
-src/components   the components; no raw colours, no dark: variants
+src/components   the components; tokens only, so your app never writes a dark: variant
 src/theme        GlowProvider, ThemeToggle
 src/hooks        useMediaQuery, useIsMobile, useCopyToClipboard
 src/lib          cn(), the token helpers
