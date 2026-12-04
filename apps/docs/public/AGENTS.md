@@ -135,10 +135,12 @@ export default {
 ```ts
 // next.config.ts
 import type { NextConfig } from "next"
+
 const nextConfig: NextConfig = {
   transpilePackages: ["@glowitd/ui"],
   experimental: { optimizePackageImports: ["@glowitd/ui", "lucide-react"] },
 }
+
 export default nextConfig
 ```
 
@@ -202,8 +204,9 @@ Also `toast.error`, `toast.warning`, `toast.promise`.
 [`stories/patterns/form.stories.tsx`](https://github.com/glowitd/glowitd/blob/main/packages/ui/stories/patterns/form.stories.tsx)
 in the Glow repo. Copy it.
 
-**Status** — `<Badge variant="success|warning|info|destructive|muted|secondary|outline">`.
-For a whole message, `<Alert variant="success|warning|info|destructive">`.
+**Status** — `<Badge variant="success|warning|info|destructive|muted|secondary|outline">`
+(`Badge` also has `default`, `ghost` and `link`). For a whole message,
+`<Alert variant="success|warning|info|destructive">`, or `default` for a neutral one.
 
 **Empty lists** — `<EmptyState icon={…} title=… description=… action={…} />`. Never use
 `Alert` for an empty state; never use `EmptyState` for an error.
@@ -212,7 +215,9 @@ For a whole message, `<Alert variant="success|warning|info|destructive">`.
 `inverted` when going *up* is bad (error counts, latency).
 
 **Colours in JS** (chart libraries, canvas) — `import { chartColors, getToken } from "@glowitd/ui"`.
-Browser-only; returns `""` during SSR.
+Both read computed styles, so call them in the browser: during SSR `getToken()` returns `""`
+and `chartColors()` returns five empty strings. For inline styles that must render on the
+server, use `tokenVar("primary")`, which returns `var(--primary)`.
 
 **Server vs client** — every interactive component is already marked `"use client"`. Use
 them from Server Components freely. Only add `"use client"` to *your own* file when it has
@@ -479,10 +484,7 @@ export default function SignInPage() {
 ```
 
 Spread the same `handlers` onto every auth form — each picks out what it needs and
-ignores the rest. One exception: the adapter's `onRequestReset` calls `forgetPassword`,
-which Better Auth 1.6 no longer serves, so give `ForgotPasswordForm` your own
-`onRequestReset` that calls `authClient.requestPasswordReset({ email, redirectTo })` and
-throws the returned `error`.
+ignores the rest.
 
 The docs site's
 [Auth screens](https://github.com/glowitd/glowitd/blob/main/apps/docs/content/docs/auth.mdx)
@@ -527,9 +529,10 @@ forgot-password and reset-password pages.
    plugin on the server and `genericOAuthClient()` on the client; the adapter then
    routes it to `signIn.oauth2({ providerId })` automatically. Everything else
    (`google`, `microsoft`, `github`, `facebook`) goes through `signIn.social`.
-   This is Better Auth 1.6. Version 1.7 removed `genericOAuthClient` and `signIn.oauth2`,
-   so on 1.7 the client file above does not compile and the Bitbucket button fails. Pin
-   `better-auth@1.6` if you offer Bitbucket.
+   Generic OAuth providers, Bitbucket included, currently need Better Auth 1.2 to 1.6:
+   Better Auth 1.7 removed `genericOAuthClient` and `signIn.oauth2`, so on 1.7 the client
+   file above does not compile and the Bitbucket button fails. Pin `better-auth@1.6` if you
+   offer Bitbucket. Password reset works with Better Auth 1.2 to 1.7.
 4. **Provider marks keep their own colours.** [`src/auth/providers.tsx`](https://github.com/glowitd/glowitd/blob/main/packages/ui/src/auth/providers.tsx)
    is the one file in Glow allowed raw hex — a recoloured Google "G" is unrecognisable and
    against Google's brand terms. GitHub's mark is `currentColor` on purpose. Do not theme
