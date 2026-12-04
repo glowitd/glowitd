@@ -38,7 +38,37 @@
    the official plugin a second time and its light-mode defaults would win. */
 @import "./prose-theme.css";
 
+/* Fumadocs' preset redefines `dark:` as `.dark` anywhere above. Put Glow's
+   back (see globals.css), so a `.light` region on a dark page, such as a
+   ComponentPreview switched to light, does not take dark variants. */
+@custom-variant dark (&:is(.dark *):not(.dark .light *), &:is(.dark .light .dark *));
+
+/* `shadcn.css` maps its sixteen for `:root` and `.dark` only. A custom property
+   that points at another resolves where it is declared, so a `.light` region on
+   a dark page would inherit the dark values (Fumadocs' base layer draws every
+   border from `--color-fd-border`). Map them again there. */
+.light {
+  --color-fd-background: var(--background);
+  --color-fd-foreground: var(--foreground);
+  --color-fd-muted: var(--muted);
+  --color-fd-muted-foreground: var(--muted-foreground);
+  --color-fd-popover: var(--popover);
+  --color-fd-popover-foreground: var(--popover-foreground);
+  --color-fd-card: var(--card);
+  --color-fd-card-foreground: var(--card-foreground);
+  --color-fd-border: var(--border);
+  /* Brand as ink, as in the block below: never the lime surface. */
+  --color-fd-primary: var(--brand);
+  --color-fd-primary-foreground: var(--background);
+  --color-fd-secondary: var(--secondary);
+  --color-fd-secondary-foreground: var(--secondary-foreground);
+  --color-fd-accent: var(--accent);
+  --color-fd-accent-foreground: var(--accent-foreground);
+  --color-fd-ring: var(--ring);
+}
+
 :root,
+.light,
 .dark {
   /* Fumadocs' "you are here" colour. Used as ink (`text-fd-primary`) far more
      than as a surface, so it follows `--brand`: dark lime on light, bright lime

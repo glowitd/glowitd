@@ -42,6 +42,59 @@ have their own components: see [Marketing](/docs/marketing), [Auth](/docs/auth) 
 Each group page gives every component a heading, what to use it for, and the parts it is
 built from.
 
+A project card built from five of them, live. The button at the top right of the preview
+switches its theme without touching the page's:
+
+<ComponentPreview>
+
+```tsx title="components/project-overview.tsx"
+import { RocketIcon } from "lucide-react"
+import {
+  Badge,
+  Button,
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Progress,
+  Stat,
+} from "@glowitd/ui"
+
+export function ProjectOverview() {
+  return (
+    <Card className="w-full max-w-md">
+      <CardHeader>
+        <CardTitle>marketing-site</CardTitle>
+        <CardDescription>Deployed 4 minutes ago from main.</CardDescription>
+        <CardAction>
+          <Badge variant="success">Ready</Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <Stat label="Deployments today" value="248" trend={{ direction: "up", value: "+18%" }} />
+        <div className="space-y-1.5">
+          <p className="text-muted-foreground text-xs">Build minutes used: 72%</p>
+          <Progress value={72} aria-label="Build minutes used" />
+        </div>
+      </CardContent>
+      <CardFooter className="gap-2">
+        <Button size="sm">
+          <RocketIcon /> Deploy
+        </Button>
+        <Button size="sm" variant="outline">
+          View logs
+        </Button>
+      </CardFooter>
+    </Card>
+  )
+}
+```
+
+</ComponentPreview>
+
 ## Compose, do not fork
 
 - Adjust layout with `className` — it is merged safely, and your classes win.

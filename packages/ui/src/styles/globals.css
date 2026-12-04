@@ -5,7 +5,11 @@
    source. This path is correct both in the monorepo and once installed. */
 @source "../**/*.{ts,tsx}";
 
-@custom-variant dark (&:is(.dark *));
+/* `dark:` follows the nearest theme scope, so a `.light` region inside a dark
+   page (a light preview on a dark docs site) does not pick up dark variants.
+   The second selector restores them for a `.dark` region nested inside that
+   `.light` one, such as an inverted band. */
+@custom-variant dark (&:is(.dark *):not(.dark .light *), &:is(.dark .light .dark *));
 
 /* ============================================================================
    GLOW DESIGN SYSTEM — PRIMITIVE PALETTE
@@ -66,8 +70,12 @@
    accent is kept as a *surface* colour (primary-foreground on primary, near-black
    on lime, is 16.80:1 in both modes) while lime-800 carries accent *text* and focus rings,
    where pure lime would fail contrast on white.
+
+   `.light` re-applies these to a region of a dark page, the way `.dark` does
+   the reverse: a theme-scoped preview, or a light/dark side-by-side.
    ========================================================================== */
-:root {
+:root,
+.light {
   --radius: 0.5rem;
 
   --background: var(--glow-neutral-0);
@@ -294,7 +302,8 @@
   }
 
   /* Keep the browser's own UI (scrollbars, form controls) in step with the theme. */
-  :root {
+  :root,
+  .light {
     color-scheme: light;
   }
   .dark {

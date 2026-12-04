@@ -20,6 +20,8 @@ own copies:
 
 <InstallCommand packages="react-hook-form zod @hookform/resolvers" />
 
+<ComponentPreview>
+
 ```tsx title="components/project-form.tsx"
 "use client"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -72,6 +74,8 @@ export function ProjectForm() {
   )
 }
 ```
+
+</ComponentPreview>
 
 A larger example, with a select, a textarea and a checkbox, is the
 [form pattern story](https://github.com/glowitd/glowitd/blob/main/packages/ui/stories/patterns/form.stories.tsx).

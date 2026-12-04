@@ -20,6 +20,8 @@ compact.
 | Body | `text-sm` |
 | Caption | `text-xs text-muted-foreground` |
 
+<TypeSpecimen scale="app" />
+
 `PageHeader` already picks the right sizes — use it rather than assembling a title by hand.
 
 ## The display scale
@@ -34,6 +36,8 @@ For marketing pages, where type has to carry a full viewport.
 | `text-display-lg` | 60px |
 | `text-display-xl` | 72px |
 | `text-display-2xl` | 88px |
+
+<TypeSpecimen scale="display" />
 
 Line heights tighten and tracking goes negative as the size grows, which is what display
 type wants. The marketing blocks choose for you; reach for these only in a custom band.
@@ -53,6 +57,8 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-glow-mono", 
 Mono is not just for code. Glow's signature is an uppercase monospace label above a
 heading — that is the `.eyebrow` utility, and the `Eyebrow` component that wraps it.
 
+<ComponentPreview>
+
 ```tsx title="components/story-heading.tsx"
 import { Eyebrow } from "@glowitd/ui"
 
@@ -65,6 +71,8 @@ export function StoryHeading() {
   )
 }
 ```
+
+</ComponentPreview>
 
 Use it once per section. Its whole value is that it is rare.
 

@@ -28,9 +28,10 @@ function declarations(block) {
 }
 
 function block(selector) {
-  // Every top-level `selector { ... }` body, brace-matched.
+  // Every top-level `selector { ... }` body, brace-matched. A selector list that
+  // starts with it (`:root,\n.light {`) counts as its block.
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-  const re = new RegExp(`(?:^|\\n)${escaped}\\s*\\{`, "g")
+  const re = new RegExp(`(?:^|\\n)${escaped}(?:\\s*,[^{]*)?\\s*\\{`, "g")
   const found = []
   let m
   while ((m = re.exec(css))) {

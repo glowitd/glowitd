@@ -54,6 +54,8 @@ It is a styled `<table>` that scrolls sideways on narrow screens. The parts mirr
 elements: `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`
 and `TableCaption`.
 
+<ComponentPreview>
+
 ```tsx title="components/deployments-table.tsx"
 import {
   Badge,
@@ -103,6 +105,8 @@ export function DeploymentsTable() {
 }
 ```
 
+</ComponentPreview>
+
 ## Stat
 
 Use it for one headline number: deployments today, p95 latency, monthly revenue. It takes
@@ -112,6 +116,8 @@ a `label`, a `value`, an optional `hint` line, and an optional `trend` of
 The trend arrow is green when the number moved the good way and red when it moved the bad
 way. By default "up" is good. Set `inverted` when going *up* is bad: error counts, latency,
 cost, churn.
+
+<ComponentPreview>
 
 ```tsx title="components/project-metrics.tsx"
 import { Stat } from "@glowitd/ui"
@@ -136,6 +142,8 @@ export function ProjectMetrics() {
 }
 ```
 
+</ComponentPreview>
+
 Here the latency trend renders red and the error-rate trend green. For a band of big
 numbers on a landing page, use `StatsBand` from the [marketing blocks](/docs/marketing).
 
@@ -154,12 +162,14 @@ name, a count. For a whole sentence about status, use [`Alert`](/docs/components
 | `ghost` | No fill or border. As a link, it tints on hover |
 | `link` | Brand-coloured text. As a link, it underlines on hover |
 
+<ComponentPreview>
+
 ```tsx title="components/deploy-states.tsx"
 import { Badge } from "@glowitd/ui"
 
 export function DeployStates() {
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap gap-2">
       <Badge variant="success">Ready</Badge>
       <Badge variant="warning">Queued</Badge>
       <Badge variant="info">Building</Badge>
@@ -169,6 +179,8 @@ export function DeployStates() {
   )
 }
 ```
+
+</ComponentPreview>
 
 `asChild` renders a `Link` as a badge. `badgeVariants` returns the class string.
 
