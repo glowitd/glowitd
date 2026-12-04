@@ -14,7 +14,7 @@
       "path": "src/lib/utils.ts",
       "target": "lib/utils.ts",
       "type": "registry:lib",
-      "content": "import { clsx, type ClassValue } from \"clsx\"\nimport { twMerge } from \"tailwind-merge\"\n\n/**\n * Merge Tailwind class names safely.\n * Later classes win over earlier ones, so consumer `className` always overrides.\n */\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n"
+      "content": "import { clsx, type ClassValue } from \"clsx\"\nimport { extendTailwindMerge } from \"tailwind-merge\"\n\n/**\n * tailwind-merge only knows Tailwind's default scales. Every custom `text-*`\n * utility in `styles/globals.css` must be registered here, or it is read as a\n * text colour and stripped whenever a real colour sits alongside it (and vice\n * versa). `pnpm check:merge` fails when one is missing.\n */\nconst twMerge = extendTailwindMerge({\n  extend: {\n    theme: {\n      // `--text-display-*` in @theme: font sizes.\n      text: [\"display-xs\", \"display-sm\", \"display-md\", \"display-lg\", \"display-xl\", \"display-2xl\"],\n    },\n    classGroups: {\n      // `.text-gradient-brand` sets `color`, so it replaces a text colour.\n      \"text-color\": [{ text: [\"gradient-brand\"] }],\n    },\n  },\n})\n\n/**\n * Merge Tailwind class names safely.\n * Later classes win over earlier ones, so consumer `className` always overrides.\n */\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n"
     }
   ]
 }

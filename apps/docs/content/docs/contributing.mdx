@@ -1,0 +1,104 @@
+---
+title: Contributing
+description: How to work on the Glow repository itself — commands, commit and version rules, rules for changing the library, and how to write these docs.
+eyebrow: Reference
+---
+
+This page is for working on the Glow repository. If you are building an app with Glow, you
+want [Rules for agents](/docs/agents) and the rest of these docs instead.
+
+<Callout type="note" title="Coding agents read the root AGENTS.md">
+  The same rules are in the repository's root
+  [`AGENTS.md`](https://github.com/glowitd/glowitd/blob/main/AGENTS.md), which is what a
+  coding agent working on Glow reads. If the two disagree, that file wins.
+</Callout>
+
+## Repository commands
+
+Run these from the repository root.
+
+| Task | Command |
+| --- | --- |
+| Storybook: every component in light, dark and side by side | `pnpm storybook` |
+| Docs site, with the demos at `/demo` | `pnpm docs` → http://localhost:3200 |
+| Types | `pnpm typecheck` |
+| Contrast audit of every token pair, in both themes | `pnpm check:contrast` |
+| Version and changelog consistency | `pnpm check:release` |
+| Every marketing, auth and docs export is named on its docs page | `pnpm check:docs` |
+| Types, contrast, release and docs checks together, as CI runs them | `pnpm check` |
+| Rebuild the registry, `COMPONENTS.md` and this site's copies of the contract | `pnpm registry:build` |
+| Preview a release without changing anything | `pnpm release <patch\|minor\|major> --dry-run` |
+
+`pnpm dev` is an alias for `pnpm docs`; there is no separate demo app.
+
+The registry is served from this site at `/r/*.json`, so `registry:build` writes into
+`apps/docs/public/r`. It also copies `packages/ui/AGENTS.md` and `COMPONENTS.md` into
+`apps/docs/public`, served at [`/AGENTS.md`](/AGENTS.md) and
+[`/COMPONENTS.md`](/COMPONENTS.md). CI fails if a component or the contract changed without
+regenerating them.
+
+## Commit messages
+
+Commits use [Conventional Commits](https://www.conventionalcommits.org): `feat:`, `fix:`,
+`perf:`, `docs:`, `refactor:`, `deprecate:`, `remove:`, `security:`, and `!` or a
+`BREAKING CHANGE:` body line for breaking changes. The [changelog](/changelog) is generated
+from these subjects, so a vague message becomes a vague release note. `chore`, `ci`,
+`build`, `test` and `style` are left out of the changelog on purpose.
+
+## Version numbers
+
+Never edit a version number by hand. `packages/ui/package.json`, the workspace root and the
+changelog entry under `apps/docs/content/changelog/` must agree, and `pnpm check:release`
+fails CI when they do not. Releases are cut by the Release workflow, which writes all three.
+See [Versioning](/docs/versioning) for what each kind of bump means.
+
+## Rules for changing the library
+
+- **Palette changes go in `packages/ui/src/styles/globals.css` and nowhere else.** Then run
+  `pnpm check:contrast`; it fails the build on any WCAG AA regression.
+- **Components must not contain raw colours either.** [Rule 2](/docs/agents#the-five-rules-in-short)
+  applies inside the library too.
+- **Never name a utility class `text-*` unless it really is a text colour or size.**
+  `tailwind-merge` groups classes by prefix and silently strips it when a colour is applied
+  alongside. This is why the eyebrow utility is `.eyebrow`, not `.text-eyebrow`.
+- **Add a new component to `src/components/`**, export it from `src/index.ts`, and add a
+  story under `stories/`. The registry and `COMPONENTS.md` pick it up automatically.
+- **Internal imports are relative** (`../lib/utils`), never `@/…`. Consuming apps compile
+  this source and have no such alias.
+- **`exports` in `packages/ui/package.json` lists every public entry point; there is no
+  catch-all.** A new stylesheet or sub-path needs its own entry, plus a row in rule 1 of
+  `packages/ui/AGENTS.md` and in the `packages/ui/README.md` Exports table.
+- **`packages/ui/AGENTS.md` and `README.md` ship in the npm package, so every link in them
+  must resolve inside `node_modules/@glowitd/ui`.** Link files the package ships (`src`,
+  `COMPONENTS.md`) relatively (`./src/…`), and everything else by absolute GitHub URL
+  (`https://github.com/glowitd/glowitd/blob/main/…`).
+
+## Writing docs
+
+These conventions apply to every page under `apps/docs/content/docs`. The blog and
+changelog can be looser.
+
+- **The `description` is one sentence saying what the page covers and for whom.** It is
+  shown under the title, used as the meta description and indexed for search, so it has to
+  make sense on its own.
+- **A heading names its subject.** "Set a band's background with `tone`", not "tone, not
+  className": search and the table of contents match on headings. When you rename one,
+  update every link to its anchor.
+- **Open every page with one orientation sentence:** what it covers and what to read first,
+  with a link. A page has to make sense if it is the only one read.
+- **Give a reason with every rule.** A rule without one gets "improved" away.
+- **Put the source beside every demo.** Wrap a fenced sample in `<ComponentPreview>` and the
+  site renders it live from that same code (see `apps/docs/lib/remark-preview.ts`), so the
+  two cannot drift. Never render a component with no source next to it.
+- **Write complete samples, named with `title=`.** A sample is a whole file, with its
+  imports, titled with its path in the app: `` ```tsx title="components/deploy-button.tsx" ``.
+  A fragment says it is one.
+- **Use the callout levels as defined on
+  [Docs components](/docs/docs-components#callouts-five-levels).** `danger` is only for a
+  security hole, data loss, or something that will not work.
+- **Write British English:** colour, behaviour, organisation.
+- **Never write an instruction that depends on position.** Not "above", "below" or "this
+  one": name the section, sample or component, and link it. Search and agents read pages
+  in pieces.
+- **Define a term where it is first used.** The shared ones are in the
+  [glossary](/docs#glossary).

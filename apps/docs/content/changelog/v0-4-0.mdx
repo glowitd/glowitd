@@ -1,6 +1,6 @@
 ---
 title: "0.4.0"
-description: "The agent guide now ships in the package. Breaking: deep imports through the ./* export are removed; import from @glowitd/ui."
+description: "Deep imports through the ./* export are removed; import from @glowitd/ui. lucide-react moves to 1.x and sonner to 2.x. The agent guide now ships in the package."
 version: "0.4.0"
 date: "2026-12-04"
 kind: minor
@@ -8,20 +8,83 @@ kind: minor
 
 <Callout type="danger" title="Breaking changes">
 
-- **ui:** ship AGENTS.md in the package, and fix setup and release docs
+- **The `./*` catch-all export is removed.** Any import of a path inside the package, such
+  as `@glowitd/ui/components/button` or `@glowitd/ui/lib/utils`, no longer resolves.
+  Import the name from the package root instead:
+
+  ```tsx
+  // Before
+  import { Button } from "@glowitd/ui/components/button"
+  import { cn } from "@glowitd/ui/lib/utils"
+
+  // After
+  import { Button, cn } from "@glowitd/ui"
+  ```
+
+  These are the only entry points from now on:
+
+  | Import | What it is |
+  | --- | --- |
+  | `@glowitd/ui` | Everything: components, blocks, hooks, `toast`, theming, token helpers |
+  | `@glowitd/ui/styles.css` | The token layer, with Tailwind. Every app imports it once |
+  | `@glowitd/ui/fumadocs.css` | Fumadocs theme bridge |
+  | `@glowitd/ui/prose.css` | Tailwind Typography + the Glow prose theme, for apps without Fumadocs |
+  | `@glowitd/ui/prose-theme.css` | The `.prose-glow` theme alone; `fumadocs.css` and `prose.css` already include it |
+  | `@glowitd/ui/tokens` | `palette`, `getToken`, `chartColors`, `tokenVar`, the same names the root exports |
+
+  A stylesheet reached by its file path changes the same way:
+  `@import "@glowitd/ui/styles/globals.css"` becomes `@import "@glowitd/ui/styles.css"`.
+  If you deep-imported something the root does not export, pull the component's source
+  into your app with the [shadcn registry](/docs/registry) instead.
+
+- **`lucide-react` 0.474 → 1.43 and `sonner` 1.7 → 2.0.** Both are major versions. See
+  Changed below for what an app has to do.
 
 </Callout>
 
 <ReleaseSection type="added">
 
-- **ui:** ship AGENTS.md in the package, and fix setup and release docs
-- **storybook:** publish to Chromatic with visual regression in both themes
-- **release:** manual release workflow, generated changelog and consistency checks
+- `AGENTS.md` and `COMPONENTS.md` ship in the package, at `node_modules/@glowitd/ui/`, and
+  always match the installed version. Point your app's `AGENTS.md` or `CLAUDE.md` at
+  `node_modules/@glowitd/ui/AGENTS.md` so coding agents follow the contract for the version
+  you have.
+- `@glowitd/ui/package.json` is exported, for tools that read the installed version.
+- Published with an npm provenance attestation. 0.3.0 was published by hand to bootstrap
+  the package and has none.
+
+</ReleaseSection>
+
+<ReleaseSection type="changed">
+
+- **`lucide-react` is now `^1.43.0`** (was `^0.474.0`). If your app imports icons from
+  `lucide-react` itself, upgrade it to 1.x too, so the app and Glow share one copy. Version 1
+  removes the brand icons (`Github`, `Gitlab`, `Facebook`, `Instagram`, `LinkedIn`, `Slack`,
+  `Figma`, `Framer`, `Dribbble`, `Codepen`, `Codesandbox`, `Chromium`, `Pocket`,
+  `RailSymbol`): replace them with your own SVG. Icons now render `aria-hidden` by default,
+  so an icon-only button needs an `aria-label` on the button. See
+  [Lucide's React migration guide](https://lucide.dev/guide/react/migration).
+- **`sonner` is now `^2.0.8`** (was `^1.7.4`). `toast` and `GlowProvider`'s toaster work
+  unchanged. If you render your own `Toaster` (with `GlowProvider toaster={false}`), its
+  `loadingIcon` prop is gone, so use `icons={{ loading: … }}`. `pauseWhenPageIsHidden` is
+  gone too, because toasts now always pause while the page is hidden. See the
+  [sonner 2.0 release](https://github.com/emilkowalski/sonner/releases/tag/v2.0.0).
+- The documented setup changed. Add `@tailwindcss/postcss` and a `postcss.config.mjs`, then
+  import `@glowitd/ui/styles.css` once, from `app/globals.css`, instead of from the root
+  layout. `styles.css` already imports Tailwind, so delete any `@import "tailwindcss"` of your
+  own, which emits Tailwind's base styles twice. [Installation](/docs/install) has the full steps.
+
+</ReleaseSection>
+
+<ReleaseSection type="removed">
+
+- The unused `cn` npm package is no longer a dependency. The `cn` helper exported from
+  `@glowitd/ui` is unchanged.
 
 </ReleaseSection>
 
 <ReleaseSection type="fixed">
 
-- **registry:** regenerate items with LF line endings
+- Components installed from the shadcn registry arrived with Windows (CRLF) line endings.
+  The registry is now generated with LF.
 
 </ReleaseSection>

@@ -1,0 +1,43 @@
+---
+title: Text and code
+description: "Eyebrow, Code and Kbd: the label above a heading, inline code, and keyboard keys."
+eyebrow: Components
+---
+
+This page covers three small pieces of type with a job of their own. Each is imported from
+`@glowitd/ui`. The type scales and fonts they sit inside are on
+[Typography](/docs/typography).
+
+## Eyebrow
+
+Use it for the small uppercase monospace label above a heading: a section number, a
+category. `tone` is `primary` (brand ink, the default) or `muted`. Use it once per section:
+on every heading, it stops marking anything out.
+
+<ComponentPreview>
+
+```tsx title="components/story-heading.tsx"
+import { Eyebrow } from "@glowitd/ui"
+
+export function StoryHeading() {
+  return (
+    <div>
+      <Eyebrow>01 / Where we started</Eyebrow>
+      <h2>Everything was a little different.</h2>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+## Code
+
+Use it for a short piece of code inside a sentence: a command, a file name, an
+environment variable. For a whole block with a filename and copy button, use `CodeBlock`
+from the [docs components](/docs/docs-components).
+
+## Kbd
+
+Use it for a key a person presses, one `Kbd` per key: `<Kbd>⌘</Kbd><Kbd>K</Kbd>`. It renders
+a `<kbd>` element.

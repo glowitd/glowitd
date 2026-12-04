@@ -34,7 +34,7 @@ import {
 import { FakeLogo, FakeShot, Wordmark } from "./fixtures"
 
 export const metadata = {
-  title: "Marketing blocks",
+  title: "Marketing demo",
   description: "A complete landing page, assembled only from Glow's marketing blocks.",
 }
 
@@ -59,10 +59,12 @@ export default function MarketingDemoPage() {
         actions={
           <>
             <ThemeToggle />
-            <Button variant="ghost" size="sm">
-              Sign in
+            <Button variant="ghost" size="sm" asChild>
+              <a href="/demo/auth/sign-in">Sign in</a>
             </Button>
-            <Button size="sm">Start free</Button>
+            <Button size="sm" asChild>
+              <a href="/demo/auth/sign-up">Start free</a>
+            </Button>
           </>
         }
       />
@@ -81,11 +83,13 @@ export default function MarketingDemoPage() {
           description="Every branch gets a preview URL, every deployment stays addressable, and promoting to production ships the exact build you already reviewed."
           actions={
             <>
-              <Button size="lg">
-                Start free <ArrowRightIcon />
+              <Button size="lg" asChild>
+                <a href="/demo/auth/sign-up">
+                  Start free <ArrowRightIcon />
+                </a>
               </Button>
-              <Button size="lg" variant="outline">
-                Read the docs
+              <Button size="lg" variant="outline" asChild>
+                <a href="/docs/marketing">Read the docs</a>
               </Button>
             </>
           }
@@ -267,10 +271,10 @@ export default function MarketingDemoPage() {
             columns={3}
             action={<Button variant="outline">See all integrations</Button>}
             integrations={[
-              { name: "Acme CLI", logo: <FakeLogo name="CLI" />, description: "Deploy from a terminal.", href: "#" },
-              { name: "Globex CI", logo: <FakeLogo name="GBX" />, description: "Build on your own runners.", href: "#" },
-              { name: "Initech Alerts", logo: <FakeLogo name="INI" />, description: "Page the right person.", href: "#" },
-              { name: "Umbrella SSO", logo: <FakeLogo name="UMB" />, description: "SAML and SCIM.", href: "#" },
+              { name: "Acme CLI", logo: <FakeLogo name="CLI" />, description: "Deploy from a terminal." },
+              { name: "Globex CI", logo: <FakeLogo name="GBX" />, description: "Build on your own runners." },
+              { name: "Initech Alerts", logo: <FakeLogo name="INI" />, description: "Page the right person." },
+              { name: "Umbrella SSO", logo: <FakeLogo name="UMB" />, description: "SAML and SCIM." },
               { name: "Hooli Metrics", logo: <FakeLogo name="HOO" />, description: "Ship spans and traces.", status: "Beta" },
               { name: "Vandelay Store", logo: <FakeLogo name="VAN" />, description: "Object storage.", status: "Coming soon" },
             ]}
@@ -311,7 +315,6 @@ export default function MarketingDemoPage() {
                   { value: "12×", label: "Deploy frequency" },
                 ],
                 tags: ["Platform", "DX"],
-                href: "#",
                 media: <FakeShot label="Globex" ratio="16/9" />,
               },
               {
@@ -324,7 +327,6 @@ export default function MarketingDemoPage() {
                   { value: "2 days", label: "To adopt" },
                 ],
                 tags: ["Previews"],
-                href: "#",
                 media: <FakeShot label="Initech" ratio="16/9" />,
               },
               {
@@ -336,7 +338,6 @@ export default function MarketingDemoPage() {
                   { value: "0", label: "Rebuilds" },
                 ],
                 tags: ["Reliability"],
-                href: "#",
                 media: <FakeShot label="Umbrella" ratio="16/9" />,
               },
             ].map((story) => (
@@ -359,7 +360,11 @@ export default function MarketingDemoPage() {
                 price: { monthly: "£0", annual: "£0" },
                 unit: "/month",
                 features: ["Unlimited deployments", "Preview URLs", "Community support"],
-                action: <Button variant="outline">Start free</Button>,
+                action: (
+                  <Button variant="outline" asChild>
+                    <a href="/demo/auth/sign-up">Start free</a>
+                  </Button>
+                ),
               },
               {
                 name: "Team",
@@ -374,7 +379,11 @@ export default function MarketingDemoPage() {
                   "SSO and audit logs",
                   "Priority support, 1 business day",
                 ],
-                action: <Button>Start a trial</Button>,
+                action: (
+                  <Button asChild>
+                    <a href="/demo/auth/sign-up">Start a trial</a>
+                  </Button>
+                ),
               },
               {
                 name: "Enterprise",
@@ -402,7 +411,6 @@ export default function MarketingDemoPage() {
               date: "11 Sept 2026",
               readingTime: "4 min",
               author: { name: "Sam Rivera" },
-              href: "#",
               media: <FakeShot label="Builds" ratio="16/9" />,
             },
             {
@@ -413,7 +421,6 @@ export default function MarketingDemoPage() {
               date: "2 Sept 2026",
               readingTime: "6 min",
               author: { name: "Ava Chen" },
-              href: "#",
               media: <FakeShot label="Previews" ratio="16/9" />,
             },
             {
@@ -423,7 +430,6 @@ export default function MarketingDemoPage() {
               date: "20 Aug 2026",
               readingTime: "9 min",
               author: { name: "Jordan Blake" },
-              href: "#",
               media: <FakeShot label="Rollback" ratio="16/9" />,
             },
           ].map((post) => (
@@ -467,9 +473,11 @@ export default function MarketingDemoPage() {
           description="Connect a repository and deploy in under a minute."
           actions={
             <>
-              <Button size="lg">Start free</Button>
-              <Button size="lg" variant="outline">
-                Read the docs
+              <Button size="lg" asChild>
+                <a href="/demo/auth/sign-up">Start free</a>
+              </Button>
+              <Button size="lg" variant="outline" asChild>
+                <a href="/docs/marketing">Read the docs</a>
               </Button>
             </>
           }
@@ -488,14 +496,14 @@ export default function MarketingDemoPage() {
               { label: "Overview", href: "#product" },
               { label: "Integrations", href: "#integrations" },
               { label: "Pricing", href: "#pricing" },
+              { label: "Customers", href: "#customers" },
             ],
           },
           {
-            title: "Company",
+            title: "Account",
             links: [
-              { label: "About", href: "#" },
-              { label: "Customers", href: "#customers" },
-              { label: "Careers", href: "#" },
+              { label: "Sign in", href: "/demo/auth/sign-in" },
+              { label: "Create an account", href: "/demo/auth/sign-up" },
             ],
           },
           {
@@ -508,12 +516,6 @@ export default function MarketingDemoPage() {
           },
         ]}
         legal={<>A fictional product, built to demonstrate Glow&rsquo;s marketing blocks.</>}
-        legalLinks={
-          <>
-            <a href="#">Privacy</a>
-            <a href="#">Terms</a>
-          </>
-        }
       />
     </>
   )

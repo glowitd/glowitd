@@ -1,0 +1,209 @@
+---
+title: Data display
+description: "Card, Table, Stat, Badge, Avatar, Accordion and Carousel: when to use each in an app screen, with live examples."
+eyebrow: Components
+---
+
+This page covers the components that show records and values on an app screen. Each is
+imported from `@glowitd/ui`; [Components](/docs/components) has the rules for composing
+them.
+
+## Card
+
+Use it to group one object's details into a panel: a project, a plan, a settings section.
+The parts are `CardHeader` (holding `CardTitle`, `CardDescription` and an optional
+`CardAction` pinned to the top right), `CardContent` and `CardFooter`.
+
+```tsx title="components/project-card.tsx"
+import Link from "next/link"
+import {
+  Badge,
+  Button,
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@glowitd/ui"
+
+export function ProjectCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>marketing-site</CardTitle>
+        <CardDescription>Deployed 4 minutes ago from main.</CardDescription>
+        <CardAction>
+          <Badge variant="success">Ready</Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <p className="text-muted-foreground text-sm">3 domains · Node 22 · Washington, D.C.</p>
+      </CardContent>
+      <CardFooter>
+        <Button size="sm" variant="outline" asChild>
+          <Link href="/projects/marketing-site">Open project</Link>
+        </Button>
+      </CardFooter>
+    </Card>
+  )
+}
+```
+
+## Table
+
+Use it for rows of records a person compares or scans: deployments, invoices, members.
+It is a styled `<table>` that scrolls sideways on narrow screens. The parts mirror the HTML
+elements: `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`
+and `TableCaption`.
+
+<ComponentPreview>
+
+```tsx title="components/deployments-table.tsx"
+import {
+  Badge,
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@glowitd/ui"
+
+const deployments = [
+  { id: "dpl_3f9a", branch: "main", status: "Ready", age: "4 minutes" },
+  { id: "dpl_8c21", branch: "feat/billing", status: "Building", age: "12 minutes" },
+  { id: "dpl_1b07", branch: "fix/login", status: "Failed", age: "1 hour" },
+] as const
+
+const tone = { Ready: "success", Building: "info", Failed: "destructive" } as const
+
+export function DeploymentsTable() {
+  return (
+    <Table>
+      <TableCaption>Recent deployments</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Deployment</TableHead>
+          <TableHead>Branch</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead className="text-right">Age</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {deployments.map((d) => (
+          <TableRow key={d.id}>
+            <TableCell className="font-mono">{d.id}</TableCell>
+            <TableCell>{d.branch}</TableCell>
+            <TableCell>
+              <Badge variant={tone[d.status]}>{d.status}</Badge>
+            </TableCell>
+            <TableCell className="text-right">{d.age}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  )
+}
+```
+
+</ComponentPreview>
+
+## Stat
+
+Use it for one headline number: deployments today, p95 latency, monthly revenue. It takes
+a `label`, a `value`, an optional `hint` line, and an optional `trend` of
+`{ direction, value, inverted }`.
+
+The trend arrow is green when the number moved the good way and red when it moved the bad
+way. By default "up" is good. Set `inverted` when going *up* is bad: error counts, latency,
+cost, churn.
+
+<ComponentPreview>
+
+```tsx title="components/project-metrics.tsx"
+import { Stat } from "@glowitd/ui"
+
+export function ProjectMetrics() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-3">
+      <Stat label="Deployments today" value="248" trend={{ direction: "up", value: "+18%" }} />
+      <Stat
+        label="p95 latency"
+        value="182 ms"
+        trend={{ direction: "up", value: "+24 ms", inverted: true }}
+        hint="Compared with yesterday"
+      />
+      <Stat
+        label="Error rate"
+        value="0.4%"
+        trend={{ direction: "down", value: "-0.2 pts", inverted: true }}
+      />
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+In `ProjectMetrics`, the latency trend renders red and the error-rate trend green. For a band of big
+numbers on a landing page, use `StatsBand` from the [marketing blocks](/docs/marketing).
+
+## Badge
+
+Use it for a short status or category chip beside other content: a deploy state, a plan
+name, a count. For a whole sentence about status, use [`Alert`](/docs/components/feedback#alert).
+
+| `variant` | Use it for |
+| --- | --- |
+| `default` | The brand chip, lime. Use sparingly |
+| `secondary` | A neutral category or tag |
+| `success`, `warning`, `info`, `destructive` | A status |
+| `muted` | Something inactive: draft, archived |
+| `outline` | A quiet tag on a busy surface |
+| `ghost` | No fill or border. As a link, it tints on hover |
+| `link` | Brand-coloured text. As a link, it underlines on hover |
+
+<ComponentPreview>
+
+```tsx title="components/deploy-states.tsx"
+import { Badge } from "@glowitd/ui"
+
+export function DeployStates() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Badge variant="success">Ready</Badge>
+      <Badge variant="warning">Queued</Badge>
+      <Badge variant="info">Building</Badge>
+      <Badge variant="destructive">Failed</Badge>
+      <Badge variant="muted">Draft</Badge>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+`asChild` renders a `Link` as a badge. `badgeVariants` returns the class string.
+
+## Avatar
+
+Use it for a person or an organisation: a member list, a comment author, the account menu.
+`AvatarImage` shows the picture; `AvatarFallback` shows initials while it loads or if it
+fails. `size` is `sm`, `default` or `lg`.
+
+## Accordion
+
+Use it to let a reader expand one section at a time from a list of headed sections:
+settings groups, release details. Build it from `AccordionItem`, each with an
+`AccordionTrigger` and `AccordionContent`. `type="single"` keeps one open at a time;
+`type="multiple"` lets several stay open. For FAQ bands on a landing page, use `Faq`.
+
+## Carousel
+
+Use it for a horizontally scrolling set of slides a person steps through: screenshots,
+templates. Put each slide in a `CarouselItem` inside `CarouselContent`, and add
+`CarouselPrevious` and `CarouselNext` for the buttons. `opts` and `plugins` pass through
+to Embla, the engine underneath; `orientation="vertical"` turns it on its side.

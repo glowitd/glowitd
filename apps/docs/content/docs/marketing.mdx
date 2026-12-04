@@ -1,49 +1,235 @@
 ---
 title: Marketing blocks
-description: Whole bands of a landing page. A page becomes a flat stack of them.
+description: Build a landing page from Glow's marketing blocks — every block, and the rules for backgrounds, images, motion, headings and type.
 eyebrow: Building
 ---
 
-A block is a whole band: you give it content, it owns its background, spacing, heading and
-animation. A landing page has no layout code of its own.
+This page is for building landing pages. It assumes Glow is set up as in
+[Install](/docs/install).
 
-```tsx
-<SiteNav logo={<Wordmark />} links={links} actions={actions} />
-<main>
-  <Hero tone="inverted" backdrop="both" title={…} media={…} />
-  <LogoCloud title="Trusted by" layout="marquee" logos={logos} />
-  <StatsBand tone="muted" divided metrics={metrics} />
-  <FeatureGrid eyebrow="Why" title="…" variant="card" features={features} />
-  <SplitSection eyebrow="…" title="…" media={…} />
-  <SplitSection mediaSide="start" … />
-  <PricingTable tiers={tiers} annualNote="Save 20%" />
-  <Faq layout="split" items={items} />
-  <CtaSection layout="panel" backdrop="both" title="…" actions={…} />
-</main>
-<SiteFooter logo={<Wordmark />} columns={columns} />
+A landing page is a stack of **bands**: full-width horizontal sections, one under the next.
+A **block** is a component that renders a whole band: you give it content, and it owns its
+background, spacing, heading and animation. A landing page built from blocks has no layout
+code of its own.
+
+**See it live:** [/demo/marketing](/demo/marketing) is a whole landing page built from
+nothing but these blocks.
+
+<DemoShot
+  name="marketing"
+  href="/demo/marketing"
+  alt="The marketing demo: a site navigation bar above a dark hero with a headline, two buttons and a framed product screenshot."
+  label="Open the marketing demo"
+/>
+
+The sample defines its content as constants before the `Page` component, so the stack
+itself stays readable. `Wordmark` and the
+screenshots are your own.
+
+```tsx title="app/page.tsx"
+import Image from "next/image"
+import Link from "next/link"
+import { GaugeIcon, RotateCcwIcon, ShieldCheckIcon } from "lucide-react"
+import {
+  BrowserFrame,
+  Button,
+  CtaSection,
+  Faq,
+  FeatureGrid,
+  Hero,
+  LogoCloud,
+  PricingTable,
+  SiteFooter,
+  SiteNav,
+  SplitSection,
+  StatsBand,
+  ThemeToggle,
+  type FaqItem,
+  type FeatureCardProps,
+  type FooterColumn,
+  type MetricProps,
+  type NavLink,
+  type PricingTier,
+} from "@glowitd/ui"
+
+// Your own logo component and screenshots.
+import { Wordmark } from "@/components/wordmark"
+import dashboard from "@/public/dashboard.png"
+import deploys from "@/public/deploys.png"
+import rollbacks from "@/public/rollbacks.png"
+
+const links: NavLink[] = [
+  { label: "Product", href: "/product" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "Docs", href: "/docs" },
+]
+
+const logos = ["Northwind", "Globex", "Initech", "Umbrella", "Hooli"].map((name) => (
+  <span key={name} className="text-lg font-semibold">
+    {name}
+  </span>
+))
+
+const metrics: MetricProps[] = [
+  { value: "99.99%", label: "Uptime last year" },
+  { value: "42s", label: "Median deploy" },
+  { value: "3,000+", label: "Teams shipping daily" },
+]
+
+const features: FeatureCardProps[] = [
+  { icon: <GaugeIcon />, title: "Fast builds", description: "Incremental builds reuse every unchanged step." },
+  { icon: <ShieldCheckIcon />, title: "Safe by default", description: "Every deploy gets its own preview URL." },
+  { icon: <RotateCcwIcon />, title: "Instant rollback", description: "Any previous deploy is one click away." },
+]
+
+const tiers: PricingTier[] = [
+  {
+    name: "Starter",
+    price: { monthly: "$0", annual: "$0" },
+    features: ["1 project", "Preview deploys"],
+    action: <Button variant="outline" asChild><Link href="/sign-up">Start free</Link></Button>,
+  },
+  {
+    name: "Team",
+    price: { monthly: "$20", annual: "$16" },
+    unit: "per seat / month",
+    features: ["Unlimited projects", "Instant rollback", "SSO"],
+    action: <Button asChild><Link href="/sign-up?plan=team">Start a trial</Link></Button>,
+    featured: true,
+  },
+]
+
+const items: FaqItem[] = [
+  { question: "Can I bring my own domain?", answer: "Yes, on every plan." },
+  { question: "Is there a free trial?", answer: "Team has a 14-day trial with no card required." },
+]
+
+const columns: FooterColumn[] = [
+  { title: "Product", links: [{ label: "Pricing", href: "/pricing" }, { label: "Changelog", href: "/changelog" }] },
+  { title: "Company", links: [{ label: "About", href: "/about" }, { label: "Careers", href: "/careers" }] },
+]
+
+export default function Page() {
+  return (
+    <>
+      <SiteNav
+        logo={<Wordmark />}
+        links={links}
+        actions={<><ThemeToggle /><Button size="sm">Book a demo</Button></>}
+      />
+      <main>
+        <Hero
+          tone="inverted"
+          backdrop="both"
+          title="Ship on Friday."
+          description="Previews for every branch, and a rollback for every deploy."
+          actions={<Button asChild><Link href="/sign-up">Start free</Link></Button>}
+          media={
+            <BrowserFrame url="app.example.com">
+              <Image src={dashboard} alt="The dashboard, with three healthy deployments" />
+            </BrowserFrame>
+          }
+        />
+        <LogoCloud title="Trusted by" layout="marquee" logos={logos} />
+        <StatsBand tone="muted" divided metrics={metrics} />
+        <FeatureGrid eyebrow="Why" title="Everything a release needs" variant="card" features={features} />
+        <SplitSection
+          eyebrow="Deploys"
+          title="Every branch gets a URL"
+          media={<Image src={deploys} alt="A list of preview deployments, one per branch" />}
+        />
+        <SplitSection
+          mediaSide="start"
+          eyebrow="Rollback"
+          title="Undo in one click"
+          media={<Image src={rollbacks} alt="The rollback dialog, listing previous deploys" />}
+        />
+        <PricingTable tiers={tiers} annualNote="Save 20%" />
+        <Faq layout="split" items={items} />
+        <CtaSection
+          layout="panel"
+          backdrop="both"
+          title="Ready to ship?"
+          actions={<Button asChild><Link href="/sign-up">Start free</Link></Button>}
+        />
+      </main>
+      <SiteFooter logo={<Wordmark />} columns={columns} />
+    </>
+  )
+}
 ```
 
-## tone, not className
+## Every block and its job
 
-Every block takes `tone`. Do not reach for `className` to change a background.
+{/* Source: packages/ui/AGENTS.md, "The blocks". Keep the two in step;
+    scripts/check-layer-docs.mjs fails CI if an export is missing from this page. */}
+
+| Block | Job |
+| --- | --- |
+| `Hero` | Top of the page. One per page; it owns the `h1`. `layout="centered" \| "split"` |
+| `CtaSection` | The ask. `layout="band" \| "panel" \| "split"` |
+| `LogoCloud` | Customer logos. `layout="grid" \| "marquee"`; marquee is the carousel |
+| `FeatureGrid` / `FeatureCard` | "What it does". `variant="plain" \| "card"` |
+| `SplitSection` | Copy one side, screenshot the other. Alternate `mediaSide="start" \| "end"` down the page |
+| `BentoGrid` / `BentoCard` | Mixed-size feature tiles. Vary `span` (`"1x1"` … `"3x1"`) so there is a focal point |
+| `StatsBand` / `Metric` | Proof numbers |
+| `Testimonial` / `TestimonialCard` | `layout="featured"` (one big quote) or `"grid"` (a wall) |
+| `PricingTable` | Tiers. Give a tier `price={{ monthly, annual }}` and the toggle appears |
+| `PricingCard` / `BillingToggle` | One tier, and the monthly/annual switch. `PricingTable` renders both; use them for a custom layout |
+| `ComparisonTable` | The detailed matrix under the pricing tiers |
+| `ProcessSteps` | "How it works". Renders a real `<ol>`. `layout="timeline" \| "horizontal"` |
+| `Timeline` | A dated history: changelog, roadmap |
+| `ContentGrid` + `CaseStudyCard` / `BlogCard` | Customer stories and posts |
+| `IntegrationGrid` | Partner and integration logos. `variant="tiles" \| "cards"` |
+| `TeamGrid` / `TeamCard` | The people page. `variant="portrait" \| "row"` |
+| `NewsletterSection` / `NewsletterForm` | Email capture; owns its pending, error and success states |
+| `Faq` | Accordion questions. `layout="stacked" \| "split"` |
+| `SiteNav` / `SiteFooter` | Page chrome. `SiteNav` has a sheet-based mobile menu |
+| `BrowserFrame` / `DeviceFrame` | Chrome around a screenshot: a browser window, a phone bezel |
+| `Section` / `Container` / `SectionHeading` | Build a band the blocks do not cover |
+| `sectionVariants` / `containerVariants` | The class recipes behind `Section` and `Container`, for an element that cannot be one |
+| `INVERTED_PANEL` | The class string that makes any element an always-dark panel (see `tone="inverted"`) |
+| `GridBackdrop` / `GlowBackdrop` / `HairlineBackdrop` | Decorative backgrounds |
+| `Reveal` / `Stagger` / `StaggerItem` | Scroll-triggered motion |
+
+## Set a band's background with `tone`
+
+Every band takes `tone`. Do not reach for `className` to change a background.
 
 | Tone | What it is |
 | --- | --- |
 | `default` | The page background. |
 | `muted` | A raised stripe. Alternate with `default` so bands separate without borders. |
 | `inverted` | Always dark, in **both** themes — the brand signature. |
+| `transparent` | `Section` only: no background of its own; inherits whatever is behind it. |
 
 `inverted` works by putting the literal `dark` class on the band, which re-points every
 token underneath it. That is why an inverted CTA needs no special-casing inside.
 
-## Images are slots
+## Supplying images
 
 Blocks never fetch anything. Every visual is a `media` / `logo` / `photo` prop taking a
 ReactNode, so you choose `next/image`, `<img>` or an inline SVG, and you own
 `remotePatterns`.
 
-```tsx
-<Hero media={<BrowserFrame url="app.example.com"><Image src={shot} alt="The dashboard" /></BrowserFrame>} />
+```tsx title="app/page.tsx"
+import Image from "next/image"
+import { BrowserFrame, Hero } from "@glowitd/ui"
+
+import dashboard from "@/public/dashboard.png" // your own screenshot
+
+export default function Page() {
+  return (
+    <Hero
+      title="Ship on Friday."
+      media={
+        <BrowserFrame url="app.example.com">
+          <Image src={dashboard} alt="The dashboard, with three healthy deployments" />
+        </BrowserFrame>
+      }
+    />
+  )
+}
 ```
 
 Pass a real `alt`. The frames are decorative.
@@ -59,9 +245,29 @@ Pass a real `alt`. The frames are decorative.
 `GlowProvider` also ships a `<noscript>` rule that reveals every animated element when
 scripts never run, so the page is never blank.
 
-## Two kinds of carousel
+## Heading order is yours to keep straight
 
-They want different mechanics, and picking the wrong one is the usual mistake.
+`Hero` renders the page's `h1`. Every other block renders its title as an `h2`, and cards
+with a title render an `h3`: `FeatureCard`, `BentoCard`, `PricingCard`, `CaseStudyCard`,
+`BlogCard`, and each step of `ProcessSteps` and `Timeline`. So use **one** `Hero` per page:
+a second one adds a second `h1`, and a screen reader's outline of the page stops making
+sense.
+
+`LogoCloud`'s title and `SiteFooter`'s column titles are small labels, not headings. When you
+build your own band, `SectionHeading` takes `as="h1" | "h2" | "h3"` to set the level; its
+visual size is the separate `size` prop.
+
+## Use the display scale in your own bands
+
+The app scale (`text-sm` body, `text-2xl` headings) is deliberately dense, and looks
+undersized on a landing page. Blocks already pick the right size. In a band of your own,
+use the [display scale](/docs/typography#the-display-scale-for-marketing-pages), `text-display-xs` through
+`text-display-2xl`, or let `SectionHeading` choose.
+
+## Choosing between `LogoCloud` marquee and `Carousel`
+
+Both scroll content sideways, but they want different mechanics, and picking the wrong one
+is the usual mistake.
 
 - A **logo band** should scroll continuously and never need a click:
   `<LogoCloud layout="marquee" />`. Pure CSS, no JavaScript, pauses on hover and stops for
@@ -69,8 +275,10 @@ They want different mechanics, and picking the wrong one is the usual mistake.
 - **Content the reader should actually read** wants controls, drag and keyboard support:
   `<Carousel>` (embla).
 
-## Server components
+## Which blocks are client components
 
-Blocks are Server Components. Only `SiteNav`, `PricingTable`, `NewsletterForm` and the
-motion primitives run on the client, because they hold state. Do not add `"use client"` to
-a page just to use a block.
+Blocks are Server Components. Only `SiteNav`, the pricing blocks (`PricingTable`,
+`PricingCard`, `BillingToggle`, `ComparisonTable`), the newsletter blocks (`NewsletterForm`,
+`NewsletterSection`) and the motion primitives run on the client, because they hold state
+or share a file with one that does. Do not add `"use client"` to a page just to use a
+block.

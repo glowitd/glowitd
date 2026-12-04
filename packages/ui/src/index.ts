@@ -393,6 +393,7 @@ export {
   Changelog,
   Release,
   ReleaseSection,
+  type ReleaseHeadingLevel,
   type ReleaseKind,
   type ReleaseProps,
   type ReleaseSectionType,

@@ -33,17 +33,28 @@ jobs:
       - name: Contrast audit
         run: pnpm check:contrast
 
+      # Fails if cn() would strip a custom text-* utility from globals.css
+      # (a display size, or a text colour) when another sits alongside it.
+      - name: tailwind-merge knows every custom text utility
+        run: pnpm check:merge
+
       # Catches the version, the changelog and the docs site drifting apart —
       # which they did once, silently, before this check existed.
       - name: Release metadata is consistent
         run: pnpm check:release
 
-      # The registry and COMPONENTS.md are generated from source. If a component
-      # was added without regenerating them, the working tree is dirty here.
+      # The marketing, auth and docs-components pages copy their component tables
+      # from packages/ui/AGENTS.md. Fails when an export is missing from its page.
+      - name: Layer pages name every export
+        run: pnpm check:docs
+
+      # The registry, COMPONENTS.md and the docs site's copies of AGENTS.md and
+      # COMPONENTS.md are generated from source. If a component or the contract
+      # changed without regenerating them, the working tree is dirty here.
       - name: Registry is up to date
         run: |
           pnpm registry:build
-          git diff --exit-code -- apps/docs/public/r packages/ui/registry.json packages/ui/COMPONENTS.md
+          git diff --exit-code -- apps/docs/public/r packages/ui/registry.json packages/ui/COMPONENTS.md apps/docs/public/AGENTS.md apps/docs/public/COMPONENTS.md
 
       - name: Build Storybook
         run: pnpm build:storybook

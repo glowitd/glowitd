@@ -1,0 +1,14 @@
+{
+  "title": "Components",
+  "pages": [
+    "actions",
+    "forms",
+    "data-display",
+    "feedback",
+    "overlays",
+    "navigation",
+    "layout",
+    "text",
+    "theming"
+  ]
+}

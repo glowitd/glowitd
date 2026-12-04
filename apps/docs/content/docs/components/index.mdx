@@ -1,0 +1,173 @@
+---
+title: Components
+description: Every Glow app component, grouped by job, with how to import, compose and use them from Server Components.
+eyebrow: Building
+---
+
+This section covers Glow's app components: the buttons, forms, tables and dialogs of a
+product screen. It assumes Glow is set up as in [Install](/docs/install).
+
+Everything is exported from `@glowitd/ui`. There are no per-component sub-paths.
+
+```tsx
+import { Button, Card, CardContent, PageHeader, toast } from "@glowitd/ui"
+```
+
+Three other places show the same set from different angles:
+
+- [`COMPONENTS.md`](https://github.com/glowitd/glowitd/blob/main/packages/ui/COMPONENTS.md)
+  lists every exported name and the file it lives in. It is generated from the source, so
+  it is always complete.
+- [The demo](/demo) is one app screen built from these components, in both themes.
+- Storybook has a story for every component, in light, dark and side by side. Run
+  `pnpm storybook` in a clone of the [repository](https://github.com/glowitd/glowitd); the
+  stories are in
+  [`packages/ui/stories`](https://github.com/glowitd/glowitd/tree/main/packages/ui/stories).
+
+This section covers the app layer. Landing pages, sign-in screens and documentation sites
+have their own components: see [Marketing](/docs/marketing), [Auth](/docs/auth) and
+[Docs components](/docs/docs-components).
+
+## Every component, by group
+
+| Group | Components |
+| --- | --- |
+| [Actions](/docs/components/actions) | [`Button`](/docs/components/actions#button), [`Toggle`](/docs/components/actions#toggle), [`ToggleGroup`](/docs/components/actions#togglegroup) |
+| [Forms](/docs/components/forms) | [`Form`](/docs/components/forms#form), [`Input`](/docs/components/forms#input), [`Textarea`](/docs/components/forms#textarea), [`Label`](/docs/components/forms#label), [`Checkbox`](/docs/components/forms#checkbox), [`RadioGroup`](/docs/components/forms#radiogroup), [`Select`](/docs/components/forms#select), [`Switch`](/docs/components/forms#switch), [`Slider`](/docs/components/forms#slider) |
+| [Data display](/docs/components/data-display) | [`Card`](/docs/components/data-display#card), [`Table`](/docs/components/data-display#table), [`Stat`](/docs/components/data-display#stat), [`Badge`](/docs/components/data-display#badge), [`Avatar`](/docs/components/data-display#avatar), [`Accordion`](/docs/components/data-display#accordion), [`Carousel`](/docs/components/data-display#carousel) |
+| [Feedback](/docs/components/feedback) | [`Alert`](/docs/components/feedback#alert), [`EmptyState`](/docs/components/feedback#emptystate), [`toast` and `Toaster`](/docs/components/feedback#toast-and-toaster), [`Progress`](/docs/components/feedback#progress), [`Spinner`](/docs/components/feedback#spinner), [`Skeleton`](/docs/components/feedback#skeleton) |
+| [Overlays](/docs/components/overlays) | [`Dialog`](/docs/components/overlays#dialog), [`AlertDialog`](/docs/components/overlays#alertdialog), [`Sheet`](/docs/components/overlays#sheet), [`Popover`](/docs/components/overlays#popover), [`Tooltip`](/docs/components/overlays#tooltip), [`DropdownMenu`](/docs/components/overlays#dropdownmenu), [`Command`](/docs/components/overlays#command) |
+| [Navigation](/docs/components/navigation) | [`Tabs`](/docs/components/navigation#tabs), [`Breadcrumb`](/docs/components/navigation#breadcrumb), [`Pagination`](/docs/components/navigation#pagination) |
+| [Layout](/docs/components/layout) | [`PageHeader`](/docs/components/layout#pageheader), [`Separator`](/docs/components/layout#separator), [`ScrollArea`](/docs/components/layout#scrollarea) |
+| [Text and code](/docs/components/text) | [`Eyebrow`](/docs/components/text#eyebrow), [`Code`](/docs/components/text#code), [`Kbd`](/docs/components/text#kbd) |
+| [Theming and utilities](/docs/components/theming) | [`GlowProvider`](/docs/components/theming#glowprovider), [`ThemeToggle`](/docs/components/theming#themetoggle), [`useTheme`](/docs/components/theming#usetheme), [`getToken`, `chartColors` and `tokenVar`](/docs/components/theming#gettoken-chartcolors-and-tokenvar), [`cn`](/docs/components/theming#cn), [`useMediaQuery`](/docs/components/theming#usemediaquery-and-useismobile), [`useCopyToClipboard`](/docs/components/theming#usecopytoclipboard) |
+
+Each group page gives every component a heading, what to use it for, and the parts it is
+built from.
+
+A project card built from five of them, live. The button at the top right of the preview
+switches its theme without touching the page's:
+
+<ComponentPreview>
+
+```tsx title="components/project-overview.tsx"
+import { RocketIcon } from "lucide-react"
+import {
+  Badge,
+  Button,
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Progress,
+  Stat,
+} from "@glowitd/ui"
+
+export function ProjectOverview() {
+  return (
+    <Card className="w-full max-w-md">
+      <CardHeader>
+        <CardTitle>marketing-site</CardTitle>
+        <CardDescription>Deployed 4 minutes ago from main.</CardDescription>
+        <CardAction>
+          <Badge variant="success">Ready</Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <Stat label="Deployments today" value="248" trend={{ direction: "up", value: "+18%" }} />
+        <div className="space-y-1.5">
+          <p className="text-muted-foreground text-xs">Build minutes used: 72%</p>
+          <Progress value={72} aria-label="Build minutes used" />
+        </div>
+      </CardContent>
+      <CardFooter className="gap-2">
+        <Button size="sm">
+          <RocketIcon /> Deploy
+        </Button>
+        <Button size="sm" variant="outline">
+          View logs
+        </Button>
+      </CardFooter>
+    </Card>
+  )
+}
+```
+
+</ComponentPreview>
+
+## Compose, do not fork
+
+- Adjust layout with `className` — it is merged safely, and your classes win.
+- Change the rendered element with `asChild`.
+- Need a variation? Check `variant` and `size` first.
+
+```tsx title="components/view-projects.tsx"
+import Link from "next/link"
+import { Button } from "@glowitd/ui"
+
+export function ViewProjects() {
+  return (
+    <Button asChild>
+      <Link href="/projects">View projects</Link>
+    </Button>
+  )
+}
+```
+
+Only copy a component's source into your app when you must change its *behaviour*, and do
+it through the [registry](/docs/registry) so the copy still tracks Glow's tokens.
+
+## Using components from Server Components
+
+Every interactive component is already marked `"use client"`, so a Server Component can
+render `Dialog`, `Tabs` or `DropdownMenu` as it is. Add `"use client"` to *your own* file
+only when that file has hooks or event handlers of its own.
+
+```tsx title="app/projects/[id]/page.tsx"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@glowitd/ui"
+import { DeleteProjectButton } from "./delete-project-button"
+
+// A Server Component: no "use client", and it renders client components freely.
+export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+
+  return (
+    <Tabs defaultValue="overview">
+      <TabsList>
+        <TabsTrigger value="overview">Overview</TabsTrigger>
+        <TabsTrigger value="settings">Settings</TabsTrigger>
+      </TabsList>
+      <TabsContent value="overview">Project {id} is live.</TabsContent>
+      <TabsContent value="settings">
+        <DeleteProjectButton id={id} />
+      </TabsContent>
+    </Tabs>
+  )
+}
+```
+
+```tsx title="app/projects/[id]/delete-project-button.tsx"
+"use client"
+import { Button, toast } from "@glowitd/ui"
+
+// "use client" because this file has an onClick handler, not because Button needs it.
+export function DeleteProjectButton({ id }: { id: string }) {
+  async function remove() {
+    const res = await fetch(`/api/projects/${id}`, { method: "DELETE" })
+    if (res.ok) toast.success("Project deleted")
+    else toast.error("Could not delete the project")
+  }
+
+  return (
+    <Button variant="destructive" onClick={remove}>
+      Delete project
+    </Button>
+  )
+}
+```
+
+A Server Component cannot pass a function such as `onClick` across to a client component,
+so the handler and the button that uses it live together in the client file.

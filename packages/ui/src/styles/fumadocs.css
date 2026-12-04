@@ -11,7 +11,14 @@
    already re-points sixteen of those at the exact token names Glow defines
    (`--background`, `--primary`, `--sidebar`, …), so importing it does most of
    the work. What is left is the handful that theme does not cover: status
-   colours, the overlay, and code-diff highlighting.
+   colours, the overlay, and code-diff highlighting — plus one correction.
+
+   The correction: `shadcn.css` maps `--color-fd-primary` to `--primary`, the
+   lime *surface*. Fumadocs mostly uses `fd-primary` as *ink* — the active
+   sidebar item, TOC entry and top-nav link, breadcrumbs, search hits — so in
+   light mode that painted lime text on white (~1.2:1). It is re-pointed at
+   `--brand` (rule 2 in AGENTS.md: brand as ink is `brand`, never `primary`).
+   `scripts/check-contrast.mjs` audits every `fd-*` pairing this produces.
 
    The result is that Fumadocs' layouts run entirely on the Glow token layer —
    change the palette in `globals.css` and the docs site follows, with no
@@ -31,8 +38,48 @@
    the official plugin a second time and its light-mode defaults would win. */
 @import "./prose-theme.css";
 
+/* Fumadocs' preset redefines `dark:` as `.dark` anywhere above. Put Glow's
+   back (see globals.css), so a `.light` region on a dark page, such as a
+   ComponentPreview switched to light, does not take dark variants. */
+@custom-variant dark (&:is(.dark *):not(.dark .light *), &:is(.dark .light .dark *));
+
+/* `shadcn.css` maps its sixteen for `:root` and `.dark` only. A custom property
+   that points at another resolves where it is declared, so a `.light` region on
+   a dark page would inherit the dark values (Fumadocs' base layer draws every
+   border from `--color-fd-border`). Map them again there. */
+.light {
+  --color-fd-background: var(--background);
+  --color-fd-foreground: var(--foreground);
+  --color-fd-muted: var(--muted);
+  --color-fd-muted-foreground: var(--muted-foreground);
+  --color-fd-popover: var(--popover);
+  --color-fd-popover-foreground: var(--popover-foreground);
+  --color-fd-card: var(--card);
+  --color-fd-card-foreground: var(--card-foreground);
+  --color-fd-border: var(--border);
+  /* Brand as ink, as in the block below: never the lime surface. */
+  --color-fd-primary: var(--brand);
+  --color-fd-primary-foreground: var(--background);
+  --color-fd-secondary: var(--secondary);
+  --color-fd-secondary-foreground: var(--secondary-foreground);
+  --color-fd-accent: var(--accent);
+  --color-fd-accent-foreground: var(--accent-foreground);
+  --color-fd-ring: var(--ring);
+}
+
 :root,
+.light,
 .dark {
+  /* Fumadocs' "you are here" colour. Used as ink (`text-fd-primary`) far more
+     than as a surface, so it follows `--brand`: dark lime on light, bright lime
+     on dark. Where it IS a surface (primary button, search tag chip, TOC step
+     numbers) the label on it is the page ground, which is the opposite end of
+     the scale in both themes. In dark mode both values are identical to what
+     `shadcn.css` set (`--brand` = `--primary`, `--background` =
+     `--primary-foreground`), so dark mode does not change. */
+  --color-fd-primary: var(--brand);
+  --color-fd-primary-foreground: var(--background);
+
   /* Status colours, used by Fumadocs callouts and banners. `shadcn.css` already
      maps --color-fd-error to --destructive; these are the rest. */
   --color-fd-info: var(--info);
@@ -49,4 +96,11 @@
   --color-fd-diff-add-symbol: var(--success);
   --color-fd-diff-remove: color-mix(in oklab, var(--destructive) 14%, transparent);
   --color-fd-diff-remove-symbol: var(--destructive);
+}
+
+/* `shadcn.css` scopes `--color-fd-primary-foreground` to the sidebar's own
+   token, which is the label for the lime surface. Keep it paired with the
+   re-pointed `--color-fd-primary` instead. */
+#nd-sidebar {
+  --color-fd-primary-foreground: var(--background);
 }

@@ -1,21 +1,27 @@
 ---
 title: Why we split primary from brand
-description: Lime on white is 1.4:1. One token for both the surface and the ink would have shipped an inaccessible link colour.
+description: Lime on white is 1.19:1. One token for both the surface and the ink would have shipped an inaccessible link colour.
 date: "2026-09-11"
 category: Engineering
 authors: ["The Glow team"]
-readingTime: "4 min read"
+readingTime: "3 min read"
 tags: ["Tokens", "Accessibility"]
 ---
 
+<Callout type="note" title="Updated 4 December 2026">
+  The contrast figures in this post are now the ones `pnpm check:contrast` prints. The
+  original gave lime on white as 1.4:1 (it is 1.19:1) and lime on the dark page as 15:1
+  (it is 16.80:1), and showed audit output the script does not print.
+</Callout>
+
 The brand colour is `#D4FB4F` — a lime. On the near-black ground it was designed for it
-is extraordinary: 15:1 against `#08090B`, bright enough to carry a headline.
+is extraordinary: 16.80:1 against the `#08090B` page, bright enough to carry a headline.
 
 Then we built light mode.
 
 ## The number
 
-Lime on white is **1.4:1**. WCAG AA wants 4.5:1 for body text. It is not close, and no
+Lime on white is **1.19:1**. WCAG AA wants 4.5:1 for body text. It is not close, and no
 amount of font-weight rescues it.
 
 The obvious fix — darken the lime — kills the thing that makes it the brand. The lime
@@ -26,11 +32,11 @@ The obvious fix — darken the lime — kills the thing that makes it the brand.
 So the token split in two:
 
 - `primary` is lime as a **surface**. A button, a badge, a filled chip. Its label is
-  `primary-foreground`, a near-black, and the pair reads at 16.8:1 — in both themes,
-  because the button does not change.
+  `primary-foreground`, the same `#08090B` near-black as the dark page, so the pair reads
+  at the same 16.80:1 — in both themes, because the button does not change.
 - `brand` is lime as **ink**. A link, an icon, an eyebrow. In dark mode it is the same
-  bright lime. In light mode it is `#4A5A12`, a dark lime from the same ramp, at 7.6:1 on
-  white.
+  bright lime: 16.80:1 on the page, 15.43:1 on a card. In light mode it is `#4A5A12`, a
+  dark lime from the same ramp, at 7.60:1 on white.
 
 ```css title="globals.css"
 :root {
@@ -54,10 +60,16 @@ fine in dark mode, which is what we were developing in.
 
 What caught it was making the contrast audit a build step. It parses the token file,
 resolves every `var()` chain, and checks every pairing the components can actually
-produce — in both themes:
+produce — in both themes. While links used `text-primary`, lime on white was a text pair,
+held to 4.5:1, and it failed by a wide margin.
+
+Nothing in the library uses lime as text any more, so that check is gone. The pair is still
+audited, as the lime button's edge against a white page, and today the audit reports it as
+an advisory note rather than a failure, because a solid button with a 16.80:1 label is
+identifiable by its contents:
 
 ```bash
-FAIL    1.42:1  (min 4.5)  primary on background — brand as text
+NOTE    1.19:1  (min 3)  primary on background — primary surface against the page
 ```
 
 <Callout type="tip" title="Audit the pairs, not the palette">

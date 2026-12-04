@@ -4,8 +4,14 @@
 //   node scripts/check-contrast.mjs        # fails the process on any AA failure
 //
 // This is the guard that stops a palette tweak silently breaking readability.
+//
+// It also audits the Fumadocs bridge: the `--color-fd-*` values that
+// `fumadocs-ui/css/shadcn.css` and then `packages/ui/src/styles/fumadocs.css`
+// assign, resolved through the same token layer, for every pairing Fumadocs'
+// compiled layouts actually paint.
 
 import { readFileSync } from "node:fs"
+import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -22,9 +28,10 @@ function declarations(block) {
 }
 
 function block(selector) {
-  // Every top-level `selector { ... }` body, brace-matched.
+  // Every top-level `selector { ... }` body, brace-matched. A selector list that
+  // starts with it (`:root,\n.light {`) counts as its block.
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-  const re = new RegExp(`(?:^|\\n)${escaped}\\s*\\{`, "g")
+  const re = new RegExp(`(?:^|\\n)${escaped}(?:\\s*,[^{]*)?\\s*\\{`, "g")
   const found = []
   let m
   while ((m = re.exec(css))) {
@@ -49,7 +56,9 @@ const dark = new Map(light)
 for (const b of block(".dark")) for (const [k, v] of declarations(b)) dark.set(k, v)
 
 /** Resolve `var(--x)` chains down to a hex literal. */
-function resolve(name, vars, seen = new Set()) {
+function resolve(name, vars, seen = new Set(), fd = false) {
+  // Fumadocs tokens are declared as `--color-fd-*`; Glow's own as `--*`.
+  if (fd && name.startsWith("--fd-")) name = `--color${name.slice(1)}`
   if (seen.has(name)) throw new Error(`Circular token: ${name}`)
   seen.add(name)
   const raw = vars.get(name)
@@ -72,6 +81,19 @@ function luminance(hex) {
 function contrast(a, b) {
   const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p)
   return (x + 0.05) / (y + 0.05)
+}
+
+/** `top` at `alpha` composited over `base` — what Tailwind's `bg-x/10` renders. */
+function over(top, alpha, base) {
+  const t = srgb(top)
+  const b = srgb(base)
+  return (
+    "#" +
+    t
+      .map((c, i) => Math.round((c * alpha + b[i] * (1 - alpha)) * 255))
+      .map((n) => n.toString(16).padStart(2, "0"))
+      .join("")
+  )
 }
 
 /**
@@ -114,6 +136,101 @@ const PAIRS = [
   ...[1, 2, 3, 4, 5].map((n) => [`chart-${n}`, "background", 3, `chart series ${n}`]),
 ]
 
+// ---------------------------------------------------------------------------
+// Fumadocs bridge
+// ---------------------------------------------------------------------------
+
+// fumadocs-ui is a dependency of the docs app, not of the repo root.
+const requireFromDocs = createRequire(join(root, "apps/docs/package.json"))
+let shadcnCss
+try {
+  shadcnCss = readFileSync(requireFromDocs.resolve("fumadocs-ui/css/shadcn.css"), "utf8")
+} catch {
+  console.error("\n  Cannot find fumadocs-ui/css/shadcn.css. Run `pnpm install` first.\n")
+  process.exit(1)
+}
+const bridgeCss = readFileSync(join(root, "packages/ui/src/styles/fumadocs.css"), "utf8")
+
+/** Top-level `selector { body }` rules, in source order, comments stripped. */
+function rules(source) {
+  const text = source.replace(/\/\*[\s\S]*?\*\//g, "")
+  const out = []
+  let i = 0
+  while (i < text.length) {
+    const open = text.indexOf("{", i)
+    if (open === -1) break
+    const prelude = text.slice(i, open).split(";").pop().trim()
+    let depth = 1
+    let j = open + 1
+    while (j < text.length && depth > 0) {
+      if (text[j] === "{") depth++
+      else if (text[j] === "}") depth--
+      j++
+    }
+    out.push({
+      selectors: prelude.split(",").map((x) => x.trim()),
+      body: text.slice(open + 1, j - 1),
+    })
+    i = j
+  }
+  return out
+}
+
+// Apply the two stylesheets in the order the bridge imports them. A `:root`
+// (or `@theme`) rule applies in both themes, `.dark` only in dark, and
+// `#nd-sidebar` re-scopes a few values inside the docs sidebar.
+const fdRules = [...rules(shadcnCss), ...rules(bridgeCss)]
+function fdScope(theme, sidebar) {
+  const vars = new Map(theme === "light" ? light : dark)
+  for (const { selectors, body } of fdRules) {
+    const applies =
+      selectors.some((x) => x === ":root" || x.startsWith("@theme")) ||
+      (theme === "dark" && selectors.includes(".dark")) ||
+      (sidebar && selectors.includes("#nd-sidebar"))
+    if (applies) for (const [k, v] of declarations(body)) vars.set(k, v)
+  }
+  return vars
+}
+
+/**
+ * Every `fd-*` pairing Fumadocs' compiled layouts paint (fumadocs-ui 16, grep
+ * `fd-primary` in its dist/). A background written `[token, alpha, base]` is
+ * `bg-token/alpha` composited over `base`. `scope: "sidebar"` resolves inside
+ * `#nd-sidebar`, whose background is `--sidebar`.
+ */
+const FD_PAIRS = [
+  ["fd-foreground", "fd-background", 4.5, "page text"],
+  ["fd-muted-foreground", "fd-background", 4.5, "inactive nav, TOC and sidebar links"],
+  ["fd-card-foreground", "fd-card", 4.5, "text in a card"],
+  ["fd-popover-foreground", "fd-popover", 4.5, "search dialog and menus"],
+  ["fd-secondary-foreground", "fd-secondary", 4.5, "secondary surfaces"],
+  ["fd-accent-foreground", "fd-accent", 4.5, "hovered / selected item"],
+  ["fd-primary", "fd-background", 4.5, "active TOC entry, top-nav link, breadcrumb"],
+  ["fd-primary", "fd-card", 4.5, "type-table property names"],
+  ["fd-primary", "fd-popover", 4.5, "search hit <mark>"],
+  ["fd-primary", "fd-accent", 4.5, "search hit <mark> in the selected result"],
+  ["fd-primary", ["fd-primary", 0.1, "fd-popover"], 4.5, "active language on its tint"],
+  ["fd-primary-foreground", "fd-primary", 4.5, "primary button, search tag, TOC step number"],
+  [
+    "fd-primary",
+    ["fd-primary", 0.1, "sidebar"],
+    4.5,
+    "active sidebar item on its tint",
+    false,
+    "sidebar",
+  ],
+  ["fd-primary", "sidebar", 3, "active sidebar item indicator bar", false, "sidebar"],
+  ["fd-accent-foreground", "fd-accent", 4.5, "hovered sidebar item", false, "sidebar"],
+  [
+    "fd-primary-foreground",
+    "fd-primary",
+    4.5,
+    "primary label inside the sidebar",
+    false,
+    "sidebar",
+  ],
+]
+
 let failures = 0
 for (const [themeName, vars] of [
   ["light", light],
@@ -128,14 +245,36 @@ for (const [themeName, vars] of [
     if (!ok && !advisory) failures++
     const mark = ok ? "PASS" : advisory ? "NOTE" : "FAIL"
     console.log(
-      `  ${mark}  ${ratio.toFixed(2).padStart(6)}:1  (min ${min})  ${fg} on ${bg} — ${label}`
+      `  ${mark}  ${ratio.toFixed(2).padStart(6)}:1  (min ${min})  ${fg} on ${bg} — ${label}`,
+    )
+  }
+
+  console.log(`\n  ${themeName.toUpperCase()} · FUMADOCS BRIDGE`)
+  for (const [fg, bg, min, label, advisory, scope] of FD_PAIRS) {
+    const fdVars = fdScope(themeName, scope === "sidebar")
+    const a = resolve(`--${fg}`, fdVars, undefined, true)
+    const b = Array.isArray(bg)
+      ? over(
+          resolve(`--${bg[0]}`, fdVars, undefined, true),
+          bg[1],
+          resolve(`--${bg[2]}`, fdVars, undefined, true),
+        )
+      : resolve(`--${bg}`, fdVars, undefined, true)
+    const ratio = contrast(a, b)
+    const ok = ratio >= min
+    if (!ok && !advisory) failures++
+    const mark = ok ? "PASS" : advisory ? "NOTE" : "FAIL"
+    const bgName = Array.isArray(bg) ? `${bg[0]}/${bg[1] * 100} over ${bg[2]}` : bg
+    const where = scope === "sidebar" ? " [#nd-sidebar]" : ""
+    console.log(
+      `  ${mark}  ${ratio.toFixed(2).padStart(6)}:1  (min ${min})  ${fg} on ${bgName}${where} — ${label}`,
     )
   }
 }
 
 console.log(
   failures === 0
-    ? `\n  All ${PAIRS.length * 2} pairings meet WCAG AA.\n`
-    : `\n  ${failures} pairing(s) below the threshold.\n`
+    ? `\n  All ${(PAIRS.length + FD_PAIRS.length) * 2} pairings meet WCAG AA.\n`
+    : `\n  ${failures} pairing(s) below the threshold.\n`,
 )
 process.exit(failures === 0 ? 0 : 1)

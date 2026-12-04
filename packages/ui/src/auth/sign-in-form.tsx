@@ -23,6 +23,7 @@ import { PasswordField } from "./password-field"
 import { AuthDivider, SocialButtons, type SocialSignInHandler } from "./social-buttons"
 import type { SocialProviderId } from "./providers"
 import { errorMessage } from "./errors"
+import { withoutAuthHandlers } from "./handler-keys"
 
 export type SignInMethod = "password" | "magic-link"
 
@@ -99,6 +100,7 @@ function SignInForm({
   defaultEmail = "",
   ...props
 }: SignInFormProps) {
+  const domProps = withoutAuthHandlers(props)
   const withPassword = methods.includes("password")
   const withMagicLink = methods.includes("magic-link")
   const showRemember = rememberMe ?? withPassword
@@ -141,7 +143,7 @@ function SignInForm({
 
   if (linkSentTo) {
     return (
-      <div data-slot="sign-in-form" className={cn("flex flex-col gap-4", className)} {...props}>
+      <div data-slot="sign-in-form" className={cn("flex flex-col gap-4", className)} {...domProps}>
         <Alert variant="success">
           <AlertDescription>
             We&rsquo;ve emailed a sign-in link to <strong>{linkSentTo}</strong>. It expires
@@ -156,7 +158,7 @@ function SignInForm({
   }
 
   return (
-    <div data-slot="sign-in-form" className={cn("flex flex-col gap-6", className)} {...props}>
+    <div data-slot="sign-in-form" className={cn("flex flex-col gap-6", className)} {...domProps}>
       {error || rootError ? (
         <Alert variant="destructive" role="alert">
           <AlertDescription>{error ?? rootError}</AlertDescription>

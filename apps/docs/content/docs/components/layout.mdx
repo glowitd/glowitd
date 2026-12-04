@@ -1,0 +1,77 @@
+---
+title: Layout
+description: "PageHeader, Separator and ScrollArea: the header every app page starts with, and the pieces that divide and scroll its content."
+eyebrow: Components
+---
+
+This page covers the components that frame a screen's content. Each is imported from
+`@glowitd/ui`; [Components](/docs/components) has the rules for composing them.
+
+## PageHeader
+
+Use it at the top of every page in an app. It renders the page's `h1`, with an eyebrow
+above, a description below and actions on the right, so every screen opens the same way.
+
+```tsx title="app/projects/page.tsx"
+import { PlusIcon } from "lucide-react"
+import { Button, PageHeader } from "@glowitd/ui"
+
+export default function ProjectsPage() {
+  return (
+    <PageHeader
+      eyebrow="Workspace"
+      title="Projects"
+      description="Everything your team has deployed."
+      actions={<Button size="sm"><PlusIcon /> New project</Button>}
+    />
+  )
+}
+```
+
+<PropsTable
+  title="PageHeader"
+  props={[
+    { name: "title", type: "React.ReactNode", required: true, description: "The page title. Renders an h1 unless `as` says otherwise." },
+    { name: "eyebrow", type: "React.ReactNode", description: "Small uppercase label above the title." },
+    { name: "description", type: "React.ReactNode", description: "One or two lines under the title." },
+    { name: "actions", type: "React.ReactNode", description: "Buttons, right-aligned on wide screens." },
+    { name: "as", type: '"h1" | "h2" | "h3"', defaultValue: '"h1"', description: "The title's heading level. The size does not change." },
+  ]}
+/>
+
+When the header opens a view nested under another `h1` — a settings tab, a sheet — pass
+`as="h2"` so the page keeps one `h1` and no skipped levels:
+
+<ComponentPreview>
+
+```tsx title="app/settings/billing/page.tsx"
+import { Button, PageHeader } from "@glowitd/ui"
+
+// The settings layout renders the page's h1; each tab opens with an h2.
+export default function BillingSettingsPage() {
+  return (
+    <PageHeader
+      as="h2"
+      eyebrow="Settings"
+      title="Billing"
+      description="Your plan, invoices and payment method."
+      actions={<Button size="sm">Change plan</Button>}
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+## Separator
+
+Use it for a hairline between groups of content that have no other visual break: sections
+of a settings page, groups in a toolbar. `orientation="vertical"` divides items in a row.
+Where cards or bands already separate content, leave it out.
+
+## ScrollArea
+
+Use it for a fixed-height region whose content scrolls on its own: a long list in a
+sidebar, a log panel. Give it a height with `className` (`h-72`). It draws a slim
+vertical scrollbar that matches the theme. For content that scrolls sideways, add
+`<ScrollBar orientation="horizontal" />` inside it.

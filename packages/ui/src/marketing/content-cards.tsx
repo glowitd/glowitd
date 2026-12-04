@@ -221,7 +221,7 @@ const COLUMNS = {
  * ```tsx
  * <ContentGrid eyebrow="Customers" title="Proof, not promises" columns={3}
  *   action={<Button variant="ghost">View all</Button>}>
- *   {stories.map((s) => <CaseStudyCard key={s.href} {...s} />)}
+ *   {stories.map((s) => <CaseStudyCard key={s.title} {...s} />)}
  * </ContentGrid>
  * ```
  */
