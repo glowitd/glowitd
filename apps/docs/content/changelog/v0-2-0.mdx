@@ -6,20 +6,22 @@ date: "2026-09-11"
 kind: minor
 ---
 
+<Callout type="info" title="Not published to npm">
+
+This was a development milestone. The first version on npm is 0.3.0.
+
+</Callout>
+
 <ReleaseSection type="added">
 
-- 22 marketing blocks: `Hero`, `CtaSection`, `LogoCloud`, `FeatureGrid`, `SplitSection`, `BentoGrid`, `StatsBand`, `Testimonial`, `PricingTable`, `ComparisonTable`, `ProcessSteps`, `Timeline`, `ContentGrid`, `IntegrationGrid`, `TeamGrid`, `NewsletterSection`, `Faq`, `SiteNav`, `SiteFooter`, `BrowserFrame`, `DeviceFrame`.
+- Marketing blocks: `Hero`, `CtaSection`, `LogoCloud`, `FeatureGrid`, `SplitSection`, `BentoGrid`, `StatsBand`, `Testimonial`, `PricingTable`, `ComparisonTable`, `ProcessSteps`, `Timeline`, `ContentGrid`, `IntegrationGrid`, `TeamGrid`, `NewsletterSection`, `Faq`, `SiteNav`, `SiteFooter`, `BrowserFrame`, `DeviceFrame`.
+- `Section`, `Container` and `SectionHeading` for bands the blocks do not cover. `Section` takes `tone="default" | "muted" | "inverted" | "transparent"`; an inverted band stays dark in both themes.
+- `Hero` does not animate unless you pass `animate`. An entrance animation server-renders at `opacity: 0`, which would leave the LCP element invisible until JavaScript ran.
+- `Carousel`, built on Embla.
 - Auth screens: `AuthLayout`, `SignInForm`, `SignUpForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `CheckEmail`, `VerifyEmailNotice`, `SocialButtons`, `PasswordField`.
 - `createBetterAuthHandlers` — a structurally-typed Better Auth adapter, so the library keeps no auth dependency.
 - A display type scale, `text-display-xs` through `text-display-2xl`.
 - `Reveal` / `Stagger` / `StaggerItem`, honouring `prefers-reduced-motion`.
-
-</ReleaseSection>
-
-<ReleaseSection type="changed">
-
-- `Section` gained `tone="inverted"` — a band that stays dark in both themes.
-- `Hero` no longer animates by default. An entrance animation server-renders at `opacity: 0`, which made the LCP element invisible until JavaScript ran.
 
 </ReleaseSection>
 

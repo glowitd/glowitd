@@ -31,8 +31,9 @@ export default function ChangelogPage() {
           <p className="eyebrow text-brand">Releases</p>
           <h1 className="text-3xl font-semibold tracking-tight">Changelog</h1>
           <p className="text-fd-muted-foreground text-pretty">
-            Every version of Glow, newest first. Generated from the commits in each
-            release — see{" "}
+            Every version of Glow, newest first. From 0.4.0, each entry is drafted from
+            the release&apos;s commit messages and then edited by hand; earlier entries were
+            written by hand. See{" "}
             <Link href="/docs/versioning" className="text-brand underline-offset-4 hover:underline">
               versioning
             </Link>{" "}
