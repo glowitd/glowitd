@@ -135,8 +135,9 @@ account menu. The parts:
 
 ## Command
 
-Use it for a searchable list of commands or destinations: a ⌘K palette, a long picker with
-a filter box. `CommandDialog` shows it in a dialog, controlled with `open` and
+Use it for a searchable list of commands or destinations, such as a ⌘K palette. To pick a
+value for a form field from a long list, use [`Combobox`](/docs/components/forms#combobox),
+which is built on it. `CommandDialog` shows it in a dialog, controlled with `open` and
 `onOpenChange` like `Dialog`; `Command` renders it inline. Inside go
 `CommandInput`, then `CommandList` holding `CommandGroup`s of `CommandItem`s (with
 `CommandShortcut` for key hints), `CommandSeparator` between groups and `CommandEmpty` for
