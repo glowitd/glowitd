@@ -24,6 +24,12 @@ React 19.
 
 ```bash
 pnpm add @glowitd/ui
+pnpm add -D tailwindcss @tailwindcss/postcss
+```
+
+```js
+// postcss.config.mjs
+export default { plugins: { "@tailwindcss/postcss": {} } }
 ```
 
 ```ts
@@ -31,9 +37,14 @@ pnpm add @glowitd/ui
 export default { transpilePackages: ["@glowitd/ui"] }
 ```
 
+```css
+/* app/globals.css — Glow's stylesheet already imports Tailwind; don't import it again */
+@import "@glowitd/ui/styles.css";
+```
+
 ```tsx
 // app/layout.tsx
-import "@glowitd/ui/styles.css"
+import "./globals.css"
 import { GlowProvider } from "@glowitd/ui"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -47,14 +58,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
-That is the entire setup. `GlowProvider` gives you light/dark/system switching with no
+That is the entire setup. Tailwind v4 runs in your app's PostCSS pipeline, which is why the
+first two steps are there. `GlowProvider` gives you light/dark/system switching with no
 flash, tooltip context and the toast portal.
 
 ```tsx
 import { Button, PageHeader, Stat } from "@glowitd/ui"
 ```
 
-> **Coding agents:** read [`AGENTS.md`](AGENTS.md). It is the whole contract, in five rules.
+> **Coding agents:** read [`packages/ui/AGENTS.md`](packages/ui/AGENTS.md). It is the whole
+> contract, in five rules. It ships in the package, so in an app it is at
+> `node_modules/@glowitd/ui/AGENTS.md`.
 
 ---
 
@@ -106,7 +120,9 @@ contains a single `dark:` variant, and changing the palette is an edit to one fi
 
 ## Decisions worth knowing
 
-- **One import path.** `@glowitd/ui` exports everything. No sub-paths to guess at.
+- **One import path.** `@glowitd/ui` exports everything. The only other entry points are the
+  stylesheets (`styles.css`, `fumadocs.css`, `prose.css`) and `tokens`, which re-exports
+  names the root already has.
 - **Source, not a bundle.** The package ships TypeScript; your app compiles it via
   `transpilePackages`, so `"use client"` boundaries stay exactly where they were written.
 - **`primary` is not `brand`.** `primary` is the lime as a *surface* (near-black label,
@@ -130,8 +146,9 @@ contains a single `dark:` variant, and changing the palette is an edit to one fi
   in light and dark on every pull request. Entrance animations are switched off there, so a
   block below the fold is captured rendered rather than at `opacity: 0`.
 - **Published with Trusted Publishing.** No `NPM_TOKEN` exists in this repository; npm
-  verifies the workflow's OIDC identity directly, and every release carries a provenance
-  attestation.
+  verifies the workflow's OIDC identity directly. Every release the workflow publishes
+  carries a provenance attestation, and the workflow fails if the registry does not have
+  one. 0.3.0 was published by hand to bootstrap the package, so it has none.
 
 ---
 

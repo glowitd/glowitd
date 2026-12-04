@@ -2,7 +2,8 @@
 
 # @glowitd/ui — exported symbols
 
-Every name below is imported from `@glowitd/ui` directly. There are no sub-paths.
+Every name below is imported from `@glowitd/ui` directly. The only other entry points are the
+stylesheets and `@glowitd/ui/tokens`, which re-exports names listed here — see [`AGENTS.md`](./AGENTS.md).
 
 ```ts
 import { Button, Card, PageHeader } from "@glowitd/ui"

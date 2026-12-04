@@ -3,7 +3,7 @@
 Thanks for considering it. This file covers how to get the repository running, what the
 non-negotiable rules are, and what a good pull request looks like.
 
-The design rules themselves live in [`AGENTS.md`](AGENTS.md) — read that first. It is the
+The design rules themselves live in [`packages/ui/AGENTS.md`](packages/ui/AGENTS.md) — read that first. It is the
 contract the whole library is built on, and it is short.
 
 ---
@@ -67,7 +67,7 @@ These are enforced, not just encouraged. A pull request that breaks one will fai
    | `auth/` | Sign-in and account screens |
    | `docs/` | Documentation, blog and release-note components |
 
-2. Export it from `packages/ui/src/index.ts`. There is one entry point and no sub-paths.
+2. Export it from `packages/ui/src/index.ts`. Components have one entry point and no per-component sub-paths.
 3. Add a story under `packages/ui/stories/`, covering the states that differ — not just the
    happy path. Disabled, loading, error and empty are usually where the bugs are.
 4. Run `pnpm registry:build`. The shadcn registry and `COMPONENTS.md` are generated from
@@ -217,6 +217,9 @@ Then it:
    for a short-lived credential, so there is no `NPM_TOKEN` in this repository to leak or
    rotate. Publishing also attaches a provenance attestation.
 5. Pushes the commit and the tag, and opens a GitHub Release using the changelog entry.
+6. Checks the registry has an SLSA provenance attestation for the new version, and fails
+   the run if it does not. This runs last because a publish cannot be undone: failing
+   earlier would leave a version on npm with no tag behind it.
 
 Publishing happens *before* the push, so a failed publish leaves nothing tagged remotely.
 
@@ -246,6 +249,11 @@ to exist first, so the very first version has to be published by hand:
 ```bash
 cd packages/ui && npm publish --access public
 ```
+
+That bootstrap version cannot carry provenance — provenance needs a CI OIDC identity, and a
+laptop has none. For Glow that version is 0.3.0; provenance starts with the first workflow
+release. Configure the Trusted Publisher on npmjs.com *before* that first run, or the
+publish step fails.
 
 ---
 

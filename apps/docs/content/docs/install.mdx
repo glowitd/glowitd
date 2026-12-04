@@ -10,6 +10,22 @@ eyebrow: Getting started
 
 <InstallCommand packages="@glowitd/ui" />
 
+### Add Tailwind's PostCSS plugin
+
+Glow is Tailwind CSS v4 only, and Tailwind runs in your app's PostCSS pipeline.
+`tailwindcss` is a peer dependency of `@glowitd/ui`; `@tailwindcss/postcss` is the plugin that
+runs it.
+
+<InstallCommand packages="tailwindcss @tailwindcss/postcss" flags="-D" />
+
+```js title="postcss.config.mjs"
+export default {
+  plugins: { "@tailwindcss/postcss": {} },
+}
+```
+
+Without this file the app builds, but renders unstyled.
+
 ### Transpile it
 
 `@glowitd/ui` ships TypeScript source rather than a bundle, so `"use client"` boundaries stay
@@ -26,12 +42,30 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-### Import the stylesheet and the provider
+### Import the stylesheet
+
+```css title="app/globals.css"
+@import "@glowitd/ui/styles.css";
+```
+
+`styles.css` starts with `@import "tailwindcss"` and points Tailwind at Glow's own source, so
+this one line brings in Tailwind, the tokens and every utility the components use. Tailwind
+finds your app's files by itself.
+
+<Callout type="warning" title="Do not import Tailwind a second time">
+  `create-next-app` writes a `globals.css` that opens with `@import "tailwindcss";`. Replace
+  that line with the Glow import rather than keeping both: the extra import emits Tailwind's
+  base styles twice. For the same reason, keep `globals.css` as the app's only stylesheet
+  entry — each CSS file imported from a component is a separate Tailwind build. Your own
+  `@import`, `@source` and `@theme` lines go here, after the Glow import.
+</Callout>
+
+### Add the provider
 
 ```tsx title="app/layout.tsx"
 import { Inter, JetBrains_Mono } from "next/font/google"
 import { GlowProvider } from "@glowitd/ui"
-import "@glowitd/ui/styles.css"
+import "./globals.css"
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-glow-sans", display: "swap" })
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-glow-mono", display: "swap" })
@@ -63,11 +97,12 @@ Fonts are optional. Skip `next/font` and Glow falls back to system sans and mono
 
 <FileTree>
   <Folder name="app" defaultOpen>
-    <File name="layout.tsx" note="imports the stylesheet and GlowProvider" highlight />
+    <File name="layout.tsx" note="imports globals.css and GlowProvider" highlight />
     <File name="page.tsx" />
-    <File name="globals.css" note="only if you add your own styles" muted />
+    <File name="globals.css" note="imports @glowitd/ui/styles.css" highlight />
   </Folder>
   <File name="next.config.ts" note="transpilePackages" highlight />
+  <File name="postcss.config.mjs" note="@tailwindcss/postcss" highlight />
   <File name="package.json" />
 </FileTree>
 

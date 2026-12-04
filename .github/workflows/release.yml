@@ -143,6 +143,39 @@ jobs:
             --notes "${{ steps.notes.outputs.body }}" \
             ${{ inputs.bump == 'prerelease' && '--prerelease' || '' }}
 
+      # The README promises every workflow release carries a provenance
+      # attestation, so check the registry actually has one rather than trusting
+      # the publish step. The registry can lag a publish, hence the retries.
+      #
+      # This runs last, after the push and the GitHub Release, on purpose. A
+      # publish to npm cannot be taken back, so failing here can only raise the
+      # alarm — and if it ran before the push, it would leave a version on npm
+      # with no tag or commit behind it, and the next run would try to publish
+      # the same version again.
+      - name: Verify the provenance attestation
+        if: ${{ !inputs.dry_run }}
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TRIES: 10
+          DELAY: 15
+        run: |
+          url="https://registry.npmjs.org/-/npm/v1/attestations/@glowitd%2fui@${VERSION}"
+          body="$(mktemp)"
+          for attempt in $(seq 1 "$TRIES"); do
+            status="$(curl -sS -o "$body" -w '%{http_code}' "$url" || true)"
+            if [ "$status" = "200" ] && node -e '
+              const { attestations = [] } = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))
+              process.exit(attestations.some((a) => a.predicateType === "https://slsa.dev/provenance/v1") ? 0 : 1)
+            ' "$body"; then
+              echo "@glowitd/ui@${VERSION} has an SLSA provenance attestation."
+              exit 0
+            fi
+            echo "Attempt ${attempt}/${TRIES}: HTTP ${status}, no SLSA provenance yet."
+            [ "$attempt" -lt "$TRIES" ] && sleep "$DELAY"
+          done
+          echo "::error::@glowitd/ui@${VERSION} was published but has no SLSA provenance attestation (last HTTP ${status} from ${url}). Check the Trusted Publisher config on npmjs.com and the id-token permission."
+          exit 1
+
       - name: Summary
         env:
           VERSION: ${{ steps.version.outputs.version }}

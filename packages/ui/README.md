@@ -1,12 +1,24 @@
 # @glowitd/ui
 
-The Glow design system. See the [repo README](../../README.md) for the overview and
-[`AGENTS.md`](../../AGENTS.md) for the rules.
+The Glow design system. See the [repo README](https://github.com/glowitd/glowitd#readme) for
+the overview and [`AGENTS.md`](./AGENTS.md) for the rules.
+
+**Coding agents:** `AGENTS.md` and [`COMPONENTS.md`](./COMPONENTS.md) ship in this package
+and match the installed version. Point your app's own `AGENTS.md` or `CLAUDE.md` at
+`node_modules/@glowitd/ui/AGENTS.md` (in `CLAUDE.md`: `@node_modules/@glowitd/ui/AGENTS.md`).
 
 ## Install
 
+Glow is Tailwind CSS v4 only; Tailwind runs in your app's PostCSS pipeline.
+
 ```bash
 pnpm add @glowitd/ui
+pnpm add -D tailwindcss @tailwindcss/postcss
+```
+
+```js
+// postcss.config.mjs
+export default { plugins: { "@tailwindcss/postcss": {} } }
 ```
 
 ```ts
@@ -14,20 +26,34 @@ pnpm add @glowitd/ui
 export default { transpilePackages: ["@glowitd/ui"] }
 ```
 
+```css
+/* app/globals.css — the app's only stylesheet entry */
+@import "@glowitd/ui/styles.css";
+```
+
 ```tsx
 // app/layout.tsx
-import "@glowitd/ui/styles.css"
+import "./globals.css"
 import { GlowProvider } from "@glowitd/ui"
 // wrap children in <GlowProvider>
 ```
 
+`styles.css` already imports Tailwind and points it at Glow's own source, so `globals.css`
+needs no `@import "tailwindcss"` of its own; adding one emits Tailwind's base styles twice.
+Put your app's own CSS in `globals.css`, after the Glow import.
+
 ## Exports
+
+These are the only entry points; any other `@glowitd/ui/…` path fails to resolve.
 
 | Path | Contents |
 | --- | --- |
-| `@glowitd/ui` | Everything — components, `cn`, hooks, `toast`, theming |
-| `@glowitd/ui/styles.css` | The token layer. Import once, in the root layout |
-| `@glowitd/ui/tokens` | `palette`, `getToken`, `chartColors`, `tokenVar` |
+| `@glowitd/ui` | Everything — components, `cn`, hooks, `toast`, theming, token helpers |
+| `@glowitd/ui/styles.css` | Tailwind plus the token layer. Import once, from `app/globals.css` |
+| `@glowitd/ui/fumadocs.css` | Fumadocs theme bridge. Import after `styles.css` |
+| `@glowitd/ui/prose.css` | Tailwind Typography + the Glow prose theme, for apps without Fumadocs |
+| `@glowitd/ui/prose-theme.css` | The `.prose-glow` theme alone (already in `fumadocs.css` and `prose.css`) |
+| `@glowitd/ui/tokens` | `palette`, `getToken`, `chartColors`, `tokenVar` — also exported from the root, which is preferred |
 
 [`COMPONENTS.md`](./COMPONENTS.md) lists every exported symbol (generated).
 
