@@ -90,9 +90,12 @@ jobs:
 
       - name: Write the changelog entry and bump the version
         id: version
+        # Free text from the dispatch form: pass it as data, not as script.
+        env:
+          BUMP: ${{ inputs.bump }}
+          SUMMARY: ${{ inputs.summary }}
         run: |
-          node scripts/release.mjs "${{ inputs.bump }}" \
-            ${{ inputs.summary && format('--summary "{0}"', inputs.summary) || '' }}
+          node scripts/release.mjs "$BUMP" ${SUMMARY:+--summary "$SUMMARY"}
 
       - name: Re-check consistency after the bump
         run: pnpm check:release
@@ -132,15 +135,19 @@ jobs:
             echo 'GLOW_EOF'
           } >> "$GITHUB_OUTPUT"
 
+      # The notes go through an env var, never `${{ }}` inside the script: the
+      # changelog is MDX full of double quotes (`<Callout type="danger">`), and
+      # interpolating it straight into bash broke the quoting on v0.4.0.
       - name: Create the GitHub Release
         if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
+          NOTES: ${{ steps.notes.outputs.body }}
         run: |
           gh release create "v${VERSION}" \
             --title "v${VERSION}" \
-            --notes "${{ steps.notes.outputs.body }}" \
+            --notes "$NOTES" \
             ${{ inputs.bump == 'prerelease' && '--prerelease' || '' }}
 
       # The README promises every workflow release carries a provenance
