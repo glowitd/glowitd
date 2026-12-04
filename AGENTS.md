@@ -19,9 +19,10 @@ This file covers working on Glow itself.
 | Docs site, demos and registry | `pnpm docs` → http://localhost:3200 |
 | Types | `pnpm typecheck` |
 | Contrast audit of every token pair, both themes | `pnpm check:contrast` |
-| Both of the above | `pnpm check` |
 | Rebuild the registry + `COMPONENTS.md` | `pnpm registry:build` |
 | Verify version ↔ changelog consistency | `pnpm check:release` |
+| Every marketing, auth and docs export is named on its docs page | `pnpm check:docs` |
+| Types and all three checks above | `pnpm check` |
 | Preview a release without changing anything | `pnpm release <patch\|minor\|major> --dry-run` |
 
 The registry is served from the docs site at `/r/*.json`, so `registry:build` writes into
