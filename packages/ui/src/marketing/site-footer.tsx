@@ -78,8 +78,8 @@ function SiteFooter({
                 <div key={i} className="flex flex-col gap-3">
                   <p className="eyebrow text-muted-foreground">{column.title}</p>
                   <ul className="flex flex-col gap-2.5">
-                    {column.links.map((link) => (
-                      <li key={link.href}>
+                    {column.links.map((link, j) => (
+                      <li key={`${j}:${link.href}`}>
                         <a
                           href={link.href}
                           target={link.external ? "_blank" : undefined}

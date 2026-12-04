@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react"
 
 import { AuthHeader } from "../../src/auth/auth-layout"
+import { createBetterAuthHandlers } from "../../src/auth/better-auth"
+import { AUTH_HANDLER_KEYS } from "../../src/auth/handler-keys"
 import { SignInForm } from "../../src/auth/sign-in-form"
 import { SignUpForm } from "../../src/auth/sign-up-form"
 import { ForgotPasswordForm, ResetPasswordForm } from "../../src/auth/password-reset"
@@ -196,4 +198,62 @@ export const Pieces: Story = {
       </div>
     </Frame>
   ),
+}
+
+/**
+ * The documented pattern: spread the adapter's *whole* handler set onto every
+ * form. Each form must drop the handlers it does not use rather than pass them
+ * to its root `<div>`, where React warns "Unknown event handler property".
+ *
+ * The play function fails the story if React logged that warning while
+ * rendering (development builds only — production React does not warn), or if
+ * the adapter returns a handler the forms do not know to drop.
+ */
+const resolved = async () => ({ data: null, error: null })
+const fullHandlerSet = createBetterAuthHandlers(
+  {
+    signIn: { email: resolved, social: resolved, magicLink: resolved, oauth2: resolved },
+    signUp: { email: resolved },
+    requestPasswordReset: resolved,
+    resetPassword: resolved,
+    sendVerificationEmail: resolved,
+  },
+  { token: "story-token" }
+)
+const unknownPropWarnings: string[] = []
+
+export const FullHandlerSet: Story = {
+  name: "Full handler set on every form",
+  beforeEach: () => {
+    unknownPropWarnings.length = 0
+    const original = console.error
+    console.error = (...args: unknown[]) => {
+      if (args.map(String).join(" ").includes("Unknown event handler property")) {
+        unknownPropWarnings.push(args.map(String).join(" "))
+      }
+      original(...args)
+    }
+    return () => {
+      console.error = original
+    }
+  },
+  render: () => (
+    <Frame>
+      <SignInForm {...fullHandlerSet} methods={["password", "magic-link"]} />
+      <SignUpForm {...fullHandlerSet} />
+      <ForgotPasswordForm {...fullHandlerSet} />
+      <ResetPasswordForm {...fullHandlerSet} />
+    </Frame>
+  ),
+  play: async () => {
+    const unlisted = Object.keys(fullHandlerSet).filter(
+      (key) => !(AUTH_HANDLER_KEYS as readonly string[]).includes(key)
+    )
+    if (unlisted.length > 0) {
+      throw new Error(`Auth handlers the forms would leak to the DOM: ${unlisted.join(", ")}`)
+    }
+    if (unknownPropWarnings.length > 0) {
+      throw new Error(`React warned about unknown props:\n${unknownPropWarnings.join("\n")}`)
+    }
+  },
 }
