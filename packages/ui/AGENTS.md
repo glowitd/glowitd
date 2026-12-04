@@ -472,10 +472,7 @@ export default function SignInPage() {
 ```
 
 Spread the same `handlers` onto every auth form — each picks out what it needs and
-ignores the rest. One exception: the adapter's `onRequestReset` calls `forgetPassword`,
-which Better Auth 1.6 no longer serves, so give `ForgotPasswordForm` your own
-`onRequestReset` that calls `authClient.requestPasswordReset({ email, redirectTo })` and
-throws the returned `error`.
+ignores the rest.
 
 The docs site's
 [Auth screens](https://github.com/glowitd/glowitd/blob/main/apps/docs/content/docs/auth.mdx)
@@ -520,9 +517,10 @@ forgot-password and reset-password pages.
    plugin on the server and `genericOAuthClient()` on the client; the adapter then
    routes it to `signIn.oauth2({ providerId })` automatically. Everything else
    (`google`, `microsoft`, `github`, `facebook`) goes through `signIn.social`.
-   This is Better Auth 1.6. Version 1.7 removed `genericOAuthClient` and `signIn.oauth2`,
-   so on 1.7 the client file above does not compile and the Bitbucket button fails. Pin
-   `better-auth@1.6` if you offer Bitbucket.
+   Generic OAuth providers, Bitbucket included, currently need Better Auth 1.2 to 1.6:
+   Better Auth 1.7 removed `genericOAuthClient` and `signIn.oauth2`, so on 1.7 the client
+   file above does not compile and the Bitbucket button fails. Pin `better-auth@1.6` if you
+   offer Bitbucket. Password reset works with Better Auth 1.2 to 1.7.
 4. **Provider marks keep their own colours.** [`src/auth/providers.tsx`](./src/auth/providers.tsx)
    is the one file in Glow allowed raw hex — a recoloured Google "G" is unrecognisable and
    against Google's brand terms. GitHub's mark is `currentColor` on purpose. Do not theme

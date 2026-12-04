@@ -202,12 +202,12 @@ Each piece has its own Better Auth page:
 [GitHub](https://www.better-auth.com/docs/authentication/github) and
 [Facebook](https://www.better-auth.com/docs/authentication/facebook) providers.
 
-<Callout type="warning" title="Checked against Better Auth 1.6">
-  These samples type-check against `better-auth` 1.6.35. Better Auth 1.7 removed
-  `genericOAuthClient` and `signIn.oauth2`, so on 1.7 the client file above does not
-  compile and the adapter's Bitbucket route has no endpoint to call. If you offer
-  Bitbucket, pin `better-auth@1.6`. If you do not, remove `genericOAuthClient()` from the
-  client and the rest type-checks on 1.7 too. See
+<Callout type="warning" title="Which Better Auth versions">
+  Password reset works with Better Auth 1.2 to 1.7. Generic OAuth providers, Bitbucket
+  included, currently need Better Auth 1.2 to 1.6: Better Auth 1.7 removed
+  `genericOAuthClient` and `signIn.oauth2`, so on 1.7 the client file above does not compile
+  and the Bitbucket route has no endpoint to call. If you offer Bitbucket, pin
+  `better-auth@1.6`. If you do not, remove `genericOAuthClient()` from the client. See
   [Bitbucket is not a native provider](#bitbucket-is-not-a-native-provider).
 </Callout>
 
@@ -292,9 +292,11 @@ export default function CheckEmailPage({
 
 ```tsx title="app/(auth)/forgot-password/page.tsx"
 "use client"
-import { AuthHeader, AuthLayout, ForgotPasswordForm } from "@glowitd/ui"
+import { AuthHeader, AuthLayout, ForgotPasswordForm, createBetterAuthHandlers } from "@glowitd/ui"
 import { authClient } from "@/lib/auth-client"
 import { Wordmark } from "@/components/wordmark" // your own logo component
+
+const handlers = createBetterAuthHandlers(authClient, { resetPasswordURL: "/reset-password" })
 
 export default function ForgotPasswordPage() {
   return (
@@ -304,26 +306,11 @@ export default function ForgotPasswordPage() {
         title="Reset your password"
         description="Enter your email and we'll send you a link."
       />
-      <ForgotPasswordForm
-        onRequestReset={async ({ email }) => {
-          const { error } = await authClient.requestPasswordReset({
-            email,
-            redirectTo: "/reset-password",
-          })
-          if (error) throw error
-        }}
-        signInHref="/sign-in"
-      />
+      <ForgotPasswordForm {...handlers} signInHref="/sign-in" />
     </AuthLayout>
   )
 }
 ```
-
-<Callout type="warning" title="Call requestPasswordReset yourself">
-  The adapter's `onRequestReset` calls `forgetPassword`, a name Better Auth 1.6 no longer
-  serves, so a request through it fails. Until the adapter is updated, call
-  `authClient.requestPasswordReset` directly as above, and throw its `error`.
-</Callout>
 
 ### Reset password
 
@@ -369,7 +356,7 @@ in an alert and clears its pending state.
 <Callout type="info">
   Better Auth *returns* `{ data, error }` rather than throwing. The adapter converts a
   returned error into a throw for you, so you never have to check twice. When you call the
-  client yourself, as in the forgot-password sample, throw the `error` it returns.
+  client yourself, throw the `error` it returns.
 </Callout>
 
 ## Never reveal whether an account exists
@@ -400,12 +387,12 @@ The adapter routes it automatically. You still have to configure `genericOAuth()
 server and `genericOAuthClient()` on the client — if you forget, the button throws a
 message that says exactly that.
 
-<Callout type="warning" title="Better Auth 1.7 changed this">
-  Everything above is Better Auth 1.6. Version 1.7 removed `genericOAuthClient` and
-  `signIn.oauth2`: generic providers now sign in through `signIn.social`. The adapter still
-  calls `signIn.oauth2`, so on 1.7 the Bitbucket button fails. Pin `better-auth@1.6` if you
-  offer Bitbucket. The four native providers already use `signIn.social` and are
-  unaffected.
+<Callout type="warning" title="Bitbucket needs Better Auth 1.2 to 1.6">
+  Generic OAuth providers, Bitbucket included, currently need Better Auth 1.2 to 1.6.
+  Better Auth 1.7 removed `genericOAuthClient` and `signIn.oauth2`, which the Bitbucket route
+  relies on; on 1.7 generic providers sign in through `signIn.social` instead. Pin
+  `better-auth@1.6` if you offer Bitbucket. The four native providers already use
+  `signIn.social` and are unaffected.
 </Callout>
 
 ## Provider marks keep their own colours
