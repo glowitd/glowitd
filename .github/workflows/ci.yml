@@ -43,12 +43,13 @@ jobs:
       - name: Layer pages name every export
         run: pnpm check:docs
 
-      # The registry and COMPONENTS.md are generated from source. If a component
-      # was added without regenerating them, the working tree is dirty here.
+      # The registry, COMPONENTS.md and the docs site's copies of AGENTS.md and
+      # COMPONENTS.md are generated from source. If a component or the contract
+      # changed without regenerating them, the working tree is dirty here.
       - name: Registry is up to date
         run: |
           pnpm registry:build
-          git diff --exit-code -- apps/docs/public/r packages/ui/registry.json packages/ui/COMPONENTS.md
+          git diff --exit-code -- apps/docs/public/r packages/ui/registry.json packages/ui/COMPONENTS.md apps/docs/public/AGENTS.md apps/docs/public/COMPONENTS.md
 
       - name: Build Storybook
         run: pnpm build:storybook

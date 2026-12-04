@@ -3,6 +3,9 @@
 //
 // Output: apps/docs/public/r/<name>.json (served at <origin>/r/<name>.json)
 //         packages/ui/registry.json      (the checked-in index)
+//         packages/ui/COMPONENTS.md      (the export index that ships in the package)
+//         apps/docs/public/AGENTS.md     (served at <origin>/AGENTS.md)
+//         apps/docs/public/COMPONENTS.md (served at <origin>/COMPONENTS.md)
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from "node:fs"
 import { join, dirname, basename, extname } from "node:path"
@@ -11,7 +14,11 @@ import { fileURLToPath } from "node:url"
 const here = dirname(fileURLToPath(import.meta.url))
 const UI = join(here, "..")
 const SRC = join(UI, "src")
-const OUT = join(UI, "..", "..", "apps", "docs", "public", "r")
+const PUBLIC = join(UI, "..", "..", "apps", "docs", "public")
+const OUT = join(PUBLIC, "r")
+
+/** Where links to files that exist only in the repo, not on the docs site, point. */
+const GITHUB_UI = "https://github.com/glowitd/glowitd/blob/main/packages/ui"
 
 // The public origin the registry is served from. Override at build time —
 // Vercel sets this from the deployment URL — so preview deploys advertise
@@ -222,6 +229,8 @@ function build() {
 
   const rows = readBarrel()
   writeComponentIndex(rows)
+  // After writeComponentIndex: the served COMPONENTS.md is a copy of the fresh one.
+  writeServedDocs()
   console.log(`Registry built: ${registryItems.length} items -> ${OUT}`)
   checkComponentPages(rows)
 }
@@ -335,6 +344,20 @@ function checkComponentPages(rows) {
     )
     process.exitCode = 1
   }
+}
+
+/**
+ * Copy the agent contract and the export index to the docs site root, so an
+ * agent given only the site URL can fetch them at /AGENTS.md and /COMPONENTS.md.
+ *
+ * The package copies keep their relative links (they must resolve inside
+ * node_modules/@glowitd/ui). From the site root, ./AGENTS.md and ./COMPONENTS.md
+ * still resolve, but ./src/... does not, so the served copy points those at GitHub.
+ */
+function writeServedDocs() {
+  const agents = readSource(join(UI, "AGENTS.md")).replace(/\]\(\.\/src\//g, `](${GITHUB_UI}/src/`)
+  writeFileSync(join(PUBLIC, "AGENTS.md"), agents)
+  writeFileSync(join(PUBLIC, "COMPONENTS.md"), readSource(join(UI, "COMPONENTS.md")))
 }
 
 build()

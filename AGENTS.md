@@ -19,14 +19,17 @@ This file covers working on Glow itself.
 | Docs site, demos and registry | `pnpm docs` → http://localhost:3200 |
 | Types | `pnpm typecheck` |
 | Contrast audit of every token pair, both themes | `pnpm check:contrast` |
-| Rebuild the registry + `COMPONENTS.md` | `pnpm registry:build` |
+| Rebuild the registry, `COMPONENTS.md` and the site's copies of the contract | `pnpm registry:build` |
 | Verify version ↔ changelog consistency | `pnpm check:release` |
 | Every marketing, auth and docs export is named on its docs page | `pnpm check:docs` |
-| Types and all three checks above | `pnpm check` |
+| Types and all three checks above (contrast, release, docs), as CI runs them | `pnpm check` |
 | Preview a release without changing anything | `pnpm release <patch\|minor\|major> --dry-run` |
 
 The registry is served from the docs site at `/r/*.json`, so `registry:build` writes into
-`apps/docs/public/r`. CI fails if a component was added without regenerating it.
+`apps/docs/public/r`. It also copies `packages/ui/AGENTS.md` and `COMPONENTS.md` to
+`apps/docs/public`, served at `/AGENTS.md` and `/COMPONENTS.md` (with `./src/…` links
+rewritten to GitHub). CI fails if a component or the contract changed without regenerating
+them.
 
 **Commits use [Conventional Commits](https://www.conventionalcommits.org)** — `feat:`,
 `fix:`, `perf:`, `docs:`, `refactor:`, `deprecate:`, `remove:`, `security:`, and `!` or a
