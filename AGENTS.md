@@ -19,7 +19,8 @@ This file covers working on Glow itself.
 | Docs site, demos and registry | `pnpm docs` → http://localhost:3200 |
 | Types | `pnpm typecheck` |
 | Contrast audit of every token pair, both themes | `pnpm check:contrast` |
-| Both of the above | `pnpm check` |
+| `cn()` merges every custom `text-*` utility correctly | `pnpm check:merge` |
+| Types, contrast, merge and release checks together | `pnpm check` |
 | Rebuild the registry + `COMPONENTS.md` | `pnpm registry:build` |
 | Verify version ↔ changelog consistency | `pnpm check:release` |
 | Preview a release without changing anything | `pnpm release <patch\|minor\|major> --dry-run` |
@@ -50,7 +51,9 @@ Rules for changing the library:
 - **Components must not contain raw colours either.** Same rule 2 applies inside the library.
 - **Never name a utility class `text-*` unless it really is a text colour or size.**
   `tailwind-merge` groups by prefix and will silently strip it when a colour is applied
-  alongside. This is why the eyebrow utility is `.eyebrow`, not `.text-eyebrow`.
+  alongside. This is why the eyebrow utility is `.eyebrow`, not `.text-eyebrow`. A real
+  text size or colour (a new `--text-*` in `@theme`, or a `.text-*` class) must be
+  registered in `packages/ui/src/lib/utils.ts`; `pnpm check:merge` fails until it is.
 - Add a new component to `src/components/`, export it from `src/index.ts`, and add a story
   under `stories/`. The registry and `COMPONENTS.md` pick it up automatically.
 - Internal imports are **relative** (`../lib/utils`), never `@/…` — consuming apps compile
