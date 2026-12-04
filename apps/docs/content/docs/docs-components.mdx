@@ -38,6 +38,7 @@ Then hand Fumadocs the component map:
 ```tsx title="mdx-components.tsx"
 import { glowMdxComponents } from "@glowitd/ui"
 import defaultComponents from "fumadocs-ui/mdx"
+import type { MDXComponents } from "mdx/types"
 
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
   return { ...defaultComponents, ...glowMdxComponents, ...components }
@@ -104,13 +105,24 @@ Then the second.
 ## Search
 
 `DocSearch` owns the dialog, debouncing, keyboard shortcuts (⌘K and `/`) and the loading
-state. You supply the query function.
+state. You supply the query function. This one calls a Fumadocs search route, which wraps
+each match in `<mark>` tags; `DocSearch` renders `content` as plain text, so strip them.
 
-```tsx
-<DocSearch
-  onSearch={async (q) => (await fetch(`/api/search?query=${q}`)).json()}
-  onSelect={(result) => router.push(result.url)}
-/>
+```tsx title="components/search.tsx"
+"use client"
+import { useRouter } from "next/navigation"
+import { DocSearch, type SearchResult } from "@glowitd/ui"
+
+async function search(query: string): Promise<SearchResult[]> {
+  const res = await fetch(`/api/search?query=${encodeURIComponent(query)}`)
+  const results: SearchResult[] = await res.json()
+  return results.map((result) => ({ ...result, content: result.content.replace(/<\/?mark>/g, "") }))
+}
+
+export function Search() {
+  const router = useRouter()
+  return <DocSearch onSearch={search} onSelect={(result) => router.push(result.url)} />
+}
 ```
 
 <Callout type="info">

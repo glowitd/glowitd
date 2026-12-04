@@ -22,8 +22,9 @@ export const authClient = createAuthClient({
 
 ```tsx title="app/(auth)/sign-in/page.tsx"
 "use client"
-import { AuthHeader, AuthLayout, SignInForm, createBetterAuthHandlers } from "@glowitd/ui"
+import { AuthAside, AuthHeader, AuthLayout, SignInForm, createBetterAuthHandlers } from "@glowitd/ui"
 import { authClient } from "@/lib/auth-client"
+import { Wordmark } from "@/components/wordmark" // your own logo component
 
 const handlers = createBetterAuthHandlers(authClient, {
   callbackURL: "/app",
@@ -32,7 +33,17 @@ const handlers = createBetterAuthHandlers(authClient, {
 
 export default function SignInPage() {
   return (
-    <AuthLayout variant="split" logo={<Wordmark />} aside={<AuthAside quote="…" author="…" />}>
+    <AuthLayout
+      variant="split"
+      logo={<Wordmark />}
+      aside={
+        <AuthAside
+          quote="We moved every team onto it in a week."
+          author="Priya Shah"
+          role="Head of Platform, Northwind"
+        />
+      }
+    >
       <AuthHeader title="Sign in" description="Welcome back." />
       <SignInForm
         {...handlers}
@@ -73,12 +84,14 @@ in an alert and clears its pending state.
 Better Auth ships `google`, `microsoft`, `github` and `facebook` as first-class providers.
 Bitbucket needs the `genericOAuth` plugin and a different call.
 
-```ts
+```ts title="lib/social-sign-in.ts"
+import { authClient } from "@/lib/auth-client"
+
 // native
-authClient.signIn.social({ provider: "google" })
+export const signInWithGoogle = () => authClient.signIn.social({ provider: "google" })
 
 // generic
-authClient.signIn.oauth2({ providerId: "bitbucket" })
+export const signInWithBitbucket = () => authClient.signIn.oauth2({ providerId: "bitbucket" })
 ```
 
 The adapter routes it automatically. You still have to configure `genericOAuth()` on the

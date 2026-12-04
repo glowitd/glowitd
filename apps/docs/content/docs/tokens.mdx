@@ -42,12 +42,21 @@ This is the one piece of the system that surprises people.
 `brand` is lime as **ink**: a link, an icon, an eyebrow. In dark mode it is the same
 bright lime; in light mode it is a dark lime from the same ramp.
 
-```tsx
-// A brand-coloured button
-<Button>Book a collection</Button>          // bg-primary text-primary-foreground
+```tsx title="components/case-study-links.tsx"
+import Link from "next/link"
+import { Button } from "@glowitd/ui"
 
-// A brand-coloured link
-<a className="text-brand">Read the case study</a>   // never text-primary
+export function CaseStudyLinks() {
+  return (
+    <>
+      {/* A brand-coloured button: bg-primary text-primary-foreground */}
+      <Button>Book a collection</Button>
+
+      {/* A brand-coloured link: text-brand, never text-primary */}
+      <Link href="/case-studies" className="text-brand">Read the case study</Link>
+    </>
+  )
+}
 ```
 
 If you are colouring text or an icon with the brand, it is `text-brand`. Always.
@@ -56,6 +65,8 @@ If you are colouring text or an icon with the brand, it is `text-brand`. Always.
 
 If you have used tokens, dark mode is already correct — the tokens re-point themselves.
 A `dark:` class in your code is a signal that you reached for a raw colour somewhere.
+
+Two fragments of the same element, wrong and right:
 
 ```tsx
 // Wrong — two colours to maintain, and neither is a token

@@ -219,24 +219,138 @@ Marketing pages are built from **blocks**, not from primitives. A block is a who
 a page: you give it content, it owns its background, spacing, heading and animation. A
 landing page is a flat stack of them with no layout code of your own.
 
+The content is defined above the page so the stack itself stays readable. `Wordmark` and the
+screenshots are your own.
+
 ```tsx
+// app/page.tsx
+import Image from "next/image"
+import Link from "next/link"
+import { GaugeIcon, RotateCcwIcon, ShieldCheckIcon } from "lucide-react"
+import {
+  BrowserFrame,
+  Button,
+  CtaSection,
+  Faq,
+  FeatureGrid,
+  Hero,
+  LogoCloud,
+  PricingTable,
+  SiteFooter,
+  SiteNav,
+  SplitSection,
+  StatsBand,
+  ThemeToggle,
+  type FaqItem,
+  type FeatureCardProps,
+  type FooterColumn,
+  type MetricProps,
+  type NavLink,
+  type PricingTier,
+} from "@glowitd/ui"
+
+// Your own logo component and screenshots.
+import { Wordmark } from "@/components/wordmark"
+import dashboard from "@/public/dashboard.png"
+import deploys from "@/public/deploys.png"
+import rollbacks from "@/public/rollbacks.png"
+
+const links: NavLink[] = [
+  { label: "Product", href: "/product" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "Docs", href: "/docs" },
+]
+
+const logos = ["Northwind", "Globex", "Initech", "Umbrella", "Hooli"].map((name) => (
+  <span key={name} className="text-lg font-semibold">
+    {name}
+  </span>
+))
+
+const metrics: MetricProps[] = [
+  { value: "99.99%", label: "Uptime last year" },
+  { value: "42s", label: "Median deploy" },
+  { value: "3,000+", label: "Teams shipping daily" },
+]
+
+const features: FeatureCardProps[] = [
+  { icon: <GaugeIcon />, title: "Fast builds", description: "Incremental builds reuse every unchanged step." },
+  { icon: <ShieldCheckIcon />, title: "Safe by default", description: "Every deploy gets its own preview URL." },
+  { icon: <RotateCcwIcon />, title: "Instant rollback", description: "Any previous deploy is one click away." },
+]
+
+const tiers: PricingTier[] = [
+  {
+    name: "Starter",
+    price: { monthly: "$0", annual: "$0" },
+    features: ["1 project", "Preview deploys"],
+    action: <Button variant="outline" asChild><Link href="/sign-up">Start free</Link></Button>,
+  },
+  {
+    name: "Team",
+    price: { monthly: "$20", annual: "$16" },
+    unit: "per seat / month",
+    features: ["Unlimited projects", "Instant rollback", "SSO"],
+    action: <Button asChild><Link href="/sign-up?plan=team">Start a trial</Link></Button>,
+    featured: true,
+  },
+]
+
+const items: FaqItem[] = [
+  { question: "Can I bring my own domain?", answer: "Yes, on every plan." },
+  { question: "Is there a free trial?", answer: "Team has a 14-day trial with no card required." },
+]
+
+const columns: FooterColumn[] = [
+  { title: "Product", links: [{ label: "Pricing", href: "/pricing" }, { label: "Changelog", href: "/changelog" }] },
+  { title: "Company", links: [{ label: "About", href: "/about" }, { label: "Careers", href: "/careers" }] },
+]
+
 export default function Page() {
   return (
     <>
-      <SiteNav logo={<Wordmark />} links={…} actions={<><ThemeToggle /><Button size="sm">Book a demo</Button></>} />
+      <SiteNav
+        logo={<Wordmark />}
+        links={links}
+        actions={<><ThemeToggle /><Button size="sm">Book a demo</Button></>}
+      />
       <main>
-        <Hero tone="inverted" backdrop="both" eyebrow="…" title={…} description="…"
-              actions={…} media={<BrowserFrame url="app.example.com"><Image … /></BrowserFrame>} />
+        <Hero
+          tone="inverted"
+          backdrop="both"
+          title="Ship on Friday."
+          description="Previews for every branch, and a rollback for every deploy."
+          actions={<Button asChild><Link href="/sign-up">Start free</Link></Button>}
+          media={
+            <BrowserFrame url="app.example.com">
+              <Image src={dashboard} alt="The dashboard, with three healthy deployments" />
+            </BrowserFrame>
+          }
+        />
         <LogoCloud title="Trusted by" layout="marquee" logos={logos} />
-        <StatsBand tone="muted" divided metrics={…} />
-        <FeatureGrid eyebrow="Why" title="…" variant="card" features={…} />
-        <SplitSection eyebrow="…" title="…" media={…} />
-        <SplitSection mediaSide="start" … />   {/* alternate sides */}
-        <PricingTable tiers={…} annualNote="Save 20%" />
-        <Faq layout="split" items={…} />
-        <CtaSection layout="panel" backdrop="both" title="…" actions={…} />
+        <StatsBand tone="muted" divided metrics={metrics} />
+        <FeatureGrid eyebrow="Why" title="Everything a release needs" variant="card" features={features} />
+        <SplitSection
+          eyebrow="Deploys"
+          title="Every branch gets a URL"
+          media={<Image src={deploys} alt="A list of preview deployments, one per branch" />}
+        />
+        <SplitSection
+          mediaSide="start"
+          eyebrow="Rollback"
+          title="Undo in one click"
+          media={<Image src={rollbacks} alt="The rollback dialog, listing previous deploys" />}
+        />
+        <PricingTable tiers={tiers} annualNote="Save 20%" />
+        <Faq layout="split" items={items} />
+        <CtaSection
+          layout="panel"
+          backdrop="both"
+          title="Ready to ship?"
+          actions={<Button asChild><Link href="/sign-up">Start free</Link></Button>}
+        />
       </main>
-      <SiteFooter logo={<Wordmark />} columns={…} />
+      <SiteFooter logo={<Wordmark />} columns={columns} />
     </>
   )
 }
@@ -318,6 +432,7 @@ export const authClient = createAuthClient({
 "use client"
 import { AuthAside, AuthHeader, AuthLayout, SignInForm, createBetterAuthHandlers } from "@glowitd/ui"
 import { authClient } from "@/lib/auth-client"
+import { Wordmark } from "@/components/wordmark" // your own logo component
 
 const handlers = createBetterAuthHandlers(authClient, {
   callbackURL: "/app",
@@ -326,7 +441,17 @@ const handlers = createBetterAuthHandlers(authClient, {
 
 export default function SignInPage() {
   return (
-    <AuthLayout variant="split" logo={<Wordmark />} aside={<AuthAside quote="…" author="…" />}>
+    <AuthLayout
+      variant="split"
+      logo={<Wordmark />}
+      aside={
+        <AuthAside
+          quote="We moved every team onto it in a week."
+          author="Priya Shah"
+          role="Head of Platform, Northwind"
+        />
+      }
+    >
       <AuthHeader title="Sign in" description="Welcome back." />
       <SignInForm
         {...handlers}
@@ -412,6 +537,7 @@ Then hand Fumadocs the component map, so authors write `<Callout>` with no impor
 ```tsx title="mdx-components.tsx"
 import { glowMdxComponents } from "@glowitd/ui"
 import defaultComponents from "fumadocs-ui/mdx"
+import type { MDXComponents } from "mdx/types"
 
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
   return { ...defaultComponents, ...glowMdxComponents, ...components }

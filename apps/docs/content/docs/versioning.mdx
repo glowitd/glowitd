@@ -47,10 +47,12 @@ we will avoid them where a deprecation would do instead.
 Something marked **Deprecated** keeps working for at least one minor release, and its entry
 says what to use instead. It is removed no earlier than the next major.
 
+A hypothetical fragment — nothing in Glow is deprecated today, and there is no `Widget`:
+
 ```tsx
-// Hypothetical — nothing in Glow is deprecated today. A renamed prop keeps working
-// under its old name, and the type carries an @deprecated note naming the new one.
-<Widget oldName="…" />
+// A renamed prop keeps working under its old name, and the type carries an
+// @deprecated note naming the new one.
+<Widget oldName="compact" />
 ```
 
 ## The registry
