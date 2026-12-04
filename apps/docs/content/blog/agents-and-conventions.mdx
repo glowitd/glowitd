@@ -4,9 +4,15 @@ description: Five rules, one import path, and a generated index. The constraint 
 date: "2026-09-02"
 category: Design systems
 authors: ["The Glow team"]
-readingTime: "6 min read"
+readingTime: "4 min read"
 tags: ["Agents", "DX"]
 ---
+
+<Callout type="note" title="Updated 4 December 2026">
+  Since 0.4.0 the contract is `packages/ui/AGENTS.md` and ships inside the npm package. This
+  post originally described it at the repository root. It also now says how `COMPONENTS.md`
+  is kept current, and names the one exception to the raw-colour rule.
+</Callout>
 
 The brief for Glow had an unusual line in it: make it simple to implement, *especially for
 agents*.
@@ -25,17 +31,30 @@ So the design goal stopped being *flexibility* and became *removing choices*.
 - **One import path.** `@glowitd/ui` exports everything. There is no `@glowitd/ui/button` to get
   wrong, and no barrel-versus-deep-import question to answer.
 - **No raw colours, ever.** Not "prefer tokens" — never. A rule with no exceptions needs no
-  judgement, and judgement is where drift comes from.
+  judgement, and judgement is where drift comes from. (There is exactly one, and it is
+  written down: `src/auth/providers.tsx`, where provider logos keep their brand colours
+  because a recoloured Google "G" is unrecognisable. One named file is not a judgement
+  call.)
 - **No `dark:` variants.** Follows from the last one, and it means dark mode is not a
   second surface anyone has to remember to check.
 
 ## Write the rules down where they will be read
 
-`AGENTS.md` at the repository root, imported by `CLAUDE.md`. Five rules, a token table, and
-a worked example for each layer.
+The contract is `AGENTS.md` in the `@glowitd/ui` package: five rules, a token table, app
+setup, and a worked example for each layer. Since 0.4.0 it ships inside the npm package, so
+in an app it sits at `node_modules/@glowitd/ui/AGENTS.md`.
 
-The thing that makes it work is that it is *short*. A 2,000-line style guide is not read by
-anyone, human or otherwise. The whole contract fits on a screen:
+That is the part that matters most. A contract in a repository describes whatever is on
+`main`; a contract in the package describes the version you installed. Upgrade Glow and the
+rules your agent reads upgrade with it. Point your app's own `AGENTS.md` or `CLAUDE.md` at
+that file and there is nothing to copy and nothing to drift.
+
+The `AGENTS.md` at the root of the Glow repository is now a pointer to that file, plus notes
+for people working on Glow itself.
+
+The thing that makes it work is that the rules are *short*. A 2,000-line style guide is not
+read by anyone, human or otherwise. The file has grown to cover setup, recipes and each
+layer, but the five rules that everything else hangs off still fit on a screen:
 
 <Steps>
 
@@ -54,7 +73,8 @@ anyone, human or otherwise. The whole contract fits on a screen:
 ## Generate the index, do not write it
 
 `COMPONENTS.md` lists every exported symbol and the file it lives in. It is generated from
-the barrel on every build.
+the barrel, `src/index.ts`, by `pnpm registry:build`, and CI regenerates it on every pull request and
+fails if the committed copy differs. It ships in the package next to `AGENTS.md`.
 
 A hand-maintained list of components is wrong within a fortnight, and a wrong list is worse
 than no list — it sends the reader looking for something that does not exist and, finding
