@@ -19,7 +19,8 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <HomeLayout {...baseOptions}>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-24">
+      {/* HomeLayout already renders the <main> landmark. */}
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-24">
         <AuthNotice
           icon={<MapPinOffIcon />}
           title="Page not found"
@@ -42,7 +43,7 @@ export default function NotFound() {
             </>
           }
         />
-      </main>
+      </div>
     </HomeLayout>
   )
 }
