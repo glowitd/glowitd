@@ -20,10 +20,12 @@ const OUT = join(PUBLIC, "r")
 /** Where links to files that exist only in the repo, not on the docs site, point. */
 const GITHUB_UI = "https://github.com/glowitd/glowitd/blob/main/packages/ui"
 
-// The public origin the registry is served from. Override at build time —
-// Vercel sets this from the deployment URL — so preview deploys advertise
-// themselves rather than production.
-const HOME = process.env.GLOW_REGISTRY_URL ?? "https://glowitd.dev"
+// The public origin the registry is served from. The default is the `homepage`
+// of packages/ui/package.json, the one place the production host is written
+// down (the docs site reads the same field). Override with GLOW_REGISTRY_URL at
+// build time so a preview deploy or localhost advertises itself, not production.
+const pkg = JSON.parse(readFileSync(join(UI, "package.json"), "utf8"))
+const HOME = (process.env.GLOW_REGISTRY_URL || pkg.homepage).replace(/\/+$/, "")
 
 /** Read source as LF, so a Windows checkout with CRLF files builds the same output as CI. */
 const readSource = (path) => readFileSync(path, "utf8").replace(/\r\n/g, "\n")
@@ -130,7 +132,6 @@ function analyse(content, items) {
 }
 
 /** Pin each npm dependency to the version this library was built against. */
-const pkg = JSON.parse(readFileSync(join(UI, "package.json"), "utf8"))
 const versionOf = (name) => {
   const range = pkg.dependencies?.[name] ?? pkg.peerDependencies?.[name]
   return range ? `${name}@${range}` : name

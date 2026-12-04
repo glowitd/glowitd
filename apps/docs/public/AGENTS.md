@@ -61,12 +61,14 @@ why rule 3 works:
 | Hover / highlight tint | `bg-accent text-accent-foreground` |
 | Subdued surface | `bg-muted text-muted-foreground` |
 | Danger | `bg-destructive text-destructive-foreground` or `text-destructive` |
-| Success / warning / info | `…-success`, `…-warning`, `…-info` (same pattern) |
+| Success | `bg-success text-success-foreground` or `text-success` |
+| Warning | `bg-warning text-warning-foreground` or `text-warning` |
+| Info | `bg-info text-info-foreground` or `text-info` |
 | Hairline | `border-border` |
 | Field boundary | `border-input` |
 | Focus ring | `ring-ring` |
 | Elevation | `bg-surface`, `bg-surface-raised`, `bg-surface-sunken` |
-| Chart series | `--chart-1` … `--chart-5` (via `chartColors()` for JS chart libraries) |
+| Chart series | `fill-chart-1`, `fill-chart-2`, `fill-chart-3`, `fill-chart-4`, `fill-chart-5` (or `bg-`, `stroke-`, `text-`); `chartColors()` for JS chart libraries |
 
 `primary` is the lime, used as a **surface** with a near-black label in both themes.
 `brand` is the same brand identity used as **ink** — dark lime in light mode, bright lime in
@@ -108,10 +110,11 @@ copy still tracks Glow's tokens.
 Glow is Tailwind CSS v4 only, and Tailwind runs in the app's PostCSS pipeline. Five steps.
 
 **1. Install.** `tailwindcss` is a peer dependency; `@tailwindcss/postcss` is the plugin that
-runs it.
+runs it. Install `lucide-react` too: the app imports icons from it, and under pnpm Glow's own
+copy is not importable from the app.
 
 ```bash
-pnpm add @glowitd/ui
+pnpm add @glowitd/ui lucide-react
 pnpm add -D tailwindcss @tailwindcss/postcss
 ```
 
@@ -136,7 +139,7 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-**4. One stylesheet.**
+**4. One stylesheet.** Replace the whole of `app/globals.css`:
 
 ```css
 /* app/globals.css */
@@ -145,9 +148,10 @@ export default nextConfig
 
 `styles.css` starts with `@import "tailwindcss"` and registers an `@source` for Glow's own
 components, so this one line brings in Tailwind, the tokens, and every utility Glow uses.
-Tailwind finds your app's files by itself. `create-next-app`'s `globals.css` opens with
-`@import "tailwindcss";` — replace that line with the one above, since keeping both emits
-Tailwind's base styles twice.
+Tailwind finds your app's files by itself. Delete what `create-next-app` put in
+`globals.css`: its `--background`, `--foreground` and `body` rules override Glow's tokens, so
+dark mode stops changing the page, and a second `@import "tailwindcss";` emits Tailwind's
+base styles twice.
 
 `app/globals.css` is the app's single CSS entry: each CSS file a component imports is a
 separate Tailwind build, so put the app's own `@import`, `@source`, `@theme` and `@plugin`
@@ -219,24 +223,138 @@ Marketing pages are built from **blocks**, not from primitives. A block is a who
 a page: you give it content, it owns its background, spacing, heading and animation. A
 landing page is a flat stack of them with no layout code of your own.
 
+The content is defined above the page so the stack itself stays readable. `Wordmark` and the
+screenshots are your own.
+
 ```tsx
+// app/page.tsx
+import Image from "next/image"
+import Link from "next/link"
+import { GaugeIcon, RotateCcwIcon, ShieldCheckIcon } from "lucide-react"
+import {
+  BrowserFrame,
+  Button,
+  CtaSection,
+  Faq,
+  FeatureGrid,
+  Hero,
+  LogoCloud,
+  PricingTable,
+  SiteFooter,
+  SiteNav,
+  SplitSection,
+  StatsBand,
+  ThemeToggle,
+  type FaqItem,
+  type FeatureCardProps,
+  type FooterColumn,
+  type MetricProps,
+  type NavLink,
+  type PricingTier,
+} from "@glowitd/ui"
+
+// Your own logo component and screenshots.
+import { Wordmark } from "@/components/wordmark"
+import dashboard from "@/public/dashboard.png"
+import deploys from "@/public/deploys.png"
+import rollbacks from "@/public/rollbacks.png"
+
+const links: NavLink[] = [
+  { label: "Product", href: "/product" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "Docs", href: "/docs" },
+]
+
+const logos = ["Northwind", "Globex", "Initech", "Umbrella", "Hooli"].map((name) => (
+  <span key={name} className="text-lg font-semibold">
+    {name}
+  </span>
+))
+
+const metrics: MetricProps[] = [
+  { value: "99.99%", label: "Uptime last year" },
+  { value: "42s", label: "Median deploy" },
+  { value: "3,000+", label: "Teams shipping daily" },
+]
+
+const features: FeatureCardProps[] = [
+  { icon: <GaugeIcon />, title: "Fast builds", description: "Incremental builds reuse every unchanged step." },
+  { icon: <ShieldCheckIcon />, title: "Safe by default", description: "Every deploy gets its own preview URL." },
+  { icon: <RotateCcwIcon />, title: "Instant rollback", description: "Any previous deploy is one click away." },
+]
+
+const tiers: PricingTier[] = [
+  {
+    name: "Starter",
+    price: { monthly: "$0", annual: "$0" },
+    features: ["1 project", "Preview deploys"],
+    action: <Button variant="outline" asChild><Link href="/sign-up">Start free</Link></Button>,
+  },
+  {
+    name: "Team",
+    price: { monthly: "$20", annual: "$16" },
+    unit: "per seat / month",
+    features: ["Unlimited projects", "Instant rollback", "SSO"],
+    action: <Button asChild><Link href="/sign-up?plan=team">Start a trial</Link></Button>,
+    featured: true,
+  },
+]
+
+const items: FaqItem[] = [
+  { question: "Can I bring my own domain?", answer: "Yes, on every plan." },
+  { question: "Is there a free trial?", answer: "Team has a 14-day trial with no card required." },
+]
+
+const columns: FooterColumn[] = [
+  { title: "Product", links: [{ label: "Pricing", href: "/pricing" }, { label: "Changelog", href: "/changelog" }] },
+  { title: "Company", links: [{ label: "About", href: "/about" }, { label: "Careers", href: "/careers" }] },
+]
+
 export default function Page() {
   return (
     <>
-      <SiteNav logo={<Wordmark />} links={…} actions={<><ThemeToggle /><Button size="sm">Book a demo</Button></>} />
+      <SiteNav
+        logo={<Wordmark />}
+        links={links}
+        actions={<><ThemeToggle /><Button size="sm">Book a demo</Button></>}
+      />
       <main>
-        <Hero tone="inverted" backdrop="both" eyebrow="…" title={…} description="…"
-              actions={…} media={<BrowserFrame url="app.example.com"><Image … /></BrowserFrame>} />
+        <Hero
+          tone="inverted"
+          backdrop="both"
+          title="Ship on Friday."
+          description="Previews for every branch, and a rollback for every deploy."
+          actions={<Button asChild><Link href="/sign-up">Start free</Link></Button>}
+          media={
+            <BrowserFrame url="app.example.com">
+              <Image src={dashboard} alt="The dashboard, with three healthy deployments" />
+            </BrowserFrame>
+          }
+        />
         <LogoCloud title="Trusted by" layout="marquee" logos={logos} />
-        <StatsBand tone="muted" divided metrics={…} />
-        <FeatureGrid eyebrow="Why" title="…" variant="card" features={…} />
-        <SplitSection eyebrow="…" title="…" media={…} />
-        <SplitSection mediaSide="start" … />   {/* alternate sides */}
-        <PricingTable tiers={…} annualNote="Save 20%" />
-        <Faq layout="split" items={…} />
-        <CtaSection layout="panel" backdrop="both" title="…" actions={…} />
+        <StatsBand tone="muted" divided metrics={metrics} />
+        <FeatureGrid eyebrow="Why" title="Everything a release needs" variant="card" features={features} />
+        <SplitSection
+          eyebrow="Deploys"
+          title="Every branch gets a URL"
+          media={<Image src={deploys} alt="A list of preview deployments, one per branch" />}
+        />
+        <SplitSection
+          mediaSide="start"
+          eyebrow="Rollback"
+          title="Undo in one click"
+          media={<Image src={rollbacks} alt="The rollback dialog, listing previous deploys" />}
+        />
+        <PricingTable tiers={tiers} annualNote="Save 20%" />
+        <Faq layout="split" items={items} />
+        <CtaSection
+          layout="panel"
+          backdrop="both"
+          title="Ready to ship?"
+          actions={<Button asChild><Link href="/sign-up">Start free</Link></Button>}
+        />
       </main>
-      <SiteFooter logo={<Wordmark />} columns={…} />
+      <SiteFooter logo={<Wordmark />} columns={columns} />
     </>
   )
 }
@@ -249,23 +367,26 @@ export default function Page() {
 | `Hero` | Top of the page. One per page; it owns the `h1`. `layout="centered" \| "split"` |
 | `CtaSection` | The ask. `layout="band" \| "panel" \| "split"` |
 | `LogoCloud` | Customer logos. `layout="grid" \| "marquee"` — marquee is the carousel |
-| `FeatureGrid` / `FeatureCard` | "What it does" |
+| `FeatureGrid` / `FeatureCard` | "What it does". `variant="plain" \| "card"` |
 | `SplitSection` | Copy one side, screenshot the other. Alternate `mediaSide` down the page |
 | `BentoGrid` / `BentoCard` | Mixed-size feature tiles. Vary `span` so there is a focal point |
 | `StatsBand` / `Metric` | Proof numbers |
 | `Testimonial` / `TestimonialCard` | `layout="featured"` (one big quote) or `"grid"` (a wall) |
 | `PricingTable` | Tiers. Give a tier `price={{ monthly, annual }}` and the toggle appears |
+| `PricingCard` / `BillingToggle` | One tier, and the monthly/annual switch. `PricingTable` renders both; use them for a custom layout |
 | `ComparisonTable` | The detailed matrix under the pricing tiers |
-| `ProcessSteps` | "How it works". Renders a real `<ol>` |
+| `ProcessSteps` | "How it works". Renders a real `<ol>`. `layout="timeline" \| "horizontal"` |
 | `Timeline` | A dated history — changelog, roadmap |
 | `ContentGrid` + `CaseStudyCard` / `BlogCard` | Customer stories and posts |
-| `IntegrationGrid` | Partner/integration tiles or cards |
-| `TeamGrid` / `TeamCard` | The people page |
+| `IntegrationGrid` | Partner/integration logos. `variant="tiles" \| "cards"` |
+| `TeamGrid` / `TeamCard` | The people page. `variant="portrait" \| "row"` |
 | `NewsletterSection` / `NewsletterForm` | Email capture; owns its pending/error/success states |
 | `Faq` | Accordion questions. `layout="stacked" \| "split"` |
 | `SiteNav` / `SiteFooter` | Page chrome, with a sheet-based mobile menu |
 | `BrowserFrame` / `DeviceFrame` | Chrome around a screenshot |
 | `Section` / `Container` / `SectionHeading` | Build a band the blocks do not cover |
+| `sectionVariants` / `containerVariants` | The class recipes behind `Section` and `Container`, for an element that cannot be one |
+| `INVERTED_PANEL` | The class string that makes any element an always-dark panel, like `tone="inverted"` |
 | `GridBackdrop` / `GlowBackdrop` / `HairlineBackdrop` | Decorative backgrounds |
 | `Reveal` / `Stagger` / `StaggerItem` | Scroll-triggered motion |
 
@@ -281,10 +402,15 @@ export default function Page() {
    only appear once JavaScript runs. `Hero` therefore does not animate by default — leave it
    that way. For your own above-the-fold content, pass `disabled` to `Reveal`.
 4. **Heading order is yours to keep straight.** `Hero` renders `h1`; every other block
-   renders `h2` for its title and `h3` inside cards. One `Hero` per page.
-5. **Blocks are Server Components.** Only `SiteNav`, `PricingTable`, `NewsletterForm` and the
-   motion primitives are client components, because they hold state. Do not add
-   `"use client"` to a page just to use a block.
+   renders `h2` for its title, and cards with a title (`FeatureCard`, `BentoCard`,
+   `PricingCard`, `CaseStudyCard`, `BlogCard`, process and timeline steps) render `h3`.
+   `LogoCloud`'s title and `SiteFooter`'s column titles are labels, not headings. One
+   `Hero` per page. In your own bands, `SectionHeading`'s `as` sets the level.
+5. **Blocks are Server Components.** Only `SiteNav`, the pricing blocks (`PricingTable`,
+   `PricingCard`, `BillingToggle`, `ComparisonTable`), the newsletter blocks
+   (`NewsletterForm`, `NewsletterSection`) and the motion primitives are client components,
+   because they hold state or share a file with one that does. Do not add `"use client"`
+   to a page just to use a block.
 6. **Use the display scale for marketing type**: `text-display-xs` through `text-display-2xl`.
    The app scale (`text-sm` body, `text-2xl` headings) is deliberately dense and will look
    undersized on a landing page. Blocks already pick the right size — this is for your own
@@ -316,6 +442,7 @@ export const authClient = createAuthClient({
 "use client"
 import { AuthAside, AuthHeader, AuthLayout, SignInForm, createBetterAuthHandlers } from "@glowitd/ui"
 import { authClient } from "@/lib/auth-client"
+import { Wordmark } from "@/components/wordmark" // your own logo component
 
 const handlers = createBetterAuthHandlers(authClient, {
   callbackURL: "/app",
@@ -324,7 +451,17 @@ const handlers = createBetterAuthHandlers(authClient, {
 
 export default function SignInPage() {
   return (
-    <AuthLayout variant="split" logo={<Wordmark />} aside={<AuthAside quote="…" author="…" />}>
+    <AuthLayout
+      variant="split"
+      logo={<Wordmark />}
+      aside={
+        <AuthAside
+          quote="We moved every team onto it in a week."
+          author="Priya Shah"
+          role="Head of Platform, Northwind"
+        />
+      }
+    >
       <AuthHeader title="Sign in" description="Welcome back." />
       <SignInForm
         {...handlers}
@@ -339,7 +476,15 @@ export default function SignInPage() {
 ```
 
 Spread the same `handlers` onto every auth form — each picks out what it needs and
-ignores the rest.
+ignores the rest. One exception: the adapter's `onRequestReset` calls `forgetPassword`,
+which Better Auth 1.6 no longer serves, so give `ForgotPasswordForm` your own
+`onRequestReset` that calls `authClient.requestPasswordReset({ email, redirectTo })` and
+throws the returned `error`.
+
+The docs site's
+[Auth screens](https://github.com/glowitd/glowitd/blob/main/apps/docs/content/docs/auth.mdx)
+page has the matching Better Auth server configuration and complete sign-up, check-email,
+forgot-password and reset-password pages.
 
 ### The components
 
@@ -347,7 +492,8 @@ ignores the rest.
 | --- | --- |
 | `AuthLayout` | The page shell. `variant="centred" \| "split"`; the split panel is hidden below `lg` |
 | `AuthAside` | Default contents of the split layout's dark brand panel |
-| `AuthHeader` | Title + description above a form |
+| `AuthHeader` | Title + description above a form. Renders an `h1` |
+| `AuthFooterLink` | The "Already have an account? Sign in" line under a form |
 | `SignInForm` | `methods={["password"]}`, `["magic-link"]` or both, plus `providers` |
 | `SignUpForm` | Same methods, plus name field, password strength and a terms checkbox |
 | `ForgotPasswordForm` | Request a reset link |
@@ -355,9 +501,14 @@ ignores the rest.
 | `CheckEmail` | "We've emailed you" — `kind="magic-link" \| "verification" \| "reset"`, with a rate-limited resend |
 | `VerifyEmailNotice` | The page a verification link lands on. `status="pending" \| "success" \| "error"` |
 | `SocialButtons` / `SocialButton` | Provider buttons; collapse to marks when there are 4+ |
+| `AuthDivider` | The "or" rule between the social buttons and the email form |
+| `SOCIAL_PROVIDERS` / `NATIVE_PROVIDERS` | Every provider's label and mark, and the ids Better Auth supports natively |
 | `PasswordField` | Password input with a reveal toggle and optional strength meter |
+| `PasswordStrength` / `scorePassword` | The meter on its own, and the rough 0–4 score behind it |
 | `AuthNotice` | The generic "dead end" screen the notices above are built from |
 | `errorMessage` | Maps a Better Auth error code to copy a person can act on |
+| `AUTH_ERROR_MESSAGES` | The map `errorMessage` reads, so you can extend or translate it |
+| `createBetterAuthHandlers` | The adapter: a Better Auth client in, the forms' callbacks out |
 
 ### Rules for auth screens
 
@@ -373,6 +524,9 @@ ignores the rest.
    plugin on the server and `genericOAuthClient()` on the client; the adapter then
    routes it to `signIn.oauth2({ providerId })` automatically. Everything else
    (`google`, `microsoft`, `github`, `facebook`) goes through `signIn.social`.
+   This is Better Auth 1.6. Version 1.7 removed `genericOAuthClient` and `signIn.oauth2`,
+   so on 1.7 the client file above does not compile and the Bitbucket button fails. Pin
+   `better-auth@1.6` if you offer Bitbucket.
 4. **Provider marks keep their own colours.** [`src/auth/providers.tsx`](https://github.com/glowitd/glowitd/blob/main/packages/ui/src/auth/providers.tsx)
    is the one file in Glow allowed raw hex — a recoloured Google "G" is unrecognisable and
    against Google's brand terms. GitHub's mark is `currentColor` on purpose. Do not theme
@@ -381,8 +535,8 @@ ignores the rest.
    the real policy lives on the server in Better Auth's
    `emailAndPassword.minPasswordLength`. Keep the two in step.
 6. **Read the reset token yourself.** `ResetPasswordForm` never touches the URL —
-   read `?token=` in the page, pass it to `createBetterAuthHandlers({ token })`, and
-   set `invalidToken` when it is missing.
+   read `?token=` in the page, pass it as `createBetterAuthHandlers(authClient, { token })`,
+   and set `invalidToken` when it is missing.
 
 ---
 
@@ -410,6 +564,7 @@ Then hand Fumadocs the component map, so authors write `<Callout>` with no impor
 ```tsx title="mdx-components.tsx"
 import { glowMdxComponents } from "@glowitd/ui"
 import defaultComponents from "fumadocs-ui/mdx"
+import type { MDXComponents } from "mdx/types"
 
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
   return { ...defaultComponents, ...glowMdxComponents, ...components }
@@ -434,8 +589,8 @@ defaults win. The symptom is unreadable body text in dark mode.
 | --- | --- |
 | `Prose` | Long-form content. `prose prose-glow`, sized `sm` / `base` / `lg` |
 | `CodeBlock` | Chrome around a code sample: filename bar, copy button, scrolling body |
-| `InstallCommand` | One snippet, four package managers, with copy |
-| `Callout` | `note` / `info` / `tip` / `warning` / `danger` |
+| `InstallCommand` | One snippet, four package managers, with copy. `MANAGERS` lists them |
+| `Callout` | `note` / `info` / `tip` / `warning` / `danger`. `calloutVariants` is its class recipe |
 | `Steps` / `Step` | A numbered walkthrough. Counts **headings**, not children |
 | `DocCards` / `DocCard` | Link cards for a section landing page |
 | `FileTree` / `Folder` / `File` | Project structure, as a real `role="tree"` |

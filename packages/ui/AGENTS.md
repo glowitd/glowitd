@@ -110,10 +110,11 @@ copy still tracks Glow's tokens.
 Glow is Tailwind CSS v4 only, and Tailwind runs in the app's PostCSS pipeline. Five steps.
 
 **1. Install.** `tailwindcss` is a peer dependency; `@tailwindcss/postcss` is the plugin that
-runs it.
+runs it. Install `lucide-react` too: the app imports icons from it, and under pnpm Glow's own
+copy is not importable from the app.
 
 ```bash
-pnpm add @glowitd/ui
+pnpm add @glowitd/ui lucide-react
 pnpm add -D tailwindcss @tailwindcss/postcss
 ```
 
@@ -138,7 +139,7 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-**4. One stylesheet.**
+**4. One stylesheet.** Replace the whole of `app/globals.css`:
 
 ```css
 /* app/globals.css */
@@ -147,9 +148,10 @@ export default nextConfig
 
 `styles.css` starts with `@import "tailwindcss"` and registers an `@source` for Glow's own
 components, so this one line brings in Tailwind, the tokens, and every utility Glow uses.
-Tailwind finds your app's files by itself. `create-next-app`'s `globals.css` opens with
-`@import "tailwindcss";` — replace that line with the one above, since keeping both emits
-Tailwind's base styles twice.
+Tailwind finds your app's files by itself. Delete what `create-next-app` put in
+`globals.css`: its `--background`, `--foreground` and `body` rules override Glow's tokens, so
+dark mode stops changing the page, and a second `@import "tailwindcss";` emits Tailwind's
+base styles twice.
 
 `app/globals.css` is the app's single CSS entry: each CSS file a component imports is a
 separate Tailwind build, so put the app's own `@import`, `@source`, `@theme` and `@plugin`

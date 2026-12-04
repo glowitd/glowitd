@@ -2,9 +2,9 @@
  * Everything about Glow's public identity, in one place.
  *
  * These are the only strings that change when the project moves to its real
- * GitHub owner and domain. The registry URL is *not* here — it is baked into
- * the generated registry JSON at build time from `GLOW_REGISTRY_URL`, so that
- * a preview deployment advertises itself rather than production.
+ * GitHub owner. The production host is not written here: it is the `homepage`
+ * of packages/ui/package.json, which the registry build reads too, so changing
+ * that one field moves both the site metadata and every registry URL.
  */
 // Read at build time from the package that actually gets published, so the
 // version shown on the site cannot drift from the one on npm.
@@ -16,8 +16,8 @@ export const site = {
   description:
     "An open-source design system for Next.js App Router apps, built on Tailwind CSS and shadcn/ui.",
 
-  /** Canonical production origin. Used for metadata and the registry docs. */
-  url: "https://glowitd.dev",
+  /** Canonical production origin: `homepage` in packages/ui/package.json. */
+  url: pkg.homepage.replace(/\/+$/, ""),
 
   github: "https://github.com/glowitd/glowitd",
   npm: "https://www.npmjs.com/package/@glowitd/ui",
@@ -29,5 +29,20 @@ export const site = {
   version: pkg.version,
 } as const
 
-/** The registry URL shown in the docs. Matches what `registry:build` emits. */
-export const registryUrl = process.env.NEXT_PUBLIC_REGISTRY_URL ?? site.url
+/**
+ * The origin the registry commands in the docs point at. Matches what
+ * `registry:build` emits: both default to `site.url`, and both honour
+ * `GLOW_REGISTRY_URL`, so one variable moves the JSON and the docs together.
+ * `NEXT_PUBLIC_REGISTRY_URL` overrides the docs alone.
+ *
+ * Read it in Server Components only: `GLOW_REGISTRY_URL` is not exposed to the
+ * browser, so a client component would fall back to production.
+ */
+export const registryUrl = (
+  process.env.NEXT_PUBLIC_REGISTRY_URL ||
+  process.env.GLOW_REGISTRY_URL ||
+  site.url
+).replace(/\/+$/, "")
+
+/** The full URL of one registry item, e.g. `registryItemUrl("button")`. */
+export const registryItemUrl = (name: string) => `${registryUrl}/r/${name}.json`

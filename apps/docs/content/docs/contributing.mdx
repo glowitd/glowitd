@@ -24,7 +24,8 @@ Run these from the repository root.
 | Types | `pnpm typecheck` |
 | Contrast audit of every token pair, in both themes | `pnpm check:contrast` |
 | Version and changelog consistency | `pnpm check:release` |
-| All three checks above, as CI runs them | `pnpm check` |
+| Every marketing, auth and docs export is named on its docs page | `pnpm check:docs` |
+| Types, contrast, release and docs checks together, as CI runs them | `pnpm check` |
 | Rebuild the registry, `COMPONENTS.md` and this site's copies of the contract | `pnpm registry:build` |
 | Preview a release without changing anything | `pnpm release <patch\|minor\|major> --dry-run` |
 
