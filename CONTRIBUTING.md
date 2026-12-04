@@ -174,9 +174,26 @@ feat(tokens)!: rename --brand to --brand-ink
 | `revert` | Changed | Undoing an earlier commit |
 | `chore`, `ci`, `build`, `test`, `style` | *(omitted)* | Housekeeping nobody upgrading needs to read about |
 
-**Breaking changes** get a `!` after the type — `feat(tokens)!:` — or a
-`BREAKING CHANGE:` line in the body. They are listed once, in a prominent callout at the
-top of the release entry, and they force a major bump.
+**Breaking changes** get a `!` after the type — `feat(tokens)!:` — and a
+`BREAKING CHANGE:` footer that says what broke and what to change it to:
+
+```
+feat(tokens)!: rename --brand to --brand-ink
+
+BREAKING CHANGE: the `--brand` custom property is now `--brand-ink`. Rename any
+`var(--brand)` in your own CSS; the `text-brand` utility is unchanged.
+```
+
+The footer text is copied verbatim into a prominent callout at the top of the release
+entry, so write it for someone upgrading. It runs until a blank line or the next footer
+(`Closes #12`, `Co-Authored-By: …`). A `!` with no footer falls back to the subject, which
+rarely says what to migrate, and the release script warns about it. A breaking commit
+forces a major bump.
+
+`chore(deps)` commits are left out like other chores, except a Dependabot bump that crosses
+a major version of something in the package's `dependencies` or `peerDependencies`: that
+is listed under **Changed**. A `deps` commit the script cannot read as a bump is listed in a
+warning, so check it by hand.
 
 A commit without a conventional prefix is not rejected; it lands under **Changed** with its
 raw subject. That is a fallback, not a plan — it reads exactly as well as you would expect.

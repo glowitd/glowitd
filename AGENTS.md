@@ -29,9 +29,15 @@ The registry is served from the docs site at `/r/*.json`, so `registry:build` wr
 
 **Commits use [Conventional Commits](https://www.conventionalcommits.org)** — `feat:`,
 `fix:`, `perf:`, `docs:`, `refactor:`, `deprecate:`, `remove:`, `security:`, and `!` or a
-`BREAKING CHANGE:` body line for breaking changes. The docs site's changelog is generated
+`BREAKING CHANGE:` footer for breaking changes. The docs site's changelog is generated
 from these subjects, so a vague message becomes a vague release note. `chore`, `ci`,
-`build`, `test` and `style` are omitted from the changelog on purpose.
+`build`, `test` and `style` are omitted from the changelog on purpose; the exception is a
+Dependabot `chore(deps)` bump that crosses a major of a package dependency, which is listed
+under Changed.
+
+**Describe every break in a `BREAKING CHANGE:` footer**: what broke and what to change it
+to. The footer text is copied into the release entry's breaking-changes callout verbatim.
+A `!` with no footer puts the subject there instead, and the release script warns.
 
 **Never edit a version number by hand.** `packages/ui/package.json`, the workspace root and
 the changelog entry under `apps/docs/content/changelog/` must agree; `pnpm check:release`
