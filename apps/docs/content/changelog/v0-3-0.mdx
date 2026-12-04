@@ -6,6 +6,25 @@ date: "2026-09-11"
 kind: minor
 ---
 
+The first version published to npm. Earlier versions were development milestones, so the
+breaking change below only affects code written against the repository before 0.3.0.
+
+<Callout type="danger" title="Breaking changes">
+
+- **`CodeBlock` is a different component.** The old `CodeBlock` was a bare scrolling `<pre>`.
+  The root export is now the docs `CodeBlock`, which renders a `<figure>` with a filename bar
+  and a copy button around its children, and takes `figure` props, not `pre` props. Where
+  you want the chrome, keep `<CodeBlock>` and pass `filename` or `lang`. Where you want the
+  old bare block, render a `<pre>` yourself:
+
+  ```tsx
+  <pre className="bg-surface-sunken border-border overflow-x-auto rounded-lg border p-4 font-mono text-xs">
+    {source}
+  </pre>
+  ```
+
+</Callout>
+
 <ReleaseSection type="added">
 
 - Docs components: `Prose`, `CodeBlock`, `InstallCommand`, `Callout`, `Steps`, `DocCards`, `FileTree`, `TableOfContents`, `DocHeader`, `DocPager`, `DocFooter`.
