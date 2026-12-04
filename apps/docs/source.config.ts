@@ -20,6 +20,10 @@ const base = {
 export const docs = defineDocs({
   dir: "content/docs",
   docs: {
+    // `page.data.lastModified`, from each file's last commit. Needs full git
+    // history at build time: on Vercel, set VERCEL_DEEP_CLONE=true, or pages
+    // untouched in the shallow clone's commits show no date.
+    lastModified: true,
     schema: z.object({
       ...base,
       /** Sidebar and page badge: "New", "Beta", "Deprecated". */

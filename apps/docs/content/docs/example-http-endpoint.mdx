@@ -1,0 +1,136 @@
+---
+title: "Example: documenting an HTTP endpoint"
+description: How Endpoint, ParamTable and ResponseTable document an HTTP route, shown on a worked example.
+eyebrow: Building
+---
+
+<Callout type="note" title="This endpoint is fictional">
+  `POST /v1/projects/{id}/deployments` is not part of Glow, and Glow has no HTTP API. The
+  endpoint exists only to show the shape of an API reference page built from
+  [the docs components](/docs/docs-components). For Glow's own components and their props,
+  see [Components](/docs/components).
+</Callout>
+
+An API reference page is built from three components: `Endpoint` for the route,
+`ParamTable` for its inputs and `ResponseTable` for its outcomes. Each one below is
+followed by the MDX that renders it.
+
+## Endpoint
+
+The method, path, a one-line summary and the permission it needs.
+
+<Endpoint
+  method="POST"
+  path="/v1/projects/{id}/deployments"
+  summary="Create a deployment from the current commit."
+  auth="deployments:write"
+/>
+
+```mdx title="MDX"
+<Endpoint
+  method="POST"
+  path="/v1/projects/{id}/deployments"
+  summary="Create a deployment from the current commit."
+  auth="deployments:write"
+/>
+```
+
+Prose between the components carries the behaviour a table cannot: deployments are
+immutable, so creating one twice for the same commit returns the existing deployment rather
+than building again.
+
+## Parameters
+
+One `ParamTable` per location: path, query, headers, body.
+
+<ParamTable
+  title="Path parameters"
+  params={[
+    { name: "id", type: "string", required: true, description: "The project id.", example: "prj_01HQ8X" },
+  ]}
+/>
+
+```mdx title="MDX"
+<ParamTable
+  title="Path parameters"
+  params={[
+    { name: "id", type: "string", required: true, description: "The project id.", example: "prj_01HQ8X" },
+  ]}
+/>
+```
+
+<ParamTable
+  title="Body"
+  params={[
+    { name: "ref", type: "string", required: true, description: "The git ref to build. A branch, a tag or a full SHA." },
+    { name: "target", type: '"preview" | "production"', description: "Defaults to preview." },
+    { name: "idempotencyKey", type: "string", description: "Repeat a request safely. Keys are retained for 24 hours." },
+  ]}
+/>
+
+```mdx title="MDX"
+<ParamTable
+  title="Body"
+  params={[
+    { name: "ref", type: "string", required: true, description: "The git ref to build. A branch, a tag or a full SHA." },
+    { name: "target", type: '"preview" | "production"', description: "Defaults to preview." },
+    { name: "idempotencyKey", type: "string", description: "Repeat a request safely. Keys are retained for 24 hours." },
+  ]}
+/>
+```
+
+## Responses
+
+Every status the endpoint can return, and what each one means for the caller.
+
+<ResponseTable
+  responses={[
+    { status: 201, description: "Deployment created. The body carries its id and URL." },
+    { status: 200, description: "A deployment already existed for this commit; the existing one is returned." },
+    { status: 409, description: "The project is archived, so no deployment can be created." },
+    { status: 422, description: "The build configuration is invalid — usually a missing build command." },
+    { status: 503, description: "The build queue is saturated. Retry with backoff." },
+  ]}
+/>
+
+```mdx title="MDX"
+<ResponseTable
+  responses={[
+    { status: 201, description: "Deployment created. The body carries its id and URL." },
+    { status: 200, description: "A deployment already existed for this commit; the existing one is returned." },
+    { status: 409, description: "The project is archived, so no deployment can be created." },
+    { status: 422, description: "The build configuration is invalid — usually a missing build command." },
+    { status: 503, description: "The build queue is saturated. Retry with backoff." },
+  ]}
+/>
+```
+
+## Request and response
+
+Close with a request a reader can copy and the response it returns, as ordinary code blocks
+with a `title`.
+
+```bash title="Request"
+curl -X POST https://api.example.com/v1/projects/prj_01HQ8X/deployments \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"ref":"main","target":"production"}'
+```
+
+```json title="Response"
+{
+  "id": "dpl_01HQ8Y",
+  "project": "prj_01HQ8X",
+  "ref": "main",
+  "sha": "9f2c1a7",
+  "target": "production",
+  "state": "BUILDING",
+  "url": "https://checkout-service.example.app",
+  "createdAt": "2026-09-11T00:00:00Z"
+}
+```
+
+<Callout type="warning" title="Preview URLs are not permanent">
+  A preview deployment is garbage-collected 30 days after its branch is deleted. Promote it
+  or copy what you need before then.
+</Callout>
