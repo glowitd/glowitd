@@ -20,7 +20,7 @@ This file covers working on Glow itself.
 | Types | `pnpm typecheck` |
 | Contrast audit of every token pair, both themes | `pnpm check:contrast` |
 | `cn()` merges every custom `text-*` utility correctly | `pnpm check:merge` |
-| Types, contrast, merge and release checks together | `pnpm check` |
+| All checks: types, contrast, merge and release metadata | `pnpm check` |
 | Rebuild the registry + `COMPONENTS.md` | `pnpm registry:build` |
 | Verify version ↔ changelog consistency | `pnpm check:release` |
 | Preview a release without changing anything | `pnpm release <patch\|minor\|major> --dry-run` |
