@@ -4,9 +4,10 @@ description: What the version numbers mean, and what counts as a breaking change
 eyebrow: Reference
 ---
 
-Glow follows [semantic versioning](https://semver.org). The version on npm, the version in
-this site's header, and the release history on the [changelog](/changelog) all come from
-the same file — a check in CI fails the build if they ever disagree.
+Glow follows [semantic versioning](https://semver.org). The version lives in three places —
+`packages/ui/package.json` (which this site's header reads), the workspace root
+`package.json`, and the entry on the [changelog](/changelog) — kept in agreement by
+`pnpm check:release`, which fails CI when they differ.
 
 <InstallCommand packages="@glowitd/ui" />
 
@@ -47,8 +48,9 @@ Something marked **Deprecated** keeps working for at least one minor release, an
 says what to use instead. It is removed no earlier than the next major.
 
 ```tsx
-// The deprecated prop still works, and the type carries the note.
-<Callout icon={<InfoIcon />}>…</Callout>
+// Hypothetical — nothing in Glow is deprecated today. A renamed prop keeps working
+// under its old name, and the type carries an @deprecated note naming the new one.
+<Widget oldName="…" />
 ```
 
 ## The registry
@@ -73,5 +75,6 @@ library source on every release, so it always matches the version it shipped wit
 
 There is no schedule. Releases happen when something is ready, triggered by hand from the
 repository's Actions tab. Every release is verified — typecheck, a WCAG AA contrast audit of
-every token pairing in both themes, a Storybook build and a docs build — before a version
+every token pairing in both themes, the release-metadata check (`pnpm check:release`), a
+check that the registry is up to date, a Storybook build and a docs build — before a version
 number is touched.

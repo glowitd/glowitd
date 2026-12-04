@@ -25,13 +25,14 @@ animation. A landing page has no layout code of its own.
 
 ## tone, not className
 
-Every block takes `tone`. Do not reach for `className` to change a background.
+Every band takes `tone`. Do not reach for `className` to change a background.
 
 | Tone | What it is |
 | --- | --- |
 | `default` | The page background. |
 | `muted` | A raised stripe. Alternate with `default` so bands separate without borders. |
 | `inverted` | Always dark, in **both** themes — the brand signature. |
+| `transparent` | `Section` only: no background of its own; inherits whatever is behind it. |
 
 `inverted` works by putting the literal `dark` class on the band, which re-points every
 token underneath it. That is why an inverted CTA needs no special-casing inside.
@@ -71,6 +72,7 @@ They want different mechanics, and picking the wrong one is the usual mistake.
 
 ## Server components
 
-Blocks are Server Components. Only `SiteNav`, `PricingTable`, `NewsletterForm` and the
-motion primitives run on the client, because they hold state. Do not add `"use client"` to
-a page just to use a block.
+Blocks are Server Components. Only `SiteNav`, the pricing blocks (`PricingTable`,
+`ComparisonTable`), the newsletter blocks (`NewsletterForm`, `NewsletterSection`) and the
+motion primitives run on the client, because they hold state or share a file with one that
+does. Do not add `"use client"` to a page just to use a block.

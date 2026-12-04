@@ -69,5 +69,11 @@ import { Prose } from "@glowitd/ui"
 </Prose>
 ```
 
-Import `@glowitd/ui/prose.css` once in the app. There is no `prose-invert` — the tokens
-already flip, so one declaration covers both themes.
+Import `@glowitd/ui/prose.css` once, in `app/globals.css` after `@glowitd/ui/styles.css`.
+There is no `prose-invert` — the tokens already flip, so one declaration covers both themes.
+
+<Callout type="warning" title="Not in a Fumadocs app">
+  A Fumadocs site imports `@glowitd/ui/fumadocs.css` instead, which already includes the
+  prose theme. Importing both defines `.prose` twice. See
+  [Docs components](/docs/docs-components).
+</Callout>
