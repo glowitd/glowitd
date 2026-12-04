@@ -79,6 +79,13 @@ export {
 export { Checkbox } from "./components/checkbox"
 export { Code } from "./components/code"
 export {
+  Combobox,
+  type ComboboxMultipleProps,
+  type ComboboxOption,
+  type ComboboxProps,
+  type ComboboxSingleProps,
+} from "./components/combobox"
+export {
   Command,
   CommandDialog,
   CommandEmpty,

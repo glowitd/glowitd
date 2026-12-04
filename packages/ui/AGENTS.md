@@ -206,7 +206,9 @@ Also `toast.error`, `toast.warning`, `toast.promise`.
 **Forms** — react-hook-form + zod, wired through `Form` / `FormField` / `FormItem` /
 `FormLabel` / `FormControl` / `FormMessage`. The complete canonical example is
 [`stories/patterns/form.stories.tsx`](https://github.com/glowitd/glowitd/blob/main/packages/ui/stories/patterns/form.stories.tsx)
-in the Glow repo. Copy it.
+in the Glow repo. Copy it. For one choice from a short list, use `Select`. Past about 15
+options, or when they load from a server, use `Combobox`: it adds a search box, and
+`multiple` picks several. Inside `FormControl`, pass it `field.value` and `field.onChange`.
 
 **Status** — `<Badge variant="success|warning|info|destructive|muted|secondary|outline">`
 (`Badge` also has `default`, `ghost` and `link`). For a whole message,
