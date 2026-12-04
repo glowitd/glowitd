@@ -34,7 +34,14 @@ import {
 } from "@glowitd/ui"
 
 import { baseOptions } from "@/app/layout.config"
+import { pageMetadata } from "@/lib/metadata"
 import { site } from "@/lib/site"
+
+export const metadata = pageMetadata({
+  title: `${site.name}: ${site.tagline}`,
+  path: "/",
+  absoluteTitle: true,
+})
 
 const WHY: FeatureCardProps[] = [
   {

@@ -10,9 +10,9 @@ import { Badge } from "@glowitd/ui"
 
 import { getMDXComponents } from "@/mdx-components"
 import { markdownUrl } from "@/lib/markdown"
-import { site } from "@/lib/site"
+import { pageMetadata } from "@/lib/metadata"
+import { githubRepo, site } from "@/lib/site"
 import { source } from "@/lib/source"
-import { githubRepo } from "@/lib/site"
 
 import { DocsBreadcrumb } from "./breadcrumb"
 
@@ -65,9 +65,14 @@ export async function generateMetadata(props: { params: Promise<{ slug?: string[
   const params = await props.params
   const page = source.getPage(params.slug)
   if (!page) notFound()
-  return {
-    title: page.data.title,
+  return pageMetadata({
+    // The index page is titled after the product, which the "· Glow" template
+    // would repeat ("Glow · Glow").
+    title: page.data.title === site.name ? "Documentation" : page.data.title,
     description: page.data.description,
-    alternates: { types: { "text/markdown": markdownUrl(page.url) } },
-  }
+    path: page.url,
+    image: ["/og/docs", ...page.slugs, "image.png"].join("/"),
+    type: "article",
+    markdown: markdownUrl(page.url),
+  })
 }

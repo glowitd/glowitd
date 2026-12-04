@@ -3,13 +3,15 @@ import { HomeLayout } from "fumadocs-ui/layouts/home"
 import { Changelog, Prose, Release } from "@glowitd/ui"
 
 import { baseOptions } from "@/app/layout.config"
+import { pageMetadata } from "@/lib/metadata"
 import { getReleases } from "@/lib/source"
 import { getMDXComponents } from "@/mdx-components"
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Changelog",
   description: "Every Glow release.",
-}
+  path: "/changelog",
+})
 
 export default function ChangelogPage() {
   const releases = getReleases()
