@@ -131,7 +131,7 @@ export default function Home() {
           actions={
             <>
               <Button variant="outline" size="sm" asChild>
-                <Link href="/docs/install#pulling-components-in-instead">
+                <Link href="/docs/install#alternative-copy-components-with-the-shadcn-cli">
                   <DownloadIcon /> Registry
                 </Link>
               </Button>
@@ -311,7 +311,7 @@ import { GlowProvider } from "@glowitd/ui"
         <Section
           id="data"
           title="Data"
-          docs={{ href: "/docs/components#empty-states-and-errors", label: "Empty states" }}
+          docs={{ href: "/docs/components/feedback#emptystate", label: "Empty states" }}
         >
           <Tabs defaultValue="all">
             <TabsList>
@@ -347,7 +347,7 @@ import { GlowProvider } from "@glowitd/ui"
                 description="Deployments that fail or stall will collect here."
                 action={
                   <Button size="sm" asChild>
-                    <Link href="/docs/components#empty-states-and-errors">
+                    <Link href="/docs/components/feedback#emptystate">
                       How empty states work
                     </Link>
                   </Button>
