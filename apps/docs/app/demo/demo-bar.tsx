@@ -16,12 +16,18 @@ const DEMOS = [
     href: "/demo/auth/sign-in",
     match: (path: string) => path.startsWith("/demo/auth"),
   },
+  {
+    label: "App",
+    href: "/demo/app/sidebar/deployments",
+    match: (path: string) => path.startsWith("/demo/app"),
+  },
 ]
 
 /** The docs page that explains whichever demo is showing. */
 function docsFor(path: string) {
   if (path.startsWith("/demo/marketing")) return "/docs/marketing"
   if (path.startsWith("/demo/auth")) return "/docs/auth"
+  if (path.startsWith("/demo/app")) return "/docs/components/app-shell"
   return "/docs/components"
 }
 
@@ -35,6 +41,10 @@ const linkClass =
  */
 export function DemoBar() {
   const path = usePathname()
+
+  // The app demo is an AppShell, which owns the whole viewport: its sidebar is
+  // sticky at the top and as tall as the screen. Its account menu links back.
+  if (path.startsWith("/demo/app/")) return null
 
   return (
     <div className="border-border bg-muted text-muted-foreground border-b text-xs">
