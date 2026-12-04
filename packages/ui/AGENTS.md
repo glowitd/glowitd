@@ -61,12 +61,14 @@ why rule 3 works:
 | Hover / highlight tint | `bg-accent text-accent-foreground` |
 | Subdued surface | `bg-muted text-muted-foreground` |
 | Danger | `bg-destructive text-destructive-foreground` or `text-destructive` |
-| Success / warning / info | `…-success`, `…-warning`, `…-info` (same pattern) |
+| Success | `bg-success text-success-foreground` or `text-success` |
+| Warning | `bg-warning text-warning-foreground` or `text-warning` |
+| Info | `bg-info text-info-foreground` or `text-info` |
 | Hairline | `border-border` |
 | Field boundary | `border-input` |
 | Focus ring | `ring-ring` |
 | Elevation | `bg-surface`, `bg-surface-raised`, `bg-surface-sunken` |
-| Chart series | `--chart-1` … `--chart-5` (via `chartColors()` for JS chart libraries) |
+| Chart series | `fill-chart-1`, `fill-chart-2`, `fill-chart-3`, `fill-chart-4`, `fill-chart-5` (or `bg-`, `stroke-`, `text-`); `chartColors()` for JS chart libraries |
 
 `primary` is the lime, used as a **surface** with a near-black label in both themes.
 `brand` is the same brand identity used as **ink** — dark lime in light mode, bright lime in
