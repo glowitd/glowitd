@@ -14,6 +14,8 @@ failed build, a billing problem, a queued job. Build it from an optional icon,
 same status tones as [`Badge`](/docs/components/data-display#badge), so a chip and the
 message that explains it match.
 
+<ComponentPreview>
+
 ```tsx title="components/build-queued.tsx"
 import { TriangleAlertIcon } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@glowitd/ui"
@@ -29,6 +31,51 @@ export function BuildQueued() {
 }
 ```
 
+</ComponentPreview>
+
+Each variant, with the icon a status usually carries:
+
+<ComponentPreview>
+
+```tsx title="components/status-alerts.tsx"
+import { CircleCheckIcon, CircleXIcon, InfoIcon, TerminalIcon, TriangleAlertIcon } from "lucide-react"
+import { Alert, AlertDescription, AlertTitle } from "@glowitd/ui"
+
+export function StatusAlerts() {
+  return (
+    <div className="grid gap-3">
+      <Alert>
+        <TerminalIcon />
+        <AlertTitle>CLI 2.0 is out</AlertTitle>
+        <AlertDescription>Run the upgrade command to get the new deploy output.</AlertDescription>
+      </Alert>
+      <Alert variant="success">
+        <CircleCheckIcon />
+        <AlertTitle>Domain verified</AlertTitle>
+        <AlertDescription>glow.example.com now serves this project.</AlertDescription>
+      </Alert>
+      <Alert variant="warning">
+        <TriangleAlertIcon />
+        <AlertTitle>Build queued</AlertTitle>
+        <AlertDescription>Another deployment is running. This one starts when it finishes.</AlertDescription>
+      </Alert>
+      <Alert variant="info">
+        <InfoIcon />
+        <AlertTitle>Maintenance on Sunday</AlertTitle>
+        <AlertDescription>Deploys pause from 02:00 to 03:00 UTC.</AlertDescription>
+      </Alert>
+      <Alert variant="destructive">
+        <CircleXIcon />
+        <AlertTitle>Build failed</AlertTitle>
+        <AlertDescription>The type check found 3 errors. Fix them and push again.</AlertDescription>
+      </Alert>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
 ## EmptyState
 
 Use it where a list or a view has nothing to show yet: an empty list, no search results,
@@ -39,6 +86,8 @@ an unconfigured feature. Give it an `icon`, a `title`, a `description` and usual
   `EmptyState` is for *nothing here yet*. `Alert` is for something that went wrong. Using
   `Alert` for an empty list tells the reader they have a problem when they do not.
 </Callout>
+
+<ComponentPreview>
 
 ```tsx title="components/no-projects.tsx"
 import { InboxIcon } from "lucide-react"
@@ -55,6 +104,8 @@ export function NoProjects() {
   )
 }
 ```
+
+</ComponentPreview>
 
 ## toast and Toaster
 
@@ -84,6 +135,37 @@ export function DeployButton() {
 
 `toast.success("Deployed to production")`, `toast.error`, `toast.warning` and `toast.info`
 take a message on their own.
+
+<ComponentPreview>
+
+```tsx title="components/toast-buttons.tsx"
+"use client"
+import { Button, toast } from "@glowitd/ui"
+
+// Stands in for real work: settles after a second.
+const save = () => new Promise<void>((resolve) => setTimeout(resolve, 1000))
+
+export function ToastButtons() {
+  return (
+    <div className="flex flex-wrap justify-center gap-2">
+      <Button variant="outline" onClick={() => toast.success("Deployed to production")}>
+        Success
+      </Button>
+      <Button variant="outline" onClick={() => toast.error("Could not save the project")}>
+        Error
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() => toast.promise(save(), { loading: "Saving…", success: "Saved", error: "Could not save" })}
+      >
+        Promise
+      </Button>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
 
 `Toaster` is the element toasts render into. `GlowProvider` already mounts one, so do not
 add your own. If you need different placement or options, pass `toaster={false}` to

@@ -15,6 +15,51 @@ Use it for every action: submitting a form, opening a dialog, starting a deploy.
 | `size` | `xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm`, `icon-lg` |
 | `asChild` | Render the child element (a `Link`, say) with button styling |
 
+<ComponentPreview>
+
+```tsx title="components/button-gallery.tsx"
+import { PlusIcon } from "lucide-react"
+import { Button } from "@glowitd/ui"
+
+const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
+
+export function ButtonGallery() {
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <div className="flex flex-wrap justify-center gap-2">
+        {variants.map((variant) => (
+          <Button key={variant} variant={variant}>
+            {variant}
+          </Button>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <Button size="xs">Extra small</Button>
+        <Button size="sm">Small</Button>
+        <Button>Default</Button>
+        <Button size="lg">Large</Button>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <Button size="icon-xs" variant="outline" aria-label="Add (extra small)">
+          <PlusIcon />
+        </Button>
+        <Button size="icon-sm" variant="outline" aria-label="Add (small)">
+          <PlusIcon />
+        </Button>
+        <Button size="icon" variant="outline" aria-label="Add">
+          <PlusIcon />
+        </Button>
+        <Button size="icon-lg" variant="outline" aria-label="Add (large)">
+          <PlusIcon />
+        </Button>
+      </div>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
 An icon-only button has no text for a screen reader to announce, so give it an
 `aria-label`.
 

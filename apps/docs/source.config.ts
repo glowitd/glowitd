@@ -1,6 +1,8 @@
 import { defineConfig, defineDocs, metaSchema } from "fumadocs-mdx/config"
 import { z } from "zod"
 
+import { remarkPreview } from "./lib/remark-preview"
+
 /**
  * Frontmatter is declared here rather than by extending Fumadocs'
  * `frontmatterSchema`. That schema carries an `_openapi` field whose recursive
@@ -61,6 +63,8 @@ export const changelog = defineDocs({
 
 export default defineConfig({
   mdxOptions: {
+    // `<ComponentPreview>` around a fenced sample renders the sample live.
+    remarkPlugins: [remarkPreview],
     // Shiki, with a theme per colour scheme. `defaultColor: false` makes it emit
     // --shiki-light / --shiki-dark custom properties on every token instead of a
     // baked-in colour; `@glowitd/ui/fumadocs.css` binds those to the active theme.
