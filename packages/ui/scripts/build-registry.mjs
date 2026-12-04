@@ -56,6 +56,7 @@ const DESCRIPTIONS = {
   kbd: "A keyboard key.",
   code: "Inline code and code blocks.",
   utils: "The cn() helper every component uses.",
+  "menu-styles": "The class strings DropdownMenu and ContextMenu share.",
 }
 
 const titleCase = (n) =>
