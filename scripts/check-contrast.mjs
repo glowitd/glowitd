@@ -133,6 +133,12 @@ const PAIRS = [
   ["ring", "background", 3, "focus ring"],
   ["sidebar-foreground", "sidebar", 4.5, "sidebar text"],
   ["sidebar-primary-foreground", "sidebar-primary", 4.5, "sidebar primary label"],
+  // AppShell: inactive items and group labels in the sidebar and rail, the
+  // active item, and inactive items in the rail's page panel.
+  ["muted-foreground", "sidebar", 4.5, "AppShell inactive nav item and group label"],
+  ["sidebar-accent-foreground", "sidebar-accent", 4.5, "AppShell active or hovered nav item"],
+  ["muted-foreground", "surface", 4.5, "AppShell rail panel inactive item"],
+  ["accent-foreground", "accent", 4.5, "AppShell rail panel active item"],
   ...[1, 2, 3, 4, 5].map((n) => [`chart-${n}`, "background", 3, `chart series ${n}`]),
 ]
 

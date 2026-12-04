@@ -20,6 +20,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/accordion` | `Accordion`, `AccordionContent`, `AccordionItem`, `AccordionTrigger` |
 | `components/alert` | `Alert`, `AlertDescription`, `AlertTitle` |
 | `components/alert-dialog` | `AlertDialog`, `AlertDialogAction`, `AlertDialogCancel`, `AlertDialogContent`, `AlertDialogDescription`, `AlertDialogFooter`, `AlertDialogHeader`, `AlertDialogTitle`, `AlertDialogTrigger` |
+| `components/app-shell` | `AppShell`, `useAppShell` |
 | `components/avatar` | `Avatar`, `AvatarFallback`, `AvatarImage` |
 | `components/badge` | `Badge`, `badgeVariants` |
 | `components/breadcrumb` | `Breadcrumb`, `BreadcrumbEllipsis`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbList`, `BreadcrumbPage`, `BreadcrumbSeparator` |
@@ -57,6 +58,8 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/toggle` | `Toggle`, `toggleVariants` |
 | `components/toggle-group` | `ToggleGroup`, `ToggleGroupItem` |
 | `components/tooltip` | `Tooltip`, `TooltipContent`, `TooltipTrigger` |
+| `components/user-menu` | `UserMenu` |
+| `components/workspace-switcher` | `WorkspaceSwitcher` |
 | `components/carousel` | `Carousel`, `CarouselContent`, `CarouselItem`, `CarouselNext`, `CarouselPrevious` |
 | `marketing/section` | `Container`, `INVERTED_PANEL`, `Section`, `SectionHeading`, `containerVariants`, `sectionVariants` |
 | `marketing/motion` | `Reveal`, `Stagger`, `StaggerItem` |
@@ -107,5 +110,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 256 exports across 95 modules.
+Total: 260 exports across 98 modules.
 

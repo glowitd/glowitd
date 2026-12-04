@@ -46,6 +46,15 @@ export {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "./components/alert-dialog"
+export {
+  AppShell,
+  useAppShell,
+  type AppNavGroup,
+  type AppNavItem,
+  type AppShellLayout,
+  type AppShellPlacement,
+  type AppShellProps,
+} from "./components/app-shell"
 export { Avatar, AvatarFallback, AvatarImage } from "./components/avatar"
 export { Badge, badgeVariants } from "./components/badge"
 export {
@@ -177,6 +186,12 @@ export { Toaster } from "./components/sonner"
 export { Toggle, toggleVariants } from "./components/toggle"
 export { ToggleGroup, ToggleGroupItem } from "./components/toggle-group"
 export { Tooltip, TooltipContent, TooltipTrigger } from "./components/tooltip"
+export { UserMenu, type UserMenuProps } from "./components/user-menu"
+export {
+  WorkspaceSwitcher,
+  type Workspace,
+  type WorkspaceSwitcherProps,
+} from "./components/workspace-switcher"
 
 export {
   Carousel,

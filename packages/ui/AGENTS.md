@@ -106,6 +106,10 @@ copy still tracks Glow's tokens.
 Its title is the page's `h1`. A view nested under another `h1` (a settings tab, a sheet)
 passes `as="h2"`, so the page keeps one `h1`.
 
+The pages of a signed-in app sit inside `AppShell`, set up once in a layout (see
+**App shell** below). The shell draws the navigation and the `<main>`; `PageHeader` opens
+what goes in it.
+
 ---
 
 ## Setting up a new app
@@ -222,6 +226,80 @@ server, use `tokenVar("primary")`, which returns `var(--primary)`.
 **Server vs client** — every interactive component is already marked `"use client"`. Use
 them from Server Components freely. Only add `"use client"` to *your own* file when it has
 its own hooks or handlers.
+
+---
+
+## App shell
+
+`AppShell` is the frame around every signed-in screen: navigation, workspace, account menu
+and the content region. Put it in the layout that wraps your app's routes. It stays a
+Server Component, because every prop is data or an element.
+
+```tsx
+// app/(app)/layout.tsx
+import Link from "next/link"
+import { BoxesIcon, RocketIcon, SettingsIcon } from "lucide-react"
+import { AppShell, DropdownMenuItem, ThemeToggle, UserMenu, WorkspaceSwitcher } from "@glowitd/ui"
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <AppShell
+      layout="sidebar"
+      search
+      nav={[
+        { label: "Build", icon: <RocketIcon />, items: [
+          { label: "Deployments", href: "/deployments", icon: <RocketIcon />, badge: "3" },
+          { label: "Projects", href: "/projects", icon: <BoxesIcon /> },
+        ] },
+      ]}
+      brand={<WorkspaceSwitcher value="acme" workspaces={[{ id: "acme", name: "Acme", href: "/w/acme" }]} />}
+      user={
+        <UserMenu name="Sam Rivera" email="sam@acme.dev">
+          <DropdownMenuItem asChild><Link href="/settings"><SettingsIcon /> Settings</Link></DropdownMenuItem>
+        </UserMenu>
+      }
+      actions={<ThemeToggle />}
+    >
+      {children}
+    </AppShell>
+  )
+}
+```
+
+### Pick the layout by page count
+
+| `layout` | For | Below `md` (768 px) |
+| --- | --- | --- |
+| `"topnav"` | Up to about seven pages: one bar, pages as tabs | A left sheet |
+| `"sidebar"` (default) | About 10 to 25 pages: labelled groups, collapses to icons | A left sheet |
+| `"rail"` | More, in sections: a rail of groups beside a panel of the group's pages | A bottom tab bar |
+
+`nav` is the same data for all three, so moving up a layout as the app grows changes one
+prop.
+
+### The components
+
+| Component | Job |
+| --- | --- |
+| `AppShell` | The frame. `nav`, `brand`, `user`, `actions`, `search`, `collapsed` / `defaultCollapsed` / `onCollapsedChange`, `fluid` |
+| `WorkspaceSwitcher` | The current workspace with a menu to switch. Goes in `brand` |
+| `UserMenu` | Avatar and account menu; you pass the `DropdownMenuItem`s. Goes in `user` |
+| `useAppShell` | `{ layout, placement, compact }` for your own slot content, or `null` outside a shell |
+
+### Rules for the app shell
+
+1. **One `AppShell`, in a layout.** Pages render inside it and start with `PageHeader`.
+   The shell already renders `<main>` and a "Skip to content" link, so do not add either.
+2. **Pass icons as elements**: `icon: <RocketIcon />`, never `icon: RocketIcon`. A Server
+   Component cannot pass a function to a client component, and the shell is one.
+3. **Do not track the active page.** The item whose `href` the URL equals or sits under is
+   active, longest match winning; `/` matches only itself. Set `active: true` only to
+   override that.
+4. **Workspaces switch by `href`.** Give each workspace an `href` and the layout stays a
+   Server Component. `onValueChange` and `onCollapsedChange` are functions, so they need a
+   `"use client"` wrapper of your own.
+5. **`search` searches the navigation**, not your data. For record search, leave it off
+   and put your own control in `actions`.
 
 ---
 

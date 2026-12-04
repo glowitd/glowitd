@@ -53,6 +53,21 @@
       ]
     },
     {
+      "name": "app-shell",
+      "type": "registry:ui",
+      "title": "App Shell",
+      "description": "App Shell from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/breadcrumb.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/command.json",
+        "https://glowitd.dev/r/kbd.json",
+        "https://glowitd.dev/r/sheet.json",
+        "https://glowitd.dev/r/tooltip.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
@@ -396,6 +411,29 @@
       "title": "Tooltip",
       "description": "Tooltip from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "user-menu",
+      "type": "registry:ui",
+      "title": "User Menu",
+      "description": "User Menu from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/app-shell.json",
+        "https://glowitd.dev/r/avatar.json",
+        "https://glowitd.dev/r/dropdown-menu.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "workspace-switcher",
+      "type": "registry:ui",
+      "title": "Workspace Switcher",
+      "description": "Workspace Switcher from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/app-shell.json",
+        "https://glowitd.dev/r/dropdown-menu.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -994,6 +1032,7 @@
         "https://glowitd.dev/r/accordion.json",
         "https://glowitd.dev/r/alert.json",
         "https://glowitd.dev/r/alert-dialog.json",
+        "https://glowitd.dev/r/app-shell.json",
         "https://glowitd.dev/r/auth-layout.json",
         "https://glowitd.dev/r/auth-notice.json",
         "https://glowitd.dev/r/avatar.json",
@@ -1083,8 +1122,10 @@
         "https://glowitd.dev/r/tooltip.json",
         "https://glowitd.dev/r/use-copy-to-clipboard.json",
         "https://glowitd.dev/r/use-media-query.json",
+        "https://glowitd.dev/r/user-menu.json",
         "https://glowitd.dev/r/utils.json",
-        "https://glowitd.dev/r/version-switcher.json"
+        "https://glowitd.dev/r/version-switcher.json",
+        "https://glowitd.dev/r/workspace-switcher.json"
       ]
     }
   ]

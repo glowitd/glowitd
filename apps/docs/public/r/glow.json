@@ -10,6 +10,7 @@
     "https://glowitd.dev/r/accordion.json",
     "https://glowitd.dev/r/alert.json",
     "https://glowitd.dev/r/alert-dialog.json",
+    "https://glowitd.dev/r/app-shell.json",
     "https://glowitd.dev/r/auth-layout.json",
     "https://glowitd.dev/r/auth-notice.json",
     "https://glowitd.dev/r/avatar.json",
@@ -99,8 +100,10 @@
     "https://glowitd.dev/r/tooltip.json",
     "https://glowitd.dev/r/use-copy-to-clipboard.json",
     "https://glowitd.dev/r/use-media-query.json",
+    "https://glowitd.dev/r/user-menu.json",
     "https://glowitd.dev/r/utils.json",
-    "https://glowitd.dev/r/version-switcher.json"
+    "https://glowitd.dev/r/version-switcher.json",
+    "https://glowitd.dev/r/workspace-switcher.json"
   ],
   "files": []
 }
