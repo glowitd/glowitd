@@ -49,9 +49,12 @@ export default function SignInPage() {
 Spread the same `handlers` onto every auth form — each picks what it needs and ignores the
 rest.
 
-The adapter works with Better Auth 1.2 to 1.7. Better Auth 1.4 removed `forgetPassword` in
+Password reset works with Better Auth 1.2 to 1.7. Better Auth 1.4 removed `forgetPassword` in
 favour of `requestPasswordReset`; the adapter calls `requestPasswordReset` and falls back to
 `forgetPassword` on older clients, so you do not need to know which one you have.
+
+Generic OAuth providers, Bitbucket included, currently need Better Auth 1.2 to 1.6. Better
+Auth 1.7 removed `genericOAuthClient` and `signIn.oauth2`, which the Bitbucket route relies on.
 
 ## Handlers throw; the form catches
 

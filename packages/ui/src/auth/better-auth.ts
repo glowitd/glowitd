@@ -20,8 +20,7 @@
  * structurally — anything with the right method shapes works, which is also why
  * it is trivial to mock in Storybook.
  *
- * Matches the Better Auth client API from 1.2 to 1.7 (checked against its types). Three behaviours
- * worth knowing:
+ * Three behaviours worth knowing:
  *
  * - Better Auth **returns** `{ data, error }` rather than throwing. The forms
  *   expect a throw, so every wrapper here converts a returned `error` into one.
@@ -31,7 +30,12 @@
  *   still have to configure `genericOAuth` on the server and
  *   `genericOAuthClient()` on the client.
  * - **Password reset requests** call `requestPasswordReset`, and fall back to
- *   `forgetPassword` — its name before Better Auth 1.4 — on older clients.
+ *   `forgetPassword` — its name before Better Auth 1.4 — on older clients, so
+ *   they work from Better Auth 1.2 to 1.7.
+ *
+ * Generic OAuth providers, Bitbucket included, need Better Auth 1.2 to 1.6:
+ * Better Auth 1.7 removed `genericOAuthClient` and `signIn.oauth2`, which that
+ * route depends on.
  */
 
 import { SOCIAL_PROVIDERS, type SocialProviderId } from "./providers"
