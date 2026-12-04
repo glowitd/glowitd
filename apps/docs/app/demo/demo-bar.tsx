@@ -16,6 +16,12 @@ const DEMOS = [
     href: "/demo/auth/sign-in",
     match: (path: string) => path.startsWith("/demo/auth"),
   },
+  // PROTOTYPE — throwaway (issue #20, item 1). Not for v1.
+  {
+    label: "App shell",
+    href: "/demo/app-shell-prototype",
+    match: (path: string) => path.startsWith("/demo/app-shell-prototype"),
+  },
 ]
 
 /** The docs page that explains whichever demo is showing. */
