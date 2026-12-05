@@ -197,6 +197,15 @@
       ]
     },
     {
+      "name": "description-list",
+      "type": "registry:ui",
+      "title": "Description List",
+      "description": "Description List from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
@@ -370,6 +379,16 @@
       "title": "Separator",
       "description": "Separator from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "settings-section",
+      "type": "registry:ui",
+      "title": "Settings Section",
+      "description": "Settings Section from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/label.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -1142,6 +1161,7 @@
         "https://glowitd.dev/r/content-cards.json",
         "https://glowitd.dev/r/context-menu.json",
         "https://glowitd.dev/r/cta.json",
+        "https://glowitd.dev/r/description-list.json",
         "https://glowitd.dev/r/dialog.json",
         "https://glowitd.dev/r/doc-cards.json",
         "https://glowitd.dev/r/doc-page.json",
@@ -1188,6 +1208,7 @@
         "https://glowitd.dev/r/section.json",
         "https://glowitd.dev/r/select.json",
         "https://glowitd.dev/r/separator.json",
+        "https://glowitd.dev/r/settings-section.json",
         "https://glowitd.dev/r/sheet.json",
         "https://glowitd.dev/r/sign-in-form.json",
         "https://glowitd.dev/r/sign-up-form.json",
