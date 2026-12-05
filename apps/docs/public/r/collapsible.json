@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "Collapsible from the Glow design system.",
+  "dependencies": [
+    "radix-ui@^1.6.7"
+  ],
+  "registryDependencies": [
+    "https://glowitd.dev/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/collapsible.tsx",
+      "target": "components/ui/collapsible.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\nimport { Collapsible as CollapsiblePrimitive } from \"radix-ui\"\n\n/**\n * One section that a button shows and hides: advanced settings under a form,\n * the rest of a long list. For a list of headed sections, use `Accordion`.\n *\n * ```tsx\n * <Collapsible>\n *   <CollapsibleTrigger asChild>\n *     <Button variant=\"ghost\" size=\"sm\">\n *       Advanced settings <ChevronsUpDownIcon />\n *     </Button>\n *   </CollapsibleTrigger>\n *   <CollapsibleContent>\n *     <p className=\"pt-2 text-sm text-muted-foreground\">Build cache, output directory, Node version.</p>\n *   </CollapsibleContent>\n * </Collapsible>\n * ```\n *\n * It starts closed. Pass `defaultOpen` to start open, or control it with\n * `open` and `onOpenChange`.\n */\nfunction Collapsible({\n  ...props\n}: React.ComponentProps<typeof CollapsiblePrimitive.Root>) {\n  return <CollapsiblePrimitive.Root data-slot=\"collapsible\" {...props} />\n}\n\n/**\n * The button that shows and hides the content. Renders a `<button>` with\n * `aria-expanded`, so Enter and Space toggle it. Pass `asChild` to use your\n * own `Button`.\n */\nfunction CollapsibleTrigger({\n  ...props\n}: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleTrigger>) {\n  return (\n    <CollapsiblePrimitive.CollapsibleTrigger\n      data-slot=\"collapsible-trigger\"\n      {...props}\n    />\n  )\n}\n\n/** The section that opens and closes, with `Accordion`'s height animation. */\nfunction CollapsibleContent({\n  className,\n  ...props\n}: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleContent>) {\n  return (\n    <CollapsiblePrimitive.CollapsibleContent\n      data-slot=\"collapsible-content\"\n      className={cn(\n        \"overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Collapsible, CollapsibleTrigger, CollapsibleContent }\n"
+    }
+  ]
+}

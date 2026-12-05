@@ -139,10 +139,11 @@ const PAIRS = [
   ["sidebar-accent-foreground", "sidebar-accent", 4.5, "AppShell active or hovered nav item"],
   ["muted-foreground", "surface", 4.5, "AppShell rail panel inactive item"],
   ["accent-foreground", "accent", 4.5, "AppShell rail panel active item"],
-  // Combobox: the empty and loading text, option descriptions and the search
-  // placeholder in the list, and a description on the highlighted option.
-  ["muted-foreground", "popover", 4.5, "Combobox empty text and option description"],
-  ["muted-foreground", "accent", 4.5, "Combobox description on the highlighted option"],
+  // Secondary text in a popover surface (HoverCard, NavigationMenu panels,
+  // menu shortcuts, Combobox empty text and option descriptions), and on an
+  // accent fill (a NavigationMenu link's hover, Combobox's highlighted option).
+  ["muted-foreground", "popover", 4.5, "secondary text in a popover, hover card, menu or combobox"],
+  ["muted-foreground", "accent", 4.5, "description on an accent fill (NavigationMenu link, Combobox option)"],
   ...[1, 2, 3, 4, 5].map((n) => [`chart-${n}`, "background", 3, `chart series ${n}`]),
 ]
 

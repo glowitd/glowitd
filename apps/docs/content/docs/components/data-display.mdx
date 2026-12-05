@@ -1,6 +1,6 @@
 ---
 title: Data display
-description: "Card, Table, Stat, Badge, Avatar, Accordion and Carousel: when to use each in an app screen, with live examples."
+description: "Card, Table, Stat, Badge, Avatar, Accordion, Collapsible and Carousel: when to use each in an app screen, with live examples."
 eyebrow: Components
 ---
 
@@ -200,6 +200,43 @@ Use it to let a reader expand one section at a time from a list of headed sectio
 settings groups, release details. Build it from `AccordionItem`, each with an
 `AccordionTrigger` and `AccordionContent`. `type="single"` keeps one open at a time;
 `type="multiple"` lets several stay open. For FAQ bands on a landing page, use `Faq`.
+
+## Collapsible
+
+Use it to show and hide one section with a button: advanced settings under a form, the
+rest of a long list. For a list of headed sections, use `Accordion`. The parts are
+`CollapsibleTrigger`, a `<button>` that Enter and Space toggle, and `CollapsibleContent`,
+which opens and closes with `Accordion`'s height animation. It starts closed: pass
+`defaultOpen` to start open, or control it with `open` and `onOpenChange`.
+
+<ComponentPreview>
+
+```tsx title="components/environment-variables.tsx"
+import { ChevronsUpDownIcon } from "lucide-react"
+import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger } from "@glowitd/ui"
+
+export function EnvironmentVariables() {
+  return (
+    <Collapsible className="w-full max-w-sm space-y-2">
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-sm font-medium">3 environment variables</p>
+        <CollapsibleTrigger asChild>
+          <Button variant="ghost" size="sm">
+            Show all <ChevronsUpDownIcon />
+          </Button>
+        </CollapsibleTrigger>
+      </div>
+      <p className="border-border rounded-md border px-3 py-2 font-mono text-sm">DATABASE_URL</p>
+      <CollapsibleContent className="space-y-2">
+        <p className="border-border rounded-md border px-3 py-2 font-mono text-sm">REDIS_URL</p>
+        <p className="border-border rounded-md border px-3 py-2 font-mono text-sm">SENTRY_DSN</p>
+      </CollapsibleContent>
+    </Collapsible>
+  )
+}
+```
+
+</ComponentPreview>
 
 ## Carousel
 
