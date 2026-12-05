@@ -147,6 +147,14 @@ export { EmptyState } from "./components/empty-state"
 export { ErrorState } from "./components/error-state"
 export { Eyebrow } from "./components/eyebrow"
 export {
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  type FieldProps,
+} from "./components/field"
+export {
   Form,
   FormControl,
   FormDescription,
@@ -158,6 +166,13 @@ export {
 } from "./components/form"
 export { HoverCard, HoverCardContent, HoverCardTrigger } from "./components/hover-card"
 export { Input } from "./components/input"
+export {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  type InputGroupAddonProps,
+} from "./components/input-group"
 export { Kbd } from "./components/kbd"
 export { Label } from "./components/label"
 export {
@@ -186,6 +201,7 @@ export { Popover, PopoverContent, PopoverTrigger } from "./components/popover"
 export { Progress } from "./components/progress"
 export { RadioGroup, RadioGroupItem } from "./components/radio-group"
 export { ScrollArea, ScrollBar } from "./components/scroll-area"
+export { SearchInput, type SearchInputProps } from "./components/search-input"
 export {
   Select,
   SelectContent,

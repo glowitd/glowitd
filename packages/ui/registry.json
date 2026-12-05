@@ -244,11 +244,22 @@
       ]
     },
     {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Field from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/label.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "form",
       "type": "registry:ui",
       "title": "Form",
       "description": "Form from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/field.json",
         "https://glowitd.dev/r/label.json",
         "https://glowitd.dev/r/utils.json"
       ]
@@ -259,6 +270,17 @@
       "title": "Hover Card",
       "description": "Hover Card from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "Input Group",
+      "description": "Input Group from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/input.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -352,6 +374,16 @@
       "title": "Scroll Area",
       "description": "Scroll Area from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "search-input",
+      "type": "registry:ui",
+      "title": "Search Input",
+      "description": "Search Input from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/input-group.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -831,6 +863,7 @@
       "description": "Password Field from the Glow design system.",
       "registryDependencies": [
         "https://glowitd.dev/r/input.json",
+        "https://glowitd.dev/r/input-group.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -1154,12 +1187,14 @@
         "https://glowitd.dev/r/eyebrow.json",
         "https://glowitd.dev/r/faq.json",
         "https://glowitd.dev/r/feature.json",
+        "https://glowitd.dev/r/field.json",
         "https://glowitd.dev/r/file-tree.json",
         "https://glowitd.dev/r/form.json",
         "https://glowitd.dev/r/handler-keys.json",
         "https://glowitd.dev/r/hero.json",
         "https://glowitd.dev/r/hover-card.json",
         "https://glowitd.dev/r/input.json",
+        "https://glowitd.dev/r/input-group.json",
         "https://glowitd.dev/r/install-command.json",
         "https://glowitd.dev/r/integrations.json",
         "https://glowitd.dev/r/kbd.json",
@@ -1185,6 +1220,7 @@
         "https://glowitd.dev/r/providers.json",
         "https://glowitd.dev/r/radio-group.json",
         "https://glowitd.dev/r/scroll-area.json",
+        "https://glowitd.dev/r/search-input.json",
         "https://glowitd.dev/r/section.json",
         "https://glowitd.dev/r/select.json",
         "https://glowitd.dev/r/separator.json",

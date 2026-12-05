@@ -14,6 +14,7 @@ import {
   type FieldValues,
 } from "react-hook-form"
 
+import { FIELD_LAYOUT, fieldIds } from "./field"
 import { Label } from "./label"
 
 const Form = FormProvider
@@ -54,13 +55,15 @@ const useFormField = () => {
   }
 
   const { id } = itemContext
+  // The same id scheme as `Field`, so the two cannot drift apart.
+  const { controlId, descriptionId, messageId } = fieldIds(id)
 
   return {
     id,
     name: fieldContext.name,
-    formItemId: `${id}-form-item`,
-    formDescriptionId: `${id}-form-item-description`,
-    formMessageId: `${id}-form-item-message`,
+    formItemId: controlId,
+    formDescriptionId: descriptionId,
+    formMessageId: messageId,
     ...fieldState,
   }
 }
@@ -80,7 +83,7 @@ function FormItem({ className, ...props }: React.ComponentProps<"div">) {
     <FormItemContext.Provider value={{ id }}>
       <div
         data-slot="form-item"
-        className={cn("grid gap-2", className)}
+        className={cn(FIELD_LAYOUT, className)}
         {...props}
       />
     </FormItemContext.Provider>

@@ -150,6 +150,12 @@ const PAIRS = [
   // accent fill (a NavigationMenu link's hover, Combobox's highlighted option).
   ["muted-foreground", "popover", 4.5, "secondary text in a popover, hover card, menu or combobox"],
   ["muted-foreground", "accent", 4.5, "description on an accent fill (NavigationMenu link, Combobox option)"],
+  // Field: a description in a card. InputGroup: addon text and icons on the
+  // field's surface, which is `bg-input/30` over the page in dark mode and
+  // transparent in light (checked here as the same tint, the stricter case).
+  ["muted-foreground", "card", 4.5, "Field description and InputGroup addon in a card"],
+  ["muted-foreground", ["input", 0.3, "background"], 4.5, "InputGroup addon text and icon, and input placeholder"],
+  ["muted-foreground", ["input", 0.3, "card"], 4.5, "InputGroup addon and input placeholder in a card"],
   ...[1, 2, 3, 4, 5].map((n) => [`chart-${n}`, "background", 3, `chart series ${n}`]),
 ]
 
