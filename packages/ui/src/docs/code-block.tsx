@@ -1,11 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, CopyIcon, FileIcon, TerminalIcon } from "lucide-react"
+import { FileIcon, TerminalIcon } from "lucide-react"
 
 import { cn } from "../lib/utils"
-import { Button } from "../components/button"
-import { useCopyToClipboard } from "../hooks/use-copy-to-clipboard"
+import { CopyButton } from "../components/copy-button"
 
 export type CodeBlockProps = React.ComponentProps<"figure"> & {
   /** Shown in the header bar — a path, or a command's shell name. */
@@ -59,13 +58,7 @@ function CodeBlock({
   children,
   ...props
 }: CodeBlockProps) {
-  const { copied, copy } = useCopyToClipboard()
   const bodyRef = React.useRef<HTMLDivElement>(null)
-
-  function handleCopy() {
-    // Prefer the raw source; fall back to whatever is rendered.
-    void copy(code ?? bodyRef.current?.textContent ?? "")
-  }
 
   const header = filename ?? (lang ? <span className="font-mono">{lang}</span> : null)
 
@@ -90,19 +83,15 @@ function CodeBlock({
       ) : null}
 
       {!noCopy ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onClick={handleCopy}
-          aria-label={copied ? "Copied" : "Copy code"}
+        <CopyButton
+          // Prefer the raw source; fall back to whatever is rendered.
+          value={() => code ?? bodyRef.current?.textContent ?? ""}
+          label="Copy code"
           className={cn(
             "absolute right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100",
             header ? "top-1.5" : "top-2"
           )}
-        >
-          {copied ? <CheckIcon className="text-success" /> : <CopyIcon />}
-        </Button>
+        />
       ) : null}
 
       <div

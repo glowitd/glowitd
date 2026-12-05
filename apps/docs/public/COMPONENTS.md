@@ -21,7 +21,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/alert` | `Alert`, `AlertDescription`, `AlertTitle` |
 | `components/alert-dialog` | `AlertDialog`, `AlertDialogAction`, `AlertDialogCancel`, `AlertDialogContent`, `AlertDialogDescription`, `AlertDialogFooter`, `AlertDialogHeader`, `AlertDialogTitle`, `AlertDialogTrigger` |
 | `components/app-shell` | `AppShell`, `useAppShell` |
-| `components/avatar` | `Avatar`, `AvatarFallback`, `AvatarImage` |
+| `components/avatar` | `Avatar`, `AvatarBadge`, `AvatarFallback`, `AvatarGroup`, `AvatarGroupCount`, `AvatarImage` |
 | `components/badge` | `Badge`, `badgeVariants` |
 | `components/breadcrumb` | `Breadcrumb`, `BreadcrumbEllipsis`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbList`, `BreadcrumbPage`, `BreadcrumbSeparator` |
 | `components/button` | `Button`, `buttonVariants` |
@@ -32,6 +32,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/combobox` | `Combobox` |
 | `components/command` | `Command`, `CommandDialog`, `CommandEmpty`, `CommandGroup`, `CommandInput`, `CommandItem`, `CommandList`, `CommandSeparator`, `CommandShortcut` |
 | `components/context-menu` | `ContextMenu`, `ContextMenuCheckboxItem`, `ContextMenuContent`, `ContextMenuGroup`, `ContextMenuItem`, `ContextMenuLabel`, `ContextMenuRadioGroup`, `ContextMenuRadioItem`, `ContextMenuSeparator`, `ContextMenuShortcut`, `ContextMenuSub`, `ContextMenuSubContent`, `ContextMenuSubTrigger`, `ContextMenuTrigger` |
+| `components/copy-button` | `CopyButton` |
 | `components/dialog` | `Dialog`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogFooter`, `DialogHeader`, `DialogTitle`, `DialogTrigger` |
 | `components/dropdown-menu` | `DropdownMenu`, `DropdownMenuCheckboxItem`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuLabel`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuShortcut`, `DropdownMenuSub`, `DropdownMenuSubContent`, `DropdownMenuSubTrigger`, `DropdownMenuTrigger` |
 | `components/empty-state` | `EmptyState` |
@@ -57,6 +58,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/slider` | `Slider` |
 | `components/spinner` | `Spinner`, `spinnerVariants` |
 | `components/stat` | `Stat` |
+| `components/status-dot` | `StatusDot` |
 | `components/status-screen` | `StatusScreen` |
 | `components/switch` | `Switch` |
 | `components/table` | `Table`, `TableBody`, `TableCaption`, `TableCell`, `TableFooter`, `TableHead`, `TableHeader`, `TableRow` |
@@ -118,5 +120,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 292 exports across 106 modules.
+Total: 297 exports across 108 modules.
 
