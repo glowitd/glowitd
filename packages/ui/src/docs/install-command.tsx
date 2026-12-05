@@ -1,12 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, CopyIcon } from "lucide-react"
 
 import { cn } from "../lib/utils"
-import { Button } from "../components/button"
+import { CopyButton } from "../components/copy-button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/tabs"
-import { useCopyToClipboard } from "../hooks/use-copy-to-clipboard"
 
 export type PackageManager = "pnpm" | "npm" | "yarn" | "bun"
 
@@ -67,7 +65,6 @@ function InstallCommand({
   managers = MANAGERS,
   ...props
 }: InstallCommandProps) {
-  const { copied, copy } = useCopyToClipboard()
   const [active, setActive] = React.useState<PackageManager>(
     managers.includes(defaultManager) ? defaultManager : managers[0]
   )
@@ -97,15 +94,7 @@ function InstallCommand({
               </TabsTrigger>
             ))}
           </TabsList>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => void copy(commandFor(active))}
-            aria-label={copied ? "Copied" : "Copy command"}
-          >
-            {copied ? <CheckIcon className="text-success" /> : <CopyIcon />}
-          </Button>
+          <CopyButton value={commandFor(active)} label="Copy command" />
         </div>
 
         {managers.map((manager) => (

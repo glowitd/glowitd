@@ -28,7 +28,8 @@ const ROWS = [
 
 /**
  * The standard screen skeleton: PageHeader, a stat row, then the primary
- * content. Copy this shape for every list or detail page.
+ * content. Copy this shape for every list page. For one record's detail
+ * page, start from `Patterns/Detail`; for a settings page, `Patterns/Settings`.
  */
 export const ListPage: Story = {
   render: () => (

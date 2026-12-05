@@ -55,7 +55,14 @@ export {
   type AppShellPlacement,
   type AppShellProps,
 } from "./components/app-shell"
-export { Avatar, AvatarFallback, AvatarImage } from "./components/avatar"
+export {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+} from "./components/avatar"
 export { Badge, badgeVariants } from "./components/badge"
 export {
   Breadcrumb,
@@ -117,6 +124,13 @@ export {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "./components/context-menu"
+export { CopyButton, type CopyButtonProps } from "./components/copy-button"
+export {
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+} from "./components/description-list"
 export {
   Dialog,
   DialogClose,
@@ -213,6 +227,7 @@ export {
   SelectValue,
 } from "./components/select"
 export { Separator } from "./components/separator"
+export { SettingsRow, SettingsSection } from "./components/settings-section"
 export {
   Sheet,
   SheetClose,
@@ -227,6 +242,7 @@ export { Skeleton } from "./components/skeleton"
 export { Slider } from "./components/slider"
 export { Spinner, spinnerVariants } from "./components/spinner"
 export { Stat } from "./components/stat"
+export { StatusDot, type StatusDotProps } from "./components/status-dot"
 export {
   StatusScreen,
   type StatusScreenProps,

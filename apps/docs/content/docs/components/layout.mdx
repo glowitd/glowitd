@@ -1,11 +1,12 @@
 ---
 title: Layout
-description: "PageHeader, Separator and ScrollArea: the header every app page starts with, and the pieces that divide and scroll its content."
+description: "PageHeader, SettingsSection, Separator and ScrollArea: the header every app page starts with, the blocks a settings page is built from, and the pieces that divide and scroll content."
 eyebrow: Components
 ---
 
-This page covers the components that frame a screen's content. Each is imported from
-`@glowitd/ui`; [Components](/docs/components) has the rules for composing them.
+This page covers the components that frame a screen's content, and how a detail page and a
+settings page are put together. Each is imported from `@glowitd/ui`;
+[Components](/docs/components) has the rules for composing them.
 
 ## PageHeader
 
@@ -62,6 +63,360 @@ export default function BillingSettingsPage() {
 ```
 
 </ComponentPreview>
+
+## SettingsSection
+
+Use it for each titled block of a settings page: general details, notifications, billing,
+the danger zone. It draws its own card surface, so a settings page is a `PageHeader` and a
+stack of sections, with no layout code of its own. From `lg` (1024 px) up the title and
+description sit in a column on the left and the controls on the right; below `lg` they
+stack.
+
+<PropsTable
+  title="SettingsSection"
+  props={[
+    { name: "title", type: "React.ReactNode", required: true, description: "The section's heading. Renders an h2 unless `as` says otherwise." },
+    { name: "description", type: "React.ReactNode", description: "One or two lines under the title." },
+    { name: "children", type: "React.ReactNode", description: "The controls: your own form, or a list of `SettingsRow`s." },
+    { name: "footer", type: "React.ReactNode", description: "A bar under the controls, right-aligned, usually holding the save button." },
+    { name: "as", type: '"h2" | "h3" | "h4"', defaultValue: '"h2"', description: "The title's heading level. The size does not change." },
+    { name: "variant", type: '"default" | "danger"', defaultValue: '"default"', description: "`danger` gives the section a destructive border and title, for irreversible actions." },
+  ]}
+/>
+
+The body holds a form built with [`Form`](/docs/components/forms#form). The `footer` sits
+outside the `<form>` element, so give the form an `id` and point the save button at it with
+`form`:
+
+<ComponentPreview>
+
+```tsx title="components/general-settings.tsx"
+"use client"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import {
+  Button,
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  Input,
+  SettingsSection,
+  toast,
+} from "@glowitd/ui"
+
+const schema = z.object({
+  name: z.string().min(3, "At least 3 characters."),
+})
+
+type Values = z.infer<typeof schema>
+
+export function GeneralSettings() {
+  const form = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: { name: "checkout-service" },
+  })
+
+  return (
+    <SettingsSection
+      className="w-full"
+      title="General"
+      description="How the project appears across the workspace."
+      footer={
+        <Button type="submit" form="general-settings" size="sm">
+          Save
+        </Button>
+      }
+    >
+      <Form {...form}>
+        <form
+          id="general-settings"
+          onSubmit={form.handleSubmit(() => toast.success("Settings saved"))}
+          className="space-y-4"
+        >
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Project name</FormLabel>
+                <FormControl><Input {...field} /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </form>
+      </Form>
+    </SettingsSection>
+  )
+}
+```
+
+</ComponentPreview>
+
+### One setting per row with `SettingsRow`
+
+A `SettingsRow` is one setting: a `label` and `description` on one side and the control
+(`Switch`, `Select`, `Button`) on the other, with a hairline between rows. Below `sm`
+(640 px) the control drops under the label.
+
+Associate the label with the control, so a screen reader names the control by it:
+
+- `htmlFor` is the control's `id`. The label becomes a `<label for>`, which names an input,
+  a switch, a checkbox or a select trigger, and a click on it focuses the control.
+- `id` puts an id on the label text instead, for a control a `<label>` cannot name, such
+  as a `RadioGroup`: pass `aria-labelledby` with the same id to the control. Without
+  `htmlFor`, the label renders as a paragraph.
+
+The description's id is the `htmlFor` (or `id`) followed by `-description`. Pass it to the
+control as `aria-describedby`, so the description is read with the label. A `Button` names
+itself, so a row whose control is a button needs neither prop.
+
+<ComponentPreview>
+
+```tsx title="components/deployment-settings.tsx"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  SettingsRow,
+  SettingsSection,
+  Switch,
+} from "@glowitd/ui"
+
+export function DeploymentSettings() {
+  return (
+    <SettingsSection
+      className="w-full"
+      title="Deployments"
+      description="What happens when you push to the repository."
+    >
+      <SettingsRow
+        label="Preview deployments"
+        description="Deploy every pull request to its own URL."
+        htmlFor="previews"
+      >
+        <Switch id="previews" aria-describedby="previews-description" defaultChecked />
+      </SettingsRow>
+      <SettingsRow
+        label="Production branch"
+        description="Pushes to this branch deploy to production."
+        htmlFor="production-branch"
+      >
+        <Select defaultValue="main">
+          <SelectTrigger
+            id="production-branch"
+            aria-describedby="production-branch-description"
+            className="w-40"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="main">main</SelectItem>
+            <SelectItem value="release">release</SelectItem>
+          </SelectContent>
+        </Select>
+      </SettingsRow>
+    </SettingsSection>
+  )
+}
+```
+
+</ComponentPreview>
+
+### Mark irreversible actions with `variant="danger"`
+
+`variant="danger"` is for actions that cannot be undone: deleting a project, transferring
+ownership. It gives the section a `border-destructive` boundary and a title in
+`text-destructive`. It has no destructive fill, because the button inside is already
+`variant="destructive"` and two red surfaces would compete. Confirm the action in an
+[`AlertDialog`](/docs/components/overlays#alertdialog):
+
+<ComponentPreview>
+
+```tsx title="components/danger-zone.tsx"
+"use client"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  Button,
+  SettingsRow,
+  SettingsSection,
+  toast,
+} from "@glowitd/ui"
+
+export function DangerZone() {
+  return (
+    <SettingsSection
+      className="w-full"
+      variant="danger"
+      title="Danger zone"
+      description="These actions cannot be undone."
+    >
+      <SettingsRow
+        label="Delete project"
+        description="Remove the project, its deployments and its domains."
+      >
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="destructive" size="sm">
+              Delete project
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete checkout-service?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This removes the project, its deployments and its domains. You cannot undo it.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                onClick={() => toast.success("Project deleted")}
+              >
+                Delete project
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </SettingsRow>
+    </SettingsSection>
+  )
+}
+```
+
+</ComponentPreview>
+
+### Set the heading level with `as`
+
+The title is an `h2`, because the page's `PageHeader` is the `h1`. When the sections sit in
+a settings tab that opens with its own `h2` (a `PageHeader` with `as="h2"`), pass `as="h3"`
+to each, so no level is skipped:
+
+```tsx title="app/settings/notifications/page.tsx"
+import { PageHeader, SettingsRow, SettingsSection, Switch } from "@glowitd/ui"
+
+// The settings layout renders the page's h1; each tab opens with an h2.
+export default function NotificationSettingsPage() {
+  return (
+    <>
+      <PageHeader as="h2" title="Notifications" description="What we email you about." />
+      <SettingsSection as="h3" title="Email" description="Messages sent to your account's address.">
+        <SettingsRow label="Failed deployments" htmlFor="email-failed">
+          <Switch id="email-failed" defaultChecked />
+        </SettingsRow>
+        <SettingsRow label="Weekly summary" htmlFor="email-weekly">
+          <Switch id="email-weekly" />
+        </SettingsRow>
+      </SettingsSection>
+    </>
+  )
+}
+```
+
+## Detail and settings pages
+
+After the list page, the two most common screens in an app are one record's detail page and
+its settings page. Both sit inside `AppShell` and open with a `PageHeader`.
+
+- **A detail page** is a `PageHeader` with the record's name, a status `Badge` and its
+  actions; a [`DescriptionList`](/docs/components/data-display#descriptionlist) with
+  `layout="grid"` summarising it; then `inline` lists in `Card`s for the full details, and a
+  `Table` of related rows.
+- **A settings page** is a `PageHeader`, then a stack of `SettingsSection`s with
+  `space-y-6` between them: forms with a save `footer`, lists of `SettingsRow`s, and a
+  `danger` section last.
+- **Keep the heading levels in order.** `PageHeader` is the `h1` and each section title an
+  `h2`. In a tab whose `PageHeader` passes `as="h2"`, pass `as="h3"` to every section.
+
+```tsx title="app/projects/[id]/page.tsx"
+import Link from "next/link"
+import { RotateCcwIcon } from "lucide-react"
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+  PageHeader,
+} from "@glowitd/ui"
+
+export default function ProjectPage() {
+  return (
+    <>
+      <PageHeader
+        eyebrow="Projects"
+        title={
+          <span className="flex flex-wrap items-center gap-3">
+            checkout-service <Badge variant="success">Ready</Badge>
+          </span>
+        }
+        actions={
+          <>
+            <Button variant="outline" size="sm">
+              <RotateCcwIcon /> Roll back
+            </Button>
+            <Button size="sm" asChild>
+              <Link href="/projects/checkout-service/settings">Settings</Link>
+            </Button>
+          </>
+        }
+      />
+      <DescriptionList layout="grid" className="border-border border-y py-6">
+        <DescriptionItem>
+          <DescriptionTerm>Environment</DescriptionTerm>
+          <DescriptionDetails>Production</DescriptionDetails>
+        </DescriptionItem>
+        <DescriptionItem>
+          <DescriptionTerm>Region</DescriptionTerm>
+          <DescriptionDetails>London (lhr1)</DescriptionDetails>
+        </DescriptionItem>
+      </DescriptionList>
+      <Card className="mt-8">
+        <CardHeader>
+          <CardTitle>Source</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <DescriptionList>
+            <DescriptionItem>
+              <DescriptionTerm>Branch</DescriptionTerm>
+              <DescriptionDetails className="font-mono">main</DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>Commit</DescriptionTerm>
+              <DescriptionDetails className="font-mono">a1b2c3d</DescriptionDetails>
+            </DescriptionItem>
+          </DescriptionList>
+        </CardContent>
+      </Card>
+    </>
+  )
+}
+```
+
+The complete versions, with a table of events and a settings form, are the
+[detail page story](https://github.com/glowitd/glowitd/blob/main/packages/ui/stories/patterns/detail.stories.tsx)
+and the
+[settings page story](https://github.com/glowitd/glowitd/blob/main/packages/ui/stories/patterns/settings.stories.tsx).
 
 ## Separator
 

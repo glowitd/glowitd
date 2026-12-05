@@ -222,6 +222,18 @@ options, or when they load from a server, use `Combobox`: it adds a search box, 
 **Status** — `<Badge variant="success|warning|info|destructive|muted|secondary|outline">`
 (`Badge` also has `default`, `ghost` and `link`). For a whole message,
 `<Alert variant="success|warning|info|destructive">`, or `default` for a neutral one.
+For health or presence beside a name (running, failed, online), use
+`<StatusDot variant="success|warning|info|destructive|muted" />` next to visible text, never
+a coloured `span`. A dot with no text beside it needs `label`, which a screen reader reads
+in its place.
+
+**Copy to clipboard** — `<CopyButton value={apiKey} label="Copy API key" />`, or with
+text as children. Use it rather than a button of your own on `useCopyToClipboard`: it
+already announces success to screen readers and shows a toast when the browser refuses.
+
+**People** — a row of avatars is `AvatarGroup`, ending in
+`<AvatarGroupCount label="3 more members">+3</AvatarGroupCount>`. Slice the list yourself;
+the group does not truncate.
 
 **Empty lists and errors** — pick by what happened, because each one tells the reader
 something different:
@@ -241,6 +253,23 @@ Never use `Alert` for an empty state; never use `EmptyState` for an error.
 
 **Metrics** — `<Stat label value trend={{ direction, value, inverted }} />`. Set
 `inverted` when going *up* is bad (error counts, latency).
+
+**Detail and settings pages** — both open with `PageHeader`, like every page.
+
+- A record's fields go in `DescriptionList`, with each pair in a `DescriptionItem` holding
+  a `DescriptionTerm` and a `DescriptionDetails`. It renders a `<dl>` at `Table`'s density.
+  `layout="inline"` (the default) puts each term beside its value from `md` up;
+  `"stacked"` puts it above; `"grid"` fits stacked pairs into columns, for the summary
+  under the `PageHeader`. Show a missing value as
+  `<span aria-hidden className="text-muted-foreground">—</span><span className="sr-only">Not set</span>`,
+  never a blank: a blank reads as still loading.
+- A settings page is a stack of `SettingsSection`s (`title`, `description`, `footer` for
+  the save button). It draws its own card, so add no layout of your own. Put a `Form` in
+  it, or `SettingsRow`s: pass `htmlFor` with the control's `id` so the label names it, and
+  `aria-describedby="<id>-description"` on the control. Irreversible actions go in a
+  `variant="danger"` section, behind an `AlertDialog`.
+- The section title is an `h2` under the page's `h1`. In a tab whose `PageHeader` has
+  `as="h2"`, pass `as="h3"` to each `SettingsSection`.
 
 **Colours in JS** (chart libraries, canvas) — `import { chartColors, getToken } from "@glowitd/ui"`.
 Both read computed styles, so call them in the browser: during SSR `getToken()` returns `""`
