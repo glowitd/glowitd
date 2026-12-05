@@ -126,6 +126,12 @@ export {
 } from "./components/context-menu"
 export { CopyButton, type CopyButtonProps } from "./components/copy-button"
 export {
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+} from "./components/description-list"
+export {
   Dialog,
   DialogClose,
   DialogContent,
@@ -205,6 +211,7 @@ export {
   SelectValue,
 } from "./components/select"
 export { Separator } from "./components/separator"
+export { SettingsRow, SettingsSection } from "./components/settings-section"
 export {
   Sheet,
   SheetClose,

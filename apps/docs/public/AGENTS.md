@@ -245,6 +245,23 @@ Never use `Alert` for an empty state; never use `EmptyState` for an error.
 **Metrics** — `<Stat label value trend={{ direction, value, inverted }} />`. Set
 `inverted` when going *up* is bad (error counts, latency).
 
+**Detail and settings pages** — both open with `PageHeader`, like every page.
+
+- A record's fields go in `DescriptionList`, with each pair in a `DescriptionItem` holding
+  a `DescriptionTerm` and a `DescriptionDetails`. It renders a `<dl>` at `Table`'s density.
+  `layout="inline"` (the default) puts each term beside its value from `md` up;
+  `"stacked"` puts it above; `"grid"` fits stacked pairs into columns, for the summary
+  under the `PageHeader`. Show a missing value as
+  `<span aria-hidden className="text-muted-foreground">—</span><span className="sr-only">Not set</span>`,
+  never a blank: a blank reads as still loading.
+- A settings page is a stack of `SettingsSection`s (`title`, `description`, `footer` for
+  the save button). It draws its own card, so add no layout of your own. Put a `Form` in
+  it, or `SettingsRow`s: pass `htmlFor` with the control's `id` so the label names it, and
+  `aria-describedby="<id>-description"` on the control. Irreversible actions go in a
+  `variant="danger"` section, behind an `AlertDialog`.
+- The section title is an `h2` under the page's `h1`. In a tab whose `PageHeader` has
+  `as="h2"`, pass `as="h3"` to each `SettingsSection`.
+
 **Colours in JS** (chart libraries, canvas) — `import { chartColors, getToken } from "@glowitd/ui"`.
 Both read computed styles, so call them in the browser: during SSR `getToken()` returns `""`
 and `chartColors()` returns five empty strings. For inline styles that must render on the

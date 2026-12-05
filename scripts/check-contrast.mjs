@@ -150,6 +150,11 @@ const PAIRS = [
   // accent fill (a NavigationMenu link's hover, Combobox's highlighted option).
   ["muted-foreground", "popover", 4.5, "secondary text in a popover, hover card, menu or combobox"],
   ["muted-foreground", "accent", 4.5, "description on an accent fill (NavigationMenu link, Combobox option)"],
+  // DescriptionList terms in a card, and SettingsSection and SettingsRow
+  // descriptions on the section's card surface. The danger section's title is
+  // `destructive` on `card`, and its border `destructive` against `card` and
+  // `background`, all covered by the text pairings above.
+  ["muted-foreground", "card", 4.5, "secondary text on a card (DescriptionList term, SettingsSection description)"],
   ...[1, 2, 3, 4, 5].map((n) => [`chart-${n}`, "background", 3, `chart series ${n}`]),
   // StatusDot: a graphical object, in tables and cards, on muted rows and in
   // the app shell's navigation. On `background` the status colours are already
