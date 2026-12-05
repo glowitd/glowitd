@@ -145,6 +145,11 @@ const PAIRS = [
   ["destructive", ["destructive", 0.1, "card"], 3, "ErrorState icon in a card"],
   ["warning", ["warning", 0.1, "background"], 3, "StatusScreen forbidden icon"],
   ["info", ["info", 0.1, "background"], 3, "StatusScreen maintenance icon"],
+  // Secondary text in a popover surface (HoverCard, NavigationMenu panels,
+  // menu shortcuts, Combobox empty text and option descriptions), and on an
+  // accent fill (a NavigationMenu link's hover, Combobox's highlighted option).
+  ["muted-foreground", "popover", 4.5, "secondary text in a popover, hover card, menu or combobox"],
+  ["muted-foreground", "accent", 4.5, "description on an accent fill (NavigationMenu link, Combobox option)"],
   ...[1, 2, 3, 4, 5].map((n) => [`chart-${n}`, "background", 3, `chart series ${n}`]),
 ]
 

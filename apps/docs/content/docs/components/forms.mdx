@@ -1,6 +1,6 @@
 ---
 title: Forms
-description: Form and its fields — Input, Textarea, Label, Checkbox, RadioGroup, Select, Switch and Slider — validated with react-hook-form and zod.
+description: Form and its fields — Input, Textarea, Label, Checkbox, RadioGroup, Select, Combobox, Switch and Slider — validated with react-hook-form and zod.
 eyebrow: Components
 ---
 
@@ -82,6 +82,7 @@ export function ProjectForm() {
 
 A larger example, with a select, a textarea and a checkbox, is the
 [form pattern story](https://github.com/glowitd/glowitd/blob/main/packages/ui/stories/patterns/form.stories.tsx).
+For a list longer than about 15 options, use [`Combobox`](#combobox) in place of `Select`.
 
 ## Input
 
@@ -114,12 +115,13 @@ Use it for an independent yes/no choice that takes effect when the form is submi
 
 Use it to pick exactly one of a few options that should all be visible: a plan, a
 visibility level. Each option is a `RadioGroupItem` with its own `Label`. With more than
-five or six options, use `Select`.
+five or six options, use `Select`, and past about 15, `Combobox`.
 
 ## Select
 
-Use it to pick one option from a list too long to show as radios: a region, a time zone.
-Build it from `SelectTrigger` and `SelectValue` (the closed state) and `SelectContent`,
+Use it to pick one option from a list too long to show as radios but short enough to scan,
+up to about 15 options: a region, a plan, a role. Past that, or when the options load from a
+server, use [`Combobox`](#combobox), which adds a search box. Build `Select` from `SelectTrigger` and `SelectValue` (the closed state) and `SelectContent`,
 which holds `SelectItem`s, optionally grouped with `SelectGroup`, `SelectLabel` and
 `SelectSeparator`.
 
@@ -165,6 +167,224 @@ export function RegionSelect() {
 
 `name` makes the value part of a native form submission, so this works in a Server
 Component form with a server action.
+
+## Combobox
+
+Use it to pick from a list too long for `Select`, past about 15 options: countries, users,
+projects, tags. It has a trigger like `Select`'s, and opens a list with a search box.
+Typing filters the options by label, description and value. Pass `multiple` to pick
+several.
+
+<ComponentPreview>
+
+```tsx title="components/service-picker.tsx"
+"use client"
+import * as React from "react"
+import { GlobeIcon } from "lucide-react"
+import { Combobox, Label, type ComboboxOption } from "@glowitd/ui"
+
+const regions: ComboboxOption[] = [
+  { value: "lhr1", label: "London", description: "eu-west-2", icon: <GlobeIcon /> },
+  { value: "fra1", label: "Frankfurt", description: "eu-central-1", icon: <GlobeIcon /> },
+  { value: "iad1", label: "Washington, D.C.", description: "us-east-1", icon: <GlobeIcon /> },
+  { value: "sfo1", label: "San Francisco", description: "us-west-1", icon: <GlobeIcon /> },
+  { value: "syd1", label: "Sydney", description: "Not on your plan", icon: <GlobeIcon />, disabled: true },
+]
+
+const services: ComboboxOption[] = ["api", "web", "worker", "billing", "search", "cron"].map(
+  (name) => ({ value: name, label: name })
+)
+
+export function ServicePicker() {
+  const [picked, setPicked] = React.useState<string[]>(["api", "web"])
+
+  return (
+    <div className="grid w-full max-w-xs gap-5">
+      <div className="grid gap-2">
+        <Label htmlFor="region">Region</Label>
+        <Combobox id="region" options={regions} defaultValue="lhr1" placeholder="Choose a region" />
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="services">Services</Label>
+        <Combobox
+          id="services"
+          multiple
+          options={services}
+          value={picked}
+          onValueChange={setPicked}
+          placeholder="Choose services"
+        />
+      </div>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+Options are data: `{ value, label, icon?, description?, disabled? }[]`, typed
+`ComboboxOption`. The other props:
+
+| Prop | What it does |
+| --- | --- |
+| `value`, `defaultValue`, `onValueChange` | A `string` (`""` for none), or a `string[]` with `multiple`. Leave out `value` and it keeps its own state |
+| `multiple` | Several values. The list stays open while you pick, and the trigger shows each choice as a chip with a remove button. Chips that do not fit collapse into "+N" |
+| `name` | Renders hidden inputs with this name, one per value, so a native form or a Server Action receives the choice |
+| `placeholder`, `searchPlaceholder` | Text on the empty trigger and in the search box. Defaults `"Select…"` and `"Search…"` |
+| `emptyText` | Shown when no option matches. Default `"No results."` |
+| `onSearchChange`, `loading`, `loadingText` | For options from a server: see [Load options from a server](#load-options-from-a-server) |
+| `size` | `"default"` (36 px) or `"sm"` (32 px), the same heights as `SelectTrigger` |
+| `disabled`, `aria-invalid` | Dim it and stop it opening; draw the error border |
+| `open`, `defaultOpen`, `onOpenChange` | Control whether the list is open |
+| `id`, `ref`, `onBlur`, `aria-label`, `aria-labelledby`, `aria-describedby` | Go on the trigger button |
+
+The trigger is `w-full`, so it fills its column; set a width with `className`. It is a
+button with `role="combobox"`, `aria-expanded` and `aria-controls`, so a `Label` with a
+matching `htmlFor` names it.
+
+From the keyboard, `Enter`, `Space` or `ArrowDown` opens the list with the search box
+focused. The arrow keys move through the options, `Enter` chooses one, and `Escape` closes
+the list and returns focus to the trigger. With `multiple`, `Tab` from the trigger reaches
+each chip's remove button, named after its option: "Remove api".
+
+### Use Combobox in a Form
+
+Wrap it in `FormControl` like any other field, and pass `field.value` and
+`field.onChange`. `FormControl` puts its `id`, `aria-invalid` and `aria-describedby` on
+the trigger, so `FormLabel` names it and the error border appears with the message. Pass
+`field.ref` too, so a failed submit focuses it.
+
+<ComponentPreview>
+
+```tsx title="components/team-form.tsx"
+"use client"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import {
+  Button,
+  Combobox,
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  toast,
+  type ComboboxOption,
+} from "@glowitd/ui"
+
+const people: ComboboxOption[] = [
+  { value: "u_1", label: "Sam Rivera", description: "sam@acme.dev" },
+  { value: "u_2", label: "Priya Shah", description: "priya@acme.dev" },
+  { value: "u_3", label: "Jonas Berg", description: "jonas@acme.dev" },
+  { value: "u_4", label: "Mei Tanaka", description: "mei@acme.dev" },
+]
+
+const schema = z.object({
+  members: z.array(z.string()).min(1, "Add at least one person."),
+})
+
+type Values = z.infer<typeof schema>
+
+export function TeamForm() {
+  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { members: [] } })
+
+  function onSubmit(values: Values) {
+    toast.success(`Added ${values.members.length} people`)
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="grid w-full max-w-xs gap-4">
+        <FormField
+          control={form.control}
+          name="members"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Members</FormLabel>
+              <FormControl>
+                <Combobox
+                  multiple
+                  options={people}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  ref={field.ref}
+                  placeholder="Add people"
+                  searchPlaceholder="Search by name or email…"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Button type="submit">Add to team</Button>
+      </form>
+    </Form>
+  )
+}
+```
+
+</ComponentPreview>
+
+In a plain `<form>` posting to a Server Action, set `name` instead. The hidden inputs carry
+the value, one per choice with `multiple`, so the action reads it with
+`formData.getAll("members")`.
+
+### Load options from a server
+
+Set `onSearchChange` and `Combobox` stops filtering: it hands you the search text and
+shows whatever you pass as `options`. Set `loading` while a request is in flight; the list
+then shows a `Spinner` row in place of the options, and `emptyText` once a search returns
+nothing. Keep the chosen options in `options`, because the trigger labels a value only
+from options it has been given. A value it has never seen shows as the raw value.
+
+This sample calls a route of your own, `/api/people?q=`, that returns `ComboboxOption[]`:
+
+```tsx title="components/person-picker.tsx"
+"use client"
+import * as React from "react"
+import { Combobox, type ComboboxOption } from "@glowitd/ui"
+
+export function PersonPicker() {
+  const [value, setValue] = React.useState("")
+  const [options, setOptions] = React.useState<ComboboxOption[]>([])
+  const [loading, setLoading] = React.useState(false)
+  const latest = React.useRef(0)
+
+  const search = React.useCallback(async (query: string) => {
+    const request = ++latest.current
+    setLoading(true)
+    const res = await fetch(`/api/people?q=${encodeURIComponent(query)}`)
+    const results: ComboboxOption[] = await res.json()
+    // Drop the answer to an older query that arrives after a newer one.
+    if (request !== latest.current) return
+    setOptions(results)
+    setLoading(false)
+  }, [])
+
+  React.useEffect(() => {
+    void search("")
+  }, [search])
+
+  return (
+    <Combobox
+      aria-label="Owner"
+      options={options}
+      value={value}
+      onValueChange={setValue}
+      onSearchChange={search}
+      loading={loading}
+      placeholder="Choose an owner"
+      emptyText="Nobody matches."
+    />
+  )
+}
+```
+
+`Combobox` renders every option it is given, with no virtualisation, so return a page of
+results, such as the first 50, rather than the whole table.
 
 ## Switch
 

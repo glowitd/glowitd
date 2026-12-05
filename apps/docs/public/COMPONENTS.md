@@ -28,16 +28,22 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/card` | `Card`, `CardAction`, `CardContent`, `CardDescription`, `CardFooter`, `CardHeader`, `CardTitle` |
 | `components/checkbox` | `Checkbox` |
 | `components/code` | `Code` |
+| `components/collapsible` | `Collapsible`, `CollapsibleContent`, `CollapsibleTrigger` |
+| `components/combobox` | `Combobox` |
 | `components/command` | `Command`, `CommandDialog`, `CommandEmpty`, `CommandGroup`, `CommandInput`, `CommandItem`, `CommandList`, `CommandSeparator`, `CommandShortcut` |
+| `components/context-menu` | `ContextMenu`, `ContextMenuCheckboxItem`, `ContextMenuContent`, `ContextMenuGroup`, `ContextMenuItem`, `ContextMenuLabel`, `ContextMenuRadioGroup`, `ContextMenuRadioItem`, `ContextMenuSeparator`, `ContextMenuShortcut`, `ContextMenuSub`, `ContextMenuSubContent`, `ContextMenuSubTrigger`, `ContextMenuTrigger` |
 | `components/dialog` | `Dialog`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogFooter`, `DialogHeader`, `DialogTitle`, `DialogTrigger` |
 | `components/dropdown-menu` | `DropdownMenu`, `DropdownMenuCheckboxItem`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuLabel`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuShortcut`, `DropdownMenuSub`, `DropdownMenuSubContent`, `DropdownMenuSubTrigger`, `DropdownMenuTrigger` |
 | `components/empty-state` | `EmptyState` |
 | `components/error-state` | `ErrorState` |
 | `components/eyebrow` | `Eyebrow` |
 | `components/form` | `Form`, `FormControl`, `FormDescription`, `FormField`, `FormItem`, `FormLabel`, `FormMessage`, `useFormField` |
+| `components/hover-card` | `HoverCard`, `HoverCardContent`, `HoverCardTrigger` |
 | `components/input` | `Input` |
 | `components/kbd` | `Kbd` |
 | `components/label` | `Label` |
+| `components/navigation-menu` | `NavigationMenu`, `NavigationMenuContent`, `NavigationMenuIndicator`, `NavigationMenuItem`, `NavigationMenuLink`, `NavigationMenuList`, `NavigationMenuTrigger`, `NavigationMenuViewport` |
+| `lib/navigation-menu-style` | `navigationMenuTriggerStyle` |
 | `components/page-header` | `PageHeader` |
 | `components/pagination` | `Pagination`, `PaginationContent`, `PaginationEllipsis`, `PaginationItem`, `PaginationLink`, `PaginationNext`, `PaginationPrevious` |
 | `components/popover` | `Popover`, `PopoverContent`, `PopoverTrigger` |
@@ -112,5 +118,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 262 exports across 100 modules.
+Total: 292 exports across 106 modules.
 

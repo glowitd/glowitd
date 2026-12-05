@@ -79,6 +79,18 @@ export {
 export { Checkbox } from "./components/checkbox"
 export { Code } from "./components/code"
 export {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "./components/collapsible"
+export {
+  Combobox,
+  type ComboboxMultipleProps,
+  type ComboboxOption,
+  type ComboboxProps,
+  type ComboboxSingleProps,
+} from "./components/combobox"
+export {
   Command,
   CommandDialog,
   CommandEmpty,
@@ -89,6 +101,22 @@ export {
   CommandSeparator,
   CommandShortcut,
 } from "./components/command"
+export {
+  ContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
+} from "./components/context-menu"
 export {
   Dialog,
   DialogClose,
@@ -128,9 +156,22 @@ export {
   FormMessage,
   useFormField,
 } from "./components/form"
+export { HoverCard, HoverCardContent, HoverCardTrigger } from "./components/hover-card"
 export { Input } from "./components/input"
 export { Kbd } from "./components/kbd"
 export { Label } from "./components/label"
+export {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuIndicator,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+  NavigationMenuViewport,
+} from "./components/navigation-menu"
+/* Not a client module, so a Server Component can call it. */
+export { navigationMenuTriggerStyle } from "./lib/navigation-menu-style"
 export { PageHeader } from "./components/page-header"
 export {
   Pagination,
