@@ -4,6 +4,20 @@
   "homepage": "https://glowitd.dev",
   "items": [
     {
+      "name": "menu-styles",
+      "type": "registry:lib",
+      "title": "Menu Styles",
+      "description": "The class strings DropdownMenu and ContextMenu share.",
+      "registryDependencies": []
+    },
+    {
+      "name": "navigation-menu-style",
+      "type": "registry:lib",
+      "title": "Navigation Menu Style",
+      "description": "Navigation Menu Style from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
       "name": "utils",
       "type": "registry:lib",
       "title": "cn (class utility)",
@@ -141,12 +155,31 @@
       ]
     },
     {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "Collapsible from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "command",
       "type": "registry:ui",
       "title": "Command",
       "description": "Command from the Glow design system.",
       "registryDependencies": [
         "https://glowitd.dev/r/dialog.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context Menu",
+      "description": "Context Menu from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/menu-styles.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -166,6 +199,7 @@
       "title": "Dropdown Menu",
       "description": "Dropdown Menu from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/menu-styles.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -198,6 +232,15 @@
       ]
     },
     {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover Card",
+      "description": "Hover Card from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
@@ -221,6 +264,16 @@
       "title": "Label",
       "description": "Label from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "navigation-menu",
+      "type": "registry:ui",
+      "title": "Navigation Menu",
+      "description": "Navigation Menu from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/navigation-menu-style.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -1050,9 +1103,11 @@
         "https://glowitd.dev/r/checkbox.json",
         "https://glowitd.dev/r/code.json",
         "https://glowitd.dev/r/code-block.json",
+        "https://glowitd.dev/r/collapsible.json",
         "https://glowitd.dev/r/command.json",
         "https://glowitd.dev/r/component-preview.json",
         "https://glowitd.dev/r/content-cards.json",
+        "https://glowitd.dev/r/context-menu.json",
         "https://glowitd.dev/r/cta.json",
         "https://glowitd.dev/r/dialog.json",
         "https://glowitd.dev/r/doc-cards.json",
@@ -1069,6 +1124,7 @@
         "https://glowitd.dev/r/form.json",
         "https://glowitd.dev/r/handler-keys.json",
         "https://glowitd.dev/r/hero.json",
+        "https://glowitd.dev/r/hover-card.json",
         "https://glowitd.dev/r/input.json",
         "https://glowitd.dev/r/install-command.json",
         "https://glowitd.dev/r/integrations.json",
@@ -1077,7 +1133,10 @@
         "https://glowitd.dev/r/logo-cloud.json",
         "https://glowitd.dev/r/mdx-components.json",
         "https://glowitd.dev/r/media.json",
+        "https://glowitd.dev/r/menu-styles.json",
         "https://glowitd.dev/r/motion.json",
+        "https://glowitd.dev/r/navigation-menu.json",
+        "https://glowitd.dev/r/navigation-menu-style.json",
         "https://glowitd.dev/r/newsletter.json",
         "https://glowitd.dev/r/page-header.json",
         "https://glowitd.dev/r/pagination.json",
