@@ -84,6 +84,13 @@ export {
   CollapsibleTrigger,
 } from "./components/collapsible"
 export {
+  Combobox,
+  type ComboboxMultipleProps,
+  type ComboboxOption,
+  type ComboboxProps,
+  type ComboboxSingleProps,
+} from "./components/combobox"
+export {
   Command,
   CommandDialog,
   CommandEmpty,

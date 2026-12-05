@@ -164,6 +164,19 @@
       ]
     },
     {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Combobox from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/badge.json",
+        "https://glowitd.dev/r/command.json",
+        "https://glowitd.dev/r/popover.json",
+        "https://glowitd.dev/r/spinner.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "command",
       "type": "registry:ui",
       "title": "Command",
@@ -1104,6 +1117,7 @@
         "https://glowitd.dev/r/code.json",
         "https://glowitd.dev/r/code-block.json",
         "https://glowitd.dev/r/collapsible.json",
+        "https://glowitd.dev/r/combobox.json",
         "https://glowitd.dev/r/command.json",
         "https://glowitd.dev/r/component-preview.json",
         "https://glowitd.dev/r/content-cards.json",

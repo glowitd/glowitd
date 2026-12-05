@@ -140,9 +140,10 @@ const PAIRS = [
   ["muted-foreground", "surface", 4.5, "AppShell rail panel inactive item"],
   ["accent-foreground", "accent", 4.5, "AppShell rail panel active item"],
   // Secondary text in a popover surface (HoverCard, NavigationMenu panels,
-  // menu shortcuts), and on a NavigationMenu link's hover and focus fill.
-  ["muted-foreground", "popover", 4.5, "secondary text in a popover, hover card or menu"],
-  ["muted-foreground", "accent", 4.5, "NavigationMenu link description on its hover fill"],
+  // menu shortcuts, Combobox empty text and option descriptions), and on an
+  // accent fill (a NavigationMenu link's hover, Combobox's highlighted option).
+  ["muted-foreground", "popover", 4.5, "secondary text in a popover, hover card, menu or combobox"],
+  ["muted-foreground", "accent", 4.5, "description on an accent fill (NavigationMenu link, Combobox option)"],
   ...[1, 2, 3, 4, 5].map((n) => [`chart-${n}`, "background", 3, `chart series ${n}`]),
 ]
 
