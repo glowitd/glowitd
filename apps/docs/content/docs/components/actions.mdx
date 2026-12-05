@@ -1,6 +1,6 @@
 ---
 title: Actions
-description: "Button, Toggle and ToggleGroup: when to use each, their variants and sizes, and accessible icon-only buttons."
+description: "Button, CopyButton, Toggle and ToggleGroup: when to use each, their variants and sizes, and accessible icon-only buttons."
 eyebrow: Components
 ---
 
@@ -90,6 +90,62 @@ export function ProjectActions() {
 
 `buttonVariants` returns the class string for a given `variant` and `size`, for the rare
 element that cannot take `asChild`. Prefer `asChild`.
+
+## CopyButton
+
+Use it to copy a value a person will paste somewhere else: an API key, a deploy URL, an id.
+Pass the text as `value`. Once the copy succeeds, the icon turns into a check mark for two
+seconds. `CodeBlock` and `InstallCommand` use the same button.
+
+| Prop | Default | What it does |
+| --- | --- | --- |
+| `value` | Required | The text to copy, or a function that returns it at click time |
+| `label` | `"Copy"` | The accessible name of an icon-only button |
+| `copiedLabel` | `"Copied"` | Announced to screen readers after a successful copy |
+| `errorLabel` | `"Couldn't copy to the clipboard"` | The error toast shown when the browser refuses |
+| `variant` | `ghost` | Any `Button` variant |
+| `size` | `icon-sm`, or `sm` with children | Any `Button` size |
+
+With no children it is an icon button named by `label`, so make the label say what it
+copies: "Copy API key", not "Copy". With children, the text stays, becomes the accessible
+name, and only the icon swaps.
+
+<ComponentPreview>
+
+```tsx title="components/deployment-links.tsx"
+import { CopyButton, Input } from "@glowitd/ui"
+
+export function DeploymentLinks() {
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <div className="flex items-center gap-2">
+        <Input readOnly value="sk_live_51Hc8f9Q2" aria-label="API key" className="font-mono" />
+        <CopyButton value="sk_live_51Hc8f9Q2" label="Copy API key" variant="outline" size="icon" />
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="font-mono text-sm">dpl_8f3k2m9q</span>
+        <CopyButton value="dpl_8f3k2m9q" label="Copy deployment id" />
+      </div>
+      <CopyButton value="https://acme.dev/preview/482" variant="outline" className="self-start">
+        Copy preview link
+      </CopyButton>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+A screen reader hears "Copied" once, through a polite live region beside the button,
+because a changed `aria-label` on a focused button is not reliably read out. When the
+browser refuses the write, which happens without clipboard permission or on a page served
+over plain HTTP, the check mark does not appear and `toast.error` shows `errorLabel`. The
+toast needs the `Toaster` that `GlowProvider` renders.
+
+`CopyButton` is a client component, and its `value` can be a function only when the parent
+is one too: a Server Component cannot pass a function to a client component. For a value
+the server knows, pass the string. To copy without a button, use
+[`useCopyToClipboard`](/docs/components/theming#usecopytoclipboard).
 
 ## Toggle
 

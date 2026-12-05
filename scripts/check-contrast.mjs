@@ -156,6 +156,14 @@ const PAIRS = [
   // `background`, all covered by the text pairings above.
   ["muted-foreground", "card", 4.5, "secondary text on a card (DescriptionList term, SettingsSection description)"],
   ...[1, 2, 3, 4, 5].map((n) => [`chart-${n}`, "background", 3, `chart series ${n}`]),
+  // StatusDot: a graphical object, in tables and cards, on muted rows and in
+  // the app shell's navigation. On `background` the status colours are already
+  // audited as text at 4.5, above.
+  ...["success", "warning", "info", "destructive", "muted-foreground"].flatMap((dot) =>
+    ["card", "muted", "sidebar"].map((bg) => [dot, bg, 3, `StatusDot ${dot} on ${bg}`]),
+  ),
+  // CopyButton's check mark on the sunken surface of CodeBlock and InstallCommand.
+  ["success", "surface-sunken", 3, "CopyButton check mark in CodeBlock and InstallCommand"],
 ]
 
 // ---------------------------------------------------------------------------

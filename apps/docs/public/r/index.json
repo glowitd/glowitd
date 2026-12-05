@@ -197,6 +197,16 @@
       ]
     },
     {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "Copy Button",
+      "description": "Copy Button from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/use-copy-to-clipboard.json"
+      ]
+    },
+    {
       "name": "description-list",
       "type": "registry:ui",
       "title": "Description List",
@@ -440,6 +450,15 @@
       "type": "registry:ui",
       "title": "Stat",
       "description": "A single headline metric with an optional trend.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "status-dot",
+      "type": "registry:ui",
+      "title": "Status Dot",
+      "description": "Status Dot from the Glow design system.",
       "registryDependencies": [
         "https://glowitd.dev/r/utils.json"
       ]
@@ -966,8 +985,7 @@
       "title": "Code Block",
       "description": "Code Block from the Glow design system.",
       "registryDependencies": [
-        "https://glowitd.dev/r/button.json",
-        "https://glowitd.dev/r/use-copy-to-clipboard.json",
+        "https://glowitd.dev/r/copy-button.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -1042,9 +1060,8 @@
       "title": "Install Command",
       "description": "Install Command from the Glow design system.",
       "registryDependencies": [
-        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/copy-button.json",
         "https://glowitd.dev/r/tabs.json",
-        "https://glowitd.dev/r/use-copy-to-clipboard.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -1160,6 +1177,7 @@
         "https://glowitd.dev/r/component-preview.json",
         "https://glowitd.dev/r/content-cards.json",
         "https://glowitd.dev/r/context-menu.json",
+        "https://glowitd.dev/r/copy-button.json",
         "https://glowitd.dev/r/cta.json",
         "https://glowitd.dev/r/description-list.json",
         "https://glowitd.dev/r/dialog.json",
@@ -1221,6 +1239,7 @@
         "https://glowitd.dev/r/spinner.json",
         "https://glowitd.dev/r/stat.json",
         "https://glowitd.dev/r/stats-band.json",
+        "https://glowitd.dev/r/status-dot.json",
         "https://glowitd.dev/r/status-screen.json",
         "https://glowitd.dev/r/steps.json",
         "https://glowitd.dev/r/switch.json",

@@ -175,4 +175,6 @@ differs by screen size, prefer responsive classes (`md:flex`); use these when th
 Copies text and gives you a `copied` flag that resets after two seconds, for "Copied"
 feedback on a button: `const { copied, copy } = useCopyToClipboard()`. `copy(text)`
 resolves to `false` if the browser refused. Pass `{ timeout }` in milliseconds to change
-how long `copied` stays true.
+how long `copied` stays true. For a copy button, use
+[`CopyButton`](/docs/components/actions#copybutton), which is built on this hook and
+already announces success and shows failure.

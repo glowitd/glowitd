@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "copy-button",
+  "type": "registry:ui",
+  "title": "Copy Button",
+  "description": "Copy Button from the Glow design system.",
+  "dependencies": [
+    "lucide-react@^1.43.0",
+    "sonner@^2.0.8"
+  ],
+  "registryDependencies": [
+    "https://glowitd.dev/r/button.json",
+    "https://glowitd.dev/r/use-copy-to-clipboard.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/copy-button.tsx",
+      "target": "components/ui/copy-button.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { CheckIcon, CopyIcon } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { useCopyToClipboard } from \"@/hooks/use-copy-to-clipboard\"\n\ntype CopyButtonProps = Omit<React.ComponentProps<typeof Button>, \"value\" | \"asChild\"> & {\n  /**\n   * The text to copy. Pass a function to read it at click time, for text that\n   * is only known once the page has rendered.\n   */\n  value: string | (() => string)\n  /** The accessible name of an icon-only button. Default \"Copy\". */\n  label?: string\n  /** Announced to screen readers after a successful copy. Default \"Copied\". */\n  copiedLabel?: string\n  /** The error toast shown when the browser refuses. Default \"Couldn't copy to the clipboard\". */\n  errorLabel?: string\n}\n\n/**\n * A button that copies `value` to the clipboard: an API key, a deploy URL, an\n * id. The icon turns into a check mark for two seconds once the copy succeeds.\n *\n * ```tsx\n * <CopyButton value=\"dpl_8f3k2m\" label=\"Copy deployment id\" />\n * <CopyButton value=\"https://acme.dev/preview/482\" variant=\"outline\">Copy link</CopyButton>\n * ```\n *\n * With no children it is a ghost `icon-sm` button whose accessible name is\n * `label`. With children it keeps the text, which is then the accessible name,\n * swaps only the icon, and defaults to `size=\"sm\"`. Any other `Button` prop\n * passes through.\n *\n * Success is announced once through a polite live region beside the button,\n * because screen readers do not reliably read out a changed `aria-label` on a\n * focused button. When the browser refuses the write (no permission, or a\n * page served over plain HTTP), the check mark does not appear and\n * `toast.error` shows `errorLabel`, which needs the `Toaster` that\n * `GlowProvider` renders.\n */\nfunction CopyButton({\n  value,\n  label = \"Copy\",\n  copiedLabel = \"Copied\",\n  errorLabel = \"Couldn't copy to the clipboard\",\n  variant = \"ghost\",\n  size,\n  children,\n  onClick,\n  ...props\n}: CopyButtonProps) {\n  const { copied, copy } = useCopyToClipboard()\n  const hasText = children != null && children !== false\n\n  async function handleClick(event: React.MouseEvent<HTMLButtonElement>) {\n    onClick?.(event)\n    if (event.defaultPrevented) return\n    const ok = await copy(typeof value === \"function\" ? value() : value)\n    if (!ok) toast.error(errorLabel)\n  }\n\n  const icon = copied ? (\n    <CheckIcon className=\"text-success\" aria-hidden=\"true\" />\n  ) : (\n    <CopyIcon aria-hidden=\"true\" />\n  )\n\n  return (\n    <>\n      <Button\n        type=\"button\"\n        data-slot=\"copy-button\"\n        data-copied={copied || undefined}\n        variant={variant}\n        size={size ?? (hasText ? \"sm\" : \"icon-sm\")}\n        aria-label={hasText ? undefined : label}\n        onClick={handleClick}\n        {...props}\n      >\n        {icon}\n        {hasText ? children : null}\n      </Button>\n      {/* Always mounted, so the text change is what gets announced. Outside the\n          button, so it never joins the button's accessible name. */}\n      <span role=\"status\" className=\"sr-only\">\n        {copied ? copiedLabel : \"\"}\n      </span>\n    </>\n  )\n}\n\nexport { CopyButton, type CopyButtonProps }\n"
+    }
+  ]
+}
