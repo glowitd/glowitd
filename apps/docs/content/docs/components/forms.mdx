@@ -1,6 +1,6 @@
 ---
 title: Forms
-description: Form fields — Input, InputGroup, SearchInput, Textarea, Label, Checkbox, RadioGroup, Select, Combobox, Switch and Slider — wired with Form and react-hook-form, or with Field for a Server Action.
+description: Form fields — Input, InputGroup, SearchInput, Textarea, Label, Checkbox, RadioGroup, Select, Combobox, Calendar, DatePicker, DateRangePicker, Switch and Slider — wired with Form and react-hook-form, or with Field for a Server Action.
 eyebrow: Components
 ---
 
@@ -173,7 +173,7 @@ the control, the error joins the description in `aria-describedby`, and `Field` 
 is shown somewhere else, such as an `Alert` above the form, pass `invalid` to `Field`.
 
 `FieldControl` takes any control: `Input`, `Textarea`, `SelectTrigger`, `Combobox`,
-`SearchInput`, or an `InputGroupInput` inside its group (see
+`DatePicker`, `DateRangePicker`, `SearchInput`, or an `InputGroupInput` inside its group (see
 [Wire a grouped input with Field](#wire-a-grouped-input-with-field)). Do not set `id` on
 the control, or the label stops pointing at it.
 
@@ -719,6 +719,507 @@ export function PersonPicker() {
 
 `Combobox` renders every option it is given, with no virtualisation, so return a page of
 results, such as the first 50, rather than the whole table.
+
+## Calendar
+
+Use it to show a month grid on a page or in a panel: availability, a booking, a report's
+period. It renders no field and no popover. For a date in a form, use
+[`DatePicker`](#datepicker) or [`DateRangePicker`](#daterangepicker), which open a
+`Calendar` from a trigger.
+
+<ComponentPreview>
+
+```tsx title="components/availability.tsx"
+"use client"
+import * as React from "react"
+import { Calendar, type DateRangeValue } from "@glowitd/ui"
+
+export function Availability() {
+  const [day, setDay] = React.useState("")
+  const [stay, setStay] = React.useState<DateRangeValue | undefined>()
+
+  return (
+    <div className="flex flex-wrap justify-center gap-6">
+      <Calendar
+        aria-label="Delivery day"
+        value={day}
+        onValueChange={setDay}
+        disabledDaysOfWeek={[0, 6]}
+        className="rounded-lg border"
+      />
+      <Calendar
+        mode="range"
+        aria-label="Stay"
+        value={stay}
+        onValueChange={setStay}
+        className="rounded-lg border"
+      />
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+With `mode="single"`, the default, the value is one day as a string, `"2026-12-05"`. With
+`mode="range"`, it is `{ from, to }`, both ends inclusive. The first click of a range only
+marks its start: `onValueChange` runs when the second click completes it, so your state
+never holds half a range. See [Why dates are strings](#why-dates-are-strings).
+
+Every date control takes these props, so a limit set on a `Calendar` works the same on the
+pickers:
+
+| Prop | What it does |
+| --- | --- |
+| `min`, `max` | The earliest and latest day that can be chosen, as `"YYYY-MM-DD"`. The months stop there too |
+| `disabledDates` | Days that cannot be chosen, such as public holidays |
+| `disabledDaysOfWeek` | Days of the week that cannot be chosen. `0` is Sunday, so `[0, 6]` is weekends |
+| `isDateDisabled` | A function returning `true` for a day that cannot be chosen. It works only from a client component, because a Server Component cannot pass a function |
+| `captionLayout` | `"label"` (default) or `"dropdown"`, which adds month and year dropdowns for a far-off date such as a date of birth |
+| `showOutsideDays` | Show the neighbouring months' days in the grid. Default `true` |
+| `fixedWeeks` | Always six weeks, so a popover does not change height between months. Default `true` |
+| `locale` | A BCP 47 locale for month and weekday names and every label. Default `"en-US"` |
+| `weekStartsOn` | The grid's first column, `0` (Sunday) to `6`. Default: from the locale's region, so `"en-US"` starts on Sunday and `"de"` on Monday |
+| `timeZone` | The IANA time zone that decides which day is today. Default: the browser's own |
+| `today` | The day treated as today. Default: today in `timeZone` |
+| `labels` | Replaces any built-in string. See [Translate the labels](#translate-the-labels-with-date_picker_labels) |
+
+`Calendar` also takes `value`, `defaultValue` and `onValueChange`; `numberOfMonths`
+(default `1`); `month`, `defaultMonth` and `onMonthChange`, each a day in the month to
+show; and `autoFocus`. In range mode, a range cannot span a disabled day: a second click
+past one starts a new range instead.
+
+Today has a ring, the chosen day is `bg-primary`, and days inside a range are `bg-accent`.
+Disabled days are struck through and dimmed.
+
+From the keyboard, the arrow keys move by day and week, Page Up and Page Down by month, and
+Shift with either by year. Home and End go to the ends of the week, and Enter or Space
+chooses. These keys and Escape stop at the calendar: a data grid or menu around it, even
+across a popover's portal, never acts on them too.
+
+## DatePicker
+
+Use it for every date in a form: a due date, a start date, a date of birth. Never use
+`<input type="date">`: it cannot be themed, and it looks different in every browser. The
+trigger matches `Combobox` and `SelectTrigger`, with the same border, heights, focus ring
+and error border, so a date sits beside them in a form without looking different.
+
+<ComponentPreview>
+
+```tsx title="components/due-date.tsx"
+"use client"
+import * as React from "react"
+import { DatePicker, Label } from "@glowitd/ui"
+
+export function DueDate() {
+  const [due, setDue] = React.useState("")
+
+  return (
+    <div className="grid w-full max-w-xs gap-5">
+      <div className="grid gap-2">
+        <Label htmlFor="due">Due date</Label>
+        <DatePicker id="due" name="due" value={due} onValueChange={setDue} clearable />
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="dob">Date of birth</Label>
+        <DatePicker id="dob" captionLayout="dropdown" min="1920-01-01" defaultValue="1988-04-17" />
+      </div>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+Choosing a day reports it, closes the calendar and returns focus to the trigger. Opening
+it focuses the chosen day, or today. Escape closes it and keeps the value. The trigger is
+a button with `aria-haspopup="dialog"` and `aria-expanded`, and its accessible name is its
+label followed by the value, "Due date Dec 5, 2026", so a screen reader hears what is set
+without opening it.
+
+`DatePicker` takes every prop in the [`Calendar`](#calendar) table, and these:
+
+| Prop | What it does |
+| --- | --- |
+| `value`, `defaultValue`, `onValueChange` | The day as `"YYYY-MM-DD"`, or `""` for none. Leave out `value` and it keeps its own state |
+| `name` | Renders a hidden input holding the day, or `""`, so a Server Action receives it |
+| `placeholder` | The trigger's text when empty. Default `"Pick a date"` |
+| `format` | `Intl.DateTimeFormat` options for the trigger's text. Default `{ dateStyle: "medium" }`, "Dec 5, 2026" |
+| `clearable` | A clear button inside the trigger, named "Clear date". It reports `""` |
+| `size` | `"default"` (36 px) or `"sm"` (32 px), the same heights as `Combobox` |
+| `disabled`, `aria-invalid` | Dim it and stop it opening; draw the error border |
+| `open`, `defaultOpen`, `onOpenChange` | Control whether the calendar is open |
+| `id`, `ref`, `onBlur`, `aria-label`, `aria-labelledby`, `aria-describedby` | Go on the trigger button |
+
+### Why dates are strings
+
+A day has no time zone, but a `Date` does. A page that parses `?from=2026-12-01` on a
+server in UTC and renders it in a browser in New York shows 30 November. So Glow's date
+controls take and report a calendar day as a `"YYYY-MM-DD"` string, typed `ISODate`, and
+never a `Date`. The same string is what a URL parameter carries, what a hidden input
+submits, and what a database `date` column takes, so it goes from the picker to the query
+unchanged.
+
+A range is `{ from, to }`, typed `DateRangeValue`. Both ends are inclusive, and a one-day
+range has `from === to`.
+
+Time of day is out of scope: `DatePicker` picks a day.
+
+### Use DatePicker in a Form
+
+Wrap it in `FormControl` and pass `field.value` and `field.onChange`, as with `Combobox`.
+The control's `id`, `aria-invalid` and `aria-describedby` land on the trigger, so
+`FormLabel` names it and the error border appears with the message. Validate the value
+with `isISODate`, which is `true` only for a real day: `"2026-02-30"` is `false`.
+
+<ComponentPreview>
+
+```tsx title="components/invoice-form.tsx"
+"use client"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import {
+  Button,
+  DatePicker,
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  formatDate,
+  isISODate,
+  toast,
+} from "@glowitd/ui"
+
+const schema = z.object({
+  due: z.string().refine(isISODate, "Pick a due date."),
+})
+
+type Values = z.infer<typeof schema>
+
+export function InvoiceForm() {
+  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { due: "" } })
+
+  function onSubmit(values: Values) {
+    toast.success(`Invoice due ${formatDate(values.due)}`)
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="grid w-full max-w-xs gap-4">
+        <FormField
+          control={form.control}
+          name="due"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Due date</FormLabel>
+              <FormControl>
+                <DatePicker
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  ref={field.ref}
+                />
+              </FormControl>
+              <FormDescription>The invoice is sent on this day.</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Button type="submit">Schedule invoice</Button>
+      </form>
+    </Form>
+  )
+}
+```
+
+</ComponentPreview>
+
+In a form that posts to a Server Action, wrap it in `FieldControl` inside a
+[`Field`](#field) and set `name`. The action reads the day with `formData.get("due")`.
+
+## DateRangePicker
+
+Use it for a period: a report's dates, a booking, a filter on a list. It is the
+`DatePicker` field for a range. Its popover holds presets beside two months from `md` up;
+below `md`, the presets become a row of buttons above one month.
+
+<ComponentPreview>
+
+```tsx title="components/report-period.tsx"
+"use client"
+import * as React from "react"
+import { DateRangePicker, Label, type DateRangeValue } from "@glowitd/ui"
+
+export function ReportPeriod() {
+  const [range, setRange] = React.useState<DateRangeValue | undefined>()
+  const [preset, setPreset] = React.useState<string | undefined>("last-7-days")
+
+  return (
+    <div className="grid w-full max-w-xs gap-2">
+      <Label htmlFor="period">Period</Label>
+      <DateRangePicker
+        id="period"
+        presets={["today", "last-7-days", "last-30-days", "this-month", "last-month", "this-year"]}
+        preset={preset}
+        value={range}
+        onValueChange={(next, details) => {
+          setRange(next)
+          setPreset(details.preset)
+        }}
+        clearable
+      />
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+`DateRangePicker` takes every prop in the [`Calendar`](#calendar) and
+[`DatePicker`](#datepicker) tables, with these differences:
+
+| Prop | What it does |
+| --- | --- |
+| `value`, `defaultValue` | The range as `{ from, to }`, or `undefined` for none |
+| `onValueChange` | Called as `onValueChange(range, { preset })` once two days are chosen or a preset is picked. `preset` is the preset's id, or `undefined` for a range chosen on the calendar. A clear reports `undefined` |
+| `presets` | The presets listed beside the calendar: built-in ids, or your own. See [Presets](#presets) |
+| `preset` | The chosen preset's id. It is highlighted, and the trigger shows its label ("Last 7 days") instead of the dates. Without `value`, the range is resolved from it |
+| `name` | Renders two hidden inputs, `<name>From` and `<name>To`, so `name="created"` posts `createdFrom` and `createdTo` |
+| `placeholder` | Default `"Pick a date range"` |
+| `clearable` | A clear button named "Clear dates". It reports `undefined` |
+
+The trigger shows the range through `formatDateRange`, which writes a shared month or year
+once: "Dec 1 – 7, 2026". With two months showing, the neighbouring months' days are hidden
+unless you set `showOutsideDays`, so no day appears twice.
+
+### Presets
+
+A preset is a built-in id, or an object of your own with an `id`, a `label` and a `range`.
+`DATE_RANGE_PRESETS` lists the built-in ids, in the order the picker shows them:
+
+| Id | Range, resolved on Saturday 5 December 2026 |
+| --- | --- |
+| `today`, `yesterday` | 5 December; 4 December |
+| `last-7-days`, `last-30-days`, `last-90-days` | Ends today and includes it: 29 November to 5 December for `last-7-days` |
+| `this-week`, `last-week` | Weeks follow `weekStartsOn`: `this-week` is 29 November to 5 December from Sunday, 30 November from Monday |
+| `this-month`, `last-month` | 1 to 5 December; 1 to 30 November |
+| `this-quarter` | 1 October to 5 December |
+| `this-year`, `last-year` | 1 January to 5 December 2026; all of 2025 |
+
+"This" presets run to today, not to the end of the period. A preset object's `range` is a
+fixed `{ from, to }`, or a function of today; a function works only from a client
+component.
+
+```tsx title="components/order-filter.tsx"
+"use client"
+import { DateRangePicker, type DateRangePreset } from "@glowitd/ui"
+
+const presets: DateRangePreset[] = [
+  "last-7-days",
+  "this-month",
+  { id: "q4", label: "Q4 2026", range: { from: "2026-10-01", to: "2026-12-31" } },
+  { id: "since-launch", label: "Since launch", range: (today) => ({ from: "2025-03-01", to: today }) },
+]
+
+export function OrderFilter() {
+  return <DateRangePicker aria-label="Created" presets={presets} />
+}
+```
+
+Presets stay relative. Store the preset's id, not its range, in a URL such as
+`?created=last-7-days`, so a shared link means "the last seven days" whenever it is
+opened. Resolve it where you query with `resolveDateRangePreset`, which runs on the
+server; `isDateRangePresetId` and `isISODate` drop a bad value first:
+
+```tsx title="app/orders/page.tsx"
+import {
+  PageHeader,
+  formatDateRange,
+  isDateRangePresetId,
+  isISODate,
+  resolveDateRangePreset,
+  type DateRangeValue,
+} from "@glowitd/ui"
+
+type Search = { created?: string; createdFrom?: string; createdTo?: string }
+
+export default async function OrdersPage({ searchParams }: { searchParams: Promise<Search> }) {
+  const { created, createdFrom, createdTo } = await searchParams
+
+  const range: DateRangeValue | undefined = isDateRangePresetId(created)
+    ? resolveDateRangePreset(created, { timeZone: "Europe/London", locale: "en-GB" })
+    : isISODate(createdFrom) && isISODate(createdTo)
+      ? { from: createdFrom, to: createdTo }
+      : undefined
+
+  // Query with range.from and range.to, which a `date` column takes as they are.
+  return (
+    <PageHeader
+      title="Orders"
+      description={range ? `Created ${formatDateRange(range, { locale: "en-GB" })}` : "Every order."}
+    />
+  )
+}
+```
+
+Pass the same `timeZone` and `locale` to the picker and to `resolveDateRangePreset`, so
+"today" and the first day of the week agree between them.
+
+### Read a date range in a Server Action
+
+Set `name`, and the action reads the two ends from the hidden inputs:
+
+```ts title="app/reports/actions.ts"
+"use server"
+import { isISODate } from "@glowitd/ui"
+
+export type ReportState = { error?: string; summary?: string }
+
+export async function createReport(_previous: ReportState, formData: FormData): Promise<ReportState> {
+  const from = formData.get("createdFrom")
+  const to = formData.get("createdTo")
+  if (!isISODate(from) || !isISODate(to)) return { error: "Pick the period to report on." }
+
+  // `from` and `to` are "YYYY-MM-DD" strings, both ends inclusive.
+  return { summary: `The report for ${from} to ${to} is on its way.` }
+}
+```
+
+```tsx title="app/reports/report-form.tsx"
+"use client"
+import { useActionState } from "react"
+import { Button, DateRangePicker, Field, FieldControl, FieldError, FieldLabel } from "@glowitd/ui"
+import { createReport } from "./actions"
+
+export function ReportForm() {
+  const [state, action, pending] = useActionState(createReport, {})
+
+  return (
+    <form action={action} className="grid w-full max-w-xs gap-4">
+      <Field>
+        <FieldLabel>Created</FieldLabel>
+        <FieldControl>
+          <DateRangePicker name="created" presets={["last-7-days", "last-30-days", "this-month"]} />
+        </FieldControl>
+        <FieldError>{state.error}</FieldError>
+      </Field>
+      <Button type="submit" disabled={pending}>
+        Create report
+      </Button>
+      {state.summary ? <p className="text-sm text-muted-foreground">{state.summary}</p> : null}
+    </form>
+  )
+}
+```
+
+### DateRangePickerPanel
+
+`DateRangePickerPanel` is the picker's popover contents on their own: the presets and the
+months, with the same value, preset and limit props as `DateRangePicker`, and no trigger.
+Put it in a `Popover` you already own, such as a filter's. A `DateRangePicker` inside a
+popover would open a popover inside a popover, which traps focus badly. Pass `autoFocus`
+so opening your popover focuses the chosen day. A `Calendar` works in your popover the
+same way.
+
+<ComponentPreview>
+
+```tsx title="components/created-filter.tsx"
+"use client"
+import * as React from "react"
+import { CalendarIcon } from "lucide-react"
+import {
+  Button,
+  DateRangePickerPanel,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  formatDateRange,
+  type DateRangeValue,
+} from "@glowitd/ui"
+
+export function CreatedFilter() {
+  const [open, setOpen] = React.useState(false)
+  const [range, setRange] = React.useState<DateRangeValue | undefined>()
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button variant="outline" size="sm">
+          <CalendarIcon /> Created{range ? `: ${formatDateRange(range)}` : ""}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-auto p-0">
+        <DateRangePickerPanel
+          autoFocus
+          presets={["last-7-days", "last-30-days", "this-month"]}
+          value={range}
+          onValueChange={(next) => {
+            setRange(next)
+            setOpen(false)
+          }}
+        />
+      </PopoverContent>
+    </Popover>
+  )
+}
+```
+
+</ComponentPreview>
+
+### Format dates with formatDate and formatDateRange
+
+The date helpers have no `"use client"`, so they run in Server Components, Server Actions
+and route handlers as well as in the browser:
+
+| Helper | What it does |
+| --- | --- |
+| `isISODate(value)` | `true` for a real day written `YYYY-MM-DD`. `"2026-02-30"` is `false` |
+| `isDateRangePresetId(value)` | `true` for one of the ids in `DATE_RANGE_PRESETS` |
+| `todayISO(options)` | Today in the IANA zone `timeZone`, or the runtime's own zone without one |
+| `resolveDateRangePreset(preset, options)` | The `{ from, to }` a preset means today. Options: `timeZone`, `today`, `weekStartsOn`, and `locale`, which sets the default `weekStartsOn` and defaults to `"en-US"` |
+| `formatDate(value, options)` | A day as text through `Intl.DateTimeFormat`. Options: `locale`, and `format`, default `{ dateStyle: "medium" }`: "Dec 5, 2026" |
+| `formatDateRange(value, options)` | A range as text, writing a shared month or year once: "Dec 1 – 7, 2026", or "1 – 7 Dec 2026" in `en-GB`. Same options |
+
+`formatDate` and `formatDateRange` never shift a day, whatever the time zone of the server
+or the browser. The dash in a range has thin spaces around it.
+
+### Translate the labels with DATE_PICKER_LABELS
+
+`locale` translates the month and weekday names and the dates. The rest of the text is in
+`labels`: the placeholders, "Clear date", "Previous month", "Next month", each preset's
+label, and the words "Today" and "selected" in each day's screen-reader label ("Today,
+Saturday, December 5, 2026, selected"). `DATE_PICKER_LABELS` holds the English defaults.
+Pass any of them in `labels`; `presets` is merged id by id.
+
+```tsx title="components/zeitraum.tsx"
+import { DateRangePicker } from "@glowitd/ui"
+
+export function Zeitraum() {
+  return (
+    <DateRangePicker
+      aria-label="Zeitraum"
+      locale="de"
+      presets={["last-7-days", "this-month"]}
+      labels={{
+        rangePlaceholder: "Zeitraum wählen",
+        clearRange: "Zeitraum löschen",
+        previousMonth: "Vorheriger Monat",
+        nextMonth: "Nächster Monat",
+        today: "Heute",
+        selected: "ausgewählt",
+        presets: { "last-7-days": "Letzte 7 Tage", "this-month": "Dieser Monat" },
+      }}
+    />
+  )
+}
+```
+
+The default `locale` is `"en-US"`, not the browser's, so the server and the browser render
+the same text and the page hydrates without a mismatch. Pass your app's locale.
 
 ## Switch
 

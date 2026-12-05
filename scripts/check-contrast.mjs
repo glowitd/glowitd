@@ -170,6 +170,13 @@ const PAIRS = [
   ),
   // CopyButton's check mark on the sunken surface of CodeBlock and InstallCommand.
   ["success", "surface-sunken", 3, "CopyButton check mark in CodeBlock and InstallCommand"],
+  // Calendar: today is a 1 px `brand` ring, in a picker's popover, and on a day
+  // inside a range (`accent`). On the page and on a card, `brand` is already
+  // audited as text above. On a chosen day the ring is `primary-foreground` on
+  // `primary`, also above. Range days are `accent-foreground` on `accent`, and
+  // outside days `muted-foreground` on `popover`, both above.
+  ["brand", "popover", 3, "Calendar today ring in a popover"],
+  ["brand", "accent", 3, "Calendar today ring on a day inside a range"],
 ]
 
 // ---------------------------------------------------------------------------

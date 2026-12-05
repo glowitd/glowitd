@@ -35,8 +35,10 @@ Every component, hook and helper comes from the root. The complete set of entry 
 Any other `@glowitd/ui/…` path fails to resolve.
 
 Do **not** install or import `@radix-ui/*`, `sonner`, `cmdk`, `class-variance-authority`,
-`lucide-react` wrappers, or `next-themes` directly. Glow already owns them. (Import icons
-from `lucide-react` directly — that one is expected.)
+`lucide-react` wrappers, `next-themes`, `@daypicker/react`, `react-day-picker` or
+`date-fns` directly. Glow already owns them, and its exports never expose their types, so
+it can replace one without breaking your app. (Import icons from `lucide-react` directly —
+that one is expected.)
 
 The full list of exported names is in [`COMPONENTS.md`](./COMPONENTS.md) — generated,
 always current.
@@ -218,6 +220,14 @@ around the addons too. For a search box, use `SearchInput`. For one choice
 from a short list, use `Select`. Past about 15
 options, or when they load from a server, use `Combobox`: it adds a search box, and
 `multiple` picks several. Inside `FormControl`, pass it `field.value` and `field.onChange`.
+For a date, use `DatePicker`, and for a period, `DateRangePicker` with `presets`; never
+`<input type="date">`, which cannot be themed and differs in every browser. Both work
+inside `FormControl` and `FieldControl` as `Combobox` does. Their values are
+`"YYYY-MM-DD"` strings, never `Date`s, because a day has no time zone: a range is
+`{ from, to }`, and `name="created"` posts `createdFrom` and `createdTo`. Check a value
+from a form or a URL with `isISODate`, and show one with `formatDate` or
+`formatDateRange`. For a month grid with no field, use `Calendar`; inside a popover you
+already own, such as a filter's, use `DateRangePickerPanel`.
 
 **Status** — `<Badge variant="success|warning|info|destructive|muted|secondary|outline">`
 (`Badge` also has `default`, `ghost` and `link`). For a whole message,

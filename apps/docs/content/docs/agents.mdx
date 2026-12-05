@@ -104,8 +104,9 @@ short version, so you know what you are asking for.
 
 1. **Import from `@glowitd/ui`, and only from there.** Every component, hook and helper
    comes from the root; the only sub-paths are the stylesheets and `tokens`. Do not install
-   or import `@radix-ui/*`, `sonner`, `cmdk`, `class-variance-authority` or `next-themes`
-   directly, because Glow already owns them. Icons from `lucide-react` are expected. See
+   or import `@radix-ui/*`, `sonner`, `cmdk`, `class-variance-authority`, `next-themes`,
+   `@daypicker/react`, `react-day-picker` or `date-fns` directly, because Glow already owns
+   them. Icons from `lucide-react` are expected. See
    [Components](/docs/components).
 2. **Never write a raw colour.** No hex, no `rgb()`, no `bg-zinc-800`, not even inline. Use
    a semantic token utility such as `bg-card` or `text-muted-foreground`, because each one
@@ -142,6 +143,6 @@ grep -rn --include='*.tsx' --include='*.ts' 'dark:' app components
 
 ```bash title="Deep and direct imports (rule 1)"
 grep -rnE --include='*.tsx' --include='*.ts' \
-  "from ['\"](@glowitd/ui/|@radix-ui/|sonner|cmdk|class-variance-authority|next-themes)" \
+  "from ['\"](@glowitd/ui/|@radix-ui/|sonner|cmdk|class-variance-authority|next-themes|@daypicker/|react-day-picker|date-fns)" \
   app components
 ```

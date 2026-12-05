@@ -38,6 +38,11 @@ jobs:
       - name: tailwind-merge knows every custom text utility
         run: pnpm check:merge
 
+      # The date helpers behind the date pickers: presets, month ends, leap days,
+      # and formatting that never shifts a day in any time zone.
+      - name: Date helpers give the right days
+        run: pnpm check:dates
+
       # Catches the version, the changelog and the docs site drifting apart —
       # which they did once, silently, before this check existed.
       - name: Release metadata is consistent
