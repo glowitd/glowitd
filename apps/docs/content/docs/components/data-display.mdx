@@ -1,6 +1,6 @@
 ---
 title: Data display
-description: "Card, Table, Stat, Badge, Avatar, Accordion, Collapsible and Carousel: when to use each in an app screen, with live examples."
+description: "Card, Table, Stat, Badge, StatusDot, Avatar, AvatarGroup, Accordion, Collapsible and Carousel: when to use each in an app screen, with live examples."
 eyebrow: Components
 ---
 
@@ -188,11 +188,181 @@ export function DeployStates() {
 
 `asChild` renders a `Link` as a badge. `badgeVariants` returns the class string.
 
+## StatusDot
+
+Use it for health or presence beside a name: a running service, a degraded region, a
+member who is online. It is a small round dot. `variant` is `success`, `warning`, `info`,
+`destructive` or `muted` (the default): `Badge`'s four status tones plus `muted`, so a dot
+and a badge for the same state match. `pulse` adds a soft ping for a live or in-progress
+state. It stays still when the reader's system asks for reduced motion.
+
+Never let the dot stand alone. Colour is not a signal to everyone (WCAG 1.4.1), so the dot
+always comes with text:
+
+- **Beside visible text**, leave `label` out. The dot is `aria-hidden`, and the text says
+  the state.
+- **On its own**, in a narrow table column say, pass `label`. It renders visually hidden
+  text that a screen reader reads in place of the dot.
+
+<ComponentPreview>
+
+```tsx title="components/service-health.tsx"
+import {
+  StatusDot,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@glowitd/ui"
+
+const services = [
+  { name: "api", region: "iad1", status: "success", label: "Running" },
+  { name: "web", region: "fra1", status: "info", label: "Deploying" },
+  { name: "worker", region: "sfo1", status: "destructive", label: "Failed" },
+] as const
+
+export function ServiceHealth() {
+  return (
+    <div className="flex w-full max-w-md flex-col gap-6">
+      <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <span className="flex items-center gap-2">
+          <StatusDot variant="success" /> Running
+        </span>
+        <span className="flex items-center gap-2">
+          <StatusDot variant="warning" /> Degraded
+        </span>
+        <span className="flex items-center gap-2">
+          <StatusDot variant="info" pulse /> Building
+        </span>
+        <span className="flex items-center gap-2">
+          <StatusDot variant="destructive" /> Failed
+        </span>
+        <span className="flex items-center gap-2">
+          <StatusDot variant="muted" /> Stopped
+        </span>
+      </div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-12">
+              <span className="sr-only">Status</span>
+            </TableHead>
+            <TableHead>Service</TableHead>
+            <TableHead className="text-right">Region</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {services.map((service) => (
+            <TableRow key={service.name}>
+              <TableCell>
+                <StatusDot
+                  variant={service.status}
+                  pulse={service.status === "info"}
+                  label={service.label}
+                />
+              </TableCell>
+              <TableCell className="font-medium">{service.name}</TableCell>
+              <TableCell className="text-muted-foreground text-right">{service.region}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+Every dot colour reaches the 3:1 that WCAG 1.4.11 asks of a graphical object on `card`,
+`muted` and `sidebar` in both themes, so it reads in a table, a card or the
+[app shell](/docs/components/app-shell)'s navigation. `pnpm check:contrast` checks each
+pairing. `StatusDot` shows the state you pass; it does not track presence itself.
+
 ## Avatar
 
 Use it for a person or an organisation: a member list, a comment author, the account menu.
 `AvatarImage` shows the picture; `AvatarFallback` shows initials while it loads or if it
 fails. `size` is `sm`, `default` or `lg`.
+
+### AvatarGroup
+
+Use it for the people on a project or a thread, as a row of overlapping avatars. Each
+avatar is ringed in the page background so the overlap reads. Put an `AvatarGroupCount`
+at the end for the people not shown. It takes the size of the group's avatars, so give
+every `Avatar` in the group the same `size`.
+
+"+3" on its own does not say what is counted, so give `AvatarGroupCount` a `label` such as
+"3 more members". A screen reader reads the label in place of the visible text. The group
+has `role="group"`, so an `aria-label` names the whole row.
+
+<ComponentPreview>
+
+```tsx title="components/project-members.tsx"
+import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@glowitd/ui"
+
+const members = [
+  { id: "1", initials: "SR" },
+  { id: "2", initials: "JL" },
+  { id: "3", initials: "MK" },
+  { id: "4", initials: "AP" },
+  { id: "5", initials: "TN" },
+  { id: "6", initials: "DW" },
+]
+
+export function ProjectMembers() {
+  const shown = members.slice(0, 3)
+  const hidden = members.length - shown.length
+
+  return (
+    <div className="flex flex-col items-center gap-4">
+      {(["sm", "default", "lg"] as const).map((size) => (
+        <AvatarGroup key={size} aria-label="Project members">
+          {shown.map((member) => (
+            <Avatar key={member.id} size={size}>
+              <AvatarFallback>{member.initials}</AvatarFallback>
+            </Avatar>
+          ))}
+          {hidden > 0 ? (
+            <AvatarGroupCount label={`${hidden} more members`}>+{hidden}</AvatarGroupCount>
+          ) : null}
+        </AvatarGroup>
+      ))}
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+`AvatarGroup` does not truncate its children. Slice the list yourself, as
+`ProjectMembers` does, because only your app knows the total and what it counts.
+
+### AvatarBadge
+
+Use it for a small marker on an avatar's bottom-right edge: online, verified, an admin.
+Put it inside the `Avatar`, after the image and fallback. It scales with the avatar's
+`size`, and hides an icon at `sm`. It is `bg-primary` unless you recolour it with a token
+utility such as `bg-success`. A colour means nothing to a screen reader, so put the meaning
+in visually hidden text inside it:
+
+```tsx title="components/member-avatar.tsx"
+import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from "@glowitd/ui"
+
+export function MemberAvatar() {
+  return (
+    <Avatar size="lg">
+      <AvatarImage src="/avatars/sam.png" alt="Sam Rivera" />
+      <AvatarFallback>SR</AvatarFallback>
+      <AvatarBadge className="bg-success">
+        <span className="sr-only">Online</span>
+      </AvatarBadge>
+    </Avatar>
+  )
+}
+```
 
 ## Accordion
 

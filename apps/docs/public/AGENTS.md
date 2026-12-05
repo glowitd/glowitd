@@ -213,6 +213,18 @@ options, or when they load from a server, use `Combobox`: it adds a search box, 
 **Status** — `<Badge variant="success|warning|info|destructive|muted|secondary|outline">`
 (`Badge` also has `default`, `ghost` and `link`). For a whole message,
 `<Alert variant="success|warning|info|destructive">`, or `default` for a neutral one.
+For health or presence beside a name (running, failed, online), use
+`<StatusDot variant="success|warning|info|destructive|muted" />` next to visible text, never
+a coloured `span`. A dot with no text beside it needs `label`, which a screen reader reads
+in its place.
+
+**Copy to clipboard** — `<CopyButton value={apiKey} label="Copy API key" />`, or with
+text as children. Use it rather than a button of your own on `useCopyToClipboard`: it
+already announces success to screen readers and shows a toast when the browser refuses.
+
+**People** — a row of avatars is `AvatarGroup`, ending in
+`<AvatarGroupCount label="3 more members">+3</AvatarGroupCount>`. Slice the list yourself;
+the group does not truncate.
 
 **Empty lists and errors** — pick by what happened, because each one tells the reader
 something different:
