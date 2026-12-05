@@ -22,6 +22,25 @@ export {
   tokenVar,
   type GlowToken,
 } from "./lib/tokens"
+export {
+  DATE_PICKER_LABELS,
+  DATE_RANGE_PRESETS,
+  formatDate,
+  formatDateRange,
+  isDateRangePresetId,
+  isISODate,
+  resolveDateRangePreset,
+  todayISO,
+  type DatePickerLabels,
+  type DatePickerLabelsInput,
+  type DateRangePreset,
+  type DateRangePresetId,
+  type DateRangeValue,
+  type DayOfWeek,
+  type FormatDateOptions,
+  type ISODate,
+  type ResolveDateRangePresetOptions,
+} from "./lib/dates"
 
 /* ----------------------------------------------------------------- hooks */
 export { useMediaQuery, useIsMobile } from "./hooks/use-media-query"
@@ -75,6 +94,13 @@ export {
 } from "./components/breadcrumb"
 export { Button, buttonVariants } from "./components/button"
 export {
+  Calendar,
+  type CalendarOptions,
+  type CalendarProps,
+  type CalendarRangeProps,
+  type CalendarSingleProps,
+} from "./components/calendar"
+export {
   Card,
   CardAction,
   CardContent,
@@ -125,6 +151,16 @@ export {
   ContextMenuTrigger,
 } from "./components/context-menu"
 export { CopyButton, type CopyButtonProps } from "./components/copy-button"
+export {
+  DatePicker,
+  DateRangePicker,
+  DateRangePickerPanel,
+  type DateFieldProps,
+  type DatePickerProps,
+  type DateRangeChangeDetails,
+  type DateRangePickerPanelProps,
+  type DateRangePickerProps,
+} from "./components/date-picker"
 export {
   DescriptionDetails,
   DescriptionItem,

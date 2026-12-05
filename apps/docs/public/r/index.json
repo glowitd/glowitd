@@ -4,6 +4,13 @@
   "homepage": "https://glowitd.dev",
   "items": [
     {
+      "name": "dates",
+      "type": "registry:lib",
+      "title": "Dates",
+      "description": "Dates from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
       "name": "menu-styles",
       "type": "registry:lib",
       "title": "Menu Styles",
@@ -118,6 +125,17 @@
       ]
     },
     {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "Calendar from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/dates.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
@@ -204,6 +222,20 @@
       "registryDependencies": [
         "https://glowitd.dev/r/button.json",
         "https://glowitd.dev/r/use-copy-to-clipboard.json"
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date Picker",
+      "description": "Date Picker from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/calendar.json",
+        "https://glowitd.dev/r/dates.json",
+        "https://glowitd.dev/r/popover.json",
+        "https://glowitd.dev/r/use-media-query.json",
+        "https://glowitd.dev/r/utils.json"
       ]
     },
     {
@@ -1197,6 +1229,7 @@
         "https://glowitd.dev/r/blog.json",
         "https://glowitd.dev/r/breadcrumb.json",
         "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/calendar.json",
         "https://glowitd.dev/r/callout.json",
         "https://glowitd.dev/r/card.json",
         "https://glowitd.dev/r/carousel.json",
@@ -1212,6 +1245,8 @@
         "https://glowitd.dev/r/context-menu.json",
         "https://glowitd.dev/r/copy-button.json",
         "https://glowitd.dev/r/cta.json",
+        "https://glowitd.dev/r/date-picker.json",
+        "https://glowitd.dev/r/dates.json",
         "https://glowitd.dev/r/description-list.json",
         "https://glowitd.dev/r/dialog.json",
         "https://glowitd.dev/r/doc-cards.json",

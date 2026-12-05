@@ -15,6 +15,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `theme/theme-toggle` | `ThemeToggle` |
 | `lib/utils` | `cn` |
 | `lib/tokens` | `palette`, `getToken`, `chartColors`, `tokenVar` |
+| `lib/dates` | `DATE_PICKER_LABELS`, `DATE_RANGE_PRESETS`, `formatDate`, `formatDateRange`, `isDateRangePresetId`, `isISODate`, `resolveDateRangePreset`, `todayISO` |
 | `hooks/use-media-query` | `useMediaQuery`, `useIsMobile` |
 | `hooks/use-copy-to-clipboard` | `useCopyToClipboard` |
 | `components/accordion` | `Accordion`, `AccordionContent`, `AccordionItem`, `AccordionTrigger` |
@@ -25,6 +26,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/badge` | `Badge`, `badgeVariants` |
 | `components/breadcrumb` | `Breadcrumb`, `BreadcrumbEllipsis`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbList`, `BreadcrumbPage`, `BreadcrumbSeparator` |
 | `components/button` | `Button`, `buttonVariants` |
+| `components/calendar` | `Calendar` |
 | `components/card` | `Card`, `CardAction`, `CardContent`, `CardDescription`, `CardFooter`, `CardHeader`, `CardTitle` |
 | `components/checkbox` | `Checkbox` |
 | `components/code` | `Code` |
@@ -33,6 +35,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/command` | `Command`, `CommandDialog`, `CommandEmpty`, `CommandGroup`, `CommandInput`, `CommandItem`, `CommandList`, `CommandSeparator`, `CommandShortcut` |
 | `components/context-menu` | `ContextMenu`, `ContextMenuCheckboxItem`, `ContextMenuContent`, `ContextMenuGroup`, `ContextMenuItem`, `ContextMenuLabel`, `ContextMenuRadioGroup`, `ContextMenuRadioItem`, `ContextMenuSeparator`, `ContextMenuShortcut`, `ContextMenuSub`, `ContextMenuSubContent`, `ContextMenuSubTrigger`, `ContextMenuTrigger` |
 | `components/copy-button` | `CopyButton` |
+| `components/date-picker` | `DatePicker`, `DateRangePicker`, `DateRangePickerPanel` |
 | `components/description-list` | `DescriptionDetails`, `DescriptionItem`, `DescriptionList`, `DescriptionTerm` |
 | `components/dialog` | `Dialog`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogFooter`, `DialogHeader`, `DialogTitle`, `DialogTrigger` |
 | `components/dropdown-menu` | `DropdownMenu`, `DropdownMenuCheckboxItem`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuLabel`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuShortcut`, `DropdownMenuSub`, `DropdownMenuSubContent`, `DropdownMenuSubTrigger`, `DropdownMenuTrigger` |
@@ -125,5 +128,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 313 exports across 113 modules.
+Total: 325 exports across 116 modules.
 
