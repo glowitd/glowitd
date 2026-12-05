@@ -226,6 +226,15 @@
       ]
     },
     {
+      "name": "error-state",
+      "type": "registry:ui",
+      "title": "Error State",
+      "description": "Error State from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "eyebrow",
       "type": "registry:ui",
       "title": "Eyebrow",
@@ -413,6 +422,16 @@
       "title": "Stat",
       "description": "A single headline metric with an optional trend.",
       "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "status-screen",
+      "type": "registry:ui",
+      "title": "Status Screen",
+      "description": "Status Screen from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/eyebrow.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -1130,6 +1149,7 @@
         "https://glowitd.dev/r/dropdown-menu.json",
         "https://glowitd.dev/r/empty-state.json",
         "https://glowitd.dev/r/endpoint.json",
+        "https://glowitd.dev/r/error-state.json",
         "https://glowitd.dev/r/errors.json",
         "https://glowitd.dev/r/eyebrow.json",
         "https://glowitd.dev/r/faq.json",
@@ -1180,6 +1200,7 @@
         "https://glowitd.dev/r/spinner.json",
         "https://glowitd.dev/r/stat.json",
         "https://glowitd.dev/r/stats-band.json",
+        "https://glowitd.dev/r/status-screen.json",
         "https://glowitd.dev/r/steps.json",
         "https://glowitd.dev/r/switch.json",
         "https://glowitd.dev/r/table.json",

@@ -35,6 +35,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/dialog` | `Dialog`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogFooter`, `DialogHeader`, `DialogTitle`, `DialogTrigger` |
 | `components/dropdown-menu` | `DropdownMenu`, `DropdownMenuCheckboxItem`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuLabel`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuShortcut`, `DropdownMenuSub`, `DropdownMenuSubContent`, `DropdownMenuSubTrigger`, `DropdownMenuTrigger` |
 | `components/empty-state` | `EmptyState` |
+| `components/error-state` | `ErrorState` |
 | `components/eyebrow` | `Eyebrow` |
 | `components/form` | `Form`, `FormControl`, `FormDescription`, `FormField`, `FormItem`, `FormLabel`, `FormMessage`, `useFormField` |
 | `components/hover-card` | `HoverCard`, `HoverCardContent`, `HoverCardTrigger` |
@@ -56,6 +57,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/slider` | `Slider` |
 | `components/spinner` | `Spinner`, `spinnerVariants` |
 | `components/stat` | `Stat` |
+| `components/status-screen` | `StatusScreen` |
 | `components/switch` | `Switch` |
 | `components/table` | `Table`, `TableBody`, `TableCaption`, `TableCell`, `TableFooter`, `TableHead`, `TableHeader`, `TableRow` |
 | `components/tabs` | `Tabs`, `TabsContent`, `TabsList`, `TabsTrigger` |
@@ -116,5 +118,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 290 exports across 104 modules.
+Total: 292 exports across 106 modules.
 

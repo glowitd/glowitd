@@ -144,6 +144,7 @@ export {
   DropdownMenuTrigger,
 } from "./components/dropdown-menu"
 export { EmptyState } from "./components/empty-state"
+export { ErrorState } from "./components/error-state"
 export { Eyebrow } from "./components/eyebrow"
 export {
   Form,
@@ -210,6 +211,12 @@ export { Skeleton } from "./components/skeleton"
 export { Slider } from "./components/slider"
 export { Spinner, spinnerVariants } from "./components/spinner"
 export { Stat } from "./components/stat"
+export {
+  StatusScreen,
+  type StatusScreenProps,
+  type StatusScreenTone,
+  type StatusScreenVariant,
+} from "./components/status-screen"
 export { Switch } from "./components/switch"
 export {
   Table,

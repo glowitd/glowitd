@@ -214,8 +214,21 @@ options, or when they load from a server, use `Combobox`: it adds a search box, 
 (`Badge` also has `default`, `ghost` and `link`). For a whole message,
 `<Alert variant="success|warning|info|destructive">`, or `default` for a neutral one.
 
-**Empty lists** — `<EmptyState icon={…} title=… description=… action={…} />`. Never use
-`Alert` for an empty state; never use `EmptyState` for an error.
+**Empty lists and errors** — pick by what happened, because each one tells the reader
+something different:
+
+- A list or view with nothing in it yet: `<EmptyState icon={…} title=… description=… action={…} />`.
+- One panel, card or list that failed to load: `<ErrorState title=… description=… action={…} />`,
+  same props, with a retry as the `action`.
+- A page that loaded but needs attention (a failed build, a billing problem):
+  `<Alert variant="destructive|warning|…">` above the content.
+- A whole page that cannot be shown: `<StatusScreen variant="not-found|error|forbidden|maintenance" actions={…} />`
+  in `not-found.tsx`, `error.tsx` or a maintenance page. Its title is an `h1`; pass
+  `as="h2"` under another one. It renders no `<main>`, so inside `AppShell` use it alone
+  and at the root wrap it in your own. In `error.tsx`, never render `error.message`: it
+  can carry server detail.
+
+Never use `Alert` for an empty state; never use `EmptyState` for an error.
 
 **Metrics** — `<Stat label value trend={{ direction, value, inverted }} />`. Set
 `inverted` when going *up* is bad (error counts, latency).

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { BookIcon, HomeIcon, MapPinOffIcon } from "lucide-react"
-import { AuthNotice, Button } from "@glowitd/ui"
+import { BookIcon, HomeIcon } from "lucide-react"
+import { Button, StatusScreen } from "@glowitd/ui"
 
 import { baseOptions } from "@/app/layout.config"
 import { SearchButton } from "@/components/search-button"
@@ -19,13 +19,9 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <SiteLayout {...baseOptions}>
-      <main
-        id="main-content"
-        className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-24"
-      >
-        <AuthNotice
-          icon={<MapPinOffIcon />}
-          title="Page not found"
+      <main id="main-content" className="flex flex-1 flex-col">
+        <StatusScreen
+          variant="not-found"
           description="This page doesn't exist, or it has moved. Search the docs, or start again from one of these."
           actions={
             <>
