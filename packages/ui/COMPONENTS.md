@@ -39,9 +39,11 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/empty-state` | `EmptyState` |
 | `components/error-state` | `ErrorState` |
 | `components/eyebrow` | `Eyebrow` |
+| `components/field` | `Field`, `FieldControl`, `FieldDescription`, `FieldError`, `FieldLabel` |
 | `components/form` | `Form`, `FormControl`, `FormDescription`, `FormField`, `FormItem`, `FormLabel`, `FormMessage`, `useFormField` |
 | `components/hover-card` | `HoverCard`, `HoverCardContent`, `HoverCardTrigger` |
 | `components/input` | `Input` |
+| `components/input-group` | `InputGroup`, `InputGroupAddon`, `InputGroupButton`, `InputGroupInput` |
 | `components/kbd` | `Kbd` |
 | `components/label` | `Label` |
 | `components/navigation-menu` | `NavigationMenu`, `NavigationMenuContent`, `NavigationMenuIndicator`, `NavigationMenuItem`, `NavigationMenuLink`, `NavigationMenuList`, `NavigationMenuTrigger`, `NavigationMenuViewport` |
@@ -52,6 +54,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/progress` | `Progress` |
 | `components/radio-group` | `RadioGroup`, `RadioGroupItem` |
 | `components/scroll-area` | `ScrollArea`, `ScrollBar` |
+| `components/search-input` | `SearchInput` |
 | `components/select` | `Select`, `SelectContent`, `SelectGroup`, `SelectItem`, `SelectLabel`, `SelectSeparator`, `SelectTrigger`, `SelectValue` |
 | `components/separator` | `Separator` |
 | `components/settings-section` | `SettingsRow`, `SettingsSection` |
@@ -122,5 +125,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 303 exports across 110 modules.
+Total: 313 exports across 113 modules.
 

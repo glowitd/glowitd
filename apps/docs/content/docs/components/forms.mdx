@@ -1,17 +1,25 @@
 ---
 title: Forms
-description: Form and its fields — Input, Textarea, Label, Checkbox, RadioGroup, Select, Combobox, Switch and Slider — validated with react-hook-form and zod.
+description: Form fields — Input, InputGroup, SearchInput, Textarea, Label, Checkbox, RadioGroup, Select, Combobox, Switch and Slider — wired with Form and react-hook-form, or with Field for a Server Action.
 eyebrow: Components
 ---
 
-This page covers form fields and how to validate them. Each is imported from `@glowitd/ui`;
+This page covers form fields and how to wire them. Each is imported from `@glowitd/ui`;
 [Components](/docs/components) has the rules for composing them.
+
+There are two ways to wire a field's label, description and error to its control, and they
+look the same:
+
+- [`Form`](#form), for a form validated in the browser with react-hook-form and zod.
+- [`Field`](#field), for a form that posts to a Server Action with `useActionState`, with no
+  form library.
 
 ## Form
 
-Use it for any form that validates. `Form` wires react-hook-form and zod into Glow's
-field parts, so labels, descriptions and error messages are linked to the control for
-screen readers without any `id` plumbing.
+Use it for a form validated in the browser as the person types or submits. `Form` wires
+react-hook-form and zod into Glow's field parts, so labels, descriptions and error
+messages are linked to the control for screen readers without any `id` plumbing. For a
+form that posts to a Server Action, use [`Field`](#field).
 
 The parts: `Form` (the provider), `FormField` (one controlled field), `FormItem` (its
 wrapper), `FormLabel`, `FormControl` (wraps the input), `FormDescription` and
@@ -84,10 +92,335 @@ A larger example, with a select, a textarea and a checkbox, is the
 [form pattern story](https://github.com/glowitd/glowitd/blob/main/packages/ui/stories/patterns/form.stories.tsx).
 For a list longer than about 15 options, use [`Combobox`](#combobox) in place of `Select`.
 
+## Field
+
+Use it for a form that posts to a Server Action with `useActionState`. `Field` wires a
+label, a control, a description and an error together for screen readers, as `FormItem`
+does, but reads no form library: the action validates on the server and returns the
+errors, and you pass each one to its field.
+
+The action validates with zod and returns the values and errors:
+
+```ts title="app/projects/new/actions.ts"
+"use server"
+import { redirect } from "next/navigation"
+import { z } from "zod"
+
+const schema = z.object({
+  name: z.string().min(3, "At least 3 characters."),
+})
+
+export type CreateProjectState = {
+  values?: { name?: string }
+  errors?: { name?: string[] }
+}
+
+export async function createProject(
+  _previous: CreateProjectState,
+  formData: FormData
+): Promise<CreateProjectState> {
+  const values = { name: String(formData.get("name") ?? "") }
+  const parsed = schema.safeParse(values)
+  if (!parsed.success) return { values, errors: z.flattenError(parsed.error).fieldErrors }
+
+  // Save the project here.
+  redirect("/projects")
+}
+```
+
+The form passes each error to its field's `FieldError`:
+
+```tsx title="app/projects/new/new-project-form.tsx"
+"use client"
+import { useActionState } from "react"
+import { Button, Field, FieldControl, FieldDescription, FieldError, FieldLabel, Input } from "@glowitd/ui"
+import { createProject } from "./actions"
+
+export function NewProjectForm() {
+  const [state, action, pending] = useActionState(createProject, {})
+
+  return (
+    <form action={action} className="grid gap-6">
+      <Field>
+        <FieldLabel>Name</FieldLabel>
+        <FieldControl>
+          <Input name="name" defaultValue={state.values?.name} />
+        </FieldControl>
+        <FieldDescription>Shown in the dashboard and in preview URLs.</FieldDescription>
+        <FieldError>{state.errors?.name}</FieldError>
+      </Field>
+      <Button type="submit" disabled={pending}>
+        Create project
+      </Button>
+    </form>
+  )
+}
+```
+
+The parts:
+
+| Part | What it does |
+| --- | --- |
+| `Field` | The wrapper. Generates one id for the parts, and lays them out in the same `grid gap-2` as `FormItem` |
+| `FieldLabel` | A `Label` pointing at the control with `htmlFor`. Turns destructive while the field is invalid |
+| `FieldControl` | Wraps exactly one control and sets its `id`, `aria-describedby` and `aria-invalid`. It renders no element of its own |
+| `FieldDescription` | Help text, part of the control's description |
+| `FieldError` | The error. Renders nothing while it has no content, so leave it in place. An array of strings, as zod's `fieldErrors` gives, is joined with spaces |
+
+The field is invalid while its `FieldError` has content. `aria-invalid` is then `true` on
+the control, the error joins the description in `aria-describedby`, and `Field` has
+`data-invalid="true"`. When there is no error, `aria-invalid` is left off. When the error
+is shown somewhere else, such as an `Alert` above the form, pass `invalid` to `Field`.
+
+`FieldControl` takes any control: `Input`, `Textarea`, `SelectTrigger`, `Combobox`,
+`SearchInput`, or an `InputGroupInput` inside its group (see
+[Wire a grouped input with Field](#wire-a-grouped-input-with-field)). Do not set `id` on
+the control, or the label stops pointing at it.
+
+This preview runs the same form against an async function in the browser, standing in for
+the action:
+
+<ComponentPreview>
+
+```tsx title="components/invite-form.tsx"
+"use client"
+import { useActionState } from "react"
+import { Button, Field, FieldControl, FieldDescription, FieldError, FieldLabel, Input } from "@glowitd/ui"
+
+type State = { email?: string; error?: string; sent?: boolean }
+
+async function invite(_previous: State, formData: FormData): Promise<State> {
+  const email = String(formData.get("email") ?? "")
+  await new Promise((resolve) => setTimeout(resolve, 500))
+  if (!email.endsWith("@acme.dev")) return { email, error: "Invite people with an @acme.dev address." }
+  return { sent: true }
+}
+
+export function InviteForm() {
+  const [state, action, pending] = useActionState(invite, {})
+
+  return (
+    <form action={action} className="grid w-full max-w-sm gap-4">
+      <Field>
+        <FieldLabel>Email</FieldLabel>
+        <FieldControl>
+          <Input name="email" type="email" defaultValue={state.email} placeholder="sam@acme.dev" />
+        </FieldControl>
+        <FieldDescription>They get an email with a link to join.</FieldDescription>
+        <FieldError>{state.error}</FieldError>
+      </Field>
+      <Button type="submit" disabled={pending}>
+        {pending ? "Sending…" : "Send invite"}
+      </Button>
+      {state.sent ? <p className="text-sm text-success">Invite sent.</p> : null}
+    </form>
+  )
+}
+```
+
+</ComponentPreview>
+
+`FieldControl` learns that a description or an error is present in a layout effect after
+the first render. So in server-rendered HTML, before hydration, the control has neither
+`aria-describedby` nor `aria-invalid`; they appear as soon as the page hydrates.
+
+### Choose between Field and Form
+
+Use `Form` when the form validates in the browser: errors as the person types, a field
+array, or fields that depend on each other. It needs react-hook-form and a schema in the
+client bundle. Use `Field` when the server validates and returns the errors, which is how a
+form posting to a Server Action works. The two share one id scheme and one layout, so a
+`Field` and a `FormItem` look identical side by side.
+
 ## Input
 
 Use it for single-line text: names, emails, URLs, numbers. It takes every `<input>`
-attribute, so set `type`, `inputMode` and `autoComplete` as you would on the element.
+attribute, so set `type`, `inputMode` and `autoComplete` as you would on the element. For
+an icon, a prefix, a unit or a button inside its border, use [`InputGroup`](#inputgroup).
+
+## InputGroup
+
+Use it to put an icon, a text prefix or suffix such as `https://` or `kg`, or a button,
+inside an input's border. Do not position them over an `Input` yourself: the group draws
+the border, focus ring and error state around the addons too.
+
+The parts:
+
+| Part | What it does |
+| --- | --- |
+| `InputGroup` | The frame. Draws the height, border, radius, shadow, focus ring and invalid state that `Input` draws alone |
+| `InputGroupInput` | The input: `Input` with its border, ring and shadow removed. Takes every `<input>` attribute |
+| `InputGroupAddon` | Text or an icon in `text-muted-foreground`, or an `InputGroupButton`. `align` is `"start"` (default) or `"end"`. Clicking text or an icon focuses the input |
+| `InputGroupButton` | A `Button`, `variant="ghost"`, `size="icon-sm"` and `type="button"` by default, so it never submits the form. Put it in an `InputGroupAddon` |
+
+<ComponentPreview>
+
+```tsx title="components/site-settings.tsx"
+"use client"
+import * as React from "react"
+import { CheckIcon, CopyIcon, MailIcon } from "lucide-react"
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, Label } from "@glowitd/ui"
+
+export function SiteSettings() {
+  const [copied, setCopied] = React.useState(false)
+  const key = "glow_live_3f9a7c21"
+
+  async function copy() {
+    await navigator.clipboard.writeText(key)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
+
+  return (
+    <div className="grid w-full max-w-sm gap-5">
+      <div className="grid gap-2">
+        <Label htmlFor="domain">Domain</Label>
+        <InputGroup>
+          <InputGroupAddon>https://</InputGroupAddon>
+          <InputGroupInput id="domain" placeholder="acme.dev" />
+        </InputGroup>
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="weight">Parcel weight (kg)</Label>
+        <InputGroup>
+          <InputGroupInput id="weight" inputMode="decimal" placeholder="0.0" />
+          <InputGroupAddon align="end">kg</InputGroupAddon>
+        </InputGroup>
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="contact">Contact email</Label>
+        <InputGroup>
+          <InputGroupAddon>
+            <MailIcon />
+          </InputGroupAddon>
+          <InputGroupInput id="contact" type="email" placeholder="sam@acme.dev" />
+        </InputGroup>
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="api-key">API key</Label>
+        <InputGroup>
+          <InputGroupInput id="api-key" readOnly value={key} className="font-mono" />
+          <InputGroupAddon align="end">
+            <InputGroupButton aria-label={copied ? "Copied" : "Copy API key"} onClick={copy}>
+              {copied ? <CheckIcon /> : <CopyIcon />}
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      </div>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+`align` sets the side, whatever the addon's place in the markup. An addon is not part of
+the input's accessible name, so when a unit changes what the value means, say it in the
+label too: "Parcel weight (kg)". Give an icon-only `InputGroupButton` an `aria-label`.
+
+The focus ring shows while the input has focus. A button in the group draws its own ring
+when it has focus, as any `Button` does. `aria-invalid` on the input draws the error
+border around the whole group, and `disabled` on the input dims the whole group.
+
+`PasswordField`, on the [Auth](/docs/auth) page, is an `InputGroup` with its reveal toggle
+as an `InputGroupButton`.
+
+### Wire a grouped input with Field
+
+Put `FieldControl` around the `InputGroupInput`, inside the group, so the label, the
+description and the error point at the input itself. An error then draws the error border
+around the group:
+
+<ComponentPreview>
+
+```tsx title="components/domain-field.tsx"
+import {
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@glowitd/ui"
+
+export function DomainField() {
+  return (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Domain</FieldLabel>
+      <InputGroup>
+        <InputGroupAddon>https://</InputGroupAddon>
+        <FieldControl>
+          <InputGroupInput name="domain" defaultValue="acme dev" />
+        </FieldControl>
+      </InputGroup>
+      <FieldDescription>Without a path.</FieldDescription>
+      <FieldError>Domains cannot contain spaces.</FieldError>
+    </Field>
+  )
+}
+```
+
+</ComponentPreview>
+
+In a react-hook-form `Form`, `FormControl` goes in the same place.
+
+### SearchInput
+
+Use it for a search or filter box: an `InputGroup` with a search icon at the start, an
+input of `type="search"`, and a clear button at the end. The clear button shows while
+there is text; it empties the box and puts focus back in it.
+
+<ComponentPreview>
+
+```tsx title="components/project-search.tsx"
+"use client"
+import * as React from "react"
+import { SearchInput } from "@glowitd/ui"
+
+const projects = ["checkout-service", "marketing-site", "billing-worker", "search-api"]
+
+export function ProjectSearch() {
+  const [query, setQuery] = React.useState("")
+  const matches = projects.filter((name) => name.includes(query.trim().toLowerCase()))
+
+  return (
+    <div className="grid w-full max-w-sm gap-3">
+      <SearchInput
+        aria-label="Search projects"
+        placeholder="Search projects…"
+        value={query}
+        onValueChange={setQuery}
+      />
+      <ul className="text-sm">
+        {matches.map((name) => (
+          <li key={name} className="py-1 font-mono">
+            {name}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+It takes every `<input>` attribute except `type`, and these:
+
+| Prop | What it does |
+| --- | --- |
+| `value`, `onValueChange` | Control the text. `onValueChange` is called as the person types, and with `""` when they clear it. `onChange` still fires as they type, but not on clear |
+| `defaultValue` | The starting text when `value` is not passed. Leave out `value` and it keeps its own state |
+| `clearLabel` | The clear button's accessible name. Default `"Clear search"` |
+| `className` | Classes for the input |
+| `groupClassName` | Classes for the `InputGroup` around it, such as a width |
+
+Name it with `aria-label`, or with a `FieldLabel` by wrapping it in `FieldControl` inside a
+`Field`. The clear button does not show while the input is `disabled` or `readOnly`.
+`SearchInput` searches nothing itself: filter your data from `value`, as above, or put it
+in a form with `name` so the query is submitted.
 
 ## Textarea
 
@@ -95,8 +428,9 @@ Use it for text that runs to more than one line: descriptions, comments, commit 
 
 ## Label
 
-Use it to name any control that is not inside a `Form`; inside one, use `FormLabel`. Point
-it at the control with `htmlFor`.
+Use it to name any control that is not inside a `Form` or a `Field`. Point it at the control
+with `htmlFor`. Inside a `Form`, use `FormLabel`, and inside a `Field`, `FieldLabel`: both
+point at the control for you.
 
 <Callout type="warning" title="A label containing links needs `block`">
   `Label` is a flex container with `gap-2`. Rich label text — a terms line with two links —

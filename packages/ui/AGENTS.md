@@ -206,7 +206,16 @@ Also `toast.error`, `toast.warning`, `toast.promise`.
 **Forms** — react-hook-form + zod, wired through `Form` / `FormField` / `FormItem` /
 `FormLabel` / `FormControl` / `FormMessage`. The complete canonical example is
 [`stories/patterns/form.stories.tsx`](https://github.com/glowitd/glowitd/blob/main/packages/ui/stories/patterns/form.stories.tsx)
-in the Glow repo. Copy it. For one choice from a short list, use `Select`. Past about 15
+in the Glow repo. Copy it. A form that posts to a Server Action with `useActionState`, and
+has no react-hook-form, wires each field with `Field` / `FieldLabel` / `FieldControl` /
+`FieldDescription` / `FieldError` instead: the same layout and the same `id`,
+`aria-describedby` and `aria-invalid` wiring, with no form library. `FieldError` renders
+nothing until it has content, so pass it `state.errors?.name` and leave it in place. For an
+icon, a prefix such as `https://`, a unit or a button inside an input's border, use
+`InputGroup` with `InputGroupInput`, `InputGroupAddon` and `InputGroupButton`, rather than
+positioning them over an `Input`: the group draws the border, focus ring and error state
+around the addons too. For a search box, use `SearchInput`. For one choice
+from a short list, use `Select`. Past about 15
 options, or when they load from a server, use `Combobox`: it adds a search box, and
 `multiple` picks several. Inside `FormControl`, pass it `field.value` and `field.onChange`.
 

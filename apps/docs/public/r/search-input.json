@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "search-input",
+  "type": "registry:ui",
+  "title": "Search Input",
+  "description": "Search Input from the Glow design system.",
+  "dependencies": [
+    "lucide-react@^1.43.0"
+  ],
+  "registryDependencies": [
+    "https://glowitd.dev/r/input-group.json",
+    "https://glowitd.dev/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/search-input.tsx",
+      "target": "components/ui/search-input.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { SearchIcon, XIcon } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from \"@/components/ui/input-group\"\n\nexport type SearchInputProps = Omit<\n  React.ComponentProps<\"input\">,\n  \"type\" | \"value\" | \"defaultValue\"\n> & {\n  /** The search text. Pass it with `onValueChange` to control the input. */\n  value?: string\n  /** The starting text when `value` is not passed. */\n  defaultValue?: string\n  /** Called with the new text as the person types, and with `\"\"` when they clear it. */\n  onValueChange?: (value: string) => void\n  /** Accessible name of the clear button. Default `\"Clear search\"`. */\n  clearLabel?: string\n  /** Classes for the `InputGroup` around the input, such as a width. */\n  groupClassName?: string\n}\n\n/**\n * A search box: an `InputGroup` with a search icon at the start, an input of\n * `type=\"search\"`, and a clear button at the end that shows while there is\n * text. The clear button empties the box and puts focus back in it.\n *\n * Leave out `value` and it keeps its own state; pass `value` and\n * `onValueChange` to control it. `onChange` still fires as the person types,\n * but not on clear, so read clears from `onValueChange`. Give it a name with\n * `aria-label`, or a `FieldLabel` around it in a `Field`.\n *\n * ```tsx\n * export function ProjectSearch() {\n *   const [query, setQuery] = React.useState(\"\")\n *   return (\n *     <SearchInput\n *       aria-label=\"Search projects\"\n *       placeholder=\"Search projects…\"\n *       value={query}\n *       onValueChange={setQuery}\n *     />\n *   )\n * }\n * ```\n */\nfunction SearchInput({\n  value,\n  defaultValue = \"\",\n  onValueChange,\n  onChange,\n  clearLabel = \"Clear search\",\n  className,\n  groupClassName,\n  disabled,\n  readOnly,\n  ref,\n  ...props\n}: SearchInputProps) {\n  const [internal, setInternal] = React.useState(defaultValue)\n  const current = value ?? internal\n  const inputRef = React.useRef<HTMLInputElement | null>(null)\n\n  const setRefs = React.useCallback(\n    (node: HTMLInputElement | null) => {\n      inputRef.current = node\n      if (typeof ref === \"function\") return ref(node)\n      if (ref) ref.current = node\n    },\n    [ref]\n  )\n\n  function update(next: string) {\n    if (value === undefined) setInternal(next)\n    onValueChange?.(next)\n  }\n\n  return (\n    <InputGroup className={groupClassName}>\n      <InputGroupAddon>\n        <SearchIcon aria-hidden />\n      </InputGroupAddon>\n      <InputGroupInput\n        ref={setRefs}\n        type=\"search\"\n        value={current}\n        onChange={(event) => {\n          update(event.target.value)\n          onChange?.(event)\n        }}\n        disabled={disabled}\n        readOnly={readOnly}\n        // The browser's own cancel button would sit beside ours.\n        className={cn(\"[&::-webkit-search-cancel-button]:appearance-none\", className)}\n        {...props}\n      />\n      {current && !disabled && !readOnly ? (\n        <InputGroupAddon align=\"end\">\n          <InputGroupButton\n            aria-label={clearLabel}\n            onClick={() => {\n              update(\"\")\n              inputRef.current?.focus()\n            }}\n          >\n            <XIcon />\n          </InputGroupButton>\n        </InputGroupAddon>\n      ) : null}\n    </InputGroup>\n  )\n}\n\nexport { SearchInput }\n"
+    }
+  ]
+}

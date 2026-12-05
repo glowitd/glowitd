@@ -5,6 +5,12 @@ import { EyeIcon, EyeOffIcon } from "lucide-react"
 
 import { cn } from "../lib/utils"
 import { Input } from "../components/input"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "../components/input-group"
 
 /**
  * A rough password-strength score, 0–4.
@@ -76,7 +82,8 @@ export type PasswordFieldProps = Omit<React.ComponentProps<typeof Input>, "type"
 }
 
 /**
- * A password input with a reveal toggle and an optional strength meter.
+ * A password input with a reveal toggle and an optional strength meter. It is
+ * an `InputGroup`, with the toggle as an `InputGroupButton`.
  *
  * ```tsx
  * <PasswordField strength autoComplete="new-password" {...field} />
@@ -93,11 +100,11 @@ const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldProps>(fun
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="relative">
-        <Input
+      <InputGroup>
+        <InputGroupInput
           ref={ref}
           type={visible ? "text" : "password"}
-          className={cn("pr-10", className)}
+          className={className}
           value={value}
           onChange={(event) => {
             if (value === undefined) setInternal(event.target.value)
@@ -105,16 +112,16 @@ const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldProps>(fun
           }}
           {...props}
         />
-        <button
-          type="button"
-          onClick={() => setVisible((v) => !v)}
-          aria-label={visible ? "Hide password" : revealLabel}
-          aria-pressed={visible}
-          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md transition-colors focus-visible:ring-2 focus-visible:outline-none"
-        >
-          {visible ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
-        </button>
-      </div>
+        <InputGroupAddon align="end">
+          <InputGroupButton
+            onClick={() => setVisible((v) => !v)}
+            aria-label={visible ? "Hide password" : revealLabel}
+            aria-pressed={visible}
+          >
+            {visible ? <EyeOffIcon /> : <EyeIcon />}
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
       {strength ? <PasswordStrength value={current} /> : null}
     </div>
   )

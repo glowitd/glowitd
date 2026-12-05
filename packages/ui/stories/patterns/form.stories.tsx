@@ -1,3 +1,4 @@
+import * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -8,6 +9,13 @@ import { Button } from "../../src/components/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../src/components/card"
 import { Checkbox } from "../../src/components/checkbox"
 import {
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "../../src/components/field"
+import {
   Form,
   FormControl,
   FormDescription,
@@ -17,6 +25,7 @@ import {
   FormMessage,
 } from "../../src/components/form"
 import { Input } from "../../src/components/input"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "../../src/components/input-group"
 import {
   Select,
   SelectContent,
@@ -160,3 +169,80 @@ function CreateProjectForm() {
 }
 
 export const ValidatedForm: Story = { render: () => <CreateProjectForm /> }
+
+/* ------------------------------------------------- without react-hook-form */
+
+type ActionState = {
+  ok?: boolean
+  values?: { name?: string; slug?: string }
+  errors?: { name?: string[]; slug?: string[] }
+}
+
+/**
+ * Stands in for a Server Action. In an app this is an `async function` in a
+ * `"use server"` file; it receives the same `FormData` and returns the same
+ * shape, and the form does not change.
+ */
+async function createProject(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  const values = { name: String(formData.get("name") ?? ""), slug: String(formData.get("slug") ?? "") }
+  const parsed = schema.pick({ name: true, slug: true }).safeParse(values)
+  if (!parsed.success) return { values, errors: z.flattenError(parsed.error).fieldErrors }
+  return { ok: true, values }
+}
+
+function ServerActionProjectForm() {
+  const [state, action, pending] = React.useActionState(createProject, {})
+
+  React.useEffect(() => {
+    if (state.ok) toast.success("Project created", { description: state.values?.name })
+  }, [state])
+
+  return (
+    <Card className="max-w-lg">
+      <CardHeader>
+        <CardTitle>Create a project, with a Server Action</CardTitle>
+        <CardDescription>
+          Posts to an action with useActionState and wires each field with Field. No
+          react-hook-form.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form action={action} className="grid gap-5">
+          <Field>
+            <FieldLabel>Project name</FieldLabel>
+            <FieldControl>
+              <Input name="name" placeholder="Acme-000000" defaultValue={state.values?.name} />
+            </FieldControl>
+            <FieldDescription>Shown in the dashboard and on every deployment.</FieldDescription>
+            <FieldError>{state.errors?.name}</FieldError>
+          </Field>
+
+          <Field>
+            <FieldLabel>URL slug</FieldLabel>
+            <InputGroup>
+              <InputGroupAddon>glow.app/</InputGroupAddon>
+              <FieldControl>
+                <InputGroupInput
+                  name="slug"
+                  placeholder="checkout-service"
+                  defaultValue={state.values?.slug}
+                />
+              </FieldControl>
+            </InputGroup>
+            <FieldError>{state.errors?.slug}</FieldError>
+          </Field>
+
+          <div className="flex justify-end">
+            <Button type="submit" disabled={pending}>
+              {pending ? "Creating…" : "Create project"}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  )
+}
+
+/** The same fields posted to an action with `useActionState`, beside `ValidatedForm`. */
+export const ServerActionForm: Story = { render: () => <ServerActionProjectForm /> }
