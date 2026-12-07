@@ -10,6 +10,7 @@ import {
   formatDate,
   formatDateRange,
   isISODate,
+  utcNoon,
   type DateRangePreset,
   type DateRangeValue,
   type ISODate,
@@ -121,6 +122,75 @@ export type DataTableColumn<Row> = {
   maxWidth?: number
   /** The column `rowHref` and `onRowClick` turn into the row's link or button. Default: the first column. */
   primary?: boolean
+  /**
+   * The reader can edit this column's cells, once the table has
+   * `onCellEdit`. Default: `true` when the column sets `editor`, `false`
+   * otherwise. So `editable: true` takes the editor from `type`, an `editor`
+   * alone opts in with that editor, and `editable: false` turns an `editor`
+   * off. A `user` column has no editor from its type: give it one.
+   */
+  editable?: boolean
+  /**
+   * How a cell is edited. Default: from `type`: `text` edits as `"text"`,
+   * `number`, `currency` and `percent` as `"number"`, `date` and `datetime`
+   * as `"date"`, `boolean` as `"checkbox"` and `status` as `"select"` (with
+   * the column's `options`). A function renders an editor of your own.
+   *
+   * What each editor hands `onCellEdit`:
+   *
+   * - `"text"`: a string.
+   * - `"number"`: a number, or `null` once the box is emptied. A `percent`
+   *   column edits `25` for a value of `0.25`, and hands back `0.25`.
+   * - `"select"` and `"combobox"`: the chosen option's `value`, from `options`.
+   * - `"checkbox"`: a boolean. The cell shows a checkbox, and Enter, Space
+   *   or a click toggles it and saves at once.
+   * - `"date"`: an `ISODate` for a `date` column. A `datetime` column edits
+   *   its day and keeps its time of day in the table's `timeZone`, and hands
+   *   back the same kind it holds: a `Date`, a timestamp or an ISO 8601 string.
+   */
+  editor?: DataTableEditor<Row>
+}
+
+/** The editors a `DataTable` column can use without writing one. */
+export type DataTableEditorType = "text" | "number" | "select" | "combobox" | "checkbox" | "date"
+
+/**
+ * What an editor of your own receives. The table keeps the `draft`, so Tab
+ * can save it: call `setDraft` as the reader types, `commit()` to save the
+ * draft (or `commit(value)` to save a value outright), and `cancel()` to
+ * close without saving. Escape and Tab are the table's; Enter is yours.
+ */
+export type DataTableEditorProps<Row> = {
+  row: Row
+  /** The cell's value before the edit. */
+  value: unknown
+  draft: unknown
+  setDraft: (draft: unknown) => void
+  /** Saves `value` when given, otherwise the draft, and ends the edit. */
+  commit: (value?: unknown) => void
+  cancel: () => void
+  /** A name for your control, such as "Branch for web-storefront-001". */
+  label: string
+}
+
+/**
+ * A column's editor: a built-in one, or a function that renders your own.
+ * The function is called during render, not mounted as a component, so it
+ * must not call hooks: render a component of your own from it, and focus its
+ * control on mount (`autoFocus`).
+ */
+export type DataTableEditor<Row> = DataTableEditorType | ((props: DataTableEditorProps<Row>) => React.ReactNode)
+
+/** The editor each column type gets unless its `editor` says otherwise. `user` has none. */
+export const DATA_TABLE_DEFAULT_EDITORS: Partial<Record<DataTableColumnType, DataTableEditorType>> = {
+  text: "text",
+  number: "number",
+  currency: "number",
+  percent: "number",
+  date: "date",
+  datetime: "date",
+  boolean: "checkbox",
+  status: "select",
 }
 
 /** The default width of each column type, in px. A column's `width` overrides it. */
@@ -421,6 +491,14 @@ export type DataTableLabels = {
   rowsLoaded: string
   /** How many rows have loaded, out of `rowCount`. */
   rowsLoadedOf: string
+
+  /* ----- editing */
+  /** An editor's name for screen readers. `{column}` and `{name}`, the row's primary cell as text. */
+  editCell: string
+  /** Announced, and shown on the cell, when `onCellEdit` throws. `{column}`, `{name}` and `{message}`. */
+  editFailed: string
+  /** The `{message}` when the error `onCellEdit` threw has none. */
+  editFailedFallback: string
 }
 
 /**
@@ -528,6 +606,9 @@ export const DATA_TABLE_LABELS: DataTableLabels = {
   loadMoreError: "More rows could not load.",
   rowsLoaded: "{count} rows",
   rowsLoadedOf: "{count} of {total} rows",
+  editCell: "{column} for {name}",
+  editFailed: "{column} for {name} was not saved. {message}",
+  editFailedFallback: "The change could not be saved.",
 }
 
 /** `DATA_TABLE_LABELS` with a `labels` prop laid over it, `operators` merged one by one. */
@@ -840,4 +921,117 @@ export function describeFilter(
     }
   }
   return { field: name, operator, value }
+}
+
+/* ---------------------------------------------------------------- editing */
+
+/**
+ * The editor a column's cells use, or `undefined` when they cannot be
+ * edited: the column's `editor`, or its type's, once `editable` allows it.
+ */
+export function columnEditor<Row>(column: DataTableColumn<Row>): DataTableEditor<Row> | undefined {
+  if (column.editable === false) return undefined
+  if (column.editor !== undefined) return column.editor
+  return column.editable ? DATA_TABLE_DEFAULT_EDITORS[columnType(column)] : undefined
+}
+
+/** Rounds away binary noise, so 0.07 × 100 reads 7 rather than 7.000000000000001. */
+function tidy(value: number): number {
+  return Number.parseFloat(value.toPrecision(12))
+}
+
+/** A cell's value as its built-in editor holds it while the reader edits. */
+export function toDraft<Row>(
+  editor: DataTableEditorType,
+  column: DataTableColumn<Row>,
+  value: unknown,
+  timeZone: string
+): unknown {
+  switch (editor) {
+    case "number": {
+      if (isEmptyValue(value)) return ""
+      const n = Number(value)
+      if (Number.isNaN(n)) return ""
+      return String(columnType(column) === "percent" ? tidy(n * 100) : n)
+    }
+    case "checkbox":
+      return Boolean(value)
+    case "date":
+      return dayOf(value, timeZone) ?? ""
+    default:
+      return isEmptyValue(value) ? "" : String(value)
+  }
+}
+
+/** The offset of `timeZone` from UTC at `date`, in ms. */
+function zoneOffset(date: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  }).formatToParts(date)
+  const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value)
+  const wall = Date.UTC(part("year"), part("month") - 1, part("day"), part("hour"), part("minute"), part("second"))
+  return wall - (date.getTime() - date.getUTCMilliseconds())
+}
+
+/**
+ * A `datetime` value moved to `day` in `timeZone`, keeping its time of day,
+ * in the same form it came in: a `Date`, a timestamp or an ISO 8601 string.
+ * An empty value becomes midnight of `day`, as an ISO 8601 string.
+ */
+export function moveToDay(value: unknown, day: ISODate, timeZone: string): Date | number | string {
+  const date = toDate(value)
+  const from = dayOf(value, timeZone)
+  if (!date || !from) {
+    const midnight = new Date(`${day}T00:00:00Z`)
+    return new Date(midnight.getTime() - zoneOffset(midnight, timeZone)).toISOString()
+  }
+  const days = Math.round((utcNoon(day).getTime() - utcNoon(from).getTime()) / 86_400_000)
+  const moved = new Date(date.getTime() + days * 86_400_000)
+  // Across a daylight-saving change, keep the wall-clock time rather than the elapsed hours.
+  const next = new Date(moved.getTime() + zoneOffset(date, timeZone) - zoneOffset(moved, timeZone))
+  if (value instanceof Date) return next
+  if (typeof value === "number") return next.getTime()
+  return next.toISOString()
+}
+
+/** A built-in editor's draft as the value `onCellEdit` receives. */
+export function fromDraft<Row>(
+  editor: DataTableEditorType,
+  column: DataTableColumn<Row>,
+  draft: unknown,
+  original: unknown,
+  timeZone: string
+): unknown {
+  switch (editor) {
+    case "number": {
+      const text = String(draft ?? "").trim()
+      if (text === "") return null
+      const n = Number(text)
+      if (Number.isNaN(n)) return original
+      return columnType(column) === "percent" ? tidy(n / 100) : n
+    }
+    case "checkbox":
+      return Boolean(draft)
+    case "date": {
+      if (!isISODate(draft)) return original
+      return columnType(column) === "datetime" ? moveToDay(original, draft, timeZone) : draft
+    }
+    default:
+      return draft
+  }
+}
+
+/** Whether an edit changed nothing, so `onCellEdit` need not run. Empty values are all the same. */
+export function sameCellValue(a: unknown, b: unknown): boolean {
+  if (isEmptyValue(a) && isEmptyValue(b)) return true
+  const ta = a instanceof Date ? a.getTime() : a
+  const tb = b instanceof Date ? b.getTime() : b
+  return Object.is(ta, tb)
 }

@@ -25,7 +25,7 @@ import {
   type RowSelectionState,
   type SortingState,
 } from "@tanstack/react-table"
-import { useVirtualizer, useWindowVirtualizer } from "@tanstack/react-virtual"
+import { defaultRangeExtractor, useVirtualizer, useWindowVirtualizer, type Range } from "@tanstack/react-virtual"
 
 import { columnType, sortValue, type DataTableColumn, type DataTableSort } from "./data-table-model"
 
@@ -151,33 +151,71 @@ export type RowWindowOptions = {
   rowsTop: number
   /** The height assumed before anything is measured, so the server renders a screenful. */
   initialHeight: number
+  /**
+   * Indexes rendered wherever the window is, such as the row holding focus:
+   * unmounting it would drop focus to the page. Out-of-range indexes are ignored.
+   */
+  keep?: number[]
+  /**
+   * Px at the top of the view that rows scroll under, such as a sticky
+   * header: `scrollToIndex` brings a row in below it.
+   */
+  scrollPaddingStart?: number
+  /** Px at the bottom of the view that rows scroll under, such as a floating bar. */
+  scrollPaddingEnd?: number
 }
 
 /**
  * Which rows a table renders: every row, or with `enabled` only those in view
- * plus `OVERSCAN` either side, with the height of the rest above and below
- * for spacer rows. Both TanStack virtualisers are created, because hooks
- * cannot be called conditionally; the one not in use is disabled.
+ * plus `OVERSCAN` either side and any `keep` index, with the height of the
+ * rows left out for spacer rows. Both TanStack virtualisers are created,
+ * because hooks cannot be called conditionally; the one not in use is disabled.
  */
 export type RowWindow = {
-  /** The indexes to render, in order. */
+  /** The indexes to render, in order, or `null` for every row. */
   indexes: number[] | null
-  /** Px of unrendered rows above the first rendered one. */
-  before: number
+  /** Px of unrendered rows just before each index in `indexes`: the spacer above it. */
+  gaps: number[]
   /** Px of unrendered rows below the last rendered one. */
   after: number
+  /**
+   * Scrolls the least distance that brings row `index` fully into view,
+   * clear of `scrollPaddingStart` and `scrollPaddingEnd`. Returns `false`,
+   * and does nothing, when the window is off: every row is rendered, so the
+   * row's own `scrollIntoView` or `focus()` does the job.
+   */
+  scrollToIndex: (index: number) => boolean
 }
 
 export function useRowWindow(options: RowWindowOptions): RowWindow {
   const { enabled, count, rowHeight, getScrollElement, rowsTop, initialHeight } = options
   const inBox = getScrollElement !== null
   const estimateSize = React.useCallback(() => rowHeight, [rowHeight])
+  // A string, so a new array of the same indexes keeps the extractor, and
+  // TanStack's memo, as they were.
+  const keepKey = [...new Set(options.keep ?? [])]
+    .filter((index) => index >= 0 && index < count)
+    .sort((a, b) => a - b)
+    .join(",")
+  const rangeExtractor = React.useCallback(
+    (range: Range) => {
+      const indexes = defaultRangeExtractor(range)
+      if (!keepKey) return indexes
+      const all = new Set(indexes)
+      for (const index of keepKey.split(",")) all.add(Number(index))
+      return [...all].sort((a, b) => a - b)
+    },
+    [keepKey]
+  )
   const shared = {
     count,
     estimateSize,
     overscan: OVERSCAN,
     scrollMargin: rowsTop,
     initialRect: { width: 0, height: initialHeight },
+    rangeExtractor,
+    scrollPaddingStart: options.scrollPaddingStart ?? 0,
+    scrollPaddingEnd: options.scrollPaddingEnd ?? 0,
     // React 19 warns when flushSync runs during a render; the overscan covers the frame it saves.
     useFlushSync: false,
   }
@@ -193,14 +231,21 @@ export function useRowWindow(options: RowWindowOptions): RowWindow {
     virtualizer.measure()
   }, [virtualizer, rowHeight])
 
-  if (!enabled) return { indexes: null, before: 0, after: 0 }
-  const items = virtualizer.getVirtualItems()
-  const first = items[0]
-  const last = items[items.length - 1]
-  if (!first || !last) return { indexes: [], before: 0, after: 0 }
-  return {
-    indexes: items.map((item) => item.index),
-    before: Math.max(0, first.start - rowsTop),
-    after: Math.max(0, virtualizer.getTotalSize() - (last.end - rowsTop)),
-  }
+  const scrollToIndex = React.useCallback(
+    (index: number) => {
+      if (!enabled || index < 0 || index >= count) return false
+      virtualizer.scrollToIndex(index, { align: "auto" })
+      return true
+    },
+    [enabled, count, virtualizer]
+  )
+
+  if (!enabled) return { indexes: null, gaps: [], after: 0, scrollToIndex }
+  // Every row is `rowHeight` tall and never measured, so a run of rows left
+  // out is that many heights.
+  const indexes = virtualizer.getVirtualItems().map((item) => item.index)
+  const gaps = indexes.map((index, at) => (index - (at === 0 ? 0 : indexes[at - 1]! + 1)) * rowHeight)
+  const last = indexes[indexes.length - 1]
+  const after = last === undefined ? count * rowHeight : (count - 1 - last) * rowHeight
+  return { indexes, gaps, after, scrollToIndex }
 }
