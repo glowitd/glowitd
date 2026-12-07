@@ -378,6 +378,13 @@ const CONTEXT_PARTS: MenuParts = { Item: ContextMenuItem, Separator: ContextMenu
  *
  * Every row needs a stable `rowId`. Columns have fixed widths: set `width`
  * on a column, or take its type's default.
+ *
+ * `filterable` adds a `FilterBar` above the table, with a field per column,
+ * and a search box shows when a column is `searchable`. In server mode, keep
+ * the state in the URL: make the columns with `defineDataTable` in a module
+ * with no `"use client"`, read the URL in the page with
+ * `parseDataTableSearchParams`, and spread `useDataTableUrlState(config)` onto
+ * the table.
  */
 function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const {

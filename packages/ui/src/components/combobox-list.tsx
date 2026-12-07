@@ -46,6 +46,8 @@ export type ComboboxListProps = {
   listClassName?: string
   /** Names the list; default `searchPlaceholder`. */
   label?: string
+  /** Focus the search box when the list mounts. */
+  autoFocus?: boolean
 }
 
 export function ComboboxList({
@@ -63,6 +65,7 @@ export function ComboboxList({
   className,
   listClassName,
   label,
+  autoFocus,
 }: ComboboxListProps) {
   return (
     <Command
@@ -71,7 +74,12 @@ export function ComboboxList({
       label={label ?? searchPlaceholder}
       className={className}
     >
-      <CommandInput placeholder={searchPlaceholder} value={query} onValueChange={onQueryChange} />
+      <CommandInput
+        autoFocus={autoFocus}
+        placeholder={searchPlaceholder}
+        value={query}
+        onValueChange={onQueryChange}
+      />
       <CommandList className={listClassName}>
         {loading ? (
           <div

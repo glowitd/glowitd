@@ -70,9 +70,10 @@ function differsBeyondSearch(a: DataTableState, b: DataTableState): boolean {
  * chip moves on the click, not when the rows arrive.
  *
  * A page, sort, page-size or filter change pushes a history entry, so Back
- * steps through them. Typing in the search box replaces the entry instead,
- * once the typing pauses for `searchDelay`, so Back does not replay each
- * keystroke. Keys of the URL that are not the table's are kept.
+ * steps through them. A search reaches the URL once the typing pauses for
+ * `searchDelay`: the first pause pushes an entry and later ones replace it,
+ * so Back returns to the list before the search rather than replaying each
+ * word. Keys of the URL that are not the table's are kept.
  *
  * Pass the same `timeZone` as to `parseDataTableSearchParams` (both default to
  * `"UTC"`), so a date preset resolves to the same days on both sides. It reads
@@ -112,8 +113,18 @@ export function useDataTableUrlState<Row>(
     [optimistic, typed]
   )
 
+  // Whether the current history entry is a search this hook pushed, which
+  // more typing replaces rather than adding an entry per pause. Back, Forward
+  // or a link elsewhere moves off that entry, so the next search pushes again.
+  const searching = React.useRef(false)
+  const written = React.useRef<string | null>(null)
+  React.useEffect(() => {
+    if (search !== written.current) searching.current = false
+  }, [search])
+
   const navigate = (next: DataTableState, history: "push" | "replace") => {
     const query = toDataTableSearchParams(config, next, new URLSearchParams(search)).toString()
+    written.current = query
     const href = query ? `${pathname}?${query}` : pathname
     startTransition(() => {
       setOptimistic(next)
@@ -128,12 +139,14 @@ export function useDataTableUrlState<Row>(
       setTyped(next.q)
       timer.current = setTimeout(() => {
         setTyped(null)
-        navigate({ ...next, page: 1 }, "replace")
+        navigate({ ...next, page: 1 }, searching.current ? "replace" : "push")
+        searching.current = true
       }, searchDelay)
       return
     }
     // Anything else goes at once, with any search still waiting.
     setTyped(null)
+    searching.current = false
     navigate(next, "push")
   }
 

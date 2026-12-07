@@ -267,6 +267,7 @@ function FilterEditor({
       // popover inside this one costs a click and a second focus trap.
       control = (
         <ComboboxList
+          autoFocus
           className="rounded-md border border-input"
           listClassName="max-h-56"
           options={field.options ?? []}
@@ -294,7 +295,7 @@ function FilterEditor({
     case "boolean":
       control = (
         <Select value={String(draft.bool)} onValueChange={(value) => set({ bool: value === "true" })}>
-          <SelectTrigger size="sm" aria-label={field.label} className="w-full">
+          <SelectTrigger autoFocus size="sm" aria-label={field.label} className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -343,7 +344,6 @@ function FilterEditor({
 
   return (
     <form
-      role="group"
       aria-labelledby={titleId}
       className="flex flex-col gap-2"
       onSubmit={(event) => {
@@ -437,7 +437,7 @@ function FilterChip({
         </button>
       </div>
       {field ? (
-        <PopoverContent align="start" className={editorClass(field)}>
+        <PopoverContent align="start" aria-label={field.label} className={editorClass(field)}>
           <FilterEditor
             field={field}
             initial={filter}
@@ -480,7 +480,7 @@ function AddFilter({
           <PlusIcon aria-hidden /> {labels.addFilter}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className={editorClass(field)}>
+      <PopoverContent align="start" aria-label={field?.label ?? labels.addFilter} className={editorClass(field)}>
         {field ? (
           <FilterEditor
             key={field.id}
