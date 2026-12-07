@@ -9,12 +9,13 @@ import {
   ChevronsRightIcon,
   EllipsisIcon,
   InboxIcon,
+  Loader2Icon,
   SearchXIcon,
   XIcon,
 } from "lucide-react"
 
 import { filterFieldsFor } from "../lib/data-table-config"
-import { useDataTableEngine, type EngineRow } from "../lib/data-table-engine"
+import { useDataTableEngine, useRowWindow, type EngineRow } from "../lib/data-table-engine"
 import {
   DATA_TABLE_ROW_HEIGHTS,
   columnWidth,
@@ -106,7 +107,11 @@ export type DataTableProps<Row extends object> = {
   defaultState?: Partial<DataTableState>
   /** Called with the whole next state on every sort, filter, search, page and page-size change. */
   onStateChange?: (state: DataTableState) => void
-  /** Server mode: how many rows match the state, across every page. */
+  /**
+   * Server mode: how many rows match the state, across every page. Optional
+   * with `pagination="cursor"` and `"infinite"`; without it, "Select all N
+   * matching" is not offered.
+   */
   rowCount?: number
 
   /** A change is loading: the rows stay, faded, under a thin progress bar. */
@@ -144,8 +149,32 @@ export type DataTableProps<Row extends object> = {
   sortable?: boolean
   /** A checkbox column, "select all" for the page, shift-click ranges and the bulk-action bar. Default `false`. */
   selectable?: boolean
-  /** `"pages"` shows the page controls; `false` shows every row. Default `"pages"`. */
-  pagination?: "pages" | false
+  /**
+   * How the reader moves through the rows. Default `"pages"`.
+   *
+   * - `"pages"`: page controls and "Rows per page", from `state.page` and
+   *   `state.pageSize`.
+   * - `"cursor"`: server mode. `rows` is every row loaded so far, and a "Load
+   *   more" button in the footer calls `onLoadMore` while `hasMore` is true.
+   * - `"infinite"`: the same, but the table calls `onLoadMore` as the reader
+   *   scrolls near the last row, and shows a loading row meanwhile.
+   * - `false`: every row at once.
+   *
+   * With `"cursor"` and `"infinite"`, `state` holds no cursor: keep it
+   * yourself. A sort, filter or search change calls `onStateChange`, and you
+   * start again by replacing `rows` with the first batch. In client mode,
+   * where `rows` is already every row, both act as `false`.
+   */
+  pagination?: "pages" | "cursor" | "infinite" | false
+  /** `"cursor"` and `"infinite"`: there are more rows to load. Default `false`. */
+  hasMore?: boolean
+  /**
+   * `"cursor"` and `"infinite"`: load the next batch and append it to `rows`.
+   * Return a promise, and the table calls it again only once it settles; if
+   * it rejects, the footer shows an error with "Try again". Without a
+   * promise, the table waits for `rows` to change.
+   */
+  onLoadMore?: () => void | Promise<unknown>
   /** The choices in "Rows per page". Default `[10, 25, 50, 100]`. */
   pageSizes?: number[]
 
@@ -192,6 +221,15 @@ export type DataTableProps<Row extends object> = {
   onLayoutChange?: (layout: DataTableLayout) => void
 
   /**
+   * Render only the rows in view, plus a few either side, so a long list
+   * stays fast. Spacer rows keep the scroll height, and `aria-rowcount` and
+   * `aria-rowindex` tell screen readers the real size. Default: on once more
+   * than 100 rows would render. The cost: the browser's find-in-page cannot
+   * see rows that are not rendered.
+   */
+  virtualize?: boolean
+
+  /**
    * Scroll inside a box this tall (a number is px), for a table in a card or
    * a dialog: the header sticks to the top of the box. Without it, the table
    * scrolls with the page and its header stays under `AppShell`'s top bar.
@@ -232,6 +270,14 @@ export type DataTableProps<Row extends object> = {
 const SELECT_WIDTH = 44
 const ACTIONS_WIDTH = 52
 const SKELETON_ROWS = 10
+/** Past this many rows in the DOM, the table virtualises unless `virtualize={false}`. */
+const VIRTUALIZE_AFTER = 100
+/** With `pagination="infinite"`, the next batch loads once the end is this many rows away. */
+const LOAD_AHEAD_ROWS = 10
+
+/** Controls inside a row that keep their own clicks rather than following the row's link. */
+const ROW_CONTROLS =
+  "a, button, input, select, textarea, label, summary, [role=button], [role=checkbox], [role=menuitem], [role=switch], [contenteditable=true], [data-row-control]"
 
 /** Elements inside a cell that keep their own clicks above the row's stretched link. */
 const RAISE_CONTROLS =
@@ -432,6 +478,40 @@ function ActionItems({ actions, parts }: { actions: DataTableRowAction[]; parts:
 const DROPDOWN_PARTS: MenuParts = { Item: DropdownMenuItem, Separator: DropdownMenuSeparator }
 const CONTEXT_PARTS: MenuParts = { Item: ContextMenuItem, Separator: ContextMenuSeparator }
 
+/**
+ * A row's "⋯" button. Every row shares one `DropdownMenu`, so a table of a
+ * thousand rows mounts one menu rather than a thousand. The button of the
+ * row the menu last opened for is that menu's trigger; the others open it.
+ */
+function RowActionsButton({
+  active,
+  open,
+  label,
+  compact,
+  onOpen,
+}: {
+  active: boolean
+  open: boolean
+  label: string
+  compact: boolean
+  onOpen: () => void
+}) {
+  const button = (
+    <IconButton
+      label={label}
+      // 24 px in a 32 px compact row; 32 px otherwise.
+      size={compact ? "icon-xs" : "icon-sm"}
+      className="relative z-10"
+      aria-haspopup="menu"
+      aria-expanded={active && open}
+      onClick={active ? undefined : onOpen}
+    >
+      <EllipsisIcon />
+    </IconButton>
+  )
+  return active ? <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger> : button
+}
+
 /* ------------------------------------------------------------- the table */
 
 /**
@@ -536,7 +616,52 @@ const CONTEXT_PARTS: MenuParts = { Item: ContextMenuItem, Separator: ContextMenu
  *
  * The table scrolls with the page, and its header stays under `AppShell`'s
  * top bar. Give it `height` to scroll inside its own box instead, as in a
- * `Card`.
+ * `Card`. Past 100 rows in the DOM it renders only the rows in view; see
+ * `virtualize`.
+ *
+ * `pagination="cursor"` adds a "Load more" button, and `"infinite"` loads as
+ * the reader nears the end. The state holds no cursor: you keep every loaded
+ * row in `rows` and the next cursor beside them, `onLoadMore` appends a
+ * batch, and `hasMore` says whether there is another. A sort, filter or
+ * search change calls `onStateChange`; start again by replacing `rows` with
+ * the first batch. Here `fetchDeployments(state, cursor)` stands for the
+ * app's own Server Action, returning `{ rows, nextCursor, total }`:
+ *
+ * ```tsx
+ * const [state, setState] = useState<DataTableState>(DEFAULT_DATA_TABLE_STATE)
+ * const [feed, setFeed] = useState<{ rows: Deployment[]; cursor: string | null; total?: number }>({ rows: [], cursor: null })
+ * const [isPending, startTransition] = useTransition()
+ *
+ * // The first batch, whenever the sort, filters or search change.
+ * useEffect(() => {
+ *   startTransition(async () => {
+ *     const first = await fetchDeployments(state, null)
+ *     startTransition(() => setFeed({ rows: first.rows, cursor: first.nextCursor, total: first.total }))
+ *   })
+ * }, [state])
+ *
+ * <DataTable
+ *   mode="server"
+ *   aria-label="Deployments"
+ *   columns={columns}
+ *   rowId="id"
+ *   state={state}
+ *   onStateChange={setState}
+ *   isPending={isPending}
+ *   pagination="infinite"
+ *   rows={feed.rows}
+ *   rowCount={feed.total}
+ *   hasMore={feed.cursor !== null}
+ *   onLoadMore={async () => {
+ *     const next = await fetchDeployments(state, feed.cursor)
+ *     setFeed((current) => ({ ...current, rows: [...current.rows, ...next.rows], cursor: next.nextCursor }))
+ *   }}
+ * />
+ * ```
+ *
+ * Return a promise from `onLoadMore`: the table does not call it again until
+ * it settles. With `rowCount`, "Select all N matching" is offered; without
+ * it, only the loaded rows can be selected.
  */
 function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const {
@@ -557,6 +682,9 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     selectable = false,
     pagination = "pages",
     pageSizes = [10, 25, 50, 100],
+    hasMore = false,
+    onLoadMore,
+    virtualize,
     hideable = true,
     reorderable = false,
     resizable = false,
@@ -629,6 +757,8 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   )
   const total = server ? (rowCount ?? rows.length) : matching.length
   const paginated = pagination === "pages"
+  /** `cursor` and `infinite`: `rows` is every row loaded so far, and the app loads more. */
+  const loadsMore = server && (pagination === "cursor" || pagination === "infinite")
   const pageCount = paginated
     ? server && rowCount === undefined
       ? undefined
@@ -893,7 +1023,130 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   /* ----- the scroll box: a tab stop only when it scrolls, and which edges hide columns */
   const rootRef = React.useRef<HTMLDivElement>(null)
   const scrollRef = React.useRef<HTMLDivElement>(null)
+  const tableRef = React.useRef<HTMLTableElement>(null)
   const theadRef = React.useRef<HTMLTableSectionElement>(null)
+  const getScrollBox = React.useCallback(() => scrollRef.current, [])
+
+  /* ----- virtualisation: only the rows in view, between two spacer rows */
+  const virtual = body === "rows" && (virtualize ?? pageRows.length > VIRTUALIZE_AFTER)
+  const rowPx = DATA_TABLE_ROW_HEIGHTS[layout.density]
+  // Where the first row starts: from the top of the document when the page
+  // scrolls, from the top of the box when it does not. Read after every
+  // render, because a banner or the toolbar above the rows can change it.
+  const [rowsTop, setRowsTop] = React.useState(0)
+  const measureRowsTop = React.useCallback(() => {
+    const table = tableRef.current
+    const head = theadRef.current
+    if (!table || !head) return
+    const next = stickyTop
+      ? head.offsetHeight
+      : table.getBoundingClientRect().top + window.scrollY + head.offsetHeight
+    setRowsTop((current) => (Math.abs(current - next) < 0.5 ? current : next))
+  }, [stickyTop])
+  React.useLayoutEffect(() => {
+    if (virtual) measureRowsTop()
+  })
+  // Content above the table can move it without rendering it again.
+  React.useEffect(() => {
+    if (!virtual || stickyTop) return
+    const observer = new ResizeObserver(measureRowsTop)
+    observer.observe(document.body)
+    return () => observer.disconnect()
+  }, [virtual, stickyTop, measureRowsTop])
+  const rowWindow = useRowWindow({
+    enabled: virtual,
+    count: pageRows.length,
+    rowHeight: rowPx,
+    getScrollElement: stickyTop ? getScrollBox : null,
+    rowsTop,
+    initialHeight: typeof height === "number" ? height : 1000,
+  })
+  const shownRows = rowWindow.indexes
+    ? rowWindow.indexes.map((index) => ({ row: pageRows[index]!, index }))
+    : pageRows.map((row, index) => ({ row, index }))
+  // The real size, for screen readers, when not every row is in the DOM: the
+  // header row plus every row, or -1 while more can load and the total is unknown.
+  const ariaRowCount =
+    body !== "rows" || !(virtual || loadsMore)
+      ? undefined
+      : loadsMore && rowCount !== undefined
+        ? rowCount + 1
+        : loadsMore && hasMore
+          ? -1
+          : pageRows.length + 1
+
+  /* ----- cursor and infinite: loading the next batch */
+  const infinite = loadsMore && pagination === "infinite"
+  const [loadStatus, setLoadStatus] = React.useState<"idle" | "loading" | "error">("idle")
+  /** True from `onLoadMore` until its batch arrives, so two calls in one frame cannot both start a load. */
+  const inFlight = React.useRef(false)
+  // Which rows these are, cheaply: a new batch, or a new first batch after a
+  // sort or filter, changes it, while a new array of the same rows does not.
+  const rowsKey = `${rows.length}:${rows[0] ? getRowId(rows[0]) : ""}:${rows.length ? getRowId(rows[rows.length - 1]!) : ""}`
+  /** With no promise from `onLoadMore`, a load ends when `rows` stops being these. */
+  const awaitingRows = React.useRef<string | null>(null)
+  const finishLoad = React.useCallback((status: "idle" | "error") => {
+    inFlight.current = false
+    awaitingRows.current = null
+    setLoadStatus(status)
+  }, [])
+  React.useEffect(() => {
+    if (awaitingRows.current !== null && awaitingRows.current !== rowsKey) finishLoad("idle")
+  }, [rowsKey, finishLoad])
+  const loadMore = () => {
+    if (!loadsMore || !onLoadMore || !hasMore || inFlight.current || pending) return
+    inFlight.current = true
+    setLoadStatus("loading")
+    let result: unknown
+    try {
+      result = onLoadMore()
+    } catch {
+      finishLoad("error")
+      return
+    }
+    if (typeof result === "object" && result !== null && "then" in result) {
+      Promise.resolve(result).then(
+        () => finishLoad("idle"),
+        () => finishLoad("error")
+      )
+    } else {
+      awaitingRows.current = rowsKey
+    }
+  }
+  const loadMoreRef = React.useRef(loadMore)
+  React.useLayoutEffect(() => {
+    loadMoreRef.current = loadMore
+  })
+  // `infinite`: load once the end of the rows is near. The observer is made
+  // again after every batch, and reports at once if the end is still in
+  // view, so a short batch fills the screen. It loads once per set of rows,
+  // so a batch that adds nothing cannot start a loop of requests.
+  const sentinelRef = React.useRef<HTMLDivElement>(null)
+  const autoLoadedAt = React.useRef<string | null>(null)
+  const loadAhead = LOAD_AHEAD_ROWS * rowPx
+  React.useEffect(() => {
+    if (!infinite || !hasMore || loadStatus !== "idle" || pending || body !== "rows") return
+    const sentinel = sentinelRef.current
+    if (!sentinel) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting) || autoLoadedAt.current === rowsKey) return
+        autoLoadedAt.current = rowsKey
+        loadMoreRef.current()
+      },
+      { root: stickyTop ? scrollRef.current : null, rootMargin: `0px 0px ${loadAhead}px 0px` }
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [infinite, hasMore, loadStatus, pending, body, rowsKey, stickyTop, loadAhead])
+  // A sort, filter or search change starts the list again: a box goes back
+  // to its top, and an earlier batch's error no longer applies.
+  const queryKey = JSON.stringify([state.sort, state.filters, state.q])
+  React.useEffect(() => {
+    if (!loadsMore) return
+    if (stickyTop && scrollRef.current) scrollRef.current.scrollTop = 0
+    if (!inFlight.current) setLoadStatus((status) => (status === "error" ? "idle" : status))
+  }, [queryKey, loadsMore, stickyTop])
   const [scrolls, setScrolls] = React.useState(false)
   const [overflow, setOverflow] = React.useState({ start: false, end: false })
   const measureOverflow = React.useCallback(() => {
@@ -990,9 +1243,46 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     }
   }, [stickyTop])
 
-  /* ----- the shared right-click menu */
+  /* ----- the shared right-click menu, and the shared "⋯" menu */
   const [menuRow, setMenuRow] = React.useState<Row | null>(null)
   const menuActions = menuRow && rowActions ? rowActions(menuRow) : []
+  // One `DropdownMenu` for every row. The "⋯" button of the row it last
+  // opened for is its trigger, so Radix anchors the menu there and returns
+  // focus to it; every other row's button is a plain button that opens it.
+  const [actionsRow, setActionsRow] = React.useState<{ id: string; row: Row } | null>(null)
+  const [actionsOpen, setActionsOpen] = React.useState(false)
+  const dropdownActions = actionsRow && rowActions ? rowActions(actionsRow.row) : []
+
+  /* ----- rows as links: a click anywhere on the row follows its link */
+  // Most of the row is covered by the primary cell's stretched link, which
+  // the browser handles itself. Pinned cells sit above that link, and a
+  // pinned primary cell holds it to its own width, so a click there reaches
+  // the row instead, and is passed on to the link.
+  const followRow = (event: React.MouseEvent<HTMLTableRowElement>) => {
+    const row = event.currentTarget
+    const target = event.target as Element
+    // A menu rendered in a portal bubbles through React, not the DOM.
+    if (event.defaultPrevented || !row.contains(target)) return
+    const control = target.closest(ROW_CONTROLS)
+    if (control && row.contains(control)) return
+    // Selecting text in a cell is not a click on the row.
+    const selection = window.getSelection()
+    if (selection && !selection.isCollapsed && row.contains(selection.anchorNode)) return
+    const link = row.querySelector<HTMLElement>("[data-row-link]")
+    if (!link) return
+    const newTab = event.button === 1 || event.metaKey || event.ctrlKey || event.shiftKey
+    if (link instanceof HTMLAnchorElement && newTab) {
+      window.open(link.href, "_blank", "noopener")
+      return
+    }
+    if (event.button === 0) link.click()
+  }
+  // A middle-click on a pinned cell opens the link rather than starting the browser's autoscroll.
+  const stopAutoscroll = (event: React.MouseEvent<HTMLTableRowElement>) => {
+    if (event.button !== 1) return
+    const control = (event.target as Element).closest(ROW_CONTROLS)
+    if (!control || !event.currentTarget.contains(control)) event.preventDefault()
+  }
 
   /* ----- rendering */
   const sortIndex = new Map(state.sort.map((entry, index) => [entry.column, index]))
@@ -1006,7 +1296,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     // In page-scroll mode the script moves this down as the page scrolls; it
     // stays above the rows, pinned cells included, as it passes over them.
     <thead ref={theadRef} className="relative" style={stickyTop ? undefined : { zIndex: Z_PINNED_HEADER }}>
-      <tr className="border-border">
+      <tr className="border-border" aria-rowindex={ariaRowCount !== undefined ? 1 : undefined}>
         {selectable ? (
           <th
             scope="col"
@@ -1014,7 +1304,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
             className={cn(fixedHeaderClass(selectPlacement), "text-left")}
           >
             <Checkbox
-              aria-label={labels.selectAll}
+              aria-label={loadsMore ? labels.selectAllLoaded : labels.selectAll}
               className="align-middle"
               disabled={body !== "rows"}
               checked={allPageSelected ? true : somePageSelected ? "indeterminate" : false}
@@ -1110,20 +1400,28 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     </thead>
   )
 
-  const renderRow = (row: EngineRow<Row>) => {
+  const renderRow = (row: EngineRow<Row>, index: number) => {
     const original = row.original
     const name = rowName(original)
     const checked = allMatching ? !allMatching.except.includes(row.id) : row.getIsSelected()
     const actions = rowActions ? rowActions(original) : []
     const href = rowHref?.(original)
+    const linked = href !== undefined || Boolean(onRowClick)
     return (
       <tr
         key={row.id}
         data-row-id={row.id}
         data-state={checked ? "selected" : undefined}
+        aria-rowindex={ariaRowCount !== undefined ? index + 2 : undefined}
         // A row with no actions keeps the browser's own right-click menu.
         onContextMenu={actions.length ? () => setMenuRow(original) : (event) => event.stopPropagation()}
-        className="group/row border-border hover:bg-muted/50 data-[state=selected]:bg-muted relative transition-colors [&>*]:border-b [&:last-child>*]:border-b-0"
+        onClick={linked ? followRow : undefined}
+        onAuxClick={href !== undefined ? followRow : undefined}
+        onMouseDown={href !== undefined ? stopAutoscroll : undefined}
+        className={cn(
+          "group/row border-border hover:bg-muted/50 data-[state=selected]:bg-muted relative transition-colors [&>*]:border-b [&:last-child>*]:border-b-0",
+          linked && "cursor-pointer"
+        )}
       >
         {selectable ? (
           <td
@@ -1151,6 +1449,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
             cell = (
               <Link
                 href={href}
+                data-row-link
                 onClick={onRowClick ? () => onRowClick(original) : undefined}
                 className="focus-visible:after:ring-ring block truncate font-medium outline-none after:absolute after:inset-0 hover:underline focus-visible:after:ring-2 focus-visible:after:ring-inset"
               >
@@ -1161,6 +1460,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
             cell = (
               <button
                 type="button"
+                data-row-link
                 onClick={() => onRowClick(original)}
                 className="focus-visible:after:ring-ring block max-w-full truncate text-left font-medium outline-none after:absolute after:inset-0 hover:underline focus-visible:after:ring-2 focus-visible:after:ring-inset"
               >
@@ -1190,21 +1490,16 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
             className={cn("border-border px-2 text-right align-middle", pinnedClass(actionsPlacement, false))}
           >
             {actions.length ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <IconButton
-                    label={fill(labels.rowActions, { name })}
-                    // 24 px in a 32 px compact row; 32 px otherwise.
-                    size={layout.density === "compact" ? "icon-xs" : "icon-sm"}
-                    className="relative z-10"
-                  >
-                    <EllipsisIcon />
-                  </IconButton>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <ActionItems actions={actions} parts={DROPDOWN_PARTS} />
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <RowActionsButton
+                active={actionsRow?.id === row.id}
+                open={actionsOpen}
+                label={fill(labels.rowActions, { name })}
+                compact={layout.density === "compact"}
+                onOpen={() => {
+                  setActionsRow({ id: row.id, row: original })
+                  setActionsOpen(true)
+                }}
+              />
             ) : null}
           </td>
         ) : null}
@@ -1230,11 +1525,33 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
       </tbody>
     )
   } else if (body === "rows") {
+    const colSpan = widths.length + 1
+    // Stand-ins for the rows not rendered, so the scroll height is the real
+    // one. A right-click on one keeps the browser's menu.
+    const spacer = (px: number, key: string) =>
+      px > 0 ? (
+        <tr key={key} aria-hidden onContextMenu={(event) => event.stopPropagation()}>
+          <td colSpan={colSpan} className="p-0" style={{ height: px }} />
+        </tr>
+      ) : null
     const rowsEl = (
       // While a change loads, the rows on screen describe the previous state:
       // they fade, and `inert` keeps a click from acting on a row about to go.
       <tbody inert={pending} className={cn("transition-opacity", pending && "opacity-60")}>
-        {pageRows.map(renderRow)}
+        {spacer(rowWindow.before, "before")}
+        {shownRows.map(({ row, index }) => renderRow(row, index))}
+        {spacer(rowWindow.after, "after")}
+        {infinite && loadStatus === "loading" ? (
+          // Announced by the status region below, so hidden here.
+          <tr aria-hidden onContextMenu={(event) => event.stopPropagation()}>
+            <td colSpan={colSpan} className={cn("text-muted-foreground px-3", rowHeight)}>
+              <span className="sticky start-3 inline-flex items-center gap-2">
+                <Loader2Icon className="size-4 animate-spin" />
+                {labels.loadingMore}
+              </span>
+            </td>
+          </tr>
+        ) : null}
       </tbody>
     )
     tbody = hasActions ? (
@@ -1299,6 +1616,8 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
 
   const tableElement = (
     <table
+      ref={tableRef}
+      aria-rowcount={ariaRowCount}
       aria-label={label}
       aria-labelledby={labelledBy}
       aria-busy={pending || firstLoad || undefined}
@@ -1320,6 +1639,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   /* ----- footer */
   const showFooter =
     paginated && body !== "error" && body !== "skeleton" && (total > 0 || state.page > 1)
+  const showLoadFooter = loadsMore && body === "rows"
   const from = pageRows.length ? (page - 1) * state.pageSize + 1 : 0
   const to = pageRows.length ? from + pageRows.length - 1 : 0
   const canPrevious = page > 1
@@ -1327,7 +1647,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     pageCount !== undefined ? page < pageCount : pageRows.length >= state.pageSize
   const sizeLabelId = `${id}-page-size`
 
-  return (
+  const root = (
     <div ref={rootRef} data-slot="data-table" className={cn("flex min-w-0 flex-col gap-3", className)}>
       {toolbar}
       {selectable && body === "rows" && (allMatching || (allPageSelected && total > pageRows.length)) ? (
@@ -1341,7 +1661,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
             </>
           ) : (
             <>
-              <span>{fill(labels.pageSelected, { count: pageRows.length })}</span>
+              <span>{fill(loadsMore ? labels.loadedSelected : labels.pageSelected, { count: pageRows.length })}</span>
               <Button variant="link" size="sm" className="h-auto p-0" onClick={selectAllMatching}>
                 {fill(labels.selectAllMatching, { count: total })}
               </Button>
@@ -1384,6 +1704,8 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
           ) : (
             tableElement
           )}
+          {/* `infinite`: the end of the rows, which loads the next batch as it nears the view. */}
+          {infinite && hasMore && body === "rows" ? <div ref={sentinelRef} aria-hidden className="h-px" /> : null}
         </div>
         {message ? <div className="p-2">{message}</div> : null}
       </div>
@@ -1459,6 +1781,35 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         </div>
       ) : null}
 
+      {showLoadFooter ? (
+        <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
+          <span className="tabular-nums">
+            {rowCount !== undefined
+              ? fill(labels.rowsLoadedOf, { count: rows.length, total: rowCount })
+              : fill(labels.rowsLoaded, { count: rows.length })}
+          </span>
+          {loadStatus === "error" ? (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span className="text-destructive">{labels.loadMoreError}</span>
+              <Button size="sm" variant="outline" onClick={loadMore}>
+                {labels.retry}
+              </Button>
+            </div>
+          ) : pagination === "cursor" && hasMore ? (
+            // `aria-disabled` rather than `disabled` while loading, so focus stays on the button.
+            <Button
+              size="sm"
+              variant="outline"
+              aria-disabled={loadStatus === "loading" || pending || undefined}
+              onClick={loadMore}
+            >
+              {loadStatus === "loading" ? <Loader2Icon className="animate-spin" aria-hidden /> : null}
+              {labels.loadMore}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+
       {/* Announces the selection count as it changes, and the first load. */}
       <div role="status" className="sr-only">
         {selectedCount ? fill(labels.selected, { count: selectedCount }) : firstLoad ? labels.loading : ""}
@@ -1467,6 +1818,18 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
       <div aria-live="polite" className="sr-only">
         {announcement}
       </div>
+      {/* Announces a batch loading, and a batch that failed. */}
+      {loadsMore ? (
+        <div role="status" className="sr-only">
+          {loadStatus === "loading" ? labels.loadingMore : loadStatus === "error" ? labels.loadMoreError : ""}
+        </div>
+      ) : null}
+
+      {hasActions ? (
+        <DropdownMenuContent align="end">
+          <ActionItems actions={dropdownActions} parts={DROPDOWN_PARTS} />
+        </DropdownMenuContent>
+      ) : null}
 
       {selectable && selectedCount > 0 ? (
         <div
@@ -1484,6 +1847,13 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         </div>
       ) : null}
     </div>
+  )
+  return hasActions ? (
+    <DropdownMenu open={actionsOpen} onOpenChange={setActionsOpen}>
+      {root}
+    </DropdownMenu>
+  ) : (
+    root
   )
 }
 

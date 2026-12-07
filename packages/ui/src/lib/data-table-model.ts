@@ -405,6 +405,22 @@ export type DataTableLabels = {
   resizeColumn: string
   /** Announced after a column moves. `{column}`, `{position}` and `{count}`. */
   columnMoved: string
+
+  /* ----- `cursor` and `infinite` paging */
+  /** The selection checkbox in the header, when rows load in batches. */
+  selectAllLoaded: string
+  /** The banner once every loaded row is selected. */
+  loadedSelected: string
+  /** The footer's button with `pagination="cursor"`. */
+  loadMore: string
+  /** The last row while more rows load, also announced. */
+  loadingMore: string
+  /** Shown when `onLoadMore` throws, beside a "Try again" button. */
+  loadMoreError: string
+  /** How many rows have loaded, when the total is not known. */
+  rowsLoaded: string
+  /** How many rows have loaded, out of `rowCount`. */
+  rowsLoadedOf: string
 }
 
 /**
@@ -505,6 +521,13 @@ export const DATA_TABLE_LABELS: DataTableLabels = {
   hideColumn: "Hide column",
   resizeColumn: "Resize {column}",
   columnMoved: "{column} moved to position {position} of {count}.",
+  selectAllLoaded: "Select all loaded rows",
+  loadedSelected: "All {count} loaded rows are selected.",
+  loadMore: "Load more",
+  loadingMore: "Loading more rows…",
+  loadMoreError: "More rows could not load.",
+  rowsLoaded: "{count} rows",
+  rowsLoadedOf: "{count} of {total} rows",
 }
 
 /** `DATA_TABLE_LABELS` with a `labels` prop laid over it, `operators` merged one by one. */
