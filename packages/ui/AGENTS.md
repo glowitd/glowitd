@@ -35,8 +35,8 @@ Every component, hook and helper comes from the root. The complete set of entry 
 Any other `@glowitd/ui/…` path fails to resolve.
 
 Do **not** install or import `@radix-ui/*`, `sonner`, `cmdk`, `class-variance-authority`,
-`lucide-react` wrappers, `next-themes`, `@daypicker/react`, `react-day-picker` or
-`date-fns` directly. Glow already owns them, and its exports never expose their types, so
+`lucide-react` wrappers, `next-themes`, `@daypicker/react`, `react-day-picker`,
+`date-fns` or `@tanstack/react-table` directly. Glow already owns them, and its exports never expose their types, so
 it can replace one without breaking your app. (Import icons from `lucide-react` directly —
 that one is expected.)
 
@@ -260,6 +260,33 @@ something different:
   can carry server detail.
 
 Never use `Alert` for an empty state; never use `EmptyState` for an error.
+
+**List pages** — a list of records people sort, select and act on is a `DataTable` under
+the `PageHeader`. For a short, fixed table with none of that, use `Table`.
+
+- Columns are data: `{ id, header, type }`, where `type` is `text`, `number`, `currency`,
+  `percent`, `date`, `datetime`, `boolean`, `status` (with `options`) or `user`. The type
+  sets alignment, `Intl` formatting and a fixed width; `width` overrides it, and `cell`
+  overrides the rendering. Every row needs a stable `rowId`, never its position.
+- `mode="client"` when the page can send every row to the browser: pass them all, and the
+  table sorts and pages them. `mode="server"` when it cannot: hold a
+  `DataTableState` (`{ sort, filters, q, page, pageSize }`, `page` from 1), start it from
+  `DEFAULT_DATA_TABLE_STATE`, pass `state` and `onStateChange`, fetch the page in a
+  transition, and pass back `rows`, `rowCount` and `isPending`.
+- `selectable` adds checkboxes and the bulk-action bar; `bulkActions={(selection, { clearSelection }) => …}`
+  renders its buttons. In server mode, after "Select all N matching", `selection` is
+  `{ all: true, except, filters, q, count }`: run the action on the server from the query,
+  not from ids.
+- `rowHref={(row) => …}` makes each row a link; `onRowClick` makes it a button that opens a
+  `Sheet`. `rowActions={(row) => [{ label, onSelect | href, icon, destructive }, "separator"]}`
+  returns data, which fills the row's "⋯" menu and its right-click menu.
+- `loading` shows skeleton rows on the first load; `isPending` fades the rows on later
+  ones. `error` with `onRetry` replaces the rows with an `ErrorState`. With no rows, the
+  table shows its own `EmptyState` (or your `emptyState`), and "No matches" when `filters`
+  or `q` are set. Do not draw these states yourself.
+- The columns and callbacks are functions, so the table goes in a `"use client"` file of
+  your own; the page around it can stay a Server Component. Strings are in
+  `DATA_TABLE_LABELS`; pass `labels` to translate them.
 
 **Metrics** — `<Stat label value trend={{ direction, value, inverted }} />`. Set
 `inverted` when going *up* is bad (error counts, latency).

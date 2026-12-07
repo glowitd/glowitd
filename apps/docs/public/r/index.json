@@ -4,6 +4,24 @@
   "homepage": "https://glowitd.dev",
   "items": [
     {
+      "name": "data-table-engine",
+      "type": "registry:lib",
+      "title": "Data Table Engine",
+      "description": "Data Table Engine from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/data-table-model.json"
+      ]
+    },
+    {
+      "name": "data-table-model",
+      "type": "registry:lib",
+      "title": "Data Table Model",
+      "description": "Data Table Model from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/dates.json"
+      ]
+    },
+    {
       "name": "dates",
       "type": "registry:lib",
       "title": "Dates",
@@ -222,6 +240,29 @@
       "registryDependencies": [
         "https://glowitd.dev/r/button.json",
         "https://glowitd.dev/r/use-copy-to-clipboard.json"
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "Data Table",
+      "description": "Data Table from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/avatar.json",
+        "https://glowitd.dev/r/badge.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/checkbox.json",
+        "https://glowitd.dev/r/context-menu.json",
+        "https://glowitd.dev/r/data-table-engine.json",
+        "https://glowitd.dev/r/data-table-model.json",
+        "https://glowitd.dev/r/dropdown-menu.json",
+        "https://glowitd.dev/r/empty-state.json",
+        "https://glowitd.dev/r/error-state.json",
+        "https://glowitd.dev/r/select.json",
+        "https://glowitd.dev/r/skeleton.json",
+        "https://glowitd.dev/r/status-dot.json",
+        "https://glowitd.dev/r/tooltip.json",
+        "https://glowitd.dev/r/utils.json"
       ]
     },
     {
@@ -1245,6 +1286,9 @@
         "https://glowitd.dev/r/context-menu.json",
         "https://glowitd.dev/r/copy-button.json",
         "https://glowitd.dev/r/cta.json",
+        "https://glowitd.dev/r/data-table.json",
+        "https://glowitd.dev/r/data-table-engine.json",
+        "https://glowitd.dev/r/data-table-model.json",
         "https://glowitd.dev/r/date-picker.json",
         "https://glowitd.dev/r/dates.json",
         "https://glowitd.dev/r/description-list.json",
