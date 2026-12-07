@@ -20,7 +20,11 @@ import {
  * export, and the file name it would use.
  */
 export type DataTableExportOptions<Row> = {
-  /** The ids of the columns showing, in display order, less any with `exportable: false`. Pass them to `toDataTableCsv` as `columnIds`. */
+  /**
+   * The ids of the columns showing, in display order, less any with
+   * `exportable: false`, then any hidden column with `exportable: true`.
+   * Pass them to `toDataTableCsv` as `columnIds`.
+   */
   columns: string[]
   /**
    * Set for "Export N selected" after "Select all N matching": every row

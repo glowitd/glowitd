@@ -170,8 +170,10 @@ export type DataTableColumn<Row> = {
    */
   aggregate?: DataTableAggregate
   /**
-   * `false` leaves the column out of a CSV export even while it shows. A
-   * hidden column is never exported. Default `true`.
+   * Overrides which columns a CSV export writes, in either direction. By
+   * default an export writes the columns showing; `false` leaves this one
+   * out even while it shows, and `true` writes it even while it is hidden,
+   * after the columns showing.
    */
   exportable?: boolean
   /**

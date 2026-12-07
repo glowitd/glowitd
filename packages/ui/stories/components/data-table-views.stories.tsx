@@ -57,10 +57,12 @@ const COLUMNS: DataTableColumn<Deployment>[] = [
   },
   // Shown, but never exported.
   { id: "id", header: "Internal ID", width: 120, exportable: false },
+  // Exported even while hidden, after the columns showing.
+  { id: "coverage", header: "Coverage", type: "percent", exportable: true },
 ]
 
 const FAILED_VIEW: DataTableViewState = {
-  layout: { ...DEFAULT_DATA_TABLE_LAYOUT, hidden: ["url", "id"], density: "compact" },
+  layout: { ...DEFAULT_DATA_TABLE_LAYOUT, hidden: ["url", "id", "coverage"], density: "compact" },
   sort: [{ column: "created", direction: "desc" }],
   filters: [
     { column: "status", type: "enum", operator: "any-of", value: ["failed"] },
@@ -73,7 +75,7 @@ const FAILED_VIEW: DataTableViewState = {
 
 /** A view of the shown-by-branch kind: grouped, with aggregates. */
 const BY_BRANCH_VIEW: DataTableViewState = {
-  layout: { ...DEFAULT_DATA_TABLE_LAYOUT, hidden: ["url", "id", "author"], pinned: { start: ["name"], end: [] } },
+  layout: { ...DEFAULT_DATA_TABLE_LAYOUT, hidden: ["url", "id", "author", "coverage"], pinned: { start: ["name"], end: [] } },
   sort: [{ column: "size", direction: "desc" }],
   filters: [],
   q: "",
@@ -103,7 +105,7 @@ function LocalStorageDemo() {
         pinnable
         densities={["compact", "default", "comfortable"]}
         defaultState={{ pageSize: 10, sort: [{ column: "created", direction: "desc" }] }}
-        defaultLayout={{ hidden: ["url", "id"] }}
+        defaultLayout={{ hidden: ["url", "id", "coverage"] }}
         {...views}
         onViewChange={setLast}
       />
@@ -276,7 +278,8 @@ export const ViewsInServerMode: Story = {
 /**
  * Client-mode export. "Export" downloads `deployments-<today>.csv`, built in
  * the browser: the columns showing, in display order, less "Internal ID",
- * which has `exportable: false`; and every row that matches the filter, in
+ * which has `exportable: false`, then the hidden "Coverage", which has
+ * `exportable: true`; and every row that matches the filter, in
  * sort order, with values as the cells show them. "Preview URL" writes its
  * `exportValue`. Hide, move or group columns, then export again: grouped
  * rows are written one per line, without the group rows. Tick some rows and
@@ -296,6 +299,7 @@ export const ClientExport: Story = {
         groupable
         reorderable
         exportable
+        defaultLayout={{ hidden: ["coverage"] }}
         defaultState={{
           pageSize: 10,
           sort: [{ column: "size", direction: "desc" }],

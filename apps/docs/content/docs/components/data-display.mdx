@@ -1698,9 +1698,10 @@ message in production. A throw from `onDeleteView` shows as a toast.
 `selectable`, it opens a menu: "Export all rows" and "Export N selected".
 
 - **What it writes:** a header line of the columns showing, in display order, and one line
-  per row. A column with `exportable: false` is left out, and so is every hidden column.
-  Values are written as the cells show them, such as "$1,240.00" or "Dec 5, 2026"; give a
-  column whose `cell` renders something else an `exportValue({ row, value })`.
+  per row. A column with `exportable: false` is left out, and so is a hidden column, unless
+  it has `exportable: true`, which writes it after the columns showing. Values are written as
+  the cells show them, such as "$1,240.00" or "Dec 5, 2026"; give a column whose `cell`
+  renders something else an `exportValue({ row, value })`.
 - **Which rows, in client mode:** every row that matches the filters and search, on every
   page, in sort order. Grouped rows are written one per line, without the group rows, and a
   row's children follow it.

@@ -375,7 +375,8 @@ export type DataTableProps<Row extends object> = {
    *   display order, and every row that matches the filters and search, in
    *   sort order. Grouped rows are written one per line, without the group
    *   rows; a row's children follow it. Values are written as the cells show
-   *   them. A column with `exportable: false` is left out.
+   *   them. A column with `exportable: false` is left out, and a hidden one with
+   *   `exportable: true` is written after the columns showing.
    * - Server mode: the browser holds one page, so "Export" calls `onExport`,
    *   and the export turns on only with it.
    *
@@ -1525,8 +1526,13 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   }
   const runExport = async (selected: boolean) => {
     if (exporting) return
-    // The columns showing, in display order, as the layout has them (not as a narrow screen unpins them).
-    const columnIds = [...pinnedLayout.start, ...pinnedLayout.center, ...pinnedLayout.end]
+    // The columns showing, in display order, as the layout has them (not as a narrow screen
+    // unpins them), then any hidden column marked `exportable: true`.
+    const showing = [...pinnedLayout.start, ...pinnedLayout.center, ...pinnedLayout.end]
+    const hiddenButExported = orderedIds(columns, layout)
+      .map((columnId) => byId.get(columnId)!)
+      .filter((column) => column.exportable === true && !showing.includes(column))
+    const columnIds = [...showing, ...hiddenButExported]
       .filter((column) => column.exportable !== false)
       .map((column) => column.id)
     const filename = props.exportFilename ?? csvFilename(props["aria-label"], todayISO({ timeZone }))
