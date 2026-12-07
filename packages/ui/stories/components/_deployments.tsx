@@ -202,3 +202,27 @@ export function queryDeployments(
     }, delay)
   })
 }
+
+/** One batch from a cursor API: the rows, the cursor for the next batch (`null` at the end), and the total. */
+export type DeploymentBatch = { rows: Deployment[]; nextCursor: string | null; total: number }
+
+/**
+ * A stand-in for a cursor API: the batch after `cursor` for `state`'s sort,
+ * filters and search, `state.pageSize` rows long. The cursor is opaque to the
+ * table; here it is an offset. `fail` makes the call reject, as a network
+ * error would.
+ */
+export function queryDeploymentsAfter(
+  state: DataTableState,
+  cursor: string | null,
+  { delay = 400, fail = false }: { delay?: number; fail?: boolean } = {}
+): Promise<DeploymentBatch> {
+  const offset = cursor ? Number(cursor) : 0
+  return queryDeployments({ ...state, page: Math.floor(offset / state.pageSize) + 1 }, { delay }).then(
+    ({ rows, total }) => {
+      if (fail) throw new Error("The deployments API did not answer.")
+      const end = offset + rows.length
+      return { rows, total, nextCursor: end < total ? String(end) : null }
+    }
+  )
+}

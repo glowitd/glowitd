@@ -36,7 +36,7 @@ Any other `@glowitd/ui/…` path fails to resolve.
 
 Do **not** install or import `@radix-ui/*`, `sonner`, `cmdk`, `class-variance-authority`,
 `lucide-react` wrappers, `next-themes`, `@daypicker/react`, `react-day-picker`,
-`date-fns`, `@tanstack/react-table` or `@dnd-kit/*` directly. Glow already owns them, and its exports never expose their types, so
+`date-fns`, `@tanstack/react-table`, `@tanstack/react-virtual` or `@dnd-kit/*` directly. Glow already owns them, and its exports never expose their types, so
 it can replace one without breaking your app. (Import icons from `lucide-react` directly —
 that one is expected.)
 
@@ -305,6 +305,25 @@ under the `PageHeader`. For a short, fixed table with none of that, use `Table`.
 - The table scrolls with the page, and its header stays under `AppShell`'s top bar, which
   sets `--app-shell-top-bar-height`. In a `Card` or a dialog, pass `height={360}` (px, or
   any CSS length), and the table scrolls inside its own box instead.
+- Past 100 rows in the DOM the table virtualises by itself: it renders the rows in view,
+  keeps the `<table>`, and sets `aria-rowcount` and `aria-rowindex`. `virtualize={false}`
+  turns it off. The cost: find-in-page cannot see rows that are not rendered, so a long
+  list needs a `searchable` column.
+- **Choose `pagination` by how the reader moves through the rows.** `"pages"` (the
+  default) for most lists: a total, page controls, the page in the URL. In server mode,
+  `"cursor"` for an API that reads forward with a cursor (a "Load more" button), and
+  `"infinite"` for a feed read top to bottom, such as an activity log (loads as the reader
+  nears the end). `false` shows every row. In client mode, `cursor` and `infinite` act as
+  `false`.
+- **`cursor` and `infinite`: you hold the rows and the cursor.** The state and the URL have
+  no cursor. `rows` is every row loaded so far; `onLoadMore` appends the next batch and
+  should return a promise, because the table calls it again only once it settles; `hasMore`
+  says whether there is another batch; `rowCount` is optional, and without it "Select all
+  N matching" is not offered. A sort, filter or search change calls `onStateChange`: replace
+  `rows` with the first batch for the new state, and drop any batch that arrives for the
+  old one. Pass `isPending` for that first batch only. The docs site's
+  [Data display](https://github.com/glowitd/glowitd/blob/main/apps/docs/content/docs/components/data-display.mdx)
+  page has a complete `infinite` page in four files.
 - `loading` shows skeleton rows on the first load; `isPending` fades the rows on later
   ones, and `useDataTableUrlState` sets it for you. `error` with `onRetry` replaces the
   rows with an `ErrorState`. With no rows, the table shows its own `EmptyState` (or your

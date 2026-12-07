@@ -619,6 +619,11 @@ screen readers treat the row as a link. The primary column is the first, or the 
 `primary: true`. The checkboxes and the "⋯" button stay above the link and keep their own
 clicks. A link or button you render in another column with `cell` stays above it too.
 
+A pinned cell sits above the stretched link, and a pinned primary column holds the link to
+its own cell, so the row passes a click on a pinned cell to the link itself: a plain click
+follows it, and a middle-click or a Cmd-, Ctrl- or Shift-click opens it in a new tab.
+Selecting text in a pinned cell does not follow the link.
+
 For rows that open a `Sheet` rather than a page, use `onRowClick={(row) => …}`: the primary
 cell becomes a button stretched over the row instead.
 
@@ -627,7 +632,8 @@ cell becomes a button stretched over the row instead.
 `rowActions={(row) => […]}` returns data, not menu elements: each entry is
 `{ label, icon?, onSelect?, href?, destructive?, disabled? }` or `"separator"`. The same
 list fills the row's "⋯" `DropdownMenu` and its right-click `ContextMenu`. A row whose list
-is empty gets neither, and keeps the browser's own right-click menu.
+is empty gets neither, and keeps the browser's own right-click menu. Every row shares one
+`DropdownMenu` and one `ContextMenu`, so a long table mounts two menus, not two per row.
 
 ### Show loading, empty and error states
 
@@ -845,6 +851,219 @@ export function RecentDeployments({ rows }: { rows: Deployment[] }) {
   )
 }
 ```
+
+### Render long lists with `virtualize`
+
+Once more than 100 rows would be in the DOM, the table virtualises: it renders the rows in
+view and 10 either side, and two spacer rows stand in for the rest, so the scroll height
+is the real one. In page-scroll mode it measures against the window, and the header still
+stays under `AppShell`'s top bar; with `height`, it measures against its own box. Every
+row is the fixed height of its density (32, 40 or 52 px), so no row is measured.
+
+It stays a `<table>`. While rows are left out, the table carries `aria-rowcount` (every row
+plus the header) and each row its `aria-rowindex`, so a screen reader announces the real
+size and position. Selection, Shift-click ranges, "Select all N matching", the bulk-action
+bar, pinned columns, row links and row actions work the same whether a row is rendered or
+not.
+
+`virtualize={false}` turns it off, and `virtualize` turns it on below 100 rows. The cost:
+the browser's find-in-page cannot see rows that are not rendered, so a reader looking for
+one row should use the table's search box. In `pages` mode at the default page sizes (up
+to 100) a page never virtualises, so it matters for `pagination={false}`, larger page
+sizes, and `cursor` and `infinite` lists.
+
+<ComponentPreview>
+
+```tsx title="components/build-log.tsx"
+"use client"
+import { DataTable, type DataTableColumn } from "@glowitd/ui"
+
+type Step = { id: string; step: string; status: "passed" | "failed"; duration: number }
+
+const steps: Step[] = Array.from({ length: 1000 }, (_, index) => ({
+  id: `step-${index + 1}`,
+  step: `Step ${index + 1}`,
+  status: index % 37 === 36 ? "failed" : "passed",
+  duration: ((index * 7919) % 900) / 10,
+}))
+
+const columns: DataTableColumn<Step>[] = [
+  { id: "step", header: "Step", searchable: true },
+  {
+    id: "status",
+    header: "Status",
+    type: "status",
+    options: [
+      { value: "passed", label: "Passed", variant: "success" },
+      { value: "failed", label: "Failed", variant: "destructive" },
+    ],
+  },
+  { id: "duration", header: "Seconds", type: "number" },
+]
+
+export function BuildLog() {
+  return (
+    <DataTable
+      mode="client"
+      aria-label="Build steps"
+      columns={columns}
+      rows={steps}
+      rowId="id"
+      pagination={false}
+      height={360}
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+### Choose how readers page with `pagination`
+
+| `pagination` | Mode | Use it for |
+| --- | --- | --- |
+| `"pages"` (default) | Both | Most lists. Page controls and "Rows per page", the page in the URL, and a total in the footer. A reader can say "it was on page 3" |
+| `"cursor"` | Server | Lists your API can only read forward, with a cursor or a keyset (`WHERE created < ?`), where an offset is slow or shifts as rows arrive. A "Load more" button in the footer |
+| `"infinite"` | Server | Feeds read top to bottom, such as activity or audit logs. The next batch loads as the reader nears the end, with a loading row |
+| `false` | Both | Short lists, or a client-mode list you want in one scroll. Past 100 rows it virtualises |
+
+In client mode `rows` is already every row, so `cursor` and `infinite` act as `false` there.
+
+### Load more rows with `pagination="cursor"` and `"infinite"`
+
+With `cursor` and `infinite`, the table never pages `rows` and holds no cursor:
+`DataTableState` and the URL have none, because the table cannot tell which cursor a `rows`
+prop answers, and a cursor in a link would reload to the wrong rows. The contract instead:
+
+- **`rows` is every row loaded so far.** You keep the next cursor beside them.
+- **`onLoadMore()` appends the next batch.** Return a promise: the table does not call
+  `onLoadMore` again until it settles, so a fast scroll cannot load a batch twice. If it
+  rejects, the footer shows "More rows could not load." with "Try again", and `infinite`
+  stops loading by itself until the reader presses it. Without a promise, the table waits
+  for `rows` to change.
+- **`hasMore` says whether there is another batch.** "Load more" and the loading row show
+  only while it is `true`.
+- **`rowCount` is optional.** With it, the footer reads "50 of 1,240 rows", and ticking the
+  header checkbox offers "Select all 1,240 matching", which reaches your bulk action as
+  `{ all: true, … }`. Without it, the footer reads "50 rows" and only the loaded rows can
+  be selected.
+- **A sort, filter or search change starts again.** The table calls `onStateChange`, and
+  you replace `rows` with the first batch for the new state. Drop any batch that arrives
+  for the old state. A box with `height` scrolls back to its top.
+
+`isPending` still fades the rows, so pass it for the first batch of a new state, not for
+`onLoadMore`: while it is `true` the table loads nothing more.
+
+The four files below make an `infinite` list with its state in the URL, beside the
+server-mode list page in
+[Build a server-mode list page](#build-a-server-mode-list-page-with-usedatatableurlstate),
+whose `lib/deployments-table.ts` and `lib/deployments.ts` they reuse. The page fetches the
+first batch on the server; a Server Action fetches the rest. For `"cursor"`, change one
+prop.
+
+```ts title="lib/deployments-feed.ts"
+import type { DataTableState } from "@glowitd/ui"
+import { findDeployments } from "./deployments"
+import type { Deployment } from "./deployments-table"
+
+export type DeploymentBatch = { rows: Deployment[]; nextCursor: string | null; total: number }
+
+/**
+ * Replace with your query: the batch after `cursor`, in the order and with the
+ * filters of `state`, `state.pageSize` rows long. This stand-in's cursor is the
+ * next page number; yours is whatever your API returns.
+ */
+export async function findDeploymentsAfter(state: DataTableState, cursor: string | null): Promise<DeploymentBatch> {
+  const page = cursor ? Number(cursor) : 1
+  const { rows, total } = await findDeployments({ ...state, page })
+  return { rows, total, nextCursor: page * state.pageSize < total ? String(page + 1) : null }
+}
+```
+
+```ts title="app/deployments/history/actions.ts"
+"use server"
+import type { DataTableState } from "@glowitd/ui"
+import { findDeploymentsAfter } from "@/lib/deployments-feed"
+
+export async function loadDeployments(state: DataTableState, cursor: string) {
+  return findDeploymentsAfter(state, cursor)
+}
+```
+
+```tsx title="app/deployments/history/page.tsx"
+import { PageHeader, parseDataTableSearchParams } from "@glowitd/ui"
+import { findDeploymentsAfter } from "@/lib/deployments-feed"
+import { deploymentsTable } from "@/lib/deployments-table"
+import { DeploymentHistory } from "./deployment-history"
+
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
+
+export default async function DeploymentHistoryPage({ searchParams }: Props) {
+  const state = parseDataTableSearchParams(deploymentsTable, await searchParams)
+  const first = await findDeploymentsAfter(state, null)
+
+  return (
+    <>
+      <PageHeader title="Deployment history" description="Every deployment, newest first." />
+      <DeploymentHistory first={first} />
+    </>
+  )
+}
+```
+
+```tsx title="app/deployments/history/deployment-history.tsx"
+"use client"
+import { useMemo, useState } from "react"
+import { DataTable, useDataTableUrlState } from "@glowitd/ui"
+import type { DeploymentBatch } from "@/lib/deployments-feed"
+import { deploymentsTable, type Deployment } from "@/lib/deployments-table"
+import { loadDeployments } from "./actions"
+
+type Loaded = { first: DeploymentBatch; more: Deployment[]; cursor: string | null }
+
+export function DeploymentHistory({ first }: { first: DeploymentBatch }) {
+  const url = useDataTableUrlState(deploymentsTable)
+  const [loaded, setLoaded] = useState<Loaded>({ first, more: [], cursor: first.nextCursor })
+
+  // A sort, filter or search change renders the page again with a new first
+  // batch: start the list again from it.
+  if (loaded.first !== first) setLoaded({ first, more: [], cursor: first.nextCursor })
+
+  const rows = useMemo(() => [...loaded.first.rows, ...loaded.more], [loaded])
+
+  async function loadMore() {
+    if (!loaded.cursor) return
+    const next = await loadDeployments(url.state, loaded.cursor)
+    // A batch for an older first batch is dropped: the list has started again since.
+    setLoaded((current) =>
+      current.first === first ? { first, more: [...current.more, ...next.rows], cursor: next.nextCursor } : current
+    )
+  }
+
+  return (
+    <DataTable
+      mode="server"
+      aria-label="Deployment history"
+      columns={deploymentsTable.columns}
+      rows={rows}
+      rowCount={first.total}
+      rowId="id"
+      filterable
+      pagination="infinite"
+      hasMore={loaded.cursor !== null}
+      onLoadMore={loadMore}
+      rowHref={(row) => `/deployments/${row.id}`}
+      {...url}
+    />
+  )
+}
+```
+
+`useDataTableUrlState` writes the sort, filters and search to the URL as on any server-mode
+page, so a link or a reload shows the same list from its first batch. The page size is the
+batch size. To keep the state in memory instead, hold `state` yourself as in
+[Keep server-mode state in memory](#keep-server-mode-state-in-memory), and fetch the first
+batch in `onStateChange`.
 
 ### Translate the labels with `DATA_TABLE_LABELS`
 
