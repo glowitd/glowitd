@@ -378,6 +378,25 @@ under the `PageHeader`. For a short, fixed table with none of that, use `Table`.
   old one. Pass `isPending` for that first batch only. The docs site's
   [Data display](https://github.com/glowitd/glowitd/blob/main/apps/docs/content/docs/components/data-display.mdx)
   page has a complete `infinite` page in four files.
+- **Saved views: Glow lists and applies them; you store them.** A `DataTableView` is
+  `{ id, name, layout, sort, filters, q, grouping }`. Pass `views`, and `onSaveView(name, view)`
+  to offer "Save view…" (a dialog asks for the name; throw to refuse, and the dialog shows the
+  message), and `onDeleteView(id)` for "Delete view". Applying a view goes back to page 1 and,
+  in server mode, through `onStateChange`, so `useDataTableUrlState` writes it to the URL.
+  With no backend, spread `useLocalStorageViews("deployments-views")`: it is empty on the
+  server and during hydration, so it never causes a mismatch. `onViewChange(view)` reports
+  every change. A date preset in a view is resolved again for today when it is applied.
+- **CSV export: `exportable`.** Client mode builds the file in the browser: the columns
+  showing, in display order, less any with `exportable: false` (`true` adds a hidden one),
+  and every matching row in sort order (group rows left out), formatted as the cells show
+  them; `exportValue({ row, value })` overrides a column's text. Server mode needs `onExport(state, { columns, filename, selection })`:
+  build the file where the rows are with `toDataTableCsv(rows, config.columns, { columnIds: columns })`,
+  which has no `"use client"`, and download it with `downloadCsv(csv, filename)`. Rows ticked
+  one by one are exported in the browser in both modes; "Select all N matching" in server
+  mode goes to `onExport` with `selection`. The file has a UTF-8 byte-order mark for Excel,
+  and cells starting `=`, `+`, `-`, `@`, tab or carriage return are escaped against formula
+  injection. The name is `exportFilename`, or the `aria-label` and today's date:
+  `deployments-2026-12-05.csv` for `aria-label="Deployments"`.
 - `loading` shows skeleton rows on the first load; `isPending` fades the rows on later
   ones, and `useDataTableUrlState` sets it for you. `error` with `onRetry` replaces the
   rows with an `ErrorState`. With no rows, the table shows its own `EmptyState` (or your

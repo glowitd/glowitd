@@ -34,6 +34,7 @@ import { SearchInput } from "./search-input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./sheet"
 import { Spinner } from "./spinner"
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip"
 
 export type FilterBarProps = {
   /** What can be filtered on. `filterFieldsFor` builds them from a table's columns. */
@@ -427,14 +428,19 @@ function FilterChip({
             ) : null}
           </button>
         </PopoverTrigger>
-        <button
-          type="button"
-          aria-label={fillLabel(labels.removeFilter, { filter: summary }, locale)}
-          onClick={onRemove}
-          className="flex h-full shrink-0 items-center rounded-r-md border-l border-input px-1.5 text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        >
-          <XIcon aria-hidden className="size-3.5" />
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-label={fillLabel(labels.removeFilter, { filter: summary }, locale)}
+              onClick={onRemove}
+              className="flex h-full shrink-0 items-center rounded-r-md border-l border-input px-1.5 text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              <XIcon aria-hidden className="size-3.5" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>{fillLabel(labels.removeFilter, { filter: summary }, locale)}</TooltipContent>
+        </Tooltip>
       </div>
       {field ? (
         <PopoverContent align="start" aria-label={field.label} className={editorClass(field)}>
@@ -639,7 +645,8 @@ function FilterBar({
           placeholder={labels.searchPlaceholder}
           value={q ?? ""}
           onValueChange={onQueryChange}
-          groupClassName="h-8 min-w-0 flex-1 md:w-64 md:flex-none"
+          // At least 10rem, so the actions wrap to a line of their own before the box gets too narrow to use.
+          groupClassName="h-8 min-w-40 flex-1 md:w-64 md:flex-none"
         />
       ) : null}
       {showFilters ? (
@@ -662,7 +669,7 @@ function FilterBar({
         </>
       ) : null}
       {isPending ? <Spinner label={labels.loading} /> : null}
-      {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{actions}</div> : null}
     </div>
   )
 }

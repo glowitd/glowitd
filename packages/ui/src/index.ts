@@ -52,6 +52,7 @@ export {
   type FilterState,
   type UseDataTableUrlStateOptions,
 } from "./hooks/use-data-table-url-state"
+export { useLocalStorageViews, type LocalStorageViews } from "./hooks/use-local-storage-views"
 
 /* ------------------------------------------------------------ primitives */
 export {
@@ -212,6 +213,14 @@ export {
   type DataTableSearchParams,
   type ParseDataTableOptions,
 } from "./lib/data-table-config"
+/* Not client modules: a view is plain data, and a server builds the same CSV with `toDataTableCsv`. */
+export { type DataTableView, type DataTableViewState } from "./lib/data-table-view"
+export {
+  downloadCsv,
+  toDataTableCsv,
+  type DataTableCsvOptions,
+  type DataTableExportOptions,
+} from "./lib/data-table-csv"
 export {
   DescriptionDetails,
   DescriptionItem,

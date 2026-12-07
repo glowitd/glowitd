@@ -254,6 +254,8 @@ screen the table scrolls sideways inside its border.
 | State | The table's own, or controlled | Controlled: from the URL with `useDataTableUrlState`, or `state` and `onStateChange` of your own |
 | Grouping and aggregates | The table does them | Not available |
 | Expanding rows | Children from `getSubRows` or `onExpand`, or a `renderExpanded` panel | The same; `onExpand` loads children from your server |
+| Saved views | Applied to the table's own state | Applied through `onStateChange`, so they reach the URL and your query |
+| CSV export | The table builds the file in the browser | `onExport` builds it where the rows are; picked rows are built in the browser |
 
 Choose client mode when the page can send every row to the browser at once, such as a
 team's members or a project's API keys: the table sorts, filters and searches without a
@@ -1540,6 +1542,290 @@ A page counts top-level rows: an open row's children stay on its page. Group row
 detail panels and loading lines all count towards the 100 lines past which the table renders
 only the lines in view (see [Render long lists with `virtualize`](#render-long-lists-with-virtualize)).
 A detail panel is measured once it renders; every other line keeps the density's fixed height.
+
+### Save views with `views` and `useLocalStorageViews`
+
+A view is a way of looking at the table that a reader can name and come back to: "Failed
+this week", "Biggest on main". It holds the [layout](#save-the-layout-with-default_data_table_layout-and-onlayoutchange)
+and everything that decides which rows show and in what order, but no page:
+
+```ts
+type DataTableViewState = {
+  layout: DataTableLayout // order, hidden, widths, pinned, density
+  sort: DataTableSort[]
+  filters: DataTableFilter[]
+  q: string
+  grouping: string[] // client mode; a server-mode table saves []
+}
+
+type DataTableView = DataTableViewState & { id: string; name: string }
+```
+
+Pass `views`, `onSaveView` or both, and the toolbar gains a "Views" menu. It lists each view,
+checked when the table shows exactly that view, and applies one when chosen: its layout, sort,
+filters, search and grouping, on page 1. "Save view…" opens a dialog asking for a name, and
+calls `onSaveView(name, view)` with the current `DataTableViewState`; with `onDeleteView(id)`,
+a "Delete view" submenu lists them. Glow stores nothing: keep views wherever you like, give
+each an `id`, and pass them back as `views`. `onViewChange(view)` reports every change after
+the first render, to keep the reader's last view, for example.
+
+For an app with no backend for them, spread `useLocalStorageViews(key)`. It keeps the views
+in this browser's `localStorage` under `key`, so use one key per table. Saving under a name
+already used replaces that view. It is safe to render on the server: the list is empty on the
+server and during hydration, so the HTML matches, and the saved views appear straight after.
+
+<ComponentPreview>
+
+```tsx title="components/deployments-with-views.tsx"
+"use client"
+import { DataTable, useLocalStorageViews, type DataTableColumn } from "@glowitd/ui"
+
+type Deployment = { id: string; name: string; status: "ready" | "failed"; branch: string; size: number; created: string }
+
+const deployments: Deployment[] = [
+  { id: "dpl_3f9a", name: "checkout", status: "ready", branch: "main", size: 48.2, created: "2026-12-05T16:42:00Z" },
+  { id: "dpl_8c21", name: "web-storefront", status: "ready", branch: "feat/nav", size: 131.7, created: "2026-12-05T17:58:00Z" },
+  { id: "dpl_1b07", name: "image-worker", status: "failed", branch: "main", size: 12.9, created: "2026-12-05T09:12:00Z" },
+  { id: "dpl_77d2", name: "search-api", status: "ready", branch: "main", size: 64, created: "2026-12-04T22:31:00Z" },
+  { id: "dpl_c410", name: "billing", status: "failed", branch: "feat/nav", size: 27.5, created: "2026-12-03T11:05:00Z" },
+]
+
+const columns: DataTableColumn<Deployment>[] = [
+  { id: "name", header: "Deployment", searchable: true },
+  {
+    id: "status",
+    header: "Status",
+    type: "status",
+    options: [
+      { value: "ready", label: "Ready", variant: "success" },
+      { value: "failed", label: "Failed", variant: "destructive" },
+    ],
+  },
+  { id: "branch", header: "Branch" },
+  { id: "size", header: "Size (MB)", type: "number" },
+  { id: "created", header: "Created", type: "datetime" },
+]
+
+export function DeploymentsWithViews() {
+  const views = useLocalStorageViews("docs-deployments-views")
+  return (
+    <DataTable
+      mode="client"
+      aria-label="Deployments with saved views"
+      columns={columns}
+      rows={deployments}
+      rowId="id"
+      filterable
+      groupable
+      densities={["compact", "default"]}
+      {...views}
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+Filter or sort the table, then "Views", "Save view…". A date preset in a view keeps its id,
+so a view saved with "Last 30 days" means the last 30 days whenever it is applied: the table
+resolves the preset again for today in its `timeZone`.
+
+In server mode, applying a view goes through `onStateChange`, so with `useDataTableUrlState`
+its filters, sort and search are written to the URL as one history entry, and the page fetches
+with them. A server-mode table has no grouping, so its views save `[]` and ignore any. Here
+the views live in the app's database, behind two Server Actions:
+
+```tsx title="app/deployments/deployments-views-table.tsx"
+"use client"
+import { DataTable, useDataTableUrlState, type DataTableView } from "@glowitd/ui"
+import { deploymentsTable, type Deployment } from "@/lib/deployments-table"
+import { deleteView, saveView } from "./views-actions"
+
+type Props = { rows: Deployment[]; rowCount: number; views: DataTableView[] }
+
+export function DeploymentsViewsTable({ rows, rowCount, views }: Props) {
+  const url = useDataTableUrlState(deploymentsTable)
+
+  return (
+    <DataTable
+      mode="server"
+      aria-label="Deployments"
+      columns={deploymentsTable.columns}
+      pageSizes={deploymentsTable.pageSizes}
+      rows={rows}
+      rowCount={rowCount}
+      rowId="id"
+      filterable
+      views={views}
+      onSaveView={async (name, view) => {
+        const { error } = await saveView(name, view)
+        if (error) throw new Error(error)
+      }}
+      onDeleteView={(id) => deleteView(id)}
+      {...url}
+    />
+  )
+}
+```
+
+```ts title="app/deployments/views-actions.ts"
+"use server"
+import { revalidatePath } from "next/cache"
+import type { DataTableViewState } from "@glowitd/ui"
+
+/** Replace with your own store, keyed by the signed-in user. */
+export async function saveView(name: string, view: DataTableViewState): Promise<{ error?: string }> {
+  if (name.length > 80) return { error: "Use a name of 80 characters or fewer." }
+  // INSERT … ON CONFLICT (user_id, name) DO UPDATE SET view = $view
+  revalidatePath("/deployments")
+  return {}
+}
+
+export async function deleteView(id: string) {
+  // DELETE FROM views WHERE id = $id AND user_id = $user
+  revalidatePath("/deployments")
+}
+```
+
+The page loads the reader's views beside the rows and passes them in. The save dialog stays
+open until `onSaveView` settles, and shows the message of anything it throws, so return an
+error from the Server Action and throw it in the browser: Next.js hides a thrown error's
+message in production. A throw from `onDeleteView` shows as a toast.
+
+### Export to CSV with `exportable` and `toDataTableCsv`
+
+`exportable` adds an "Export" button to the toolbar that downloads a CSV file. With
+`selectable`, it opens a menu: "Export all rows" and "Export N selected".
+
+- **What it writes:** a header line of the columns showing, in display order, and one line
+  per row. A column with `exportable: false` is left out, and so is a hidden column, unless
+  it has `exportable: true`, which writes it after the columns showing. Values are written as
+  the cells show them, such as "$1,240.00" or "Dec 5, 2026"; give a column whose `cell`
+  renders something else an `exportValue({ row, value })`.
+- **Which rows, in client mode:** every row that matches the filters and search, on every
+  page, in sort order. Grouped rows are written one per line, without the group rows, and a
+  row's children follow it.
+- **The file:** UTF-8 with a byte-order mark, so Excel reads accented letters, and CRLF line
+  endings. A cell that would start with `=`, `+`, `-`, `@`, a tab or a carriage return gets a
+  leading `'` and quotes, so a spreadsheet does not run it as a formula ([OWASP: CSV
+  injection](https://owasp.org/www-community/attacks/CSV_Injection)). Numbers from `number`,
+  `currency` and `percent` columns stay numbers: "-12" is not escaped.
+- **The name:** `exportFilename`, or the table's `aria-label` in lower case with dashes and
+  today's date in `timeZone`: `deployments-2026-12-05.csv`. Without a label it is
+  `export-2026-12-05.csv`.
+- **The download:** the file is built in the browser and saved through a temporary
+  `<a download>` link to a `Blob`. `downloadCsv(csv, filename)` does the same for a file you
+  built yourself.
+
+<ComponentPreview>
+
+```tsx title="components/exportable-deployments.tsx"
+"use client"
+import { DataTable, type DataTableColumn } from "@glowitd/ui"
+
+type Deployment = { id: string; name: string; branch: string; size: number; cost: number; created: string }
+
+const deployments: Deployment[] = [
+  { id: "dpl_3f9a", name: "checkout", branch: "main", size: 48.2, cost: 12.4, created: "2026-12-05T16:42:00Z" },
+  { id: "dpl_8c21", name: "web-storefront", branch: "feat/nav", size: 131.7, cost: 31.9, created: "2026-12-05T17:58:00Z" },
+  { id: "dpl_1b07", name: "=image-worker", branch: "main", size: 12.9, cost: 2.1, created: "2026-12-05T09:12:00Z" },
+  { id: "dpl_77d2", name: "search-api", branch: "main", size: 64, cost: 15.6, created: "2026-12-04T22:31:00Z" },
+]
+
+const columns: DataTableColumn<Deployment>[] = [
+  { id: "name", header: "Deployment" },
+  { id: "branch", header: "Branch" },
+  { id: "size", header: "Size (MB)", type: "number" },
+  { id: "cost", header: "Cost", type: "currency" },
+  { id: "created", header: "Created", type: "datetime" },
+  { id: "id", header: "ID", exportable: false },
+]
+
+export function ExportableDeployments() {
+  return (
+    <DataTable
+      mode="client"
+      aria-label="Exportable deployments"
+      columns={columns}
+      rows={deployments}
+      rowId="id"
+      selectable
+      exportable
+      defaultState={{ sort: [{ column: "size", direction: "desc" }] }}
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+In server mode the browser holds one page, so "Export all rows" calls
+`onExport(state, { columns, filename, selection })`, and the export turns on only with it.
+Build the file where the rows are, with the same `toDataTableCsv(rows, columns, options)` the
+table uses: it is a pure function from a module with no `"use client"`, so it runs in a Server
+Action or a route handler. Pass it `columnIds: columns` to write the columns the reader sees,
+and the table's `locale`, `timeZone` and `labels` if you changed them. The button shows a
+spinner until `onExport` settles, and a throw shows as a toast.
+
+Exporting the selection works in both modes. Rows ticked one by one, on any page, are built
+into the file in the browser, from the rows the table has seen. After "Select all N matching"
+in server mode the browser no longer holds the rows, so "Export N selected" calls `onExport`
+with `selection`: every row matching `selection.filters` and `selection.q`, except the ids in
+`selection.except`. `lib/deployments.ts` is the stand-in data layer from
+[Build a server-mode list page](#build-a-server-mode-list-page-with-usedatatableurlstate):
+
+```tsx title="app/deployments/exportable-deployments-table.tsx"
+"use client"
+import { DataTable, downloadCsv, useDataTableUrlState } from "@glowitd/ui"
+import { deploymentsTable, type Deployment } from "@/lib/deployments-table"
+import { exportDeployments } from "./export-action"
+
+export function ExportableDeploymentsTable({ rows, rowCount }: { rows: Deployment[]; rowCount: number }) {
+  const url = useDataTableUrlState(deploymentsTable)
+
+  return (
+    <DataTable
+      mode="server"
+      aria-label="Deployments"
+      columns={deploymentsTable.columns}
+      pageSizes={deploymentsTable.pageSizes}
+      rows={rows}
+      rowCount={rowCount}
+      rowId="id"
+      selectable
+      exportable
+      onExport={async (state, { columns, filename, selection }) => {
+        downloadCsv(await exportDeployments(state, columns, selection?.except ?? []), filename)
+      }}
+      {...url}
+    />
+  )
+}
+```
+
+```ts title="app/deployments/export-action.ts"
+"use server"
+import { toDataTableCsv, type DataTableState } from "@glowitd/ui"
+import { findDeployments } from "@/lib/deployments"
+import { deploymentsTable } from "@/lib/deployments-table"
+
+export async function exportDeployments(state: DataTableState, columnIds: string[], except: string[]) {
+  // Every matching row: one page as large as the export allows.
+  const { rows } = await findDeployments({ ...state, page: 1, pageSize: 50_000 })
+  const skip = new Set(except)
+  return toDataTableCsv(
+    rows.filter((row) => !skip.has(row.id)),
+    deploymentsTable.columns,
+    { columnIds }
+  )
+}
+```
+
+A Server Action returns the whole file to the browser at once. For an export too large for
+that, have `onExport` send the browser to a route handler instead, such as
+`window.location.assign("/deployments/export?" + toDataTableSearchParams(deploymentsTable, state))`,
+which reads the state with `parseDataTableSearchParams` and returns the CSV with
+`Content-Disposition: attachment`.
 
 ### Translate the labels with `DATA_TABLE_LABELS`
 

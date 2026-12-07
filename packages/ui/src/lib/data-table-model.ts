@@ -169,6 +169,20 @@ export type DataTableColumn<Row> = {
    * Empty cells are left out of every aggregate. Default: none.
    */
   aggregate?: DataTableAggregate
+  /**
+   * Overrides which columns a CSV export writes, in either direction. By
+   * default an export writes the columns showing; `false` leaves this one
+   * out even while it shows, and `true` writes it even while it is hidden,
+   * after the columns showing.
+   */
+  exportable?: boolean
+  /**
+   * The text a CSV export writes for this column, in place of the value as
+   * the column's type formats it. Give one to a column whose `cell` renders
+   * something other than its value. Like `cell`, it is called with the row
+   * and the accessor's result.
+   */
+  exportValue?: (context: { row: Row; value: unknown }) => string
 }
 
 /** What a group row shows in a column: see a column's `aggregate`. */
@@ -550,6 +564,56 @@ export type DataTableLabels = {
   childrenError: string
   /** The short names of the aggregates, shown before a group row's values. */
   aggregates: Record<DataTableAggregate, string>
+
+  /* ----- views */
+  /** The toolbar button and menu of saved views. */
+  views: string
+  /** The menu's line when there are no saved views. */
+  noViews: string
+  /** The menu item that opens the save dialog. */
+  saveView: string
+  /** The save dialog's title. */
+  saveViewTitle: string
+  /** The save dialog's description. */
+  saveViewDescription: string
+  /** The save dialog's name field. */
+  viewName: string
+  /** Shown under the name field when it is empty. */
+  viewNameRequired: string
+  /** Shown under the name field when a view of that name exists. `{name}`. */
+  viewNameTaken: string
+  /** The save dialog's submit button. */
+  save: string
+  /** The save dialog's cancel button. */
+  cancel: string
+  /** Shown in the save dialog when `onSaveView` throws. `{message}`. */
+  saveViewFailed: string
+  /** The `{message}` when the error `onSaveView` threw has none. */
+  saveViewFailedFallback: string
+  /** The submenu of views to delete. */
+  deleteView: string
+  /** Announced once a view is saved. `{name}`. */
+  viewSaved: string
+  /** Announced once a view is applied. `{name}`. */
+  viewApplied: string
+  /** Announced once a view is deleted. `{name}`. */
+  viewDeleted: string
+  /** Announced, and shown as a toast, when `onDeleteView` throws. `{name}` and `{message}`. */
+  deleteViewFailed: string
+
+  /* ----- export */
+  /** The toolbar button that exports, or opens the export menu. */
+  export: string
+  /** The export menu's item for every matching row. */
+  exportAll: string
+  /** The export menu's item for the selected rows. `{count}`. */
+  exportSelected: string
+  /** Announced after a CSV download starts. `{count}` rows. */
+  exportDone: string
+  /** Announced, and shown as a toast, when `onExport` throws. `{message}`. */
+  exportFailed: string
+  /** The `{message}` when the error `onExport` threw has none. */
+  exportFailedFallback: string
 }
 
 /**
@@ -674,6 +738,29 @@ export const DATA_TABLE_LABELS: DataTableLabels = {
   loadingChildren: "Loading rows…",
   childrenError: "The rows under {name} could not load.",
   aggregates: { sum: "Total", count: "Count", average: "Avg", min: "Min", max: "Max" },
+  views: "Views",
+  noViews: "No saved views yet.",
+  saveView: "Save view…",
+  saveViewTitle: "Save view",
+  saveViewDescription: "Saves the columns, filters, sort, search and grouping as they are now.",
+  viewName: "Name",
+  viewNameRequired: "Enter a name for the view.",
+  viewNameTaken: "Saving replaces the view called {name}.",
+  save: "Save",
+  cancel: "Cancel",
+  saveViewFailed: "The view was not saved. {message}",
+  saveViewFailedFallback: "Try again.",
+  deleteView: "Delete view",
+  viewSaved: "Saved the view {name}.",
+  viewApplied: "Showing the view {name}.",
+  viewDeleted: "Deleted the view {name}.",
+  deleteViewFailed: "The view {name} was not deleted. {message}",
+  export: "Export",
+  exportAll: "Export all rows",
+  exportSelected: "Export {count} selected",
+  exportDone: "Exported {count} rows as CSV.",
+  exportFailed: "The export failed. {message}",
+  exportFailedFallback: "Try again.",
 }
 
 /** `DATA_TABLE_LABELS` with a `labels` prop laid over it, `operators` and `aggregates` merged one by one. */
