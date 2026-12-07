@@ -343,6 +343,26 @@ under the `PageHeader`. For a short, fixed table with none of that, use `Table`.
   | Tab, Shift+Tab | Editing | Saves, and moves to the next or previous editable cell |
   | Escape | Editing | Cancels; a `date`, `select` or `combobox` editor's first Escape closes its popover |
   | Choosing a day or option | Editing | Saves |
+
+  Once rows group or open, the grid is a `treegrid`: rows carry `aria-level` and, when they
+  open, `aria-expanded`. On a row's first cell, → opens it and ← closes it, or moves to the
+  group or parent row it sits in; Enter on a group row opens or closes it.
+- **Grouping is client mode only.** `groupable` lets the reader group by a column from the
+  toolbar's "Group by" menu or the header menu, nested in the order chosen; a column's own
+  `groupable` overrides it. A group row shows the value and its row count in the first
+  column, and each column's `aggregate` (`"sum"`, `"average"`, `"min"`, `"max"` or
+  `"count"`) in the others, formatted as the column's cells. A group's checkbox ticks its
+  rows; a group never appears in the selection. A page holds `pageSize` groups. Control it
+  with `grouping` and `onGroupingChange`. A server-mode table has one page in the browser,
+  so it ignores `groupable` and warns in development.
+- **Expanding rows works in both modes; pick one way per table.** `getSubRows(row)` for
+  children already in the data, `onExpand(row)` returning a promise of the children for
+  children on the server (a loading line while it waits, an error line with "Try again" if
+  it throws), or `renderExpanded(row)` for a detail panel across the table (it must not call
+  hooks). `rowCanExpand(row)` limits which rows open. `expanded` and `onExpandedChange`
+  control which rows and groups are open, by id: a row's `rowId`, a group's
+  `<column>:<value>`, nested as `status:failed>region:eu`. Filters and search look at
+  top-level rows, and a row's checkbox ticks only that row, not its children.
 - **Choose `pagination` by how the reader moves through the rows.** `"pages"` (the
   default) for most lists: a total, page controls, the page in the URL. In server mode,
   `"cursor"` for an API that reads forward with a cursor (a "Load more" button), and

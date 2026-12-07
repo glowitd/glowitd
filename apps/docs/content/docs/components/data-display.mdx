@@ -246,12 +246,14 @@ screen the table scrolls sideways inside its border.
 
 ### Choose client or server mode
 
-| | `mode="client"` | `mode="server"` |
+| What | `mode="client"` | `mode="server"` |
 | --- | --- | --- |
 | `rows` | Every row | The current page |
 | Sorting, filters, search and paging | The table does them | Your query does them |
 | `rowCount` | Not needed | The total matching rows, for the page count |
 | State | The table's own, or controlled | Controlled: from the URL with `useDataTableUrlState`, or `state` and `onStateChange` of your own |
+| Grouping and aggregates | The table does them | Not available |
+| Expanding rows | Children from `getSubRows` or `onExpand`, or a `renderExpanded` panel | The same; `onExpand` loads children from your server |
 
 Choose client mode when the page can send every row to the browser at once, such as a
 team's members or a project's API keys: the table sorts, filters and searches without a
@@ -1259,6 +1261,20 @@ links and buttons as on any page.
 | Shift+F10, or the Menu key | A row's cell | Opens the row's right-click menu |
 | Enter | Any other cell | Follows the cell's own link or button, or else the row's link. With Ctrl, Cmd or Shift, the link opens in a new tab |
 | F2 | A cell with controls that is not editable | Focuses its first control, such as a header's sort button. Tab and Shift+Tab move among the cell's controls, a resize handle keeps its arrow keys, and Escape returns to the cell |
+| → | The first cell of a closed group or row | Opens it. On an open one, or one that does not open, moves right |
+| ← | The first cell of an open group or row | Closes it. On a closed one inside a group or under a parent row, moves to that group or row; otherwise moves left |
+| Enter | Any cell of a group row | Opens or closes the group. Space does the same on its first cell |
+| Enter, Space, F2 | A detail panel | Focuses its first control. Tab and Shift+Tab move among its controls, and Escape returns to the panel |
+| Enter, Space | A line whose children failed to load | Tries again |
+
+Once rows group or open, as in
+[Group rows with `groupable`](#group-rows-with-groupable) and
+[Expand rows](#expand-rows-with-getsubrows-onexpand-and-renderexpanded), the grid is a
+treegrid (`role="treegrid"`): every row carries `aria-level`, 1 at the top, and a row or
+group that opens carries `aria-expanded`. A detail panel, a loading line and a failed load's
+line are rows of one cell across the table: ↑ and ↓ reach them, and leaving one goes back to
+the column you came from. Without editing, the table stays a `<table>`, and each arrow is a
+button with `aria-expanded` that Tab reaches.
 
 While a cell is being edited:
 
@@ -1274,6 +1290,256 @@ Page Down between months. With the pointer, a click on an editable cell focuses 
 double-click edits it, and a click anywhere else saves the edit. A click on a cell that is
 not editable follows the row's link, as before. In grid mode the link is not stretched over
 the row, so in an editable link column only a click on the link's text follows it.
+
+### Group rows with `groupable`
+
+`groupable` lets the reader group the rows by a column, in client mode: from the toolbar's
+"Group by" menu, or "Group by Status" in the column's header menu. Ticking a second column in
+"Group by" nests it inside the first, so the order they are ticked in is the nesting. A
+column's own `groupable` overrides the table's, so you can offer grouping on a few columns
+only. Rows group by the value as the column shows it: a `status` by its option, a `user` by
+name, and a `date` or `datetime` by its day in the table's `timeZone`.
+
+A group row shows, in the first column, the column's name, the value as its cells show it
+and how many rows the group holds. In every other column it shows that column's `aggregate`:
+
+| `aggregate` | Column types | Shows |
+| --- | --- | --- |
+| `"sum"` | `number`, `currency`, `percent` | "Total" and the sum, formatted as the column's cells |
+| `"average"` | `number`, `currency`, `percent` | "Avg" and the mean |
+| `"min"`, `"max"` | `number`, `currency`, `percent`, `date`, `datetime` | "Min" or "Max" and the lowest or highest value: the earliest or latest for a date |
+| `"count"` | Any | "Count" and how many of the group's rows have a value in the column, as a plain number |
+
+Empty cells are left out of every aggregate. An aggregate on a column type it does not fit,
+such as `"sum"` on a `date`, shows nothing. The first column shows the group's name, so an
+aggregate there does not show, and neither does one on a column the rows are grouped by at
+that level.
+
+<ComponentPreview>
+
+```tsx title="components/grouped-deployments.tsx"
+"use client"
+import { DataTable, type DataTableColumn } from "@glowitd/ui"
+
+type Deployment = {
+  id: string
+  name: string
+  status: "ready" | "failed"
+  region: string
+  size: number
+  cost: number
+  created: string
+}
+
+const deployments: Deployment[] = [
+  { id: "dpl_3f9a", name: "checkout", status: "ready", region: "eu-west", size: 48.2, cost: 12.4, created: "2026-12-05T16:42:00Z" },
+  { id: "dpl_8c21", name: "web-storefront", status: "ready", region: "us-east", size: 131.7, cost: 31.9, created: "2026-12-05T17:58:00Z" },
+  { id: "dpl_1b07", name: "image-worker", status: "failed", region: "eu-west", size: 12.9, cost: 2.1, created: "2026-12-05T09:12:00Z" },
+  { id: "dpl_77d2", name: "search-api", status: "ready", region: "eu-west", size: 64, cost: 15.6, created: "2026-12-04T22:31:00Z" },
+  { id: "dpl_c410", name: "billing", status: "failed", region: "us-east", size: 27.5, cost: 6.8, created: "2026-12-03T11:05:00Z" },
+]
+
+const columns: DataTableColumn<Deployment>[] = [
+  { id: "name", header: "Deployment" },
+  {
+    id: "status",
+    header: "Status",
+    type: "status",
+    options: [
+      { value: "ready", label: "Ready", variant: "success" },
+      { value: "failed", label: "Failed", variant: "destructive" },
+    ],
+  },
+  { id: "region", header: "Region", width: 140, aggregate: "count" },
+  { id: "size", header: "Size (MB)", type: "number", width: 140, aggregate: "average" },
+  { id: "cost", header: "Cost", type: "currency", width: 150, aggregate: "sum" },
+  { id: "created", header: "Created", type: "datetime", aggregate: "max" },
+]
+
+export function GroupedDeployments() {
+  return (
+    <DataTable
+      mode="client"
+      aria-label="Deployments by status"
+      columns={columns}
+      rows={deployments}
+      rowId="id"
+      groupable
+      selectable
+      defaultGrouping={["status"]}
+      defaultExpanded={["status:failed"]}
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+Click a group row, or its arrow, to open or close it. While the rows are grouped:
+
+- **Sorting sorts the groups and the rows in each.** Groups sort by their value in the column
+  they group by, and by their aggregate in any other column; a column with no aggregate leaves
+  the groups in the order their first rows came in.
+- **A page holds `pageSize` groups**, each with its rows, and the footer counts groups: "1–2
+  of 2 groups".
+- **A group's checkbox ticks every row in it**, nested groups included. A group is not a
+  record, so it never appears in the selection: `bulkActions` gets the rows' ids, and the
+  header checkbox ticks every row on the page, in closed groups too.
+- **Pinning, editing and filters work as before.** The rows inside a group edit as any row,
+  and a filter or search narrows the rows before they group.
+
+`grouping` and `onGroupingChange` control the grouping, as an array of column ids, outermost
+first; `defaultGrouping` sets where an uncontrolled table starts. `expanded` and
+`onExpandedChange` control which groups and rows are open. A group's id is
+`<column>:<value>`, such as `status:failed`, with the value as the column groups it (a
+`date` as its `ISODate`, a `user` as the name, a `boolean` as `true` or `false`, an empty
+cell as nothing), and a group inside another joins the two with `>`:
+`status:failed>region:eu-west`. Groups start closed.
+
+**Server mode has no grouping.** The browser holds one page of a server-mode table, so its
+groups and totals would describe that page, not every matching row. A server-mode table
+ignores `groupable` and `grouping`, and says so in the console in development.
+
+### Expand rows with `getSubRows`, `onExpand` and `renderExpanded`
+
+A row can open to show more under it, in either mode. There are three ways, and a table uses
+one:
+
+| Prop | Mode | Shows under an open row | For |
+| --- | --- | --- | --- |
+| `getSubRows(row)` | Client and server | Its children from the data, indented, as rows of the same columns | A tree already in `rows`, such as a deployment and its steps |
+| `onExpand(row)` | Client and server | Its children, loaded the first time it opens | Children that live on the server |
+| `renderExpanded(row)` | Client and server | A detail panel across the table, as tall as its content | More about the row that does not fit its columns |
+
+A row that can open gets an arrow in the first column. By default that is every row with
+children from `getSubRows`, and every row with `onExpand` or `renderExpanded`;
+`rowCanExpand(row)` decides instead. With `renderExpanded`, `getSubRows` and `onExpand` are
+ignored, with a warning in the console in development.
+
+<ComponentPreview>
+
+```tsx title="components/deployment-details.tsx"
+"use client"
+import {
+  DataTable,
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+  type DataTableColumn,
+} from "@glowitd/ui"
+
+type Deployment = { id: string; name: string; branch: string; author: string; commit: string; size: number }
+
+const deployments: Deployment[] = [
+  { id: "dpl_3f9a", name: "checkout", branch: "main", author: "Sam Rivera", commit: "9f2c1ab", size: 48.2 },
+  { id: "dpl_8c21", name: "web-storefront", branch: "feat/nav", author: "Priya Shah", commit: "41d07e3", size: 131.7 },
+  { id: "dpl_1b07", name: "image-worker", branch: "main", author: "Jonas Berg", commit: "c88a5f0", size: 12.9 },
+]
+
+const columns: DataTableColumn<Deployment>[] = [
+  { id: "name", header: "Deployment" },
+  { id: "branch", header: "Branch" },
+  { id: "size", header: "Size (MB)", type: "number" },
+]
+
+function DeploymentDetail({ row }: { row: Deployment }) {
+  return (
+    <DescriptionList layout="grid">
+      <DescriptionItem>
+        <DescriptionTerm>Author</DescriptionTerm>
+        <DescriptionDetails>{row.author}</DescriptionDetails>
+      </DescriptionItem>
+      <DescriptionItem>
+        <DescriptionTerm>Commit</DescriptionTerm>
+        <DescriptionDetails className="font-mono">{row.commit}</DescriptionDetails>
+      </DescriptionItem>
+    </DescriptionList>
+  )
+}
+
+export function DeploymentDetails() {
+  return (
+    <DataTable
+      mode="client"
+      aria-label="Deployments with details"
+      columns={columns}
+      rows={deployments}
+      rowId="id"
+      pagination={false}
+      defaultExpanded={["dpl_3f9a"]}
+      renderExpanded={(row) => <DeploymentDetail row={row} />}
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+`renderExpanded` runs during render, so it must not call hooks: render a component of your
+own from it, as `DeploymentDetail` is here. The panel stays in view as a wide table scrolls
+sideways.
+
+In server mode, `onExpand(row)` returns a promise of the row's children, rows of the same
+type. While it is pending, a "Loading rows…" line shows under the row; if it rejects, a line
+says "The rows under checkout could not load." beside "Try again", and both are announced.
+The table keeps the children it loaded, so a row opened again shows them at once, until the
+filters or search change. Here `findSteps` stands for the app's own Server Action:
+
+```tsx title="app/deployments/expandable-deployments-table.tsx"
+"use client"
+import { DataTable, useDataTableUrlState } from "@glowitd/ui"
+import { deploymentsTable, type Deployment } from "@/lib/deployments-table"
+import { findSteps } from "./steps-actions"
+
+export function ExpandableDeploymentsTable({ rows, rowCount }: { rows: Deployment[]; rowCount: number }) {
+  const url = useDataTableUrlState(deploymentsTable)
+
+  return (
+    <DataTable
+      mode="server"
+      aria-label="Deployments"
+      columns={deploymentsTable.columns}
+      pageSizes={deploymentsTable.pageSizes}
+      rows={rows}
+      rowCount={rowCount}
+      rowId="id"
+      onExpand={(row) => findSteps(row.id)}
+      // A step has no steps of its own.
+      rowCanExpand={(row) => !row.id.startsWith("step_")}
+      {...url}
+    />
+  )
+}
+```
+
+```ts title="app/deployments/steps-actions.ts"
+"use server"
+import type { Deployment } from "@/lib/deployments-table"
+
+/** A deployment's steps, as rows of the same shape. Replace with your query. */
+export async function findSteps(id: string): Promise<Deployment[]> {
+  return ["install", "build", "upload"].map((step) => ({
+    id: `step_${id}_${step}`,
+    name: step,
+    branch: "",
+    status: "ready" as const,
+    size: 0,
+    created: new Date().toISOString(),
+  }))
+}
+```
+
+Children are rows: they can be selected, edited, linked and given actions like any other.
+Ticking a row ticks only that row, not its children, because a parent is a record of its
+own; the header checkbox ticks every row on the page, the children it holds included. In
+client mode, filters and search look at top-level rows only, and a row that matches keeps
+all its children. Sorting sorts the children of each row too.
+
+A page counts top-level rows: an open row's children stay on its page. Group rows, children,
+detail panels and loading lines all count towards the 100 lines past which the table renders
+only the lines in view (see [Render long lists with `virtualize`](#render-long-lists-with-virtualize)).
+A detail panel is measured once it renders; every other line keeps the density's fixed height.
 
 ### Translate the labels with `DATA_TABLE_LABELS`
 
