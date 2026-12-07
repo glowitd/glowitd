@@ -36,7 +36,7 @@ Any other `@glowitd/ui/…` path fails to resolve.
 
 Do **not** install or import `@radix-ui/*`, `sonner`, `cmdk`, `class-variance-authority`,
 `lucide-react` wrappers, `next-themes`, `@daypicker/react`, `react-day-picker`,
-`date-fns` or `@tanstack/react-table` directly. Glow already owns them, and its exports never expose their types, so
+`date-fns`, `@tanstack/react-table` or `@dnd-kit/*` directly. Glow already owns them, and its exports never expose their types, so
 it can replace one without breaking your app. (Import icons from `lucide-react` directly —
 that one is expected.)
 
@@ -293,6 +293,17 @@ under the `PageHeader`. For a short, fixed table with none of that, use `Table`.
 - `rowHref={(row) => …}` makes each row a link; `onRowClick` makes it a button that opens a
   `Sheet`. `rowActions={(row) => [{ label, onSelect | href, icon, destructive }, "separator"]}`
   returns data, which fills the row's "⋯" menu and its right-click menu.
+- The reader can hide columns from the toolbar's "Columns" menu: `hideable` is on by
+  default. `reorderable`, `resizable`, `pinnable` and
+  `densities={["compact", "default", "comfortable"]}` let them move, resize and pin
+  columns and change the row height (32, 40 or 52 px). A column's own setting of the same
+  name overrides the table's, in either direction. The selection and actions columns are
+  always pinned. All of it is one `DataTableLayout`, `{ order, hidden, widths, pinned,
+  density }`: start from `defaultLayout`, or pass `layout` and `onLayoutChange` to save it.
+  It decides no rows, so it never goes in the URL.
+- The table scrolls with the page, and its header stays under `AppShell`'s top bar, which
+  sets `--app-shell-top-bar-height`. In a `Card` or a dialog, pass `height={360}` (px, or
+  any CSS length), and the table scrolls inside its own box instead.
 - `loading` shows skeleton rows on the first load; `isPending` fades the rows on later
   ones, and `useDataTableUrlState` sets it for you. `error` with `onRetry` replaces the
   rows with an `ErrorState`. With no rows, the table shows its own `EmptyState` (or your
