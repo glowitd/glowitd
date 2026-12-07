@@ -190,6 +190,13 @@ export {
   type DataTableStatusVariant,
   type DataTableUser,
 } from "./lib/data-table-model"
+/* Not a client module: a saved layout is plain data. */
+export {
+  DATA_TABLE_ROW_HEIGHTS,
+  DEFAULT_DATA_TABLE_LAYOUT,
+  type DataTableDensity,
+  type DataTableLayout,
+} from "./lib/data-table-layout"
 /* Not a client module either: a Server Component page parses its searchParams with it. */
 export {
   defineDataTable,

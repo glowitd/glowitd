@@ -39,6 +39,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/date-picker` | `DatePicker`, `DateRangePicker`, `DateRangePickerPanel` |
 | `components/data-table` | `DataTable` |
 | `lib/data-table-model` | `DATA_TABLE_LABELS`, `DEFAULT_DATA_TABLE_STATE` |
+| `lib/data-table-layout` | `DATA_TABLE_ROW_HEIGHTS`, `DEFAULT_DATA_TABLE_LAYOUT` |
 | `lib/data-table-config` | `defineDataTable`, `filterFieldsFor`, `parseDataTableSearchParams`, `toDataTableSearchParams` |
 | `components/description-list` | `DescriptionDetails`, `DescriptionItem`, `DescriptionList`, `DescriptionTerm` |
 | `components/dialog` | `Dialog`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogFooter`, `DialogHeader`, `DialogTitle`, `DialogTrigger` |
@@ -133,5 +134,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 335 exports across 121 modules.
+Total: 337 exports across 122 modules.
 

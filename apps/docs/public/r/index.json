@@ -23,6 +23,15 @@
       ]
     },
     {
+      "name": "data-table-layout",
+      "type": "registry:lib",
+      "title": "Data Table Layout",
+      "description": "Data Table Layout from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/data-table-model.json"
+      ]
+    },
+    {
       "name": "data-table-model",
       "type": "registry:lib",
       "title": "Data Table Model",
@@ -273,6 +282,20 @@
       ]
     },
     {
+      "name": "data-table-header",
+      "type": "registry:ui",
+      "title": "Data Table Header",
+      "description": "Data Table Header from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/data-table-layout.json",
+        "https://glowitd.dev/r/data-table-model.json",
+        "https://glowitd.dev/r/dropdown-menu.json",
+        "https://glowitd.dev/r/tooltip.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "data-table",
       "type": "registry:ui",
       "title": "Data Table",
@@ -285,6 +308,8 @@
         "https://glowitd.dev/r/context-menu.json",
         "https://glowitd.dev/r/data-table-config.json",
         "https://glowitd.dev/r/data-table-engine.json",
+        "https://glowitd.dev/r/data-table-header.json",
+        "https://glowitd.dev/r/data-table-layout.json",
         "https://glowitd.dev/r/data-table-model.json",
         "https://glowitd.dev/r/dropdown-menu.json",
         "https://glowitd.dev/r/empty-state.json",
@@ -1344,6 +1369,8 @@
         "https://glowitd.dev/r/data-table.json",
         "https://glowitd.dev/r/data-table-config.json",
         "https://glowitd.dev/r/data-table-engine.json",
+        "https://glowitd.dev/r/data-table-header.json",
+        "https://glowitd.dev/r/data-table-layout.json",
         "https://glowitd.dev/r/data-table-model.json",
         "https://glowitd.dev/r/date-picker.json",
         "https://glowitd.dev/r/dates.json",

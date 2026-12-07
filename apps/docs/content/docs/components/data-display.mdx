@@ -115,8 +115,8 @@ export function DeploymentsTable() {
 
 Use it for the main list on a list page: records a person sorts, filters, selects and acts
 on, across pages. Give it columns and rows; it brings sorting, search and filters, selection
-with a bulk-action bar, page controls, row links, row actions, and its own loading, empty and
-error states. For a short, fixed table with none of that, use [`Table`](#table).
+with a bulk-action bar, page controls, row links, row actions, a column layout the reader can
+change, and its own loading, empty and error states. For a short, fixed table with none of that, use [`Table`](#table).
 
 Glow never fetches. In `mode="client"` you pass every row and the table sorts and pages
 them in memory. In `mode="server"` the table reports its state and you pass back one page.
@@ -240,7 +240,9 @@ the server and hydrated in the browser shows the same text.
 
 Columns have fixed widths: the table uses `table-layout: fixed`, and the space left over
 goes to an empty column at the end. Set `width` (in px) on a column to change it; `minWidth`
-and `maxWidth` clamp it. On a narrow screen the table scrolls sideways inside its border.
+and `maxWidth` clamp it, also when the reader resizes it (see
+[Arrange columns](#arrange-columns-with-reorderable-resizable-and-pinnable)). On a narrow
+screen the table scrolls sideways inside its border.
 
 ### Choose client or server mode
 
@@ -639,6 +641,210 @@ is empty gets neither, and keeps the browser's own right-click menu.
 
 With no rows and a non-empty `filters` or `q`, the table shows "No matches" with a "Clear
 filters" button, which clears both through `onStateChange`.
+
+### Arrange columns with `reorderable`, `resizable` and `pinnable`
+
+The reader can change how the columns are laid out, from the toolbar and from a menu in
+each header. Each switch has a table-level prop, and a column's own setting of the same
+name overrides it in either direction, such as `resizable: false` on one column.
+
+| Prop | Default | What the reader gets |
+| --- | --- | --- |
+| `hideable` | `true` | A "Columns" menu in the toolbar with a check box per column, and "Hide column" in each header's menu. The last column showing cannot be hidden |
+| `reorderable` | `false` | Drag a header sideways to move its column, or choose "Move left" or "Move right" in its menu. A polite live region announces the new position |
+| `resizable` | `false` | A handle at each header's end edge. Drag it, or Tab to it and press ← and → (10 px, 50 px with Shift), Home for `minWidth` and End for `maxWidth` |
+| `pinnable` | `false` | "Pin to start" and "Pin to end" in each header's menu. A pinned column stays in place while the table scrolls sideways, and a line marks its edge while columns pass under it |
+| `densities` | none | A "Density" menu in the toolbar, once you offer two or more of `compact`, `default` and `comfortable` |
+
+The selection column is always pinned to the start and the actions column to the end, so
+the checkboxes and the "⋯" buttons stay on screen however far the table scrolls. A pinned
+column does not move with "Move left" or a drag; unpin it first. On a narrow screen, while
+the pinned columns would take more than half the table's width, the columns the reader
+pinned scroll with the rest, so there is room to see past them; the layout keeps them
+pinned for a wider screen. "Reset columns" in the
+"Columns" menu puts the order, the hidden columns, the widths and the pinned columns back
+as the table started, and keeps the density.
+
+<ComponentPreview>
+
+```tsx title="components/deployment-layout.tsx"
+"use client"
+import { DataTable, type DataTableColumn } from "@glowitd/ui"
+
+type Deployment = {
+  id: string
+  name: string
+  branch: string
+  status: "ready" | "building" | "failed"
+  size: number
+  created: string
+}
+
+const deployments: Deployment[] = [
+  { id: "dpl_3f9a", name: "checkout", branch: "main", status: "ready", size: 48.2, created: "2026-12-05T16:42:00Z" },
+  { id: "dpl_8c21", name: "web-storefront", branch: "feat/new-nav", status: "building", size: 131.7, created: "2026-12-05T17:58:00Z" },
+  { id: "dpl_1b07", name: "image-worker", branch: "fix/cart-totals", status: "failed", size: 12.9, created: "2026-12-05T09:12:00Z" },
+  { id: "dpl_77d2", name: "search-api", branch: "main", status: "ready", size: 64, created: "2026-12-04T22:31:00Z" },
+]
+
+const columns: DataTableColumn<Deployment>[] = [
+  { id: "name", header: "Deployment", hideable: false },
+  { id: "branch", header: "Branch", minWidth: 120, maxWidth: 260 },
+  {
+    id: "status",
+    header: "Status",
+    type: "status",
+    options: [
+      { value: "ready", label: "Ready", variant: "success" },
+      { value: "building", label: "Building", variant: "info" },
+      { value: "failed", label: "Failed", variant: "destructive" },
+    ],
+  },
+  { id: "size", header: "Size (MB)", type: "number" },
+  { id: "created", header: "Created", type: "datetime" },
+]
+
+export function DeploymentLayout() {
+  return (
+    <DataTable
+      mode="client"
+      aria-label="Deployments by branch"
+      columns={columns}
+      rows={deployments}
+      rowId="id"
+      pagination={false}
+      reorderable
+      resizable
+      pinnable
+      densities={["compact", "default", "comfortable"]}
+      defaultLayout={{ pinned: { start: ["name"], end: [] } }}
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+Row heights are fixed per density: `compact` is 32 px, `default` 40 px and `comfortable`
+52 px, as `DATA_TABLE_ROW_HEIGHTS` lists them. Without `densities` the rows are `default`.
+
+### Save the layout with `DEFAULT_DATA_TABLE_LAYOUT` and `onLayoutChange`
+
+Everything the reader changes from these menus is one `DataTableLayout`. It holds nothing
+that decides which rows show, so it never goes in the URL:
+
+```ts
+type DataTableLayout = {
+  order: string[] // column ids in display order; empty means the order of `columns`
+  hidden: string[] // ids of hidden columns
+  widths: Record<string, number> // px, by column id, for resized columns only
+  pinned: { start: string[]; end: string[] } // from each edge inwards
+  density: "compact" | "default" | "comfortable"
+}
+```
+
+Uncontrolled, the table starts from `defaultLayout`, laid over `DEFAULT_DATA_TABLE_LAYOUT`
+(every column in `columns` order, none hidden, resized or pinned, at `default` density). To
+keep the layout between visits, control it with `layout` and `onLayoutChange`, which gets
+the whole next layout on every change. Every key names columns by `id`, and an id that is
+no longer a column is ignored, so a saved layout survives a column being removed; a new
+column shows after the saved ones.
+
+```tsx title="components/saved-layout-table.tsx"
+"use client"
+import { useEffect, useState } from "react"
+import { DEFAULT_DATA_TABLE_LAYOUT, DataTable, type DataTableColumn, type DataTableLayout } from "@glowitd/ui"
+
+type Deployment = { id: string; name: string; branch: string; created: string }
+
+const columns: DataTableColumn<Deployment>[] = [
+  { id: "name", header: "Deployment" },
+  { id: "branch", header: "Branch" },
+  { id: "created", header: "Created", type: "datetime" },
+]
+
+const KEY = "deployments-layout"
+
+export function SavedLayoutTable({ rows }: { rows: Deployment[] }) {
+  const [layout, setLayout] = useState<DataTableLayout>(DEFAULT_DATA_TABLE_LAYOUT)
+
+  // Read the saved layout after hydration, so the server and the first render agree.
+  useEffect(() => {
+    const saved = window.localStorage.getItem(KEY)
+    if (saved) setLayout({ ...DEFAULT_DATA_TABLE_LAYOUT, ...(JSON.parse(saved) as Partial<DataTableLayout>) })
+  }, [])
+
+  return (
+    <DataTable
+      mode="client"
+      aria-label="Deployments"
+      columns={columns}
+      rows={rows}
+      rowId="id"
+      reorderable
+      resizable
+      layout={layout}
+      onLayoutChange={(next) => {
+        setLayout(next)
+        window.localStorage.setItem(KEY, JSON.stringify(next))
+      }}
+    />
+  )
+}
+```
+
+### Keep the header in view, or scroll inside a box with `height`
+
+By default the table scrolls with the page, and its header stays at the top of the window
+as you scroll down past it. Inside `AppShell` it stays under the shell's top bar instead:
+the shell sets `--app-shell-top-bar-height` to the bar's height, and the table reads it. A
+page with a sticky bar of its own can set `--app-shell-top-bar-height` on an ancestor of
+the table to the same effect.
+
+A table wider than its container also scrolls sideways inside its own border, which CSS
+`position: sticky` cannot combine with sticking to the page. So in this mode the table
+moves its header with script as the page scrolls: one passive scroll listener, and at most
+one update per animation frame.
+
+For a table in a `Card` or a dialog, pass `height` (a number is px, or any CSS length). The
+table then scrolls inside a box at most that tall, and the header sticks to the top of the
+box with plain `position: sticky`. A table shorter than `height` leaves the box shorter.
+The header and pinned cells take the card's background inside a `Card`, and the page's
+background anywhere else.
+
+```tsx title="components/recent-deployments.tsx"
+"use client"
+import { Card, CardContent, CardHeader, CardTitle, DataTable, type DataTableColumn } from "@glowitd/ui"
+
+type Deployment = { id: string; name: string; branch: string; created: string }
+
+const columns: DataTableColumn<Deployment>[] = [
+  { id: "name", header: "Deployment" },
+  { id: "branch", header: "Branch" },
+  { id: "created", header: "Created", type: "datetime" },
+]
+
+export function RecentDeployments({ rows }: { rows: Deployment[] }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Recent deployments</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <DataTable
+          mode="client"
+          aria-label="Recent deployments"
+          columns={columns}
+          rows={rows}
+          rowId="id"
+          height={360}
+          defaultState={{ pageSize: 50 }}
+        />
+      </CardContent>
+    </Card>
+  )
+}
+```
 
 ### Translate the labels with `DATA_TABLE_LABELS`
 
