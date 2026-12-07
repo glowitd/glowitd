@@ -878,6 +878,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         : "rows"
 
   /* ----- the scroll box: a tab stop only when it scrolls, and which edges hide columns */
+  const rootRef = React.useRef<HTMLDivElement>(null)
   const scrollRef = React.useRef<HTMLDivElement>(null)
   const theadRef = React.useRef<HTMLTableSectionElement>(null)
   const [scrolls, setScrolls] = React.useState(false)
@@ -1036,7 +1037,16 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
                 canHide(column)
                   ? {
                       canHide: visibleCount > 1,
-                      onHide: () => setLayout(setColumnHidden(layout, column.id, true)),
+                      onHide: () => {
+                        setLayout(setColumnHidden(layout, column.id, true))
+                        // The header and its menu button go with the column, so
+                        // focus moves to the "Columns" menu, where it can come back.
+                        requestAnimationFrame(() =>
+                          rootRef.current
+                            ?.querySelector<HTMLElement>('[data-slot="data-table-columns"]')
+                            ?.focus()
+                        )
+                      },
                     }
                   : undefined
               }
@@ -1284,7 +1294,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const sizeLabelId = `${id}-page-size`
 
   return (
-    <div data-slot="data-table" className={cn("flex min-w-0 flex-col gap-3", className)}>
+    <div ref={rootRef} data-slot="data-table" className={cn("flex min-w-0 flex-col gap-3", className)}>
       {toolbar}
       {selectable && body === "rows" && (allMatching || (allPageSelected && total > pageRows.length)) ? (
         <div className="bg-muted text-muted-foreground flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-md px-3 py-2 text-center text-sm">

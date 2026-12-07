@@ -336,14 +336,7 @@ function ColumnMenu({
         // drops focus. Return it after the move has rendered.
         onCloseAutoFocus={(event) => {
           event.preventDefault()
-          // "Hide column" removes the trigger: focus the toolbar's columns menu instead.
-          const table = triggerRef.current?.closest('[data-slot="data-table"]')
-          requestAnimationFrame(() => {
-            const target = triggerRef.current?.isConnected
-              ? triggerRef.current
-              : table?.querySelector<HTMLElement>('[data-slot="data-table-columns"]')
-            target?.focus()
-          })
+          requestAnimationFrame(() => triggerRef.current?.focus())
         }}
       >
         {groups.map((group, index) => (
