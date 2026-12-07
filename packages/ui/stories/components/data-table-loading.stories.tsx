@@ -290,7 +290,7 @@ function FeedTable({
         rowActions={actionsFor}
         bulkActions={bulkActions}
       />
-      <p className="text-muted-foreground font-mono text-xs">
+      <p className="text-muted-foreground font-mono text-xs break-all">
         state: {JSON.stringify(state)} · loaded: {feed.rows.length}
       </p>
     </div>
