@@ -1,6 +1,6 @@
 ---
 title: Data display
-description: "Card, Table, DataTable, DescriptionList, Stat, Badge, StatusDot, Avatar, AvatarGroup, Accordion, Collapsible and Carousel: when to use each in an app screen, with live examples."
+description: "Card, Table, DataTable, FilterBar, DescriptionList, Stat, Badge, StatusDot, Avatar, AvatarGroup, Accordion, Collapsible and Carousel: when to use each in an app screen, with live examples."
 eyebrow: Components
 ---
 
@@ -113,10 +113,10 @@ export function DeploymentsTable() {
 
 ## DataTable
 
-Use it for the main list on a list page: records a person sorts, selects and acts on,
-across pages. Give it columns and rows; it brings sorting, selection with a bulk-action
-bar, page controls, row links, row actions, and its own loading, empty and error states.
-For a short, fixed table with none of that, use [`Table`](#table).
+Use it for the main list on a list page: records a person sorts, filters, selects and acts
+on, across pages. Give it columns and rows; it brings sorting, search and filters, selection
+with a bulk-action bar, page controls, row links, row actions, and its own loading, empty and
+error states. For a short, fixed table with none of that, use [`Table`](#table).
 
 Glow never fetches. In `mode="client"` you pass every row and the table sorts and pages
 them in memory. In `mode="server"` the table reports its state and you pass back one page.
@@ -153,7 +153,7 @@ const deployments: Deployment[] = [
 ]
 
 const columns: DataTableColumn<Deployment>[] = [
-  { id: "name", header: "Deployment" },
+  { id: "name", header: "Deployment", searchable: true },
   {
     id: "status",
     header: "Status",
@@ -177,6 +177,7 @@ export function DeploymentList() {
       columns={columns}
       rows={deployments}
       rowId="id"
+      filterable
       selectable
       defaultState={{ pageSize: 5 }}
       pageSizes={[5, 10, 25]}
@@ -205,9 +206,11 @@ export function DeploymentList() {
 
 </ComponentPreview>
 
-Click a header to sort by it; click again to reverse, and a third time to clear. Shift-click
-a second header to sort by both. Tick a checkbox, then Shift-click another to tick every row
-between. Right-click a row for the same actions as its "⋯" button.
+Type in the search box to match the Deployment column, which is `searchable`, or press
+"+ Filter" to filter on any column. Click a header to sort by it; click again to reverse, and
+a third time to clear. Shift-click a second header to sort by both. Tick a checkbox, then
+Shift-click another to tick every row between. Right-click a row for the same actions as its
+"⋯" button.
 
 ### Set what a column shows with `type`
 
@@ -244,12 +247,16 @@ and `maxWidth` clamp it. On a narrow screen the table scrolls sideways inside it
 | | `mode="client"` | `mode="server"` |
 | --- | --- | --- |
 | `rows` | Every row | The current page |
-| Sorting and paging | The table does it | Your query does it |
+| Sorting, filters, search and paging | The table does them | Your query does them |
 | `rowCount` | Not needed | The total matching rows, for the page count |
-| State | The table's own, or controlled | Controlled: `state` and `onStateChange` |
+| State | The table's own, or controlled | Controlled: from the URL with `useDataTableUrlState`, or `state` and `onStateChange` of your own |
 
-Use client mode when the page can send every row to the browser, and server mode when it
-cannot. Both report the same `DataTableState`:
+Choose client mode when the page can send every row to the browser at once, such as a
+team's members or a project's API keys: the table sorts, filters and searches without a
+round trip, and nothing about the list is worth putting in a link. Choose server mode when
+there are too many rows to send, or when the list should be shareable: the page fetches one
+page at a time, and the state lives in the URL, so a link, Back and reload all keep it. Both
+report the same `DataTableState`:
 
 ```ts
 type DataTableState = {
@@ -264,35 +271,257 @@ type DataTableState = {
 `DEFAULT_DATA_TABLE_STATE` is no sort, filter or search, page 1 of 25 rows. It comes from a
 module with no `"use client"`, so a Server Component can import it.
 
-### Fetch each page in server mode
+### Filter and search with `filterable`
 
-In server mode, keep the state in a client component, and fetch the page whenever it
-changes. Here the page fetches the first page on the server, and a Server Action fetches
-the rest. `lib/deployments.ts` stands in for your data layer:
+`filterable` puts a [`FilterBar`](#filterbar) above the table: one chip per filter, "+ Filter"
+to add one, and "Clear all". It offers a field for each column, typed from the column's
+`type`:
+
+| Filter type | From column types | Operators | Control |
+| --- | --- | --- | --- |
+| `text` | `text`, `user` | contains, is, starts with, is empty | An input |
+| `number` | `number`, `currency`, `percent` | `=`, `≠`, `<`, `>`, between | An input, two for between |
+| `enum` | `status`, with its `options` | is any of, is none of | A list with check marks |
+| `date` | `date`, `datetime` | between, before, after | A range calendar with presets, or one day |
+| `boolean` | `boolean` | is | Yes or No |
+
+A column's `filter` changes its field: `filter: false` offers none, `filter: "enum"` sets the
+type, and an object such as `{ label: "Size", presets: ["last-7-days"] }` sets any of the
+field's settings. For a filter that matches no column, such as "Owner is me", pass a
+`DataTableFilterField` in `extraFilterFields`. The table offers it but cannot apply it, so
+filter the rows yourself.
+
+The search box shows when any column is `searchable`, or when you pass `search`. In client
+mode it matches the `searchable` columns, and a row matches when the text of one of them
+contains the term. In server mode it reaches you as `state.q`, and your query decides what
+it matches.
+
+All filters must match. In client mode the table applies them, and a date filter compares
+days in the table's `timeZone`. In server mode they reach you in `state.filters`, each with
+its `column`, `type`, `operator` and `value`. A filter or search change goes back to page 1
+and clears the selection.
+
+### Build a server-mode list page with `useDataTableUrlState`
+
+A server-mode list page is four files. The columns live in a module with no `"use client"`,
+made with `defineDataTable`, so the page and the table read the URL the same way. The page,
+a Server Component, parses `searchParams` with `parseDataTableSearchParams` and fetches. A
+small client component holds the table and spreads `useDataTableUrlState` onto it, which
+writes every change back to the URL.
+
+```ts title="lib/deployments-table.ts"
+import { defineDataTable } from "@glowitd/ui"
+
+export type Deployment = {
+  id: string
+  name: string
+  branch: string
+  status: "ready" | "building" | "failed"
+  size: number
+  created: string
+}
+
+export const deploymentsTable = defineDataTable<Deployment>({
+  columns: [
+    { id: "name", header: "Deployment", searchable: true },
+    { id: "branch", header: "Branch", searchable: true },
+    {
+      id: "status",
+      header: "Status",
+      type: "status",
+      options: [
+        { value: "ready", label: "Ready", variant: "success" },
+        { value: "building", label: "Building", variant: "info" },
+        { value: "failed", label: "Failed", variant: "destructive" },
+      ],
+    },
+    { id: "size", header: "Size (MB)", type: "number" },
+    { id: "created", header: "Created", type: "datetime" },
+  ],
+  defaults: { sort: [{ column: "created", direction: "desc" }] },
+})
+```
+
+`lib/deployments.ts` stands in for your data layer:
 
 ```ts title="lib/deployments.ts"
 import type { DataTableState } from "@glowitd/ui"
-
-export type Deployment = { id: string; name: string; branch: string; size: number; created: string }
+import type { Deployment } from "./deployments-table"
 
 const deployments: Deployment[] = [
-  { id: "dpl_3f9a", name: "checkout", branch: "main", size: 48.2, created: "2026-12-05T16:42:00Z" },
-  { id: "dpl_8c21", name: "web-storefront", branch: "feat/nav", size: 131.7, created: "2026-12-05T17:58:00Z" },
+  { id: "dpl_3f9a", name: "checkout", branch: "main", status: "ready", size: 48.2, created: "2026-12-05T16:42:00Z" },
+  { id: "dpl_8c21", name: "web-storefront", branch: "feat/nav", status: "building", size: 131.7, created: "2026-12-05T17:58:00Z" },
+  { id: "dpl_1b07", name: "image-worker", branch: "main", status: "failed", size: 12.9, created: "2026-12-05T09:12:00Z" },
 ]
 
-/** Replace with your query: ORDER BY from `sort`, then LIMIT `pageSize` OFFSET `(page - 1) * pageSize`. */
-export async function findDeployments(state: DataTableState) {
-  const rows = [...deployments]
-  for (const { column, direction } of [...state.sort].reverse()) {
-    const key = column as keyof Deployment
-    rows.sort((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0) * (direction === "asc" ? 1 : -1))
+/**
+ * Replace with your query: WHERE from `filters` and `q`, ORDER BY from `sort`,
+ * LIMIT `pageSize` OFFSET `(page - 1) * pageSize`. This stand-in applies the
+ * status filter only; your query handles every field the table offers.
+ */
+export async function findDeployments({ filters, q, sort, page, pageSize }: DataTableState) {
+  let rows = deployments.filter((row) => !q || row.name.includes(q) || row.branch.includes(q))
+  for (const filter of filters) {
+    if (filter.column === "status" && filter.type === "enum") {
+      rows = rows.filter((row) => filter.value.includes(row.status) === (filter.operator === "any-of"))
+    }
   }
-  const start = (state.page - 1) * state.pageSize
-  return { rows: rows.slice(start, start + state.pageSize), total: rows.length }
+  for (const { column, direction } of [...sort].reverse()) {
+    const key = column as keyof Deployment
+    rows = [...rows].sort((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0) * (direction === "asc" ? 1 : -1))
+  }
+  const start = (page - 1) * pageSize
+  return { rows: rows.slice(start, start + pageSize), total: rows.length }
+}
+```
+
+```tsx title="app/deployments/page.tsx"
+import { PageHeader, parseDataTableSearchParams } from "@glowitd/ui"
+import { findDeployments } from "@/lib/deployments"
+import { deploymentsTable } from "@/lib/deployments-table"
+import { DeploymentsTable } from "./deployments-table"
+
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
+
+export default async function DeploymentsPage({ searchParams }: Props) {
+  const state = parseDataTableSearchParams(deploymentsTable, await searchParams)
+  const { rows, total } = await findDeployments(state)
+
+  return (
+    <>
+      <PageHeader title="Deployments" description="Every deployment, newest first." />
+      <DeploymentsTable rows={rows} rowCount={total} />
+    </>
+  )
+}
+```
+
+```tsx title="app/deployments/deployments-table.tsx"
+"use client"
+import { RotateCcwIcon } from "lucide-react"
+import { Button, DataTable, toast, useDataTableUrlState } from "@glowitd/ui"
+import { deploymentsTable, type Deployment } from "@/lib/deployments-table"
+import { redeploy } from "./actions"
+
+export function DeploymentsTable({ rows, rowCount }: { rows: Deployment[]; rowCount: number }) {
+  const url = useDataTableUrlState(deploymentsTable)
+
+  return (
+    <DataTable
+      mode="server"
+      aria-label="Deployments"
+      columns={deploymentsTable.columns}
+      pageSizes={deploymentsTable.pageSizes}
+      rows={rows}
+      rowCount={rowCount}
+      rowId="id"
+      filterable
+      selectable
+      rowHref={(row) => `/deployments/${row.id}`}
+      bulkActions={(selection, { clearSelection }) => (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={async () => {
+            await redeploy(selection)
+            clearSelection()
+            toast.success("Redeploying")
+          }}
+        >
+          <RotateCcwIcon /> Redeploy
+        </Button>
+      )}
+      {...url}
+    />
+  )
 }
 ```
 
 ```ts title="app/deployments/actions.ts"
+"use server"
+import type { DataTableSelection } from "@glowitd/ui"
+import type { Deployment } from "@/lib/deployments-table"
+
+export async function redeploy(selection: DataTableSelection<Deployment>) {
+  if (selection.all) {
+    // "Select all N matching": every row matching selection.filters and
+    // selection.q, except the ids in selection.except. Run it as one query.
+  } else {
+    // The ids ticked: selection.ids.
+  }
+}
+```
+
+`useDataTableUrlState(config)` returns `state`, `onStateChange` and `isPending`, which is why
+they spread onto `DataTable`. Each change navigates inside a React transition, so the page
+renders again on the server with the new `searchParams`, and `isPending` stays `true` until
+it has: the rows stay, faded and inert, under a thin progress bar. The change shows at once
+through `useOptimistic`, so a sort arrow or a chip moves on the click, not when the rows
+arrive.
+
+A page, sort, page-size or filter change pushes a history entry, so Back steps through them.
+A search reaches the URL once the typing pauses for 300 ms (`searchDelay`): the first pause
+pushes an entry and later ones replace it, so Back returns to the list before the search
+rather than replaying each word. Keys of the URL that are not the table's are kept.
+
+The page reads `searchParams`, so it renders dynamically, which `useSearchParams` in the hook
+needs. A column's `cell` runs during render, so it must not call hooks; render a component of
+your own from it instead.
+
+### Read the URL on the server with `parseDataTableSearchParams`
+
+The URL holds only what differs from the defaults, so a fresh table has a clean one:
+
+| Parameter | Example | Means |
+| --- | --- | --- |
+| `q` | `q=checkout` | The search |
+| `sort` | `sort=size.desc,name.asc` | The sort order. `sort=` (empty) when the default sort is cleared |
+| `page`, `pageSize` | `page=2&pageSize=50` | The page, from 1, and its size |
+| `f.<column>.<operator>` | `f.status.any-of=failed&f.status.any-of=building` | A filter. An `enum` list repeats the key |
+| | `f.size.between=10..200` | A `number` range |
+| | `f.created.between=last-30-days` | A date preset, kept as its id |
+| | `f.created.between=2026-01-01..2026-01-31` | A date range |
+| | `f.created.after=2026-01-01` | One day |
+| | `f.production.is=true` | Yes or No |
+
+`parseDataTableSearchParams(config, searchParams, options)` returns a whole `DataTableState`.
+A URL is input, so anything it cannot read is dropped rather than thrown: a column the config
+does not have or that has `filter: false`, an operator the field's type does not have, a day
+that is not a real `ISODate`, a number that is not finite, an `enum` value outside the field's
+`options`, a `pageSize` outside `pageSizes`, or a sort on a column with `sortable: false`.
+
+A date preset stays an id in the URL, so a shared link keeps meaning "the last 30 days". The
+parser resolves it to days, and keeps the id as the filter's `preset`, which the chip reads
+as "Created is Last 30 days". Which day is today depends on the zone: the parser and the
+hook both resolve presets in `"UTC"` unless you pass `{ timeZone }` to both.
+
+`defineDataTable` takes `columns`, `extraFilterFields`, `defaults` (a `sort` and a
+`pageSize`; an empty URL always means no filters and no search) and `pageSizes` (default
+`[10, 25, 50, 100]`). For two lists on one page, give each a `prefix`: `prefix: "builds"`
+reads `builds.q`, `builds.f.status.any-of` and so on. `filterFieldsFor(config)` returns the
+fields the URL can filter on, and `toDataTableSearchParams(config, state)` writes a state as
+search parameters, for a link to a filtered list:
+
+```ts title="lib/failed-deployments-href.ts"
+import { toDataTableSearchParams } from "@glowitd/ui"
+import { deploymentsTable } from "./deployments-table"
+
+const params = toDataTableSearchParams(deploymentsTable, {
+  ...deploymentsTable.defaults,
+  filters: [{ column: "status", type: "enum", operator: "any-of", value: ["failed"] }],
+})
+
+export const failedDeploymentsHref = `/deployments?${params}` // "/deployments?f.status.any-of=failed"
+```
+
+### Keep server-mode state in memory
+
+For a server-mode table whose state should not be in the URL, such as one in a dialog, hold
+the state yourself and fetch the page whenever it changes. Here the page fetches the first
+page on the server, and a Server Action fetches the rest. `lib/deployments.ts` is the stand-in
+data layer from [Build a server-mode list page](#build-a-server-mode-list-page-with-usedatatableurlstate):
+
+```ts title="app/deployments/list-action.ts"
 "use server"
 import type { DataTableState } from "@glowitd/ui"
 import { findDeployments } from "@/lib/deployments"
@@ -302,23 +531,16 @@ export async function listDeployments(state: DataTableState) {
 }
 ```
 
-```tsx title="app/deployments/deployments-table.tsx"
+```tsx title="app/deployments/deployments-dialog-table.tsx"
 "use client"
 import { useState, useTransition } from "react"
-import { DataTable, type DataTableColumn, type DataTableState } from "@glowitd/ui"
-import type { Deployment } from "@/lib/deployments"
-import { listDeployments } from "./actions"
-
-const columns: DataTableColumn<Deployment>[] = [
-  { id: "name", header: "Deployment" },
-  { id: "branch", header: "Branch" },
-  { id: "size", header: "Size (MB)", type: "number" },
-  { id: "created", header: "Created", type: "datetime" },
-]
+import { DataTable, type DataTableState } from "@glowitd/ui"
+import { deploymentsTable, type Deployment } from "@/lib/deployments-table"
+import { listDeployments } from "./list-action"
 
 type Page = { rows: Deployment[]; total: number }
 
-export function DeploymentsTable({ initialState, initialPage }: { initialState: DataTableState; initialPage: Page }) {
+export function DeploymentsDialogTable({ initialState, initialPage }: { initialState: DataTableState; initialPage: Page }) {
   const [state, setState] = useState(initialState)
   const [page, setPage] = useState(initialPage)
   const [error, setError] = useState(false)
@@ -343,7 +565,7 @@ export function DeploymentsTable({ initialState, initialPage }: { initialState: 
     <DataTable
       mode="server"
       aria-label="Deployments"
-      columns={columns}
+      columns={deploymentsTable.columns}
       rows={page.rows}
       rowCount={page.total}
       rowId="id"
@@ -352,31 +574,15 @@ export function DeploymentsTable({ initialState, initialPage }: { initialState: 
       isPending={isPending}
       error={error}
       onRetry={() => load(state)}
-      rowHref={(row) => `/deployments/${row.id}`}
     />
   )
 }
 ```
 
-```tsx title="app/deployments/page.tsx"
-import { DEFAULT_DATA_TABLE_STATE, PageHeader } from "@glowitd/ui"
-import { findDeployments } from "@/lib/deployments"
-import { DeploymentsTable } from "./deployments-table"
-
-export default async function DeploymentsPage() {
-  const initialPage = await findDeployments(DEFAULT_DATA_TABLE_STATE)
-
-  return (
-    <>
-      <PageHeader title="Deployments" description="Every deployment, newest first." />
-      <DeploymentsTable initialState={DEFAULT_DATA_TABLE_STATE} initialPage={initialPage} />
-    </>
-  )
-}
-```
-
-A sort or page-size change goes back to page 1. While the next page loads, the rows on
-screen stay, faded and inert, under a thin progress bar, and the table is `aria-busy`.
+Start it from `deploymentsTable.defaults` and the first page: in a Server Component,
+`<DeploymentsDialogTable initialState={deploymentsTable.defaults} initialPage={await findDeployments(deploymentsTable.defaults)} />`.
+A sort, filter, search or page-size change goes back to page 1, and every change calls
+`onStateChange` at once, so debounce the search yourself if each keystroke should not fetch.
 
 ### Select rows and act on them with `bulkActions`
 
@@ -436,27 +642,34 @@ filters" button, which clears both through `onStateChange`.
 
 ### Translate the labels with `DATA_TABLE_LABELS`
 
-Every string the table shows or announces is in `DATA_TABLE_LABELS`. Pass any of them as
-`labels` to replace them. A label holding a number is a template, such as
-`"{count} selected"`; the table fills it in and formats the number for `locale`. Templates,
-not functions, so a Server Component can pass `labels`.
+Every string the table and its `FilterBar` show or announce is in `DATA_TABLE_LABELS`. Pass
+any of them as `labels` to replace them; `operators`, the operator names on the chips and in
+the filter popovers, merges one operator at a time, so pass only the ones you change. A label
+holding a number or a name is a template, such as `"{count} selected"` or
+`"Remove filter: {filter}"`; the table fills it in and formats a number for `locale`.
+Templates, not functions, so a Server Component can pass `labels`.
 
 ```tsx title="components/deployment-list-de.tsx"
 "use client"
-import { DataTable, type DataTableColumn, type DataTableLabels } from "@glowitd/ui"
+import { DataTable, type DataTableColumn, type DataTableLabelsInput } from "@glowitd/ui"
 
 type Deployment = { id: string; name: string; created: string }
 
 const columns: DataTableColumn<Deployment>[] = [
-  { id: "name", header: "Bereitstellung" },
+  { id: "name", header: "Bereitstellung", searchable: true },
   { id: "created", header: "Erstellt", type: "datetime" },
 ]
 
-const labels: Partial<DataTableLabels> = {
+const labels: DataTableLabelsInput = {
   selected: "{count} ausgewählt",
   rowsPerPage: "Zeilen pro Seite",
   rowRange: "{from}–{to} von {total}",
   pageOf: "Seite {page} von {pageCount}",
+  search: "Suchen",
+  searchPlaceholder: "Suchen…",
+  addFilter: "Filter",
+  clearAll: "Alle entfernen",
+  operators: { contains: "enthält", between: "zwischen", before: "vor", after: "nach" },
 }
 
 export function DeploymentListDe({ rows }: { rows: Deployment[] }) {
@@ -468,6 +681,7 @@ export function DeploymentListDe({ rows }: { rows: Deployment[] }) {
       rows={rows}
       rowId="id"
       selectable
+      filterable
       locale="de-DE"
       timeZone="Europe/Berlin"
       labels={labels}
@@ -475,6 +689,150 @@ export function DeploymentListDe({ rows }: { rows: Deployment[] }) {
   )
 }
 ```
+
+## FilterBar
+
+Use it for search and filters above any list: a `DataTable` builds one for you, and on its own
+it sits above a grid of cards or an activity feed. It shows a search box, one chip per filter
+("Status is any of Ready, Failed": click it to edit, × to remove), "+ Filter" and "Clear all".
+"+ Filter" opens a list of the fields, then the chosen field's control in the same popover.
+Below `md` (768 px) the chips move into a bottom `Sheet` behind a "Filters (N)" button, and
+the search box stays in the bar.
+
+The bar holds no state and filters nothing itself. Pass `filters` and `onFiltersChange`, and
+`q` and `onQueryChange` for the search box, then apply them to your list:
+
+<ComponentPreview>
+
+```tsx title="components/project-grid.tsx"
+"use client"
+import { useState } from "react"
+import {
+  Badge,
+  Card,
+  CardHeader,
+  CardTitle,
+  FilterBar,
+  type DataTableFilter,
+  type DataTableFilterField,
+} from "@glowitd/ui"
+
+type Project = { id: string; name: string; status: "live" | "paused"; production: boolean }
+
+const projects: Project[] = [
+  { id: "p1", name: "checkout", status: "live", production: true },
+  { id: "p2", name: "web-storefront", status: "live", production: true },
+  { id: "p3", name: "image-worker", status: "paused", production: false },
+  { id: "p4", name: "search-api", status: "live", production: false },
+]
+
+const fields: DataTableFilterField[] = [
+  { id: "name", label: "Name", type: "text" },
+  {
+    id: "status",
+    label: "Status",
+    type: "enum",
+    options: [
+      { value: "live", label: "Live" },
+      { value: "paused", label: "Paused" },
+    ],
+  },
+  { id: "production", label: "Production", type: "boolean" },
+]
+
+function matches(project: Project, filter: DataTableFilter): boolean {
+  if (filter.type === "enum") return filter.value.includes(project.status) === (filter.operator === "any-of")
+  if (filter.type === "boolean") return project.production === filter.value
+  if (filter.type !== "text") return true
+  if (filter.operator === "is-empty") return project.name === ""
+  if (filter.operator === "is") return project.name === filter.value
+  if (filter.operator === "starts-with") return project.name.startsWith(filter.value)
+  return project.name.includes(filter.value)
+}
+
+export function ProjectGrid() {
+  const [filters, setFilters] = useState<DataTableFilter[]>([
+    { column: "status", type: "enum", operator: "any-of", value: ["live"] },
+  ])
+  const [q, setQ] = useState("")
+  const shown = projects.filter((p) => p.name.includes(q) && filters.every((f) => matches(p, f)))
+
+  return (
+    <div className="grid gap-4">
+      <FilterBar fields={fields} filters={filters} onFiltersChange={setFilters} q={q} onQueryChange={setQ} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        {shown.map((project) => (
+          <Card key={project.id}>
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between gap-2">
+                {project.name}
+                <Badge variant={project.status === "live" ? "success" : "muted"}>
+                  {project.status === "live" ? "Live" : "Paused"}
+                </Badge>
+              </CardTitle>
+            </CardHeader>
+          </Card>
+        ))}
+      </div>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+Each field is a `DataTableFilterField`: an `id`, a `label` and a `type`, which sets its
+operators and control as the table in [Filter and search with `filterable`](#filter-and-search-with-filterable)
+lists. An `enum` field takes `options`; for options loaded from a server, set `onSearchChange`
+and `loading`, and pass the results as `options`. A `date` field takes `presets`, built-in ids
+such as `"last-7-days"` or your own, and lists every built-in preset without them. Adding a
+filter with the column and operator of one already on replaces it. `filterFieldsFor(config)`
+builds the fields from a table's columns.
+
+### Keep the filters in the URL with `useFilterState`
+
+`useFilterState(config)` keeps the filters and the search in the URL, under the same keys as
+`useDataTableUrlState`, and returns `FilterBar`'s props. Define the fields with
+`defineDataTable` in a module with no `"use client"`: with no columns, its
+`extraFilterFields` are all the fields. The page reads them back with
+`parseDataTableSearchParams` and the same config, as in
+[Build a server-mode list page](#build-a-server-mode-list-page-with-usedatatableurlstate).
+A filter or search change goes back to page 1.
+
+```ts title="lib/projects-list.ts"
+import { defineDataTable } from "@glowitd/ui"
+
+export const projectsList = defineDataTable({
+  extraFilterFields: [
+    { id: "name", label: "Name", type: "text" },
+    { id: "created", label: "Created", type: "date", presets: ["last-7-days", "last-30-days", "this-year"] },
+  ],
+  defaults: { pageSize: 12 },
+})
+```
+
+```tsx title="app/projects/project-filters.tsx"
+"use client"
+import { FilterBar, useFilterState } from "@glowitd/ui"
+import { projectsList } from "@/lib/projects-list"
+
+export function ProjectFilters() {
+  return <FilterBar {...useFilterState(projectsList)} />
+}
+```
+
+| Prop | Default | Does |
+| --- | --- | --- |
+| `fields` | | What can be filtered on |
+| `filters`, `onFiltersChange` | | The filters on now, and the whole new list on every change |
+| `q`, `onQueryChange` | | The search text. The search box shows when `onQueryChange` is passed |
+| `isPending` | `false` | Shows a spinner and sets `aria-busy` while a change loads |
+| `locale` | `"en-US"` | Numbers and dates on the chips and in the calendars |
+| `timeZone` | `"UTC"` | Which day is today, for date presets and the calendars |
+| `labels` | `DATA_TABLE_LABELS` | Replaces any string, `operators` one at a time |
+| `dateLabels` | `DATE_PICKER_LABELS` | Replaces the calendars' strings and the preset names |
+| `actions` | | Content at the end of the bar, such as a sort menu |
+
 
 ## DescriptionList
 

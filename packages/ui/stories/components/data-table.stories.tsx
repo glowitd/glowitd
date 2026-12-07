@@ -1,20 +1,30 @@
 import * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react"
-import { CopyIcon, ExternalLinkIcon, RotateCcwIcon, Trash2Icon } from "lucide-react"
+import { RotateCcwIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "../../src/components/button"
 import { DataTable } from "../../src/components/data-table"
 import { EmptyState } from "../../src/components/empty-state"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "../../src/components/sheet"
+import { useDataTableUrlState } from "../../src/hooks/use-data-table-url-state"
+import { parseDataTableSearchParams } from "../../src/lib/data-table-config"
 import {
   DEFAULT_DATA_TABLE_STATE,
-  type DataTableColumn,
-  type DataTableRowAction,
   type DataTableSelection,
   type DataTableState,
   type DataTableUser,
 } from "../../src/lib/data-table-model"
+import { resetMockUrl, useMockUrl, useRouter, useSearchParams } from "../../.storybook/next-mocks/navigation"
+import {
+  ALL_TYPES,
+  COLUMNS,
+  DEPLOYMENTS,
+  actionsFor,
+  deploymentsTable,
+  queryDeployments,
+  type Deployment,
+} from "./_deployments"
 
 const meta: Meta = { title: "Components/DataTable", parameters: { layout: "fullscreen" } }
 export default meta
@@ -26,123 +36,6 @@ const PHONE = {
     viewports: { phone390: { name: "Phone (390 px)", styles: { width: "390px", height: "844px" } } },
     defaultViewport: "phone390",
   },
-}
-
-/* ---------------------------------------------------------------- fixtures */
-
-type Deployment = {
-  id: string
-  name: string
-  branch: string
-  status: "ready" | "building" | "queued" | "failed" | "cancelled"
-  author: DataTableUser
-  size: number
-  cost: number
-  coverage: number
-  production: boolean
-  released: string
-  created: string
-}
-
-const PEOPLE: DataTableUser[] = [
-  { name: "Sam Rivera" },
-  { name: "Priya Shah" },
-  { name: "Jonas Berg" },
-  { name: "Ama Mensah" },
-  { name: "Li Wei" },
-]
-const SERVICES = ["checkout", "web-storefront", "image-worker", "search-api", "billing", "auth-gateway", "docs"]
-const BRANCHES = ["main", "release/2.4", "fix/cart-totals", "feat/new-nav", "chore/deps"]
-const STATUSES: Deployment["status"][] = ["ready", "ready", "ready", "building", "queued", "failed", "cancelled"]
-
-/** A fixed pseudo-random sequence, so every snapshot gets the same rows. */
-function seeded(seed: number) {
-  let value = seed
-  return () => {
-    value = (value * 16807) % 2147483647
-    return (value - 1) / 2147483646
-  }
-}
-
-function makeDeployments(count: number): Deployment[] {
-  const random = seeded(42)
-  const start = Date.UTC(2026, 11, 5, 18, 0)
-  return Array.from({ length: count }, (_, index) => {
-    const created = new Date(start - Math.floor(random() * 60 * 24 * 60) * 60_000)
-    const service = SERVICES[index % SERVICES.length]!
-    return {
-      id: `dpl_${String(index + 1).padStart(4, "0")}`,
-      name: `${service}-${(index + 1).toString(36).padStart(3, "0")}`,
-      branch: BRANCHES[Math.floor(random() * BRANCHES.length)]!,
-      status: STATUSES[Math.floor(random() * STATUSES.length)]!,
-      author: PEOPLE[Math.floor(random() * PEOPLE.length)]!,
-      size: Math.round(random() * 4800 + 120) / 10,
-      cost: Math.round(random() * 9000) / 100,
-      coverage: Math.round(random() * 1000) / 1000,
-      production: random() > 0.6,
-      released: created.toISOString().slice(0, 10),
-      created: created.toISOString(),
-    }
-  })
-}
-
-const DEPLOYMENTS = makeDeployments(137)
-
-const STATUS_OPTIONS = [
-  { value: "ready", label: "Ready", variant: "success" },
-  { value: "building", label: "Building", variant: "info" },
-  { value: "queued", label: "Queued", variant: "warning" },
-  { value: "failed", label: "Failed", variant: "destructive" },
-  { value: "cancelled", label: "Cancelled", variant: "muted" },
-] as const
-
-const COLUMNS: DataTableColumn<Deployment>[] = [
-  { id: "name", header: "Deployment", searchable: true, width: 220 },
-  { id: "status", header: "Status", type: "status", options: [...STATUS_OPTIONS] },
-  { id: "branch", header: "Branch", searchable: true, width: 170 },
-  { id: "author", header: "Author", type: "user", width: 180 },
-  { id: "size", header: "Size (MB)", type: "number", format: { maximumFractionDigits: 1 } },
-  { id: "created", header: "Created", type: "datetime" },
-]
-
-const ALL_TYPES: DataTableColumn<Deployment>[] = [
-  { id: "name", header: "text", width: 200 },
-  { id: "size", header: "number", type: "number", format: { maximumFractionDigits: 1 } },
-  { id: "cost", header: "currency", type: "currency", currency: "USD" },
-  { id: "coverage", header: "percent", type: "percent" },
-  { id: "released", header: "date", type: "date" },
-  { id: "created", header: "datetime", type: "datetime" },
-  { id: "production", header: "boolean", type: "boolean" },
-  { id: "status", header: "status (badge)", type: "status", options: [...STATUS_OPTIONS] },
-  {
-    id: "statusDot",
-    header: "status (dot)",
-    type: "status",
-    accessor: "status",
-    statusDisplay: "dot",
-    options: [...STATUS_OPTIONS],
-  },
-  { id: "author", header: "user", type: "user" },
-]
-
-function actionsFor(row: Deployment): DataTableRowAction[] {
-  return [
-    { label: "Open", icon: <ExternalLinkIcon />, href: `/deployments/${row.id}` },
-    { label: "Copy ID", icon: <CopyIcon />, onSelect: () => toast.success(`Copied ${row.id}`) },
-    {
-      label: "Redeploy",
-      icon: <RotateCcwIcon />,
-      disabled: row.status === "building" || row.status === "queued",
-      onSelect: () => toast(`Redeploying ${row.name}`),
-    },
-    "separator",
-    {
-      label: "Delete",
-      icon: <Trash2Icon />,
-      destructive: true,
-      onSelect: () => toast.error(`Deleted ${row.name}`),
-    },
-  ]
 }
 
 function describe(selection: DataTableSelection<Deployment>): string {
@@ -273,31 +166,6 @@ export const LocaleAndTimeZone: Story = {
 
 /* ------------------------------------------------------------- server mode */
 
-/** A stand-in for the app's API: filters, sorts and pages 1,240 rows after 400 ms. */
-const SERVER_ROWS = makeDeployments(1240)
-
-function fetchDeployments(state: DataTableState): Promise<{ rows: Deployment[]; total: number }> {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const term = state.q.trim().toLowerCase()
-      let rows = term
-        ? SERVER_ROWS.filter((row) => `${row.name} ${row.branch}`.toLowerCase().includes(term))
-        : SERVER_ROWS
-      for (const { column, direction } of [...state.sort].reverse()) {
-        const key = column as keyof Deployment
-        rows = [...rows].sort((a, b) => {
-          const left = key === "author" ? a.author.name : a[key]
-          const right = key === "author" ? b.author.name : b[key]
-          const order = left < right ? -1 : left > right ? 1 : 0
-          return direction === "asc" ? order : -order
-        })
-      }
-      const start = (state.page - 1) * state.pageSize
-      resolve({ rows: rows.slice(start, start + state.pageSize), total: rows.length })
-    }, 400)
-  })
-}
-
 function ServerDemo({ initial }: { initial?: Partial<DataTableState> }) {
   const [state, setState] = React.useState<DataTableState>({ ...DEFAULT_DATA_TABLE_STATE, ...initial })
   const [data, setData] = React.useState<{ rows: Deployment[]; total: number } | null>(null)
@@ -306,7 +174,7 @@ function ServerDemo({ initial }: { initial?: Partial<DataTableState> }) {
   React.useEffect(() => {
     let current = true
     startTransition(async () => {
-      const result = await fetchDeployments(state)
+      const result = await queryDeployments(state)
       if (current) startTransition(() => setData(result))
     })
     return () => {
@@ -595,5 +463,159 @@ export const Phone: Story = {
       rowActions={actionsFor}
       bulkActions={bulkActions}
     />
+  ),
+}
+
+/* ------------------------------------------------------- filters and search */
+
+const FILTERING_COLUMNS = [
+  ...COLUMNS.slice(0, 4),
+  ...ALL_TYPES.filter((column) => ["size", "production", "released"].includes(column.id)).map((column) => ({
+    ...column,
+    header: column.id === "size" ? "Size (MB)" : column.id === "production" ? "Production" : "Released",
+  })),
+]
+
+/**
+ * Client mode with `filterable`: the toolbar has a search box, which matches
+ * the `searchable` columns (Deployment and Branch), and a field for every
+ * column, one of each filter type. The table applies both in memory. Below
+ * `md` the chips move into a sheet behind "Filters (N)".
+ */
+export const Filtering: Story = {
+  render: () => (
+    <Frame>
+      <DataTable
+        mode="client"
+        aria-label="Deployments"
+        columns={FILTERING_COLUMNS}
+        rows={DEPLOYMENTS}
+        rowId="id"
+        filterable
+        selectable
+        defaultState={{
+          pageSize: 10,
+          filters: [
+            { column: "status", type: "enum", operator: "any-of", value: ["ready", "failed"] },
+            { column: "size", type: "number", operator: "between", value: [50, 400] },
+          ],
+        }}
+        rowActions={actionsFor}
+        bulkActions={bulkActions}
+      />
+    </Frame>
+  ),
+}
+
+/** The page, as a Server Component would be: it reads the URL, fetches, and renders the table. */
+function DeploymentsPage() {
+  const searchParams = useSearchParams()
+  const state = React.useMemo(() => parseDataTableSearchParams(deploymentsTable, searchParams), [searchParams])
+  const key = JSON.stringify(state)
+  const [data, setData] = React.useState<{ key: string; rows: Deployment[]; total: number } | null>(null)
+
+  React.useEffect(() => {
+    let current = true
+    queryDeployments(state).then((result) => {
+      if (current) setData({ key, ...result })
+    })
+    return () => {
+      current = false
+    }
+  }, [key, state])
+
+  return (
+    <DeploymentsTable
+      rows={data?.rows ?? []}
+      rowCount={data?.total}
+      loading={data === null}
+      // In Next the transition stays pending until the server has rendered;
+      // here the mock router settles at once, so the fetch counts too.
+      fetching={data !== null && data.key !== key}
+    />
+  )
+}
+
+/** The client component an app writes around the table: the hook, spread onto `DataTable`. */
+function DeploymentsTable({
+  rows,
+  rowCount,
+  loading,
+  fetching,
+}: {
+  rows: Deployment[]
+  rowCount?: number
+  loading: boolean
+  fetching: boolean
+}) {
+  const url = useDataTableUrlState(deploymentsTable)
+  return (
+    <DataTable
+      mode="server"
+      aria-label="Deployments"
+      columns={deploymentsTable.columns}
+      pageSizes={deploymentsTable.pageSizes}
+      extraFilterFields={deploymentsTable.extraFilterFields}
+      rows={rows}
+      rowCount={rowCount}
+      rowId="id"
+      filterable
+      selectable
+      loading={loading}
+      rowHref={(row) => `/deployments/${row.id}`}
+      rowActions={actionsFor}
+      bulkActions={bulkActions}
+      {...url}
+      isPending={url.isPending || fetching}
+    />
+  )
+}
+
+/** The fake address bar, with Back and Forward through the fake history. */
+function AddressBar() {
+  const { href, canGoBack, canGoForward } = useMockUrl()
+  const router = useRouter()
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button size="sm" variant="outline" disabled={!canGoBack} onClick={router.back}>
+        Back
+      </Button>
+      <Button size="sm" variant="outline" disabled={!canGoForward} onClick={router.forward}>
+        Forward
+      </Button>
+      <code
+        data-testid="mock-url"
+        className="bg-muted text-muted-foreground min-w-0 flex-1 rounded-md px-2 py-1 font-mono text-xs break-all"
+      >
+        {decodeURIComponent(href)}
+      </code>
+    </div>
+  )
+}
+
+/**
+ * Server mode with the state in the URL, against a mock API of 1,240 rows
+ * with a 400 ms delay. `DeploymentsPage` stands in for the Server Component:
+ * it parses the URL with `parseDataTableSearchParams` and fetches. The table
+ * writes changes back with `useDataTableUrlState`: a sort, page or filter
+ * pushes a history entry. A search reaches the URL 300 ms after the typing
+ * stops, as one entry that later typing replaces. Back and Forward step
+ * through them. "Owner" is an extra field, applied by the mock API rather
+ * than a column.
+ */
+export const UrlState: Story = {
+  loaders: [
+    async () => {
+      resetMockUrl("/deployments?f.status.any-of=failed&f.status.any-of=building&f.created.after=2026-11-01")
+      return {}
+    },
+  ],
+  render: () => (
+    <Frame>
+      <div className="grid gap-3">
+        <AddressBar />
+        <DeploymentsPage />
+      </div>
+    </Frame>
   ),
 }

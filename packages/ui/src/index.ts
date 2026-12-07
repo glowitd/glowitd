@@ -45,6 +45,13 @@ export {
 /* ----------------------------------------------------------------- hooks */
 export { useMediaQuery, useIsMobile } from "./hooks/use-media-query"
 export { useCopyToClipboard } from "./hooks/use-copy-to-clipboard"
+export {
+  useDataTableUrlState,
+  useFilterState,
+  type DataTableUrlState,
+  type FilterState,
+  type UseDataTableUrlStateOptions,
+} from "./hooks/use-data-table-url-state"
 
 /* ------------------------------------------------------------ primitives */
 export {
@@ -167,9 +174,14 @@ export {
   DATA_TABLE_LABELS,
   DEFAULT_DATA_TABLE_STATE,
   type DataTableColumn,
+  type DataTableColumnFilter,
   type DataTableColumnType,
   type DataTableFilter,
+  type DataTableFilterField,
+  type DataTableFilterOperator,
+  type DataTableFilterType,
   type DataTableLabels,
+  type DataTableLabelsInput,
   type DataTableOption,
   type DataTableRowAction,
   type DataTableSelection,
@@ -178,6 +190,17 @@ export {
   type DataTableStatusVariant,
   type DataTableUser,
 } from "./lib/data-table-model"
+/* Not a client module either: a Server Component page parses its searchParams with it. */
+export {
+  defineDataTable,
+  filterFieldsFor,
+  parseDataTableSearchParams,
+  toDataTableSearchParams,
+  type DataTableConfig,
+  type DataTableConfigInput,
+  type DataTableSearchParams,
+  type ParseDataTableOptions,
+} from "./lib/data-table-config"
 export {
   DescriptionDetails,
   DescriptionItem,
@@ -221,6 +244,7 @@ export {
   FieldLabel,
   type FieldProps,
 } from "./components/field"
+export { FilterBar, type FilterBarProps } from "./components/filter-bar"
 export {
   Form,
   FormControl,

@@ -16,6 +16,7 @@ import {
   XIcon,
 } from "lucide-react"
 
+import { filterFieldsFor } from "../lib/data-table-config"
 import { useDataTableEngine, type EngineRow } from "../lib/data-table-engine"
 import {
   DATA_TABLE_COLUMN_WIDTHS,
@@ -29,7 +30,8 @@ import {
   isEmptyValue,
   mergeDataTableLabels,
   type DataTableColumn,
-  type DataTableLabels,
+  type DataTableFilterField,
+  type DataTableLabelsInput,
   type DataTableRowAction,
   type DataTableSelection,
   type DataTableState,
@@ -57,6 +59,7 @@ import {
 } from "./dropdown-menu"
 import { EmptyState } from "./empty-state"
 import { ErrorState } from "./error-state"
+import { FilterBar } from "./filter-bar"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select"
 import { Skeleton } from "./skeleton"
 import { StatusDot } from "./status-dot"
@@ -87,7 +90,7 @@ export type DataTableProps<Row extends object> = {
   state?: DataTableState
   /** The starting state when uncontrolled. Missing keys come from `DEFAULT_DATA_TABLE_STATE`. */
   defaultState?: Partial<DataTableState>
-  /** Called with the whole next state on every sort, page and page-size change. */
+  /** Called with the whole next state on every sort, filter, search, page and page-size change. */
   onStateChange?: (state: DataTableState) => void
   /** Server mode: how many rows match the state, across every page. */
   rowCount?: number
@@ -106,6 +109,23 @@ export type DataTableProps<Row extends object> = {
   /** Replaces the default "Nothing here yet" state when there is no data at all. */
   emptyState?: React.ReactNode
 
+  /**
+   * Shows a `FilterBar` above the table, with a field for each column whose
+   * `filter` is not `false`, then `extraFilterFields`. Client mode applies the
+   * filters; server mode reports them in `state.filters`. Default `false`.
+   */
+  filterable?: boolean
+  /**
+   * Filters that match no column, such as "Owner is me". The table offers
+   * them but cannot apply them, even in client mode: filter `rows` yourself.
+   */
+  extraFilterFields?: DataTableFilterField[]
+  /**
+   * Shows a search box above the table. Client mode matches its text against
+   * the columns marked `searchable`; server mode reports it as `state.q`.
+   * Default: `true` when any column is `searchable`.
+   */
+  search?: boolean
   /** Header clicks sort. A column's own `sortable` overrides this. Default `true`. */
   sortable?: boolean
   /** A checkbox column, "select all" for the page, shift-click ranges and the bulk-action bar. Default `false`. */
@@ -134,8 +154,8 @@ export type DataTableProps<Row extends object> = {
   locale?: string
   /** The IANA time zone `date` and `datetime` cells are shown in. Default `"UTC"`, so the server and the browser agree. */
   timeZone?: string
-  /** Replaces any of the built-in strings. See `DATA_TABLE_LABELS`. */
-  labels?: Partial<DataTableLabels>
+  /** Replaces any of the built-in strings, `operators` one by one. See `DATA_TABLE_LABELS`. */
+  labels?: DataTableLabelsInput
 
   /** Names the table for screen readers. Give it this or `aria-labelledby`. */
   "aria-label"?: string
@@ -358,6 +378,13 @@ const CONTEXT_PARTS: MenuParts = { Item: ContextMenuItem, Separator: ContextMenu
  *
  * Every row needs a stable `rowId`. Columns have fixed widths: set `width`
  * on a column, or take its type's default.
+ *
+ * `filterable` adds a `FilterBar` above the table, with a field per column,
+ * and a search box shows when a column is `searchable`. In server mode, keep
+ * the state in the URL: make the columns with `defineDataTable` in a module
+ * with no `"use client"`, read the URL in the page with
+ * `parseDataTableSearchParams`, and spread `useDataTableUrlState(config)` onto
+ * the table.
  */
 function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const {
@@ -371,6 +398,9 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     error,
     onRetry,
     emptyState,
+    filterable = false,
+    extraFilterFields,
+    search = props.columns.some((column) => column.searchable),
     sortable = true,
     selectable = false,
     pagination = "pages",
@@ -547,6 +577,25 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const minWidth = widths.reduce((sum, width) => sum + width, 0)
   // Every column, plus the filler that takes the space left over.
   const span = widths.length + 1
+
+  /* ----- the toolbar: search and filters */
+  const filterFields = React.useMemo(
+    () => (filterable ? filterFieldsFor({ columns, extraFilterFields }) : []),
+    [filterable, columns, extraFilterFields]
+  )
+  const toolbar =
+    filterable || search ? (
+      <FilterBar
+        fields={filterFields}
+        filters={state.filters}
+        onFiltersChange={(next) => update({ filters: next, page: 1 })}
+        q={state.q}
+        onQueryChange={search ? (next) => update({ q: next, page: 1 }) : undefined}
+        locale={locale}
+        timeZone={timeZone}
+        labels={props.labels}
+      />
+    ) : null
 
   /* ----- what the body shows */
   const firstLoad = loading && rows.length === 0
@@ -839,6 +888,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
 
   return (
     <div data-slot="data-table" className={cn("flex min-w-0 flex-col gap-3", className)}>
+      {toolbar}
       {selectable && body === "rows" && (allMatching || (allPageSelected && total > pageRows.length)) ? (
         <div className="bg-muted text-muted-foreground flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-md px-3 py-2 text-center text-sm">
           {allMatching ? (

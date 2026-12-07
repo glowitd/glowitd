@@ -21,10 +21,11 @@ This file covers working on Glow itself.
 | Contrast audit of every token pair, both themes | `pnpm check:contrast` |
 | `cn()` merges every custom `text-*` utility correctly | `pnpm check:merge` |
 | The date helpers give the right day for every preset, month end, leap day and time zone | `pnpm check:dates` |
+| `DataTable`'s URL parser reads what its hook writes, and drops what it cannot read | `pnpm check:url` |
 | Rebuild the registry, `COMPONENTS.md` and the site's copies of the contract | `pnpm registry:build` |
 | Verify version ↔ changelog consistency | `pnpm check:release` |
 | Every marketing, auth and docs export is named on its docs page | `pnpm check:docs` |
-| Types and all five checks above (contrast, merge, dates, release, docs) | `pnpm check` |
+| Types and all six checks above (contrast, merge, dates, URL, release, docs) | `pnpm check` |
 | Search ranking regression check, against a running docs site | `pnpm --filter @glowitd/docs check:search [url]` |
 | Preview a release without changing anything | `pnpm release <patch\|minor\|major> --dry-run` |
 

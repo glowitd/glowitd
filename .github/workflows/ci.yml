@@ -43,6 +43,11 @@ jobs:
       - name: Date helpers give the right days
         run: pnpm check:dates
 
+      # DataTable's URL state: the server-side parser reads what the client
+      # hook writes, and drops what it cannot read instead of throwing.
+      - name: DataTable URL state round-trips
+        run: pnpm check:url
+
       # Catches the version, the changelog and the docs site drifting apart —
       # which they did once, silently, before this check existed.
       - name: Release metadata is consistent

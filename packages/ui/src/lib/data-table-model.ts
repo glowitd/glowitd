@@ -4,7 +4,16 @@
 
 import type * as React from "react"
 
-import { compareISODates, formatDate, isISODate, type DateRangeValue, type ISODate } from "./dates"
+import {
+  DATE_PICKER_LABELS,
+  compareISODates,
+  formatDate,
+  formatDateRange,
+  isISODate,
+  type DateRangePreset,
+  type DateRangeValue,
+  type ISODate,
+} from "./dates"
 
 /* ---------------------------------------------------------------- columns */
 
@@ -62,7 +71,13 @@ export type DataTableColumn<Row> = {
    * - `user` takes a `DataTableUser` and shows an avatar beside the name.
    */
   type?: DataTableColumnType
-  /** Renders the cell, in place of the type's rendering. `value` is the accessor's result. */
+  /**
+   * Renders the cell, in place of the type's rendering. `value` is the
+   * accessor's result. It is called during render, not mounted as a
+   * component, so it must not call hooks: render a component of your own
+   * from it instead. That also keeps the columns definable in a module with
+   * no `"use client"`, which `defineDataTable` needs.
+   */
   cell?: (context: { row: Row; value: unknown }) => React.ReactNode
   /** `Intl` options for `number`, `currency`, `percent` (number options), `date` and `datetime` (date options). */
   format?: Intl.NumberFormatOptions | Intl.DateTimeFormatOptions
@@ -76,6 +91,15 @@ export type DataTableColumn<Row> = {
   sortable?: boolean
   /** Client mode: the search in `state.q` looks in this column. Default `false`. */
   searchable?: boolean
+  /**
+   * The filter `FilterBar` offers for this column, once the table is
+   * `filterable`. Default: from `type`: `number`, `currency` and `percent`
+   * filter as `number`, `date` and `datetime` as `date`, `status` as `enum`
+   * (with the column's `options`), `boolean` as `boolean`, and `text` and
+   * `user` as `text`. `false` offers none. An object sets the field's `type`,
+   * `label`, `options` or date `presets`.
+   */
+  filter?: DataTableFilterType | false | DataTableColumnFilter
   /**
    * Width in px. Columns have fixed widths (the table uses `table-layout: fixed`),
    * and space left over goes to an empty column at the end. Default: from `type`:
@@ -131,6 +155,67 @@ export type DataTableFilter =
   | { column: string; type: "date"; operator: "before" | "after"; value: ISODate }
   | { column: string; type: "date"; operator: "between"; value: DateRangeValue; preset?: string }
   | { column: string; type: "boolean"; operator: "is"; value: boolean }
+
+/** How a field filters, which sets its operators and its value control in `FilterBar`. */
+export type DataTableFilterType = DataTableFilter["type"]
+
+/** Every operator a filter can have: `DataTableFilter["operator"]`. */
+export type DataTableFilterOperator = DataTableFilter["operator"]
+
+/** The operators of each filter type, in the order `FilterBar` lists them. The first is the default. */
+export const DATA_TABLE_FILTER_OPERATORS: {
+  readonly [Type in DataTableFilterType]: readonly Extract<DataTableFilter, { type: Type }>["operator"][]
+} = {
+  text: ["contains", "is", "starts-with", "is-empty"],
+  number: ["eq", "neq", "lt", "gt", "between"],
+  enum: ["any-of", "none-of"],
+  date: ["between", "before", "after"],
+  boolean: ["is"],
+}
+
+/** The filter type a column offers unless its `filter` says otherwise. */
+export const DATA_TABLE_DEFAULT_FILTERS: Record<DataTableColumnType, DataTableFilterType> = {
+  text: "text",
+  number: "number",
+  currency: "number",
+  percent: "number",
+  date: "date",
+  datetime: "date",
+  boolean: "boolean",
+  status: "enum",
+  user: "text",
+}
+
+/**
+ * One thing a `FilterBar` can filter on: a column of a table, a field of a
+ * card, or a filter that matches no column, such as "Owner is me".
+ */
+export type DataTableFilterField = {
+  /** The filter's `column` in the state, and its key in the URL (`f.<id>.<operator>`). URL-safe. */
+  id: string
+  /** The field's name in the "+ Filter" list and on its chip. */
+  label: string
+  type: DataTableFilterType
+  /** `enum`: the choices. The parser drops a value from the URL that is not one of them. */
+  options?: DataTableOption[]
+  /**
+   * `date`: the presets listed beside the calendar for `between`. Default:
+   * every built-in preset. The URL keeps the preset's id, so the server
+   * resolves the same list.
+   */
+  presets?: DateRangePreset[]
+  /**
+   * `enum`: called with the search text as the person types in the list.
+   * Setting it turns off the list's own filtering, so load matching `options`
+   * yourself. A function, so set it in a client component.
+   */
+  onSearchChange?: (query: string) => void
+  /** `enum`: shows a spinner in the list while `onSearchChange` results load. */
+  loading?: boolean
+}
+
+/** A column's `filter`, as an object: any of the field's settings, over those the column implies. */
+export type DataTableColumnFilter = Partial<Omit<DataTableFilterField, "id">>
 
 /* ------------------------------------------------------------------ state */
 
@@ -253,14 +338,63 @@ export type DataTableLabels = {
   loading: string
   yes: string
   no: string
+
+  /* ----- the toolbar and `FilterBar` */
+  /** The search box's name for screen readers. */
+  search: string
+  /** The search box's placeholder. */
+  searchPlaceholder: string
+  /** The "+ Filter" button. */
+  addFilter: string
+  /** The search box in the "+ Filter" list of fields. */
+  filterFields: string
+  /** The "+ Filter" list when no field matches its search. */
+  noFields: string
+  /** The button that removes every filter. */
+  clearAll: string
+  /** The bar's name, and the sheet's title below `md`. */
+  filters: string
+  /** The button that opens the sheet below `md`, once a filter is on. */
+  filtersCount: string
+  /** A chip's remove button. `{filter}` is the chip's text. */
+  removeFilter: string
+  /** Applies a text, number, list or yes-or-no filter. */
+  apply: string
+  /** The operator dropdown in a filter's popover. */
+  operator: string
+  /** The first box of a number `between`. */
+  from: string
+  /** The second box of a number `between`. */
+  to: string
+  /** The search box of an `enum` list. `{field}` is the field's label. */
+  searchOptions: string
+  /** An `enum` list when no option matches its search. */
+  noOptions: string
+  /** Beside the spinner while an `enum` list's options load. */
+  loadingOptions: string
+  /** The operator names, on chips and in the operator dropdown. */
+  operators: Record<DataTableFilterOperator, string>
 }
 
 /**
- * The English defaults for every `DataTable` string. Pass a partial copy as
- * `labels` to translate the table, or build a whole one from this:
+ * Labels as a `labels` prop takes them: any of them, with `operators` merged
+ * operator by operator.
+ */
+export type DataTableLabelsInput = Partial<Omit<DataTableLabels, "operators">> & {
+  operators?: Partial<DataTableLabels["operators"]>
+}
+
+/**
+ * The English defaults for every `DataTable` and `FilterBar` string. Pass any
+ * of them as `labels` to translate the table; `operators` merges operator by
+ * operator, so you can pass only the ones you change:
  *
  * ```tsx
- * const labels: Partial<DataTableLabels> = { selected: "{count} sélectionnés", rowsPerPage: "Lignes par page" }
+ * const labels: DataTableLabelsInput = {
+ *   selected: "{count} sélectionnés",
+ *   rowsPerPage: "Lignes par page",
+ *   operators: { contains: "contient", "any-of": "est l’un de" },
+ * }
  * <DataTable labels={labels} … />
  * ```
  */
@@ -294,10 +428,47 @@ export const DATA_TABLE_LABELS: DataTableLabels = {
   loading: "Loading",
   yes: "Yes",
   no: "No",
+  search: "Search",
+  searchPlaceholder: "Search…",
+  addFilter: "Filter",
+  filterFields: "Filter by…",
+  noFields: "No matching fields.",
+  clearAll: "Clear all",
+  filters: "Filters",
+  filtersCount: "Filters ({count})",
+  removeFilter: "Remove filter: {filter}",
+  apply: "Apply",
+  operator: "Operator",
+  from: "From",
+  to: "To",
+  searchOptions: "Search {field}…",
+  noOptions: "No matching options.",
+  loadingOptions: "Loading…",
+  operators: {
+    contains: "contains",
+    is: "is",
+    "starts-with": "starts with",
+    "is-empty": "is empty",
+    eq: "=",
+    neq: "≠",
+    lt: "<",
+    gt: ">",
+    between: "between",
+    "any-of": "is any of",
+    "none-of": "is none of",
+    before: "before",
+    after: "after",
+  },
 }
 
-export function mergeDataTableLabels(labels?: Partial<DataTableLabels>): DataTableLabels {
-  return labels ? { ...DATA_TABLE_LABELS, ...labels } : DATA_TABLE_LABELS
+/** `DATA_TABLE_LABELS` with a `labels` prop laid over it, `operators` merged one by one. */
+export function mergeDataTableLabels(labels?: DataTableLabelsInput): DataTableLabels {
+  if (!labels) return DATA_TABLE_LABELS
+  return {
+    ...DATA_TABLE_LABELS,
+    ...labels,
+    operators: { ...DATA_TABLE_LABELS.operators, ...labels.operators },
+  }
 }
 
 /**
@@ -534,4 +705,70 @@ export function applyClientQuery<Row>(
       formatCellValue(column, getCellValue(column, row), context).toLocaleLowerCase().includes(term)
     )
   })
+}
+
+/* ------------------------------------------------------------ filter text */
+
+/** A filter's chip text, in three parts: "Status", "is any of", "Running, Failed". */
+export type FilterDescription = { field: string; operator: string; value: string }
+
+/**
+ * A filter as a chip reads it. A date preset reads as "Created is Last 30
+ * days": `presetLabels` names the built-in presets, and a custom preset's
+ * label comes from the field's `presets`.
+ */
+export function describeFilter(
+  filter: DataTableFilter,
+  field: DataTableFilterField | undefined,
+  {
+    labels,
+    locale,
+    presetLabels = DATE_PICKER_LABELS.presets,
+  }: { labels: DataTableLabels; locale: string; presetLabels?: Record<string, string> }
+): FilterDescription {
+  const name = field?.label ?? filter.column
+  let operator = labels.operators[filter.operator]
+  let value = ""
+  switch (filter.type) {
+    case "text":
+      value = filter.operator === "is-empty" ? "" : `“${filter.value}”`
+      break
+    case "number":
+      value =
+        filter.operator === "between"
+          ? `${filter.value[0].toLocaleString(locale)}–${filter.value[1].toLocaleString(locale)}`
+          : filter.value.toLocaleString(locale)
+      break
+    case "enum": {
+      const label = (v: string) => field?.options?.find((option) => option.value === v)?.label ?? v
+      value = filter.value.map(label).join(", ")
+      break
+    }
+    case "boolean":
+      value = filter.value ? labels.yes : labels.no
+      break
+    case "date": {
+      if (filter.operator !== "between") {
+        value = formatDate(filter.value, { locale })
+        break
+      }
+      const id = filter.preset
+      const custom = field?.presets?.find((preset) => typeof preset === "object" && preset.id === id)
+      const preset =
+        id === undefined
+          ? undefined
+          : typeof custom === "object"
+            ? custom.label
+            : presetLabels[id]
+      if (preset !== undefined) {
+        // "Created is Last 30 days", not "Created between Last 30 days".
+        operator = labels.operators.is
+        value = preset
+      } else {
+        value = formatDateRange(filter.value, { locale })
+      }
+      break
+    }
+  }
+  return { field: name, operator, value }
 }
