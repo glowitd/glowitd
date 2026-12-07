@@ -36,6 +36,8 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/context-menu` | `ContextMenu`, `ContextMenuCheckboxItem`, `ContextMenuContent`, `ContextMenuGroup`, `ContextMenuItem`, `ContextMenuLabel`, `ContextMenuRadioGroup`, `ContextMenuRadioItem`, `ContextMenuSeparator`, `ContextMenuShortcut`, `ContextMenuSub`, `ContextMenuSubContent`, `ContextMenuSubTrigger`, `ContextMenuTrigger` |
 | `components/copy-button` | `CopyButton` |
 | `components/date-picker` | `DatePicker`, `DateRangePicker`, `DateRangePickerPanel` |
+| `components/data-table` | `DataTable` |
+| `lib/data-table-model` | `DATA_TABLE_LABELS`, `DEFAULT_DATA_TABLE_STATE` |
 | `components/description-list` | `DescriptionDetails`, `DescriptionItem`, `DescriptionList`, `DescriptionTerm` |
 | `components/dialog` | `Dialog`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogFooter`, `DialogHeader`, `DialogTitle`, `DialogTrigger` |
 | `components/dropdown-menu` | `DropdownMenu`, `DropdownMenuCheckboxItem`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuLabel`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuShortcut`, `DropdownMenuSub`, `DropdownMenuSubContent`, `DropdownMenuSubTrigger`, `DropdownMenuTrigger` |
@@ -128,5 +130,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 325 exports across 116 modules.
+Total: 328 exports across 118 modules.
 

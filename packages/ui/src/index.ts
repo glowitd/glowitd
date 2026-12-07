@@ -161,6 +161,23 @@ export {
   type DateRangePickerPanelProps,
   type DateRangePickerProps,
 } from "./components/date-picker"
+export { DataTable, type DataTableProps } from "./components/data-table"
+/* Not a client module, so a Server Component can import the defaults. */
+export {
+  DATA_TABLE_LABELS,
+  DEFAULT_DATA_TABLE_STATE,
+  type DataTableColumn,
+  type DataTableColumnType,
+  type DataTableFilter,
+  type DataTableLabels,
+  type DataTableOption,
+  type DataTableRowAction,
+  type DataTableSelection,
+  type DataTableSort,
+  type DataTableState,
+  type DataTableStatusVariant,
+  type DataTableUser,
+} from "./lib/data-table-model"
 export {
   DescriptionDetails,
   DescriptionItem,

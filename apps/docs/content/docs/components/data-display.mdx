@@ -1,6 +1,6 @@
 ---
 title: Data display
-description: "Card, Table, DescriptionList, Stat, Badge, StatusDot, Avatar, AvatarGroup, Accordion, Collapsible and Carousel: when to use each in an app screen, with live examples."
+description: "Card, Table, DataTable, DescriptionList, Stat, Badge, StatusDot, Avatar, AvatarGroup, Accordion, Collapsible and Carousel: when to use each in an app screen, with live examples."
 eyebrow: Components
 ---
 
@@ -110,6 +110,371 @@ export function DeploymentsTable() {
 ```
 
 </ComponentPreview>
+
+## DataTable
+
+Use it for the main list on a list page: records a person sorts, selects and acts on,
+across pages. Give it columns and rows; it brings sorting, selection with a bulk-action
+bar, page controls, row links, row actions, and its own loading, empty and error states.
+For a short, fixed table with none of that, use [`Table`](#table).
+
+Glow never fetches. In `mode="client"` you pass every row and the table sorts and pages
+them in memory. In `mode="server"` the table reports its state and you pass back one page.
+The columns are the same in both modes, so a table can move from one to the other without
+being rewritten.
+
+The columns, `rowActions` and `bulkActions` are functions, which a Server Component cannot
+pass to a client component. So the table goes in a `"use client"` file of your own, and
+the page around it can stay a Server Component.
+
+<ComponentPreview>
+
+```tsx title="components/deployment-list.tsx"
+"use client"
+import { RotateCcwIcon, Trash2Icon } from "lucide-react"
+import { Button, DataTable, toast, type DataTableColumn } from "@glowitd/ui"
+
+type Deployment = {
+  id: string
+  name: string
+  status: "ready" | "building" | "failed"
+  author: { name: string }
+  size: number
+  created: string
+}
+
+const deployments: Deployment[] = [
+  { id: "dpl_3f9a", name: "checkout", status: "ready", author: { name: "Sam Rivera" }, size: 48.2, created: "2026-12-05T16:42:00Z" },
+  { id: "dpl_8c21", name: "web-storefront", status: "building", author: { name: "Priya Shah" }, size: 131.7, created: "2026-12-05T17:58:00Z" },
+  { id: "dpl_1b07", name: "image-worker", status: "failed", author: { name: "Jonas Berg" }, size: 12.9, created: "2026-12-05T09:12:00Z" },
+  { id: "dpl_77d2", name: "search-api", status: "ready", author: { name: "Ama Mensah" }, size: 64, created: "2026-12-04T22:31:00Z" },
+  { id: "dpl_c410", name: "billing", status: "ready", author: { name: "Li Wei" }, size: 27.5, created: "2026-12-03T11:05:00Z" },
+  { id: "dpl_09ee", name: "auth-gateway", status: "ready", author: { name: "Sam Rivera" }, size: 33.1, created: "2026-12-02T08:20:00Z" },
+]
+
+const columns: DataTableColumn<Deployment>[] = [
+  { id: "name", header: "Deployment" },
+  {
+    id: "status",
+    header: "Status",
+    type: "status",
+    options: [
+      { value: "ready", label: "Ready", variant: "success" },
+      { value: "building", label: "Building", variant: "info" },
+      { value: "failed", label: "Failed", variant: "destructive" },
+    ],
+  },
+  { id: "author", header: "Author", type: "user" },
+  { id: "size", header: "Size (MB)", type: "number" },
+  { id: "created", header: "Created", type: "datetime" },
+]
+
+export function DeploymentList() {
+  return (
+    <DataTable
+      mode="client"
+      aria-label="Deployments"
+      columns={columns}
+      rows={deployments}
+      rowId="id"
+      selectable
+      defaultState={{ pageSize: 5 }}
+      pageSizes={[5, 10, 25]}
+      onRowClick={(row) => toast(`Opening ${row.name}`)}
+      rowActions={(row) => [
+        { label: "Redeploy", icon: <RotateCcwIcon />, onSelect: () => toast(`Redeploying ${row.name}`) },
+        "separator",
+        { label: "Delete", icon: <Trash2Icon />, destructive: true, onSelect: () => toast.error(`Deleted ${row.name}`) },
+      ]}
+      bulkActions={(selection, { clearSelection }) => (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            toast(`Redeploying ${selection.all ? selection.count : selection.ids.length} deployments`)
+            clearSelection()
+          }}
+        >
+          <RotateCcwIcon /> Redeploy
+        </Button>
+      )}
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+Click a header to sort by it; click again to reverse, and a third time to clear. Shift-click
+a second header to sort by both. Tick a checkbox, then Shift-click another to tick every row
+between. Right-click a row for the same actions as its "⋯" button.
+
+### Set what a column shows with `type`
+
+Each column is `{ id, header }`, with the value read from `row[id]`. Pass `accessor` (a key
+or a function) to read it from elsewhere. `type` sets the cell's alignment, its formatting
+through `Intl`, how it sorts, and its default width:
+
+| `type` | Value | Shows | Default width |
+| --- | --- | --- | --- |
+| `text` (default) | Anything | The value as text | 200 px |
+| `number` | A number | Right-aligned, tabular figures, `Intl.NumberFormat` | 110 px |
+| `currency` | A number | The same, in `currency` (default `"USD"`) | 130 px |
+| `percent` | A fraction: `0.25` | `25%` | 100 px |
+| `date` | An `ISODate`, a `Date` or a timestamp | "Dec 5, 2026". An `ISODate` never shifts a day | 130 px |
+| `datetime` | A `Date`, an ISO 8601 string or a timestamp | "Dec 5, 2026, 4:42 PM" | 190 px |
+| `boolean` | A boolean | "Yes" or "No" | 90 px |
+| `status` | One of `options`' `value`s | The option's label in a `Badge`, or a `StatusDot` with `statusDisplay="dot"` | 140 px |
+| `user` | `{ name, image? }` | An `Avatar` and the name | 200 px |
+
+`format` passes `Intl` options, such as `{ maximumFractionDigits: 1 }`. `cell` replaces the
+rendering entirely: `cell: ({ row, value }) => …`. An empty value (`null`, `undefined` or
+`""`) shows a dash, read as "Not set".
+
+Dates and times are shown in the table's `timeZone`, `"UTC"` by default, and its `locale`,
+`"en-US"` by default. Both are fixed rather than read from the browser, so a page rendered on
+the server and hydrated in the browser shows the same text.
+
+Columns have fixed widths: the table uses `table-layout: fixed`, and the space left over
+goes to an empty column at the end. Set `width` (in px) on a column to change it; `minWidth`
+and `maxWidth` clamp it. On a narrow screen the table scrolls sideways inside its border.
+
+### Choose client or server mode
+
+| | `mode="client"` | `mode="server"` |
+| --- | --- | --- |
+| `rows` | Every row | The current page |
+| Sorting and paging | The table does it | Your query does it |
+| `rowCount` | Not needed | The total matching rows, for the page count |
+| State | The table's own, or controlled | Controlled: `state` and `onStateChange` |
+
+Use client mode when the page can send every row to the browser, and server mode when it
+cannot. Both report the same `DataTableState`:
+
+```ts
+type DataTableState = {
+  sort: { column: string; direction: "asc" | "desc" }[]
+  filters: DataTableFilter[]
+  q: string
+  page: number // counting from 1
+  pageSize: number
+}
+```
+
+`DEFAULT_DATA_TABLE_STATE` is no sort, filter or search, page 1 of 25 rows. It comes from a
+module with no `"use client"`, so a Server Component can import it.
+
+### Fetch each page in server mode
+
+In server mode, keep the state in a client component, and fetch the page whenever it
+changes. Here the page fetches the first page on the server, and a Server Action fetches
+the rest. `lib/deployments.ts` stands in for your data layer:
+
+```ts title="lib/deployments.ts"
+import type { DataTableState } from "@glowitd/ui"
+
+export type Deployment = { id: string; name: string; branch: string; size: number; created: string }
+
+const deployments: Deployment[] = [
+  { id: "dpl_3f9a", name: "checkout", branch: "main", size: 48.2, created: "2026-12-05T16:42:00Z" },
+  { id: "dpl_8c21", name: "web-storefront", branch: "feat/nav", size: 131.7, created: "2026-12-05T17:58:00Z" },
+]
+
+/** Replace with your query: ORDER BY from `sort`, then LIMIT `pageSize` OFFSET `(page - 1) * pageSize`. */
+export async function findDeployments(state: DataTableState) {
+  const rows = [...deployments]
+  for (const { column, direction } of [...state.sort].reverse()) {
+    const key = column as keyof Deployment
+    rows.sort((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0) * (direction === "asc" ? 1 : -1))
+  }
+  const start = (state.page - 1) * state.pageSize
+  return { rows: rows.slice(start, start + state.pageSize), total: rows.length }
+}
+```
+
+```ts title="app/deployments/actions.ts"
+"use server"
+import type { DataTableState } from "@glowitd/ui"
+import { findDeployments } from "@/lib/deployments"
+
+export async function listDeployments(state: DataTableState) {
+  return findDeployments(state)
+}
+```
+
+```tsx title="app/deployments/deployments-table.tsx"
+"use client"
+import { useState, useTransition } from "react"
+import { DataTable, type DataTableColumn, type DataTableState } from "@glowitd/ui"
+import type { Deployment } from "@/lib/deployments"
+import { listDeployments } from "./actions"
+
+const columns: DataTableColumn<Deployment>[] = [
+  { id: "name", header: "Deployment" },
+  { id: "branch", header: "Branch" },
+  { id: "size", header: "Size (MB)", type: "number" },
+  { id: "created", header: "Created", type: "datetime" },
+]
+
+type Page = { rows: Deployment[]; total: number }
+
+export function DeploymentsTable({ initialState, initialPage }: { initialState: DataTableState; initialPage: Page }) {
+  const [state, setState] = useState(initialState)
+  const [page, setPage] = useState(initialPage)
+  const [error, setError] = useState(false)
+  const [isPending, startTransition] = useTransition()
+
+  function load(next: DataTableState) {
+    setState(next)
+    startTransition(async () => {
+      try {
+        const result = await listDeployments(next)
+        startTransition(() => {
+          setPage(result)
+          setError(false)
+        })
+      } catch {
+        setError(true)
+      }
+    })
+  }
+
+  return (
+    <DataTable
+      mode="server"
+      aria-label="Deployments"
+      columns={columns}
+      rows={page.rows}
+      rowCount={page.total}
+      rowId="id"
+      state={state}
+      onStateChange={load}
+      isPending={isPending}
+      error={error}
+      onRetry={() => load(state)}
+      rowHref={(row) => `/deployments/${row.id}`}
+    />
+  )
+}
+```
+
+```tsx title="app/deployments/page.tsx"
+import { DEFAULT_DATA_TABLE_STATE, PageHeader } from "@glowitd/ui"
+import { findDeployments } from "@/lib/deployments"
+import { DeploymentsTable } from "./deployments-table"
+
+export default async function DeploymentsPage() {
+  const initialPage = await findDeployments(DEFAULT_DATA_TABLE_STATE)
+
+  return (
+    <>
+      <PageHeader title="Deployments" description="Every deployment, newest first." />
+      <DeploymentsTable initialState={DEFAULT_DATA_TABLE_STATE} initialPage={initialPage} />
+    </>
+  )
+}
+```
+
+A sort or page-size change goes back to page 1. While the next page loads, the rows on
+screen stay, faded and inert, under a thin progress bar, and the table is `aria-busy`.
+
+### Select rows and act on them with `bulkActions`
+
+`selectable` adds a checkbox to each row and a "select all" checkbox to the header, which
+selects the page. Once the page is selected and more rows match, a banner offers "Select
+all N matching". While anything is selected, the bulk-action bar floats at the bottom of the
+table with the count, your `bulkActions` and a clear button, and the count is announced to
+screen readers.
+
+`bulkActions` gets a `DataTableSelection` and a `clearSelection` function:
+
+```ts
+type DataTableSelection<Row> =
+  | { all: false; ids: string[]; rows: Row[] }
+  | { all: true; except: string[]; filters: DataTableFilter[]; q: string; count: number }
+```
+
+- `all: false` holds the ids ticked, on any page, and the rows the table has seen for them.
+  In client mode, "Select all N matching" ticks every row this way.
+- `all: true` comes from "Select all N matching" in server mode, where the browser holds
+  only one page. It describes the rows by the query: every row matching `filters` and `q`,
+  except the ids in `except`. Run the action on the server from it.
+
+A change to `filters` or `q` clears the selection, because ids picked before it no longer
+describe the rows on screen. A sort or page change keeps it.
+
+### Link each row with `rowHref`
+
+`rowHref={(row) => …}` turns the primary column's cell into a `next/link` stretched over the
+whole row, so clicking anywhere on the row follows it, and middle-click, Cmd-click and
+screen readers treat the row as a link. The primary column is the first, or the one with
+`primary: true`. The checkboxes and the "⋯" button stay above the link and keep their own
+clicks. A link or button you render in another column with `cell` stays above it too.
+
+For rows that open a `Sheet` rather than a page, use `onRowClick={(row) => …}`: the primary
+cell becomes a button stretched over the row instead.
+
+### Add a menu to each row with `rowActions`
+
+`rowActions={(row) => […]}` returns data, not menu elements: each entry is
+`{ label, icon?, onSelect?, href?, destructive?, disabled? }` or `"separator"`. The same
+list fills the row's "⋯" `DropdownMenu` and its right-click `ContextMenu`. A row whose list
+is empty gets neither, and keeps the browser's own right-click menu.
+
+### Show loading, empty and error states
+
+| Prop | Shows |
+| --- | --- |
+| `loading` | Skeleton rows while `rows` is empty, on the first load. With rows, it acts as `isPending` |
+| `isPending` | The rows stay, faded and inert, under a progress bar. For every load after the first |
+| `error` | An `ErrorState` in place of the rows. A string or element becomes its description |
+| `onRetry` | A "Try again" button in the error state |
+| `emptyState` | Your own block in place of "Nothing here yet", when there are no rows at all |
+
+With no rows and a non-empty `filters` or `q`, the table shows "No matches" with a "Clear
+filters" button, which clears both through `onStateChange`.
+
+### Translate the labels with `DATA_TABLE_LABELS`
+
+Every string the table shows or announces is in `DATA_TABLE_LABELS`. Pass any of them as
+`labels` to replace them. A label holding a number is a template, such as
+`"{count} selected"`; the table fills it in and formats the number for `locale`. Templates,
+not functions, so a Server Component can pass `labels`.
+
+```tsx title="components/deployment-list-de.tsx"
+"use client"
+import { DataTable, type DataTableColumn, type DataTableLabels } from "@glowitd/ui"
+
+type Deployment = { id: string; name: string; created: string }
+
+const columns: DataTableColumn<Deployment>[] = [
+  { id: "name", header: "Bereitstellung" },
+  { id: "created", header: "Erstellt", type: "datetime" },
+]
+
+const labels: Partial<DataTableLabels> = {
+  selected: "{count} ausgewählt",
+  rowsPerPage: "Zeilen pro Seite",
+  rowRange: "{from}–{to} von {total}",
+  pageOf: "Seite {page} von {pageCount}",
+}
+
+export function DeploymentListDe({ rows }: { rows: Deployment[] }) {
+  return (
+    <DataTable
+      mode="client"
+      aria-label="Bereitstellungen"
+      columns={columns}
+      rows={rows}
+      rowId="id"
+      selectable
+      locale="de-DE"
+      timeZone="Europe/Berlin"
+      labels={labels}
+    />
+  )
+}
+```
 
 ## DescriptionList
 
