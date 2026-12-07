@@ -177,6 +177,13 @@ const PAIRS = [
   // outside days `muted-foreground` on `popover`, both above.
   ["brand", "popover", 3, "Calendar today ring in a popover"],
   ["brand", "accent", 3, "Calendar today ring on a day inside a range"],
+  // DataTable: a selected row is `bg-muted`, a hovered row `bg-muted/50` over
+  // the page. Cell text is `foreground`, empty cells and headers
+  // `muted-foreground`. `muted-foreground` on `muted` (the selection banner) and
+  // StatusDot on `muted` are audited above; the bulk-action bar is `popover`.
+  ["foreground", "muted", 4.5, "DataTable cell text in a selected row"],
+  ["foreground", ["muted", 0.5, "background"], 4.5, "DataTable cell text in a hovered row"],
+  ["muted-foreground", ["muted", 0.5, "background"], 4.5, "DataTable empty cell in a hovered row"],
 ]
 
 // ---------------------------------------------------------------------------

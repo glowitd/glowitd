@@ -300,10 +300,11 @@ const CONTEXT_PARTS: MenuParts = { Item: ContextMenuItem, Separator: ContextMenu
  * table lives in a `"use client"` file of your own. A Server Component page
  * can fetch the rows and pass them to it.
  *
- * ```tsx
- * "use client"
- * import { Button, DataTable, type DataTableColumn } from "@glowitd/ui"
+ * In a `"use client"` file, with `Button`, `DataTable`, `DataTableColumn` and
+ * `toast` imported from the package root, and `redeploy` and `remove` standing
+ * for the app's own Server Actions:
  *
+ * ```tsx
  * type Deployment = { id: string; name: string; status: string; size: number; created: string }
  *
  * const columns: DataTableColumn<Deployment>[] = [
@@ -332,12 +333,21 @@ const CONTEXT_PARTS: MenuParts = { Item: ContextMenuItem, Separator: ContextMenu
  *       selectable
  *       rowHref={(row) => `/deployments/${row.id}`}
  *       rowActions={(row) => [
- *         { label: "Redeploy", onSelect: () => redeploy(row.id) },
+ *         { label: "Redeploy", onSelect: () => redeploy([row.id]) },
  *         "separator",
- *         { label: "Delete", destructive: true, onSelect: () => remove(row.id) },
+ *         { label: "Delete", destructive: true, onSelect: () => remove([row.id]) },
  *       ]}
  *       bulkActions={(selection, { clearSelection }) => (
- *         <Button size="sm" variant="outline" onClick={clearSelection}>
+ *         <Button
+ *           size="sm"
+ *           variant="outline"
+ *           onClick={async () => {
+ *             // In client mode a selection is always ids; server mode can also be "all matching".
+ *             if (!selection.all) await redeploy(selection.ids)
+ *             clearSelection()
+ *             toast.success("Redeploying")
+ *           }}
+ *         >
  *           Redeploy
  *         </Button>
  *       )}
@@ -703,7 +713,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
             <td
               key={column.id}
               className={cn(
-                "border-border overflow-hidden px-3 py-2 align-middle whitespace-nowrap",
+                "border-border h-10 overflow-hidden px-3 py-1 align-middle whitespace-nowrap",
                 numeric && "text-right tabular-nums",
                 !isPrimary && RAISE_CONTROLS
               )}
@@ -740,7 +750,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         {Array.from({ length: Math.min(state.pageSize, SKELETON_ROWS) }, (_, index) => (
           <tr key={index} className="border-border [&>*]:border-b [&:last-child>*]:border-b-0">
             {widths.map((_, cell) => (
-              <td key={cell} className="border-border h-11 px-3">
+              <td key={cell} className="border-border h-10 px-3">
                 <Skeleton className="h-4 w-3/4" />
               </td>
             ))}
@@ -751,7 +761,9 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     )
   } else if (body === "rows") {
     const rowsEl = (
-      <tbody className={cn("transition-opacity", pending && "opacity-60")}>
+      // While a change loads, the rows on screen describe the previous state:
+      // they fade, and `inert` keeps a click from acting on a row about to go.
+      <tbody inert={pending} className={cn("transition-opacity", pending && "opacity-60")}>
         {pageRows.map(renderRow)}
       </tbody>
     )
