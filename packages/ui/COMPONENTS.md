@@ -18,6 +18,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `lib/dates` | `DATE_PICKER_LABELS`, `DATE_RANGE_PRESETS`, `formatDate`, `formatDateRange`, `isDateRangePresetId`, `isISODate`, `resolveDateRangePreset`, `todayISO` |
 | `hooks/use-media-query` | `useMediaQuery`, `useIsMobile` |
 | `hooks/use-copy-to-clipboard` | `useCopyToClipboard` |
+| `hooks/use-data-table-url-state` | `useDataTableUrlState`, `useFilterState` |
 | `components/accordion` | `Accordion`, `AccordionContent`, `AccordionItem`, `AccordionTrigger` |
 | `components/alert` | `Alert`, `AlertDescription`, `AlertTitle` |
 | `components/alert-dialog` | `AlertDialog`, `AlertDialogAction`, `AlertDialogCancel`, `AlertDialogContent`, `AlertDialogDescription`, `AlertDialogFooter`, `AlertDialogHeader`, `AlertDialogTitle`, `AlertDialogTrigger` |
@@ -38,6 +39,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/date-picker` | `DatePicker`, `DateRangePicker`, `DateRangePickerPanel` |
 | `components/data-table` | `DataTable` |
 | `lib/data-table-model` | `DATA_TABLE_LABELS`, `DEFAULT_DATA_TABLE_STATE` |
+| `lib/data-table-config` | `defineDataTable`, `filterFieldsFor`, `parseDataTableSearchParams`, `toDataTableSearchParams` |
 | `components/description-list` | `DescriptionDetails`, `DescriptionItem`, `DescriptionList`, `DescriptionTerm` |
 | `components/dialog` | `Dialog`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogFooter`, `DialogHeader`, `DialogTitle`, `DialogTrigger` |
 | `components/dropdown-menu` | `DropdownMenu`, `DropdownMenuCheckboxItem`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuLabel`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuShortcut`, `DropdownMenuSub`, `DropdownMenuSubContent`, `DropdownMenuSubTrigger`, `DropdownMenuTrigger` |
@@ -45,6 +47,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/error-state` | `ErrorState` |
 | `components/eyebrow` | `Eyebrow` |
 | `components/field` | `Field`, `FieldControl`, `FieldDescription`, `FieldError`, `FieldLabel` |
+| `components/filter-bar` | `FilterBar` |
 | `components/form` | `Form`, `FormControl`, `FormDescription`, `FormField`, `FormItem`, `FormLabel`, `FormMessage`, `useFormField` |
 | `components/hover-card` | `HoverCard`, `HoverCardContent`, `HoverCardTrigger` |
 | `components/input` | `Input` |
@@ -130,5 +133,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 328 exports across 118 modules.
+Total: 335 exports across 121 modules.
 

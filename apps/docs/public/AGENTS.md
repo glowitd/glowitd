@@ -261,32 +261,167 @@ something different:
 
 Never use `Alert` for an empty state; never use `EmptyState` for an error.
 
-**List pages** — a list of records people sort, select and act on is a `DataTable` under
-the `PageHeader`. For a short, fixed table with none of that, use `Table`.
+**List pages** — a list of records people sort, filter, select and act on is a `DataTable`
+under the `PageHeader`. For a short, fixed table with none of that, use `Table`.
 
 - Columns are data: `{ id, header, type }`, where `type` is `text`, `number`, `currency`,
   `percent`, `date`, `datetime`, `boolean`, `status` (with `options`) or `user`. The type
-  sets alignment, `Intl` formatting and a fixed width; `width` overrides it, and `cell`
-  overrides the rendering. Every row needs a stable `rowId`, never its position.
-- `mode="client"` when the page can send every row to the browser: pass them all, and the
-  table sorts and pages them. `mode="server"` when it cannot: hold a
-  `DataTableState` (`{ sort, filters, q, page, pageSize }`, `page` from 1), start it from
-  `DEFAULT_DATA_TABLE_STATE`, pass `state` and `onStateChange`, fetch the page in a
-  transition, and pass back `rows`, `rowCount` and `isPending`.
+  sets alignment, `Intl` formatting, a fixed width and the column's filter; `width`
+  overrides the width, `filter` the filter (`false` for none), and `cell` the rendering.
+  `cell` must not call hooks. Every row needs a stable `rowId`, never its position.
+- **Choose the mode by where the rows live.** `mode="client"` when the page can send every
+  row to the browser at once, such as a team's members or a project's API keys: pass them
+  all, and the table sorts, filters, searches and pages them in memory. `mode="server"`
+  when there are too many to send, or the list should be shareable: the page fetches one
+  page, and the state lives in the URL, so a link, Back and reload keep it.
+- `filterable` adds a `FilterBar` above the table: chips, "+ Filter" and "Clear all", with
+  a field per column; a search box shows when a column is `searchable`. A filter that
+  matches no column, such as "Owner is me", goes in `extraFilterFields`, and you apply it.
+  Below `md` the chips move into a sheet. For filters above a list that is not a table,
+  use `FilterBar` on its own, with `useFilterState(config)` for the URL.
+- **A server-mode list page is the four files below.** Define the table once with
+  `defineDataTable` in a module with no `"use client"`. The page, a Server Component,
+  reads the URL with `parseDataTableSearchParams(config, await searchParams)` and
+  fetches; a small client component spreads `useDataTableUrlState(config)` onto
+  `DataTable`. Both take the same config, so the server and the browser read the URL the
+  same way. The state is `{ sort, filters, q, page, pageSize }`, `page` from 1; each
+  filter is `{ column, type, operator, value }`, and all of them must match.
 - `selectable` adds checkboxes and the bulk-action bar; `bulkActions={(selection, { clearSelection }) => …}`
   renders its buttons. In server mode, after "Select all N matching", `selection` is
   `{ all: true, except, filters, q, count }`: run the action on the server from the query,
-  not from ids.
+  not from ids. A filter or search change clears the selection.
 - `rowHref={(row) => …}` makes each row a link; `onRowClick` makes it a button that opens a
   `Sheet`. `rowActions={(row) => [{ label, onSelect | href, icon, destructive }, "separator"]}`
   returns data, which fills the row's "⋯" menu and its right-click menu.
 - `loading` shows skeleton rows on the first load; `isPending` fades the rows on later
-  ones. `error` with `onRetry` replaces the rows with an `ErrorState`. With no rows, the
-  table shows its own `EmptyState` (or your `emptyState`), and "No matches" when `filters`
-  or `q` are set. Do not draw these states yourself.
+  ones, and `useDataTableUrlState` sets it for you. `error` with `onRetry` replaces the
+  rows with an `ErrorState`. With no rows, the table shows its own `EmptyState` (or your
+  `emptyState`), and "No matches" when `filters` or `q` are set. Do not draw these states
+  yourself.
 - The columns and callbacks are functions, so the table goes in a `"use client"` file of
-  your own; the page around it can stay a Server Component. Strings are in
-  `DATA_TABLE_LABELS`; pass `labels` to translate them.
+  your own; the page around it stays a Server Component. Strings are in
+  `DATA_TABLE_LABELS`; pass `labels` to translate them, `operators` one at a time.
+
+```ts
+// lib/deployments-table.ts: no "use client", so the page and the table both import it
+import { defineDataTable } from "@glowitd/ui"
+
+export type Deployment = {
+  id: string
+  name: string
+  branch: string
+  status: "ready" | "building" | "failed"
+  size: number
+  created: string
+}
+
+export const deploymentsTable = defineDataTable<Deployment>({
+  columns: [
+    { id: "name", header: "Deployment", searchable: true },
+    { id: "branch", header: "Branch", searchable: true },
+    {
+      id: "status",
+      header: "Status",
+      type: "status",
+      options: [
+        { value: "ready", label: "Ready", variant: "success" },
+        { value: "building", label: "Building", variant: "info" },
+        { value: "failed", label: "Failed", variant: "destructive" },
+      ],
+    },
+    { id: "size", header: "Size (MB)", type: "number" },
+    { id: "created", header: "Created", type: "datetime" },
+  ],
+  defaults: { sort: [{ column: "created", direction: "desc" }] },
+})
+```
+
+```tsx
+// app/deployments/page.tsx
+import { PageHeader, parseDataTableSearchParams } from "@glowitd/ui"
+import { findDeployments } from "@/lib/deployments" // your data layer: a query from the state
+import { deploymentsTable } from "@/lib/deployments-table"
+import { DeploymentsTable } from "./deployments-table"
+
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
+
+export default async function DeploymentsPage({ searchParams }: Props) {
+  const state = parseDataTableSearchParams(deploymentsTable, await searchParams)
+  const { rows, total } = await findDeployments(state)
+
+  return (
+    <>
+      <PageHeader title="Deployments" description="Every deployment, newest first." />
+      <DeploymentsTable rows={rows} rowCount={total} />
+    </>
+  )
+}
+```
+
+```tsx
+// app/deployments/deployments-table.tsx
+"use client"
+import { RotateCcwIcon } from "lucide-react"
+import { Button, DataTable, toast, useDataTableUrlState } from "@glowitd/ui"
+import { deploymentsTable, type Deployment } from "@/lib/deployments-table"
+import { redeploy } from "./actions"
+
+export function DeploymentsTable({ rows, rowCount }: { rows: Deployment[]; rowCount: number }) {
+  const url = useDataTableUrlState(deploymentsTable)
+
+  return (
+    <DataTable
+      mode="server"
+      aria-label="Deployments"
+      columns={deploymentsTable.columns}
+      pageSizes={deploymentsTable.pageSizes}
+      rows={rows}
+      rowCount={rowCount}
+      rowId="id"
+      filterable
+      selectable
+      rowHref={(row) => `/deployments/${row.id}`}
+      bulkActions={(selection, { clearSelection }) => (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={async () => {
+            await redeploy(selection)
+            clearSelection()
+            toast.success("Redeploying")
+          }}
+        >
+          <RotateCcwIcon /> Redeploy
+        </Button>
+      )}
+      {...url}
+    />
+  )
+}
+```
+
+```ts
+// app/deployments/actions.ts
+"use server"
+import type { DataTableSelection } from "@glowitd/ui"
+import type { Deployment } from "@/lib/deployments-table"
+
+export async function redeploy(selection: DataTableSelection<Deployment>) {
+  if (selection.all) {
+    // "Select all N matching": every row matching selection.filters and
+    // selection.q, except the ids in selection.except. Run it as one query.
+  } else {
+    // The ids ticked: selection.ids.
+  }
+}
+```
+
+`findDeployments(state)` is yours: filter by `state.filters` and `state.q`, order by
+`state.sort`, and return one page and the total. A page, sort or filter change pushes a
+history entry; a search reaches the URL 300 ms after typing stops. The full reference, with
+a stand-in data layer and the URL format, is on the docs site's
+[Data display](https://github.com/glowitd/glowitd/blob/main/apps/docs/content/docs/components/data-display.mdx)
+page.
 
 **Metrics** — `<Stat label value trend={{ direction, value, inverted }} />`. Set
 `inverted` when going *up* is bad (error counts, latency).

@@ -4,6 +4,16 @@
   "homepage": "https://glowitd.dev",
   "items": [
     {
+      "name": "data-table-config",
+      "type": "registry:lib",
+      "title": "Data Table Config",
+      "description": "Data Table Config from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/data-table-model.json",
+        "https://glowitd.dev/r/dates.json"
+      ]
+    },
+    {
       "name": "data-table-engine",
       "type": "registry:lib",
       "title": "Data Table Engine",
@@ -55,6 +65,16 @@
       "title": "useCopyToClipboard",
       "description": "useCopyToClipboard from the Glow design system.",
       "registryDependencies": []
+    },
+    {
+      "name": "use-data-table-url-state",
+      "type": "registry:lib",
+      "title": "Use Data Table Url State",
+      "description": "Use Data Table Url State from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/data-table-config.json",
+        "https://glowitd.dev/r/data-table-model.json"
+      ]
     },
     {
       "name": "use-media-query",
@@ -200,15 +220,25 @@
       ]
     },
     {
+      "name": "combobox-list",
+      "type": "registry:ui",
+      "title": "Combobox List",
+      "description": "Combobox List from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/command.json",
+        "https://glowitd.dev/r/spinner.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
       "description": "Combobox from the Glow design system.",
       "registryDependencies": [
         "https://glowitd.dev/r/badge.json",
-        "https://glowitd.dev/r/command.json",
+        "https://glowitd.dev/r/combobox-list.json",
         "https://glowitd.dev/r/popover.json",
-        "https://glowitd.dev/r/spinner.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -253,11 +283,13 @@
         "https://glowitd.dev/r/button.json",
         "https://glowitd.dev/r/checkbox.json",
         "https://glowitd.dev/r/context-menu.json",
+        "https://glowitd.dev/r/data-table-config.json",
         "https://glowitd.dev/r/data-table-engine.json",
         "https://glowitd.dev/r/data-table-model.json",
         "https://glowitd.dev/r/dropdown-menu.json",
         "https://glowitd.dev/r/empty-state.json",
         "https://glowitd.dev/r/error-state.json",
+        "https://glowitd.dev/r/filter-bar.json",
         "https://glowitd.dev/r/select.json",
         "https://glowitd.dev/r/skeleton.json",
         "https://glowitd.dev/r/status-dot.json",
@@ -342,6 +374,28 @@
       "description": "Field from the Glow design system.",
       "registryDependencies": [
         "https://glowitd.dev/r/label.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "filter-bar",
+      "type": "registry:ui",
+      "title": "Filter Bar",
+      "description": "Filter Bar from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/calendar.json",
+        "https://glowitd.dev/r/combobox-list.json",
+        "https://glowitd.dev/r/command.json",
+        "https://glowitd.dev/r/data-table-model.json",
+        "https://glowitd.dev/r/date-picker.json",
+        "https://glowitd.dev/r/dates.json",
+        "https://glowitd.dev/r/input.json",
+        "https://glowitd.dev/r/popover.json",
+        "https://glowitd.dev/r/search-input.json",
+        "https://glowitd.dev/r/select.json",
+        "https://glowitd.dev/r/sheet.json",
+        "https://glowitd.dev/r/spinner.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -1280,6 +1334,7 @@
         "https://glowitd.dev/r/code-block.json",
         "https://glowitd.dev/r/collapsible.json",
         "https://glowitd.dev/r/combobox.json",
+        "https://glowitd.dev/r/combobox-list.json",
         "https://glowitd.dev/r/command.json",
         "https://glowitd.dev/r/component-preview.json",
         "https://glowitd.dev/r/content-cards.json",
@@ -1287,6 +1342,7 @@
         "https://glowitd.dev/r/copy-button.json",
         "https://glowitd.dev/r/cta.json",
         "https://glowitd.dev/r/data-table.json",
+        "https://glowitd.dev/r/data-table-config.json",
         "https://glowitd.dev/r/data-table-engine.json",
         "https://glowitd.dev/r/data-table-model.json",
         "https://glowitd.dev/r/date-picker.json",
@@ -1306,6 +1362,7 @@
         "https://glowitd.dev/r/feature.json",
         "https://glowitd.dev/r/field.json",
         "https://glowitd.dev/r/file-tree.json",
+        "https://glowitd.dev/r/filter-bar.json",
         "https://glowitd.dev/r/form.json",
         "https://glowitd.dev/r/handler-keys.json",
         "https://glowitd.dev/r/hero.json",
@@ -1370,6 +1427,7 @@
         "https://glowitd.dev/r/toggle-group.json",
         "https://glowitd.dev/r/tooltip.json",
         "https://glowitd.dev/r/use-copy-to-clipboard.json",
+        "https://glowitd.dev/r/use-data-table-url-state.json",
         "https://glowitd.dev/r/use-media-query.json",
         "https://glowitd.dev/r/user-menu.json",
         "https://glowitd.dev/r/utils.json",
