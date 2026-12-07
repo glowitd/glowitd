@@ -1,25 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react"
+import { ChevronDownIcon, XIcon } from "lucide-react"
 
 import { cn } from "../lib/utils"
 import { Badge } from "./badge"
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./command"
+import { ComboboxList, type ComboboxOption } from "./combobox-list"
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./popover"
-import { Spinner } from "./spinner"
 
-export type ComboboxOption = {
-  /** What `onValueChange` reports and the hidden input submits. Unique in the list. */
-  value: string
-  /** What the person reads, searches and sees on the trigger or chip. */
-  label: string
-  /** An icon element, such as `<GlobeIcon />`, shown before the label. */
-  icon?: React.ReactNode
-  /** A second line in the list, also matched by the search. */
-  description?: string
-  disabled?: boolean
-}
+export type { ComboboxOption }
 
 type ComboboxBaseProps = {
   options: ComboboxOption[]
@@ -393,57 +382,22 @@ function Combobox(props: ComboboxProps) {
         aria-label={ariaLabel ?? placeholder}
         className="w-(--radix-popover-trigger-width) min-w-56 p-0"
       >
-        <Command
-          shouldFilter={onSearchChange ? false : undefined}
+        <ComboboxList
+          options={options}
+          values={values}
+          onSelect={choose}
+          query={query}
+          onQueryChange={(next) => {
+            setQuery(next)
+            onSearchChange?.(next)
+          }}
+          manualFilter={Boolean(onSearchChange)}
+          loading={loading}
+          loadingText={loadingText}
+          searchPlaceholder={searchPlaceholder}
+          emptyText={emptyText}
           defaultValue={multiple ? undefined : values[0]}
-          label={searchPlaceholder}
-        >
-          <CommandInput
-            placeholder={searchPlaceholder}
-            value={query}
-            onValueChange={(next) => {
-              setQuery(next)
-              onSearchChange?.(next)
-            }}
-          />
-          <CommandList>
-            {loading ? (
-              <div data-slot="combobox-loading" className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
-                <Spinner label={loadingText} />
-                <span aria-hidden>{loadingText}</span>
-              </div>
-            ) : (
-              <CommandEmpty className="py-6 text-center text-sm text-muted-foreground">{emptyText}</CommandEmpty>
-            )}
-            {/* While loading, the previous results are stale: show the spinner alone. */}
-            {!loading && options.length ? (
-              <CommandGroup>
-                {options.map((option) => {
-                  const selected = values.includes(option.value)
-                  return (
-                    <CommandItem
-                      key={option.value}
-                      value={option.value}
-                      keywords={option.description ? [option.label, option.description] : [option.label]}
-                      disabled={option.disabled}
-                      aria-checked={selected}
-                      onSelect={() => choose(option.value)}
-                    >
-                      {option.icon}
-                      <span className="grid min-w-0 flex-1">
-                        <span className="truncate">{option.label}</span>
-                        {option.description ? (
-                          <span className="truncate text-xs text-muted-foreground">{option.description}</span>
-                        ) : null}
-                      </span>
-                      <CheckIcon className={cn("ml-auto size-4", selected ? "opacity-100" : "opacity-0")} />
-                    </CommandItem>
-                  )
-                })}
-              </CommandGroup>
-            ) : null}
-          </CommandList>
-        </Command>
+        />
       </PopoverContent>
     </Popover>
   )
