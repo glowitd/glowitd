@@ -44,7 +44,7 @@ export function DemoBar() {
 
   // The app demo is an AppShell, which owns the whole viewport: its sidebar is
   // sticky at the top and as tall as the screen. Its account menu links back.
-  if (path.startsWith("/demo/app/")) return null
+  if (path.startsWith("/demo/app/") || path.startsWith("/demo/data-table")) return null
 
   return (
     <div className="border-border bg-muted text-muted-foreground border-b text-xs">

@@ -533,3 +533,40 @@ export { glowMdxComponents, type GlowMdxComponents } from "./docs/mdx-components
 
 /* Re-exported so apps never install `sonner` themselves. */
 export { toast } from "sonner"
+
+/* -------------------------------------------- PROTOTYPE: DataTable (#97) */
+// Throwaway prototype on `prototype/data-table`. Never merged.
+export { DataTable, useLocalStorageViews, type DataTableProps } from "./data-table/data-table"
+export { FilterBar, type FilterBarProps } from "./data-table/filter-bar"
+export {
+  useDataTableUrlState,
+  useFilterState,
+  type DataTableUrlState,
+  type UseDataTableUrlStateOptions,
+} from "./data-table/use-url-state"
+export {
+  parseDataTableSearchParams,
+  writeDataTableSearchParams,
+  type ParseDataTableOptions,
+  type SearchParamsRecord,
+} from "./data-table/search-params"
+export { filterFieldsFor, matchesFilter } from "./data-table/format"
+export {
+  DATA_TABLE_LABELS,
+  DEFAULT_DATA_TABLE_STATE,
+  type DataTableColumn,
+  type DataTableColumnType,
+  type DataTableEditorProps,
+  type DataTableLabels,
+  type DataTableLabelsInput,
+  type DataTableLayout,
+  type DataTableOption,
+  type DataTableRowAction,
+  type DataTableSelection,
+  type DataTableState,
+  type DataTableView,
+  type Density,
+  type FilterField,
+  type FilterType,
+  type FilterValue,
+} from "./data-table/types"
