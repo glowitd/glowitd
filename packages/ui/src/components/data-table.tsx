@@ -2585,18 +2585,23 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
       <>
         {row.depth ? <span aria-hidden className="shrink-0" style={{ width: row.depth * TREE_INDENT }} /> : null}
         {canExpand ? (
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={fill(labels.expandRow, { name })}
-            aria-expanded={open}
-            data-row-control
-            data-tree-toggle
-            onClick={() => toggleExpanded(row)}
-            className="text-muted-foreground relative z-10 -ms-1 shrink-0"
-          >
-            <ChevronRightIcon aria-hidden className={cn("size-4 transition-transform rtl:rotate-180", open && "rotate-90 rtl:rotate-90")} />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={fill(labels.expandRow, { name })}
+                aria-expanded={open}
+                data-row-control
+                data-tree-toggle
+                onClick={() => toggleExpanded(row)}
+                className="text-muted-foreground relative z-10 -ms-1 shrink-0"
+              >
+                <ChevronRightIcon aria-hidden className={cn("size-4 transition-transform rtl:rotate-180", open && "rotate-90 rtl:rotate-90")} />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{fill(labels.expandRow, { name })}</TooltipContent>
+          </Tooltip>
         ) : (
           <span aria-hidden className="-ms-1 size-6 shrink-0" />
         )}

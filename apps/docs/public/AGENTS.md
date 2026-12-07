@@ -387,9 +387,9 @@ under the `PageHeader`. For a short, fixed table with none of that, use `Table`.
   server and during hydration, so it never causes a mismatch. `onViewChange(view)` reports
   every change. A date preset in a view is resolved again for today when it is applied.
 - **CSV export: `exportable`.** Client mode builds the file in the browser: the columns
-  showing, in display order, less any with `exportable: false`, and every matching row in sort
-  order (group rows left out), formatted as the cells show them; `exportValue({ row, value })`
-  overrides a column's text. Server mode needs `onExport(state, { columns, filename, selection })`:
+  showing, in display order, less any with `exportable: false` (`true` adds a hidden one),
+  and every matching row in sort order (group rows left out), formatted as the cells show
+  them; `exportValue({ row, value })` overrides a column's text. Server mode needs `onExport(state, { columns, filename, selection })`:
   build the file where the rows are with `toDataTableCsv(rows, config.columns, { columnIds: columns })`,
   which has no `"use client"`, and download it with `downloadCsv(csv, filename)`. Rows ticked
   one by one are exported in the browser in both modes; "Select all N matching" in server

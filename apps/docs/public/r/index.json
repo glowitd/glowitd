@@ -483,6 +483,7 @@
         "https://glowitd.dev/r/select.json",
         "https://glowitd.dev/r/sheet.json",
         "https://glowitd.dev/r/spinner.json",
+        "https://glowitd.dev/r/tooltip.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
