@@ -611,6 +611,8 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const [dragWidth, setDragWidth] = React.useState<{ id: string; width: number } | null>(null)
   /** What the polite live region last said about the layout, such as a column's new position. */
   const [announcement, setAnnouncement] = React.useState("")
+  /** The scroll box's width, which decides whether pinned columns fit. 0 until measured. */
+  const [boxWidth, setBoxWidth] = React.useState(0)
 
   /* ----- rows */
   const getRowId = React.useCallback(
@@ -742,7 +744,20 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const rowName = (row: Row) =>
     (namedBy && formatCellValue(namedBy, getCellValue(namedBy, row), context)) || getRowId(row)
   const hasActions = Boolean(rowActions)
-  const resolved = resolveColumns(columns, layout)
+  const widthOf = (column: DataTableColumn<Row>) =>
+    dragWidth?.id === column.id ? clampWidth(column, dragWidth.width) : columnWidth(column, layout)
+  const pinnedLayout = resolveColumns(columns, layout)
+  const pinnedWidth = [...pinnedLayout.start, ...pinnedLayout.end].reduce(
+    (sum, column) => sum + widthOf(column),
+    (selectable ? SELECT_WIDTH : 0) + (rowActions ? ACTIONS_WIDTH : 0)
+  )
+  // On a narrow screen, the columns the reader pinned would leave no room for
+  // the rest to scroll past. Until the box is twice as wide as the pinned
+  // columns, they scroll with the others; the layout still holds them pinned.
+  const pinsFit = boxWidth === 0 || pinnedWidth <= boxWidth / 2
+  const resolved = pinsFit
+    ? pinnedLayout
+    : { start: [], center: [...pinnedLayout.start, ...pinnedLayout.center, ...pinnedLayout.end], end: [] }
   const visibleColumns = [...resolved.start, ...resolved.center, ...resolved.end]
   // The row link goes in the primary column, or the first one showing once it is hidden.
   const primary = namedBy && visibleColumns.includes(namedBy) ? namedBy : visibleColumns[0]
@@ -752,8 +767,6 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const canResize = (column: DataTableColumn<Row>) => column.resizable ?? resizable
   const canPin = (column: DataTableColumn<Row>) => column.pinnable ?? pinnable
 
-  const widthOf = (column: DataTableColumn<Row>) =>
-    dragWidth?.id === column.id ? clampWidth(column, dragWidth.width) : columnWidth(column, layout)
   // Pinned columns stack from their edge inwards, after the selection or actions column.
   const placements = new Map<string, Placement>()
   let startOffset = selectable ? SELECT_WIDTH : 0
@@ -897,6 +910,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     if (!box) return
     const measure = () => {
       setScrolls(box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1)
+      setBoxWidth(box.clientWidth)
       measureOverflow()
     }
     measure()
@@ -905,6 +919,26 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     if (box.firstElementChild) observer.observe(box.firstElementChild)
     return () => observer.disconnect()
   }, [measureOverflow])
+
+  // A control that takes focus under a pinned column is scrolled out from
+  // under it. The browser's own scroll-into-view does not always honour
+  // `scroll-padding`, so this measures once per focus and corrects it.
+  const revealFocused = (event: React.FocusEvent<HTMLDivElement>) => {
+    const box = scrollRef.current
+    const target = event.target as HTMLElement
+    if (!box || target === box) return
+    // A pinned cell is always in view.
+    const cell = target.closest<HTMLElement>("th, td")
+    if (!cell || cell.style.insetInlineStart || cell.style.insetInlineEnd) return
+    const rtl = getComputedStyle(box).direction === "rtl"
+    const bounds = box.getBoundingClientRect()
+    const rect = target.getBoundingClientRect()
+    const left = bounds.left + (rtl ? endOffset : startOffset)
+    const right = bounds.right - (rtl ? startOffset : endOffset)
+    // In both directions, a larger scrollLeft shows content further right.
+    if (rect.left < left) box.scrollLeft -= left - rect.left
+    else if (rect.right > right) box.scrollLeft += rect.right - right
+  }
 
   // Page-scroll mode. The box scrolls sideways, which makes it a scroll
   // container on both axes, so `position: sticky` on the header would stick
@@ -966,7 +1000,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const thSurface = "bg-background in-data-[slot=card]:bg-card"
   const fixedHeaderClass = (placement: Placement) =>
     cn("border-border relative h-10 border-b px-3", thSurface, pinnedClass(placement, true))
-  const reorderIds = resolved.center.filter(canReorder).map((column) => column.id)
+  const reorderIds = pinnedLayout.center.filter(canReorder).map((column) => column.id)
 
   const header = (
     // In page-scroll mode the script moves this down as the page scrolls; it
@@ -995,7 +1029,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
           const direction = state.sort.find((entry) => entry.column === column.id)?.direction
           const index = sortIndex.get(column.id)
           const side = pinnedSide(layout, column.id)
-          const centerIndex = resolved.center.indexOf(column)
+          const centerIndex = pinnedLayout.center.indexOf(column)
           const [min, max] = widthBounds(column)
           return (
             <HeaderCell
@@ -1025,7 +1059,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
                 canReorder(column) && !side
                   ? {
                       left: centerIndex > 0,
-                      right: centerIndex < resolved.center.length - 1,
+                      right: centerIndex < pinnedLayout.center.length - 1,
                       onMove: (direction) => step(column, direction),
                     }
                   : undefined
@@ -1325,9 +1359,16 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         <div
           ref={scrollRef}
           onScroll={measureOverflow}
+          onFocus={revealFocused}
           data-overflow-start={overflow.start || undefined}
           data-overflow-end={overflow.end || undefined}
-          style={stickyTop ? { maxHeight: height } : undefined}
+          style={{
+            // A control scrolled into view, by Tab or otherwise, stops clear
+            // of the pinned columns and the sticky header rather than under them.
+            scrollPaddingInlineStart: startOffset,
+            scrollPaddingInlineEnd: endOffset,
+            ...(stickyTop ? { maxHeight: height, scrollPaddingTop: DATA_TABLE_ROW_HEIGHTS.default } : null),
+          }}
           className={cn(
             "group/scroll focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px] focus-visible:ring-inset",
             stickyTop ? "overflow-auto" : cn("overflow-x-auto", STICKY_TOP)

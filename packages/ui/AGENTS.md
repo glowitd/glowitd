@@ -298,7 +298,8 @@ under the `PageHeader`. For a short, fixed table with none of that, use `Table`.
   `densities={["compact", "default", "comfortable"]}` let them move, resize and pin
   columns and change the row height (32, 40 or 52 px). A column's own setting of the same
   name overrides the table's, in either direction. The selection and actions columns are
-  always pinned. All of it is one `DataTableLayout`, `{ order, hidden, widths, pinned,
+  always pinned; columns the reader pins scroll with the rest while they would take more
+  than half the table's width. All of it is one `DataTableLayout`, `{ order, hidden, widths, pinned,
   density }`: start from `defaultLayout`, or pass `layout` and `onLayoutChange` to save it.
   It decides no rows, so it never goes in the URL.
 - The table scrolls with the page, and its header stays under `AppShell`'s top bar, which

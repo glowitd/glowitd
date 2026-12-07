@@ -443,11 +443,12 @@ function ResizeHandle({
       onPointerCancel={onPointerEnd}
       onClick={(event) => event.stopPropagation()}
       onKeyDown={onKeyDown}
-      className="group/resize absolute inset-y-0 -end-1.5 z-[1] flex w-3 cursor-col-resize touch-none justify-center outline-none select-none"
+      // Inside the header's end edge, so a pinned column beside it never covers it.
+      className="group/resize absolute inset-y-0 end-0 z-[1] flex w-3 cursor-col-resize touch-none justify-end rounded-sm outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
     >
       <span
         aria-hidden
-        className="bg-border group-hover/th:bg-border group-hover/resize:bg-ring group-focus-visible/resize:bg-ring group-data-dragging/resize:bg-ring my-2 w-px opacity-0 group-hover/th:opacity-100 group-hover/resize:w-0.5 group-focus-visible/resize:w-0.5 group-focus-visible/resize:opacity-100 group-data-dragging/resize:w-0.5 group-data-dragging/resize:opacity-100"
+        className="bg-border group-hover/resize:bg-ring group-focus-visible/resize:bg-ring group-data-dragging/resize:bg-ring my-2 w-px opacity-0 group-hover/th:opacity-100 group-hover/resize:w-0.5 group-focus-visible/resize:w-0.5 group-focus-visible/resize:opacity-100 group-data-dragging/resize:w-0.5 group-data-dragging/resize:opacity-100"
       />
     </div>
   )
@@ -476,7 +477,7 @@ export function ColumnsMenu({
           <Columns3Icon aria-hidden /> {labels.columns}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))]">
+      <DropdownMenuContent align="end">
         <DropdownMenuLabel>{labels.columns}</DropdownMenuLabel>
         {columns.map((column) => (
           <DropdownMenuCheckboxItem

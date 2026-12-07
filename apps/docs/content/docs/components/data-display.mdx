@@ -658,7 +658,10 @@ name overrides it in either direction, such as `resizable: false` on one column.
 
 The selection column is always pinned to the start and the actions column to the end, so
 the checkboxes and the "⋯" buttons stay on screen however far the table scrolls. A pinned
-column does not move with "Move left" or a drag; unpin it first. "Reset columns" in the
+column does not move with "Move left" or a drag; unpin it first. On a narrow screen, while
+the pinned columns would take more than half the table's width, the columns the reader
+pinned scroll with the rest, so there is room to see past them; the layout keeps them
+pinned for a wider screen. "Reset columns" in the
 "Columns" menu puts the order, the hidden columns, the widths and the pinned columns back
 as the table started, and keeps the density.
 
