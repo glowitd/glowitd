@@ -19,6 +19,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `hooks/use-media-query` | `useMediaQuery`, `useIsMobile` |
 | `hooks/use-copy-to-clipboard` | `useCopyToClipboard` |
 | `hooks/use-data-table-url-state` | `useDataTableUrlState`, `useFilterState` |
+| `hooks/use-local-storage-views` | `useLocalStorageViews` |
 | `components/accordion` | `Accordion`, `AccordionContent`, `AccordionItem`, `AccordionTrigger` |
 | `components/alert` | `Alert`, `AlertDescription`, `AlertTitle` |
 | `components/alert-dialog` | `AlertDialog`, `AlertDialogAction`, `AlertDialogCancel`, `AlertDialogContent`, `AlertDialogDescription`, `AlertDialogFooter`, `AlertDialogHeader`, `AlertDialogTitle`, `AlertDialogTrigger` |
@@ -41,6 +42,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `lib/data-table-model` | `DATA_TABLE_LABELS`, `DEFAULT_DATA_TABLE_STATE` |
 | `lib/data-table-layout` | `DATA_TABLE_ROW_HEIGHTS`, `DEFAULT_DATA_TABLE_LAYOUT` |
 | `lib/data-table-config` | `defineDataTable`, `filterFieldsFor`, `parseDataTableSearchParams`, `toDataTableSearchParams` |
+| `lib/data-table-csv` | `downloadCsv`, `toDataTableCsv` |
 | `components/description-list` | `DescriptionDetails`, `DescriptionItem`, `DescriptionList`, `DescriptionTerm` |
 | `components/dialog` | `Dialog`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogFooter`, `DialogHeader`, `DialogTitle`, `DialogTrigger` |
 | `components/dropdown-menu` | `DropdownMenu`, `DropdownMenuCheckboxItem`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuLabel`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuShortcut`, `DropdownMenuSub`, `DropdownMenuSubContent`, `DropdownMenuSubTrigger`, `DropdownMenuTrigger` |
@@ -134,5 +136,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 337 exports across 122 modules.
+Total: 340 exports across 124 modules.
 
