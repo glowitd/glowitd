@@ -184,6 +184,11 @@ const PAIRS = [
   ["foreground", "muted", 4.5, "DataTable cell text in a selected row"],
   ["foreground", ["muted", 0.5, "background"], 4.5, "DataTable cell text in a hovered row"],
   ["muted-foreground", ["muted", 0.5, "background"], 4.5, "DataTable empty cell in a hovered row"],
+  // Inside a `Card`, the sticky header and pinned cells are `bg-card`, and a
+  // hovered row tints them with `muted/50` over the card.
+  ["muted-foreground", "card", 4.5, "DataTable header in a Card"],
+  ["foreground", ["muted", 0.5, "card"], 4.5, "DataTable pinned cell text in a hovered row in a Card"],
+  ["muted-foreground", ["muted", 0.5, "card"], 4.5, "DataTable pinned empty cell in a hovered row in a Card"],
 ]
 
 // ---------------------------------------------------------------------------

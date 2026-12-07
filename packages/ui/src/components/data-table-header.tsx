@@ -309,12 +309,14 @@ function ColumnMenu({
     )
   }
   const name = fill(labels.columnMenu, { column: header })
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
   return (
     <DropdownMenu>
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
             <Button
+              ref={triggerRef}
               variant="ghost"
               size="icon-xs"
               aria-label={name}
@@ -328,7 +330,22 @@ function ColumnMenu({
         </TooltipTrigger>
         <TooltipContent>{name}</TooltipContent>
       </Tooltip>
-      <DropdownMenuContent align="start">
+      <DropdownMenuContent
+        align="start"
+        // "Move left" and "Move right" move this header in the DOM, which
+        // drops focus. Return it after the move has rendered.
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          // "Hide column" removes the trigger: focus the toolbar's columns menu instead.
+          const table = triggerRef.current?.closest('[data-slot="data-table"]')
+          requestAnimationFrame(() => {
+            const target = triggerRef.current?.isConnected
+              ? triggerRef.current
+              : table?.querySelector<HTMLElement>('[data-slot="data-table-columns"]')
+            target?.focus()
+          })
+        }}
+      >
         {groups.map((group, index) => (
           <React.Fragment key={index}>
             {index > 0 ? <DropdownMenuSeparator /> : null}
@@ -462,7 +479,7 @@ export function ColumnsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="sm" data-slot="data-table-columns">
           <Columns3Icon aria-hidden /> {labels.columns}
         </Button>
       </DropdownMenuTrigger>

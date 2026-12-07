@@ -237,11 +237,15 @@ const SKELETON_ROWS = 10
 const RAISE_CONTROLS =
   "[&_a]:relative [&_a]:z-10 [&_button]:relative [&_button]:z-10 [&_input]:relative [&_input]:z-10"
 
-/** Each density's row height, as a class: `DATA_TABLE_ROW_HEIGHTS` in Tailwind's 4 px steps. */
+/**
+ * Each density's row height, as classes: `DATA_TABLE_ROW_HEIGHTS` in
+ * Tailwind's 4 px steps. Compact cells drop their vertical padding, so a
+ * 24 px avatar still fits in 32 px.
+ */
 const ROW_HEIGHT_CLASS: Record<DataTableDensity, string> = {
-  compact: "h-8",
-  default: "h-10",
-  comfortable: "h-13",
+  compact: "h-8 py-0",
+  default: "h-10 py-1",
+  comfortable: "h-13 py-1",
 }
 
 /*
@@ -1125,7 +1129,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
               key={column.id}
               style={placementStyle(placement, false, stickyTop)}
               className={cn(
-                "border-border overflow-hidden px-3 py-1 align-middle whitespace-nowrap",
+                "border-border overflow-hidden px-3 align-middle whitespace-nowrap",
                 rowHeight,
                 numeric && "text-right tabular-nums",
                 !isPrimary && RAISE_CONTROLS,
@@ -1144,7 +1148,12 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
             {actions.length ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <IconButton label={fill(labels.rowActions, { name })} className="relative z-10">
+                  <IconButton
+                    label={fill(labels.rowActions, { name })}
+                    // 24 px in a 32 px compact row; 32 px otherwise.
+                    size={layout.density === "compact" ? "icon-xs" : "icon-sm"}
+                    className="relative z-10"
+                  >
                     <EllipsisIcon />
                   </IconButton>
                 </DropdownMenuTrigger>
