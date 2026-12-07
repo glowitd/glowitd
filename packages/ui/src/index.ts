@@ -173,6 +173,7 @@ export { DataTable, type DataTableProps } from "./components/data-table"
 export {
   DATA_TABLE_LABELS,
   DEFAULT_DATA_TABLE_STATE,
+  type DataTableAggregate,
   type DataTableColumn,
   type DataTableColumnFilter,
   type DataTableColumnType,

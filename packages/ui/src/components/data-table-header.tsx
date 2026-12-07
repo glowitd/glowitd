@@ -27,10 +27,12 @@ import {
   ChevronDownIcon,
   Columns3Icon,
   EyeOffIcon,
+  ListTreeIcon,
   PinIcon,
   PinOffIcon,
   RotateCcwIcon,
   Rows3Icon,
+  XIcon,
 } from "lucide-react"
 
 import type { DataTableDensity } from "../lib/data-table-layout"
@@ -136,6 +138,8 @@ export type HeaderCellProps = {
   pin?: { side: "start" | "end" | false; onPin: (side: "start" | "end" | false) => void }
   /** Hiding: `undefined` when the column cannot be hidden; `canHide: false` when it is the last one showing. */
   hide?: { canHide: boolean; onHide: () => void }
+  /** Grouping: `undefined` when the rows cannot group by the column. */
+  group?: { grouped: boolean; onToggle: () => void }
   /** Resizing: `undefined` when the column cannot be resized. */
   resize?: {
     min: number
@@ -207,6 +211,7 @@ function HeaderCellView({
   move,
   pin,
   hide,
+  group,
   resize,
   grid = false,
   cellProps,
@@ -220,7 +225,7 @@ function HeaderCellView({
 }) {
   const direction = sort?.direction
   const SortIcon = direction === "asc" ? ArrowUpIcon : direction === "desc" ? ArrowDownIcon : ArrowUpDownIcon
-  const hasMenu = Boolean(move || pin || hide)
+  const hasMenu = Boolean(move || pin || hide || group)
   return (
     <th
       ref={thRef}
@@ -266,7 +271,16 @@ function HeaderCellView({
           <span className="block min-w-0 truncate">{header}</span>
         )}
         {hasMenu ? (
-          <ColumnMenu header={header} labels={labels} fill={fill} move={move} pin={pin} hide={hide} grid={grid} />
+          <ColumnMenu
+            header={header}
+            labels={labels}
+            fill={fill}
+            move={move}
+            pin={pin}
+            hide={hide}
+            group={group}
+            grid={grid}
+          />
         ) : null}
       </div>
       {resize ? (
@@ -276,7 +290,7 @@ function HeaderCellView({
   )
 }
 
-/** A header's menu: move, pin and hide. Shown on hover or focus, and always on a touch screen. */
+/** A header's menu: group, move, pin and hide. Shown on hover or focus, and always on a touch screen. */
 function ColumnMenu({
   header,
   labels,
@@ -284,9 +298,18 @@ function ColumnMenu({
   move,
   pin,
   hide,
+  group,
   grid,
-}: Pick<HeaderCellProps, "header" | "labels" | "fill" | "move" | "pin" | "hide" | "grid">) {
+}: Pick<HeaderCellProps, "header" | "labels" | "fill" | "move" | "pin" | "hide" | "group" | "grid">) {
   const groups: React.ReactNode[] = []
+  if (group) {
+    groups.push(
+      <DropdownMenuItem key="group" onSelect={group.onToggle}>
+        <ListTreeIcon aria-hidden />{" "}
+        {fill(group.grouped ? labels.ungroupColumn : labels.groupByColumn, { column: header })}
+      </DropdownMenuItem>
+    )
+  }
   if (move) {
     groups.push(
       <React.Fragment key="move">
@@ -518,6 +541,66 @@ export function ColumnsMenu({
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={!onReset} onSelect={onReset}>
           <RotateCcwIcon aria-hidden /> {labels.resetColumns}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/**
+ * The toolbar's grouping menu: a check box per column the rows can group by.
+ * Ticking one adds it inside the groups already chosen, so the order they
+ * are ticked in is the nesting, shown as a number beside each.
+ */
+export function GroupingMenu({
+  columns,
+  grouping,
+  onChange,
+  labels,
+  fill,
+}: {
+  /** The columns the rows can group by, in display order. */
+  columns: { id: string; header: string }[]
+  /** The column ids the rows group by, outermost first. */
+  grouping: string[]
+  onChange: (grouping: string[]) => void
+  labels: DataTableLabels
+  fill: Fill
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="sm" data-slot="data-table-grouping">
+          <ListTreeIcon aria-hidden />{" "}
+          {grouping.length ? fill(labels.groupByCount, { count: grouping.length }) : labels.groupBy}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel>{labels.groupBy}</DropdownMenuLabel>
+        {columns.map((column) => {
+          const level = grouping.indexOf(column.id)
+          return (
+            <DropdownMenuCheckboxItem
+              key={column.id}
+              checked={level >= 0}
+              onCheckedChange={(checked) =>
+                onChange(checked ? [...grouping, column.id] : grouping.filter((id) => id !== column.id))
+              }
+              // Keep the menu open, so several levels can be chosen in a row.
+              onSelect={(event) => event.preventDefault()}
+            >
+              <span className="flex-1">{column.header}</span>
+              {level >= 0 && grouping.length > 1 ? (
+                <span aria-hidden className="text-muted-foreground text-xs tabular-nums">
+                  {level + 1}
+                </span>
+              ) : null}
+            </DropdownMenuCheckboxItem>
+          )
+        })}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem disabled={!grouping.length} onSelect={() => onChange([])}>
+          <XIcon aria-hidden /> {labels.ungroupAll}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

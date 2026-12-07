@@ -38,10 +38,13 @@ import {
   DEFAULT_DATA_TABLE_STATE,
   NUMERIC_COLUMN_TYPES,
   applyClientQuery,
+  columnAggregate,
   columnEditor,
   columnType,
   fillLabel,
+  formatAggregate,
   formatCellValue,
+  groupKey,
   fromDraft,
   getCellValue,
   isEmptyValue,
@@ -63,7 +66,7 @@ import { Badge } from "./badge"
 import { Button } from "./button"
 import { Checkbox } from "./checkbox"
 import { CellEditor } from "./data-table-editor"
-import { ColumnsMenu, DensityMenu, HeaderCell, ReorderContext } from "./data-table-header"
+import { ColumnsMenu, DensityMenu, GroupingMenu, HeaderCell, ReorderContext } from "./data-table-header"
 import {
   ContextMenu,
   ContextMenuContent,
@@ -272,6 +275,69 @@ export type DataTableProps<Row extends object> = {
    * The table never saves anything itself.
    */
   onCellEdit?: (row: Row, column: string, value: unknown) => void | Promise<unknown>
+
+  /**
+   * Client mode only. The reader can group the rows by a column, from its
+   * header menu or the toolbar's "Group by" menu, and by more than one,
+   * nested in the order chosen. A group row shows the value, how many rows
+   * it holds and each column's `aggregate`, and expands to show its rows. A
+   * column's own `groupable` overrides this. Default `false`.
+   *
+   * Server mode has no grouping: the browser holds one page, so groups and
+   * their aggregates would describe that page, not every matching row. A
+   * server-mode table ignores `groupable`, and says so in the console in
+   * development.
+   */
+  groupable?: boolean
+  /** The column ids the rows group by, outermost first, controlled. Pair it with `onGroupingChange`. */
+  grouping?: string[]
+  /** The starting grouping when uncontrolled. Default `[]`. */
+  defaultGrouping?: string[]
+  /** Called with the whole next grouping when the reader groups or ungroups. */
+  onGroupingChange?: (grouping: string[]) => void
+
+  /**
+   * Client and server mode: a row's children, already in the data, such as
+   * the jobs of a deployment. A row with children gets an expand button, and
+   * its children show indented under it once it is expanded. Sorting applies
+   * at every level; filters and search apply to top-level rows, and a row
+   * that matches keeps all its children.
+   */
+  getSubRows?: (row: Row) => Row[] | undefined
+  /**
+   * Loads a row's children the first time the reader expands it, as for a
+   * server-mode table whose children live on the server. While the promise
+   * is pending a loading row shows under the row; if it rejects, an error
+   * row with "Try again". The table keeps the children it loaded, so a row
+   * expanded again shows them at once, until the filters or search change.
+   * Children can have children of their own.
+   */
+  onExpand?: (row: Row) => Promise<Row[]>
+  /**
+   * A detail panel under a row once it is expanded, in place of children:
+   * anything from a few fields to a chart. It spans every column and is as
+   * tall as its content. With it, `getSubRows` and `onExpand` are ignored.
+   * Called during render, so it must not call hooks: render a component of
+   * your own from it.
+   */
+  renderExpanded?: (row: Row) => React.ReactNode
+  /**
+   * Which rows get an expand button. Default: with `getSubRows`, the rows
+   * that have children; with `onExpand` or `renderExpanded`, every row (a
+   * row whose `onExpand` returns no children loses its button).
+   */
+  rowCanExpand?: (row: Row) => boolean
+  /**
+   * The ids of the expanded rows and groups, controlled. Pair it with
+   * `onExpandedChange`. A row's id is its `rowId`; a group's is
+   * `<column>:<value>`, such as `status:failed`, and a group inside another
+   * joins them with `>`: `status:failed>region:eu`.
+   */
+  expanded?: string[]
+  /** The starting expanded ids when uncontrolled. Default `[]`: everything collapsed. */
+  defaultExpanded?: string[]
+  /** Called with the whole next list of expanded ids when the reader expands or collapses a row or group. */
+  onExpandedChange?: (expanded: string[]) => void
 
   /** A BCP 47 locale for numbers, dates and counts. Default `"en-US"`. */
   locale?: string
@@ -551,6 +617,49 @@ function RowActionsButton({
   return active ? <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger> : button
 }
 
+/* ------------------------------------------------- grouping and expansion */
+
+const warned = new Set<string>()
+/** A development warning, once per kind however often the table renders. */
+function warnOnce(kind: string, message: string) {
+  if (warned.has(kind)) return
+  warned.add(kind)
+  console.warn(message)
+}
+
+/** The rows a row stands for: itself unless it is a group, then every row under it. */
+function recordsOf<Row extends object>(row: EngineRow<Row>, into: EngineRow<Row>[] = []): EngineRow<Row>[] {
+  if (!row.getIsGrouped()) into.push(row)
+  for (const sub of row.subRows) recordsOf(sub, into)
+  return into
+}
+
+/** How many rows a group holds, counting the rows in its nested groups but not their children. */
+function groupSize<Row extends object>(row: EngineRow<Row>): number {
+  return row.subRows.reduce((count, sub) => count + (sub.getIsGrouped() ? groupSize(sub) : 1), 0)
+}
+
+/**
+ * One line of the table's body, in display order: a row (a record or a
+ * group), or a line that belongs to the row above it: its detail panel
+ * (`renderExpanded`), or the loading or error line while `onExpand` loads
+ * its children. Grid navigation, virtualisation and `data-row-index` all
+ * count lines.
+ */
+type Line<Row extends object> = {
+  kind: "row" | "detail" | "loading" | "error"
+  /** The row's id, or for the other kinds the row's id and the kind. */
+  id: string
+  row: EngineRow<Row>
+}
+
+/** A detail panel's height before it is measured, in px. */
+const DETAIL_ESTIMATE = 160
+/** How far each level of a tree is indented, in px. */
+const TREE_INDENT = 20
+/** The grid's key for the one cell of a line that spans the table: a detail panel, or a loading or error line. */
+const WIDE_COLUMN = "@wide"
+
 /* ------------------------------------------------------------- the table */
 
 /**
@@ -729,6 +838,24 @@ function RowActionsButton({
  *   }}
  * />
  * ```
+ *
+ * In client mode, `groupable` lets the reader group the rows by a column, and
+ * a column's `aggregate` shows on each group row. Expanding rows works in
+ * both modes: `getSubRows` for children in the data, `onExpand` to load them
+ * (here `findSteps` stands for the app's own Server Action), or
+ * `renderExpanded` for a detail panel:
+ *
+ * ```tsx
+ * const columns: DataTableColumn<Deployment>[] = [
+ *   { id: "name", header: "Name" },
+ *   { id: "status", header: "Status", type: "status", options: statusOptions },
+ *   { id: "size", header: "Size (MB)", type: "number", aggregate: "average" },
+ * ]
+ *
+ * <DataTable mode="client" aria-label="Deployments" columns={columns} rows={rows} rowId="id" groupable defaultGrouping={["status"]} />
+ *
+ * <DataTable mode="server" aria-label="Deployments" columns={columns} rows={rows} rowCount={total} rowId="id" onExpand={(row) => findSteps(row.id)} {...url} />
+ * ```
  */
 function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const {
@@ -763,6 +890,10 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     rowHref,
     onRowClick,
     onCellEdit,
+    getSubRows,
+    onExpand,
+    renderExpanded,
+    rowCanExpand,
     locale = "en-US",
     timeZone = "UTC",
     className,
@@ -823,7 +954,82 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     () => (server ? rows : applyClientQuery(rows, columns, { filters, q }, context)),
     [server, rows, columns, filters, q, context]
   )
-  const total = server ? (rowCount ?? rows.length) : matching.length
+
+  /* ----- grouping: client mode only */
+  const canGroup = (column: DataTableColumn<Row>) => !server && (column.groupable ?? props.groupable ?? false)
+  const [ownGrouping, setOwnGrouping] = React.useState<string[]>(() => props.defaultGrouping ?? [])
+  const groupingInput = props.grouping ?? ownGrouping
+  const grouping = React.useMemo(
+    () => (server ? [] : groupingInput.filter((columnId) => columns.some((column) => column.id === columnId))),
+    [server, groupingInput, columns]
+  )
+  const grouped = grouping.length > 0
+  const setGrouping = (next: string[]) => {
+    if (!props.grouping) setOwnGrouping(next)
+    props.onGroupingChange?.(next)
+    // A grouping counts groups per page, so the page the reader was on may no longer exist.
+    if (state.page !== 1) update({ page: 1 })
+  }
+  const outerGroup = grouping[0]
+  if (process.env.NODE_ENV !== "production" && server && (props.groupable || props.grouping?.length)) {
+    warnOnce(
+      "groupable",
+      "DataTable: grouping works in client mode only, so this server-mode table ignores `groupable` and `grouping`."
+    )
+  }
+  // How many groups the rows fall into at the outer level: what a page counts while grouped.
+  const groupCount = React.useMemo(() => {
+    const column = columns.find((c) => c.id === outerGroup)
+    if (!column) return 0
+    return new Set(matching.map((row) => groupKey(column, row, timeZone))).size
+  }, [columns, outerGroup, matching, timeZone])
+
+  /* ----- expansion: controlled, or the table's own */
+  const detail = Boolean(renderExpanded)
+  if (process.env.NODE_ENV !== "production" && detail && (getSubRows || onExpand)) {
+    warnOnce(
+      "renderExpanded",
+      "DataTable: with `renderExpanded`, an expanded row shows its detail panel, so `getSubRows` and `onExpand` are ignored."
+    )
+  }
+  const [ownExpanded, setOwnExpanded] = React.useState<string[]>(() => props.defaultExpanded ?? [])
+  const expanded = props.expanded ?? ownExpanded
+  const { onExpandedChange } = props
+  const setExpanded = (next: string[]) => {
+    if (!props.expanded) setOwnExpanded(next)
+    onExpandedChange?.(next)
+  }
+  /** `onExpand`: the children each row loaded, by row id. */
+  const [loadedChildren, setLoadedChildren] = React.useState<Record<string, Row[]>>({})
+  /** `onExpand`: the rows whose children are loading, or failed to. */
+  const [childStatus, setChildStatus] = React.useState<Record<string, "loading" | "error">>({})
+  /** What the polite live region last said about loading a row's children. */
+  const [childAnnouncement, setChildAnnouncement] = React.useState("")
+  const lazyChildren = Boolean(onExpand) && !detail
+  const subRowsOf = React.useMemo(() => {
+    if (detail || (!getSubRows && !onExpand)) return undefined
+    return (row: Row) => {
+      const own = getSubRows?.(row)
+      return own?.length ? own : loadedChildren[getRowId(row)]
+    }
+  }, [detail, getSubRows, onExpand, loadedChildren, getRowId])
+  // A new array once children load, so the engine builds its rows again
+  // (it rebuilds them only when the data changes).
+  const engineData = React.useMemo(
+    () => (lazyChildren && Object.keys(loadedChildren).length ? matching.slice() : matching),
+    [matching, lazyChildren, loadedChildren]
+  )
+  const canExpandRow = React.useCallback(
+    (row: Row, hasChildren: boolean) => {
+      // A row whose children loaded and turned out to be none has nothing to show.
+      if (lazyChildren && !hasChildren && loadedChildren[getRowId(row)]?.length === 0) return false
+      if (rowCanExpand) return rowCanExpand(row)
+      return detail || lazyChildren || hasChildren
+    },
+    [lazyChildren, loadedChildren, getRowId, rowCanExpand, detail]
+  )
+
+  const total = server ? (rowCount ?? rows.length) : grouped ? groupCount : matching.length
   const paginated = pagination === "pages"
   /** `cursor` and `infinite`: `rows` is every row loaded so far, and the app loads more. */
   const loadsMore = server && (pagination === "cursor" || pagination === "infinite")
@@ -851,18 +1057,21 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   if (!sameQuery(queryState, state)) {
     setQueryState(state)
     if (Object.keys(rowSelection).length || allMatching) clearSelection()
+    // Children loaded under the old query may not match the new one.
+    if (Object.keys(loadedChildren).length) setLoadedChildren({})
+    if (Object.keys(childStatus).length) setChildStatus({})
   }
-
-  // Server mode: every row seen, so a selection across pages can hand the app its rows.
-  const seen = React.useRef(new Map<string, Row>())
-  React.useEffect(() => {
-    if (!server) return
-    for (const row of rows) seen.current.set(getRowId(row), row)
-  }, [server, rows, getRowId])
 
   const table = useDataTableEngine<Row>({
     columns,
-    data: matching,
+    data: engineData,
+    getSubRows: subRowsOf,
+    getRowCanExpand: canExpandRow,
+    grouping,
+    groupable: !server && columns.some(canGroup),
+    expanded,
+    onExpandedChange: setExpanded,
+    timeZone,
     getRowId,
     sortable,
     sort: state.sort,
@@ -879,12 +1088,21 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     },
   })
   const pageRows = table.getRowModel().rows
+  /** Every row the table holds, children and loaded children included, but no group rows. */
+  const coreRows = table.getCoreRowModel().flatRows
+
+  // Server mode: every row seen, so a selection across pages can hand the app its rows.
+  const seen = React.useRef(new Map<string, Row>())
+  React.useEffect(() => {
+    if (!server) return
+    for (const row of coreRows) seen.current.set(row.id, row.original)
+  }, [server, coreRows])
 
   const lookup = React.useMemo(() => {
     const map = new Map<string, Row>()
-    for (const row of server ? rows : matching) map.set(getRowId(row), row)
+    for (const row of coreRows) map.set(row.id, row.original)
     return map
-  }, [server, rows, matching, getRowId])
+  }, [coreRows])
   const selectedIds = Object.keys(rowSelection).filter((key) => !server ? lookup.has(key) : true)
   const selectedCount = allMatching ? Math.max(0, total - allMatching.except.length) : selectedIds.length
   const selection: DataTableSelection<Row> = allMatching
@@ -897,13 +1115,91 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
           .filter((row): row is Row => row !== undefined),
       }
 
-  const pageSelectedCount = pageRows.filter((row) =>
-    allMatching ? !allMatching.except.includes(row.id) : row.getIsSelected()
-  ).length
-  const allPageSelected = pageRows.length > 0 && pageSelectedCount === pageRows.length
+  const isChecked = (row: EngineRow<Row>) =>
+    allMatching ? !allMatching.except.includes(row.id) : rowSelection[row.id] === true
+  // The rows "select all" ticks: every row on the page, those inside groups
+  // and under parents included, collapsed or not. Never a group row.
+  const pageRecords = React.useMemo(
+    () => pageRows.filter((row) => row.depth === 0).flatMap((row) => recordsOf(row)),
+    [pageRows]
+  )
+  // `onExpand`: an expanded row loads its children the first time it shows,
+  // whether the reader opened it or it started open through `expanded`.
+  React.useEffect(() => {
+    if (!lazyChildren) return
+    for (const row of pageRows) {
+      if (
+        row.getIsExpanded() &&
+        !row.getIsGrouped() &&
+        row.getCanExpand() &&
+        row.subRows.length === 0 &&
+        !(row.id in loadedChildren) &&
+        childStatus[row.id] === undefined
+      ) {
+        void loadChildren(row)
+      }
+    }
+  })
+
+  /** The top-level rows or groups on the page: what the footer counts. */
+  const topCount = React.useMemo(() => pageRows.filter((row) => row.depth === 0).length, [pageRows])
+  // Every line of the body, in display order: each row, and under an
+  // expanded one its detail panel or the line saying its children are loading.
+  const lines = React.useMemo(() => {
+    const out: Line<Row>[] = []
+    for (const row of pageRows) {
+      out.push({ kind: "row", id: row.id, row })
+      if (!row.getIsExpanded() || row.getIsGrouped()) continue
+      if (detail) {
+        out.push({ kind: "detail", id: `${row.id}\n@detail`, row })
+        continue
+      }
+      const status = childStatus[row.id]
+      if (status && row.subRows.length === 0) out.push({ kind: status, id: `${row.id}\n@${status}`, row })
+    }
+    return out
+    // `expanded` decides what `getIsExpanded` says.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageRows, detail, childStatus, expanded])
+  /** The record or group on a line, or `undefined` for a line that is not a row. */
+  const rowAt = (index: number) => {
+    const line = lines[index]
+    return line?.kind === "row" ? line.row : undefined
+  }
+  /** The record on a line: not a group, and not a line that is not a row. */
+  const recordAt = (index: number) => {
+    const row = rowAt(index)
+    return row && !row.getIsGrouped() ? row : undefined
+  }
+  /** A line with one cell across the table: a detail panel, or a loading or error line. */
+  const isWide = (index: number) => index >= 0 && lines[index] !== undefined && lines[index]!.kind !== "row"
+
+  const pageSelectedCount = pageRecords.filter(isChecked).length
+  const allPageSelected = pageRecords.length > 0 && pageSelectedCount === pageRecords.length
   const somePageSelected = pageSelectedCount > 0 && !allPageSelected
+  /** Every matching row the table can select, children included: what "Select all N matching" offers. */
+  const recordTotal = server ? total : coreRows.length
+
+  /** Ticks or unticks these rows, leaving the rest of the selection as it is. */
+  const setRecords = (records: EngineRow<Row>[], checked: boolean) => {
+    setAllMatching(null)
+    setRowSelection((current) => {
+      const next = { ...current }
+      for (const row of records) {
+        if (checked) next[row.id] = true
+        else delete next[row.id]
+      }
+      return next
+    })
+  }
 
   const toggleRow = (row: EngineRow<Row>, event: React.MouseEvent) => {
+    if (row.getIsGrouped()) {
+      // A group's checkbox stands for every row in it.
+      const records = recordsOf(row)
+      setRecords(records, !records.every(isChecked))
+      return
+    }
     if (allMatching) {
       const except = allMatching.except.includes(row.id)
         ? allMatching.except.filter((key) => key !== row.id)
@@ -920,20 +1216,42 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     })
   }
   const togglePage = () => {
-    if (allMatching || allPageSelected) {
-      if (allMatching) clearSelection()
-      else table.toggleAllPageRowsSelected(false)
-      return
-    }
-    table.toggleAllPageRowsSelected(true)
+    if (allMatching) clearSelection()
+    else setRecords(pageRecords, !allPageSelected)
   }
   const selectAllMatching = () => {
     if (server) {
       setRowSelection({})
       setAllMatching({ except: [] })
     } else {
-      setRowSelection(Object.fromEntries(matching.map((row) => [getRowId(row), true as const])))
+      setRowSelection(Object.fromEntries(coreRows.map((row) => [row.id, true as const])))
     }
+  }
+
+  /* ----- expanding a row or group */
+  const loadChildren = async (row: EngineRow<Row>) => {
+    if (!onExpand) return
+    const name = rowNameOf(row)
+    setChildStatus((current) => ({ ...current, [row.id]: "loading" }))
+    setChildAnnouncement(labels.loadingChildren)
+    try {
+      const children = await onExpand(row.original)
+      setLoadedChildren((current) => ({ ...current, [row.id]: children }))
+      setChildStatus((current) => {
+        const next = { ...current }
+        delete next[row.id]
+        return next
+      })
+      setChildAnnouncement("")
+    } catch {
+      setChildStatus((current) => ({ ...current, [row.id]: "error" }))
+      setChildAnnouncement(fill(labels.childrenError, { name }))
+    }
+  }
+  /** Expands a collapsed row or group, or collapses an expanded one. A row with `onExpand` loads its children the first time. */
+  const toggleExpanded = (row: EngineRow<Row>, open = !row.getIsExpanded()) => {
+    if (open === row.getIsExpanded() || (open && !row.getCanExpand())) return
+    row.toggleExpanded(open)
   }
 
   /* ----- columns and layout */
@@ -941,6 +1259,14 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const namedBy = columns.find((column) => column.primary) ?? columns[0]
   const rowName = (row: Row) =>
     (namedBy && formatCellValue(namedBy, getCellValue(namedBy, row), context)) || getRowId(row)
+  /** A group's column and value, as its expand button and checkbox name it: "Status: Failed". */
+  const groupNameOf = (row: EngineRow<Row>) => {
+    const column = columns.find((c) => c.id === row.groupingColumnId)
+    if (!column) return row.id
+    const value = formatCellValue(column, getCellValue(column, row.original), context)
+    return fill(labels.groupName, { column: column.header, value: value || labels.notSet })
+  }
+  const rowNameOf = (row: EngineRow<Row>) => (row.getIsGrouped() ? groupNameOf(row) : rowName(row.original))
   const hasActions = Boolean(rowActions)
   const widthOf = (column: DataTableColumn<Row>) =>
     dragWidth?.id === column.id ? clampWidth(column, dragWidth.width) : columnWidth(column, layout)
@@ -959,6 +1285,10 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const visibleColumns = [...resolved.start, ...resolved.center, ...resolved.end]
   // The row link goes in the primary column, or the first one showing once it is hidden.
   const primary = namedBy && visibleColumns.includes(namedBy) ? namedBy : visibleColumns[0]
+  // Grouped, or with rows that expand: the first column showing carries the
+  // expand buttons, a group's name and each level's indent.
+  const tree = grouped || detail || Boolean(getSubRows) || Boolean(onExpand)
+  const treeColumn = tree ? visibleColumns[0] : undefined
 
   const canHide = (column: DataTableColumn<Row>) => column.hideable ?? hideable
   const canReorder = (column: DataTableColumn<Row>) => column.reorderable ?? reorderable
@@ -1035,9 +1365,21 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const hideableColumns = orderedIds(columns, layout)
     .map((columnId) => byId.get(columnId)!)
     .filter(canHide)
+  const groupableColumns = orderedIds(columns, layout)
+    .map((columnId) => byId.get(columnId)!)
+    .filter(canGroup)
   const layoutMenus =
-    hideableColumns.length || densities.length > 1 ? (
+    groupableColumns.length || hideableColumns.length || densities.length > 1 ? (
       <>
+        {groupableColumns.length ? (
+          <GroupingMenu
+            columns={groupableColumns.map((column) => ({ id: column.id, header: column.header }))}
+            grouping={grouping}
+            onChange={setGrouping}
+            labels={labels}
+            fill={fill}
+          />
+        ) : null}
         {hideableColumns.length ? (
           <ColumnsMenu
             labels={labels}
@@ -1084,7 +1426,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     ? "error"
     : firstLoad
       ? "skeleton"
-      : pageRows.length === 0
+      : lines.length === 0
         ? "empty"
         : "rows"
 
@@ -1100,7 +1442,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     ...visibleColumns.map((column) => column.id),
     ...(hasActions ? [ACTIONS_COLUMN] : []),
   ]
-  const indexById = React.useMemo(() => new Map(pageRows.map((row, index) => [row.id, index])), [pageRows])
+  const indexById = React.useMemo(() => new Map(lines.map((line, index) => [line.id, index])), [lines])
 
   /**
    * The grid's one Tab stop. `row` is a row's id, or `null` for the header
@@ -1108,22 +1450,24 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
    */
   type GridCell = { row: string | null; rowIndex: number; col: string; colIndex: number }
   const [active, setActive] = React.useState<GridCell | null>(null)
-  const cellAt = (rowIndex: number, col: string): GridCell => ({
-    row: rowIndex < 0 ? null : (pageRows[rowIndex]?.id ?? null),
+  /** `colIndex`: for the wide cell, the column to go back to on leaving it. */
+  const cellAt = (rowIndex: number, col: string, colIndex = gridColumns.indexOf(col)): GridCell => ({
+    row: rowIndex < 0 ? null : (lines[rowIndex]?.id ?? null),
     rowIndex,
     col,
-    colIndex: gridColumns.indexOf(col),
+    colIndex,
   })
   /** Where the Tab stop is now: a row index (`-1` for the header) and a column key. */
   const current: { rowIndex: number; col: string } | null = (() => {
     if (!grid) return null
     if (!active) {
       // The first cell of the first row, past the selection column; the header when there are no rows.
-      return { rowIndex: pageRows.length ? 0 : -1, col: gridColumns[selectable && gridColumns.length > 1 ? 1 : 0]! }
+      return { rowIndex: lines.length ? 0 : -1, col: gridColumns[selectable && gridColumns.length > 1 ? 1 : 0]! }
     }
     // A row filtered away, or a column hidden, leaves the Tab stop nearest where it was.
     const rowIndex =
-      active.row === null ? -1 : (indexById.get(active.row) ?? Math.min(active.rowIndex, pageRows.length - 1))
+      active.row === null ? -1 : (indexById.get(active.row) ?? Math.min(active.rowIndex, lines.length - 1))
+    if (isWide(rowIndex)) return { rowIndex, col: WIDE_COLUMN }
     const col = gridColumns.includes(active.col)
       ? active.col
       : gridColumns[Math.max(0, Math.min(active.colIndex, gridColumns.length - 1))]!
@@ -1132,8 +1476,15 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
 
   /** A cell, or a row's first control (`col: null`), to focus once it has rendered. */
   const [focusRequest, setFocusRequest] = React.useState<{ rowIndex: number; col: string | null } | null>(null)
-  const focusCell = (rowIndex: number, col: string | null) => {
-    if (grid && col !== null) setActive(cellAt(rowIndex, col))
+  const focusCell = (rowIndex: number, col: string | null, colIndex?: number) => {
+    // A wide line has one cell; any other line has none of that name.
+    if (col !== null && isWide(rowIndex)) {
+      colIndex ??= col === WIDE_COLUMN ? active?.colIndex : gridColumns.indexOf(col)
+      col = WIDE_COLUMN
+    } else if (col === WIDE_COLUMN) {
+      col = gridColumns[Math.max(0, Math.min(colIndex ?? active?.colIndex ?? 0, gridColumns.length - 1))] ?? null
+    }
+    if (grid && col !== null) setActive(cellAt(rowIndex, col, colIndex))
     setFocusRequest({ rowIndex, col })
   }
   /** The row holding focus. It stays rendered while virtualised, so scrolling it away cannot drop focus. */
@@ -1180,7 +1531,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const getScrollBox = React.useCallback(() => scrollRef.current, [])
 
   /* ----- virtualisation: only the rows in view, between two spacer rows */
-  const virtual = body === "rows" && (virtualize ?? pageRows.length > VIRTUALIZE_AFTER)
+  const virtual = body === "rows" && (virtualize ?? lines.length > VIRTUALIZE_AFTER)
   const rowPx = DATA_TABLE_ROW_HEIGHTS[layout.density]
   // Where the first row starts: from the top of the document when the page
   // scrolls, from the top of the box when it does not. Read after every
@@ -1211,10 +1562,18 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     observer.observe(document.body)
     return () => observer.disconnect()
   }, [virtual, stickyTop, measureRowsTop])
+  // Detail panels are as tall as their content, so they alone are measured.
+  const lineSize = React.useCallback(
+    (index: number) => (lines[index]?.kind === "detail" ? DETAIL_ESTIMATE : undefined),
+    [lines]
+  )
+  const lineKey = React.useCallback((index: number) => lines[index]?.id ?? String(index), [lines])
   const rowWindow = useRowWindow({
     enabled: virtual,
-    count: pageRows.length,
+    count: lines.length,
     rowHeight: rowPx,
+    measuredSize: lineSize,
+    getKey: lineKey,
     getScrollElement: stickyTop ? getScrollBox : null,
     rowsTop,
     initialHeight: typeof height === "number" ? height : 1000,
@@ -1228,8 +1587,8 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     scrollPaddingEnd: selectable ? 64 : 0,
   })
   const shownRows = rowWindow.indexes
-    ? rowWindow.indexes.map((index, at) => ({ row: pageRows[index]!, index, gap: rowWindow.gaps[at]! }))
-    : pageRows.map((row, index) => ({ row, index, gap: 0 }))
+    ? rowWindow.indexes.map((index, at) => ({ line: lines[index]!, index, gap: rowWindow.gaps[at]! }))
+    : lines.map((line, index) => ({ line, index, gap: 0 }))
   // The real size, for screen readers, when not every row is in the DOM: the
   // header row plus every row, or -1 while more can load and the total is unknown.
   const ariaRowCount =
@@ -1239,7 +1598,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         ? rowCount + 1
         : loadsMore && hasMore
           ? -1
-          : pageRows.length + 1
+          : lines.length + 1
 
   /* ----- cursor and infinite: loading the next batch */
   const infinite = loadsMore && pagination === "infinite"
@@ -1480,7 +1839,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
 
   /** Enter, F2 or a double-click: edit the cell. A `checkbox` cell toggles and saves at once instead. */
   const startEdit = (rowIndex: number, column: DataTableColumn<Row>) => {
-    const row = pageRows[rowIndex]
+    const row = recordAt(rowIndex)
     const editor = editorFor(column)
     if (!row || !editor) return
     const value = cellValue(row, column)
@@ -1504,8 +1863,14 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     const ids = visibleColumns.filter((column) => editorFor(column)).map((column) => column.id)
     let r = rowIndex
     let c = ids.indexOf(col) + step
-    while (r >= 0 && r < pageRows.length) {
-      if (c >= 0 && c < ids.length) return { rowIndex: r, col: ids[c]! }
+    while (r >= 0 && r < lines.length) {
+      // Group rows, detail panels and loading lines have nothing to edit.
+      if (c >= 0 && c < ids.length && recordAt(r)) return { rowIndex: r, col: ids[c]! }
+      if (c >= 0 && c < ids.length && !recordAt(r)) {
+        r += step
+        c = step > 0 ? 0 : ids.length - 1
+        continue
+      }
       r += step
       c = step > 0 ? 0 : ids.length - 1
     }
@@ -1524,7 +1889,8 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     const column = columns.find((c) => c.id === editing.col)
     setEditing(null)
     if (rowIndex === undefined || !column) return
-    const row = pageRows[rowIndex]!
+    const row = recordAt(rowIndex)
+    if (!row) return
     const editor = editorFor(column)
     if (options.save && editor && editor !== "checkbox") {
       const original = cellValue(row, column)
@@ -1576,8 +1942,22 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
       else press(cell.querySelector("[data-grid-sort]"), shiftKey)
       return
     }
-    const row = pageRows[rowIndex]
+    if (col === WIDE_COLUMN) {
+      // A detail panel's controls are reached with F2 or Enter; a failed load's "Try again" is pressed.
+      const retry = cell.querySelector<HTMLElement>("[data-grid-retry]")
+      if (retry && key !== "F2") retry.click()
+      else enterCell(cell)
+      return
+    }
+    const row = rowAt(rowIndex)
     if (!row) return
+    if (row.getIsGrouped()) {
+      // A group row: Enter and Space on its first cell open or close it; its checkbox ticks its rows.
+      if (key === "F2") enterCell(cell)
+      else if (col === SELECT_COLUMN) press(checkbox)
+      else if (key === "Enter" || col === treeColumn?.id) toggleExpanded(row)
+      return
+    }
     if (col === SELECT_COLUMN) {
       if (key === "F2") enterCell(cell)
       else press(checkbox, shiftKey)
@@ -1647,7 +2027,8 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     const rowIndex = header ? -1 : Number(cell.closest("tr")?.dataset.rowIndex)
     const col = cell.dataset.col
     if (col === undefined || Number.isNaN(rowIndex)) return
-    const colIndex = gridColumns.indexOf(col)
+    // On a wide line, the column the reader came from, so ↑ and ↓ carry on down it.
+    const colIndex = col === WIDE_COLUMN ? (active?.colIndex ?? 0) : gridColumns.indexOf(col)
 
     if (target !== cell) {
       // Focus is on a control inside the cell, from F2 or a click.
@@ -1670,14 +2051,44 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
       if (!MOVE_KEYS.has(key) || target.closest(KEEPS_ARROWS)) return
     }
 
-    const lastRow = pageRows.length - 1
+    const lastRow = lines.length - 1
     const lastCol = gridColumns.length - 1
     const go = (r: number, c: number) => {
       event.preventDefault()
-      focusCell(Math.max(-1, Math.min(r, lastRow)), gridColumns[Math.max(0, Math.min(c, lastCol))]!)
+      const column = Math.max(0, Math.min(c, lastCol))
+      focusCell(Math.max(-1, Math.min(r, lastRow)), gridColumns[column]!, column)
     }
     const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
     const toEnd = event.ctrlKey || event.metaKey
+    const wide = col === WIDE_COLUMN
+    // The treegrid keys, on the first cell of a row that expands or sits in a
+    // tree: → opens a closed row, ← closes an open one or moves to its parent.
+    const treeRow = !header && !wide && col === treeColumn?.id ? rowAt(rowIndex) : undefined
+    const forward = rtl ? "ArrowLeft" : "ArrowRight"
+    const back = rtl ? "ArrowRight" : "ArrowLeft"
+    if (treeRow && !event.altKey && !toEnd && (key === forward || key === back)) {
+      if (key === forward && treeRow.getCanExpand() && !treeRow.getIsExpanded()) {
+        event.preventDefault()
+        toggleExpanded(treeRow, true)
+        return
+      }
+      if (key === back && treeRow.getIsExpanded()) {
+        event.preventDefault()
+        toggleExpanded(treeRow, false)
+        return
+      }
+      const parent = key === back && treeRow.parentId !== undefined ? indexById.get(treeRow.parentId) : undefined
+      if (parent !== undefined) {
+        event.preventDefault()
+        focusCell(parent, col)
+        return
+      }
+    }
+    // A wide line has one cell: only ↑, ↓ and the keys that leave the row move from it.
+    if (wide && !toEnd && (key === "ArrowLeft" || key === "ArrowRight" || key === "Home" || key === "End")) {
+      event.preventDefault()
+      return
+    }
     switch (key) {
       case "ArrowDown":
         if (event.altKey) {
@@ -1687,8 +2098,9 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
             cell
               .querySelector("[data-grid-menu]")
               ?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }))
-          } else if (hasActions && pageRows[rowIndex] && rowActions?.(pageRows[rowIndex]!.original).length) {
-            openActions(pageRows[rowIndex]!)
+          } else {
+            const record = recordAt(rowIndex)
+            if (hasActions && record && rowActions?.(record.original).length) openActions(record)
           }
           return
         }
@@ -1776,7 +2188,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     const focused = document.activeElement
     if (focused && focused !== document.body) return
     lastFocus.current = null
-    const lastIndex = pageRows.length - 1
+    const lastIndex = lines.length - 1
     const loadMoreButton = last.el.dataset.slot === "data-table-load-more"
     // Only the rows, the header's cells and "Load more": the toolbar and the footer keep their own focus.
     if (!loadMoreButton && last.rowIndex === null && last.col === null) return
@@ -1909,6 +2321,19 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
                     }
                   : undefined
               }
+              group={
+                canGroup(column)
+                  ? {
+                      grouped: grouping.includes(column.id),
+                      onToggle: () =>
+                        setGrouping(
+                          grouping.includes(column.id)
+                            ? grouping.filter((id) => id !== column.id)
+                            : [...grouping, column.id]
+                        ),
+                    }
+                  : undefined
+              }
               resize={
                 canResize(column)
                   ? { min, max, onResize: (width, done) => resize(column, width, done) }
@@ -1939,10 +2364,252 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   // In page-scroll mode, a cell scrolled to by focus stops below the top bar and the header.
   const cellScrollMargin = stickyTop ? undefined : "scroll-mt-[calc(var(--app-shell-top-bar-height,0px)_+_2.5rem)]"
 
+  /**
+   * The start of a tree column's cell: the indent for the row's level, then
+   * its expand button, or a gap the button's width so every level lines up.
+   */
+  const treeLead = (row: EngineRow<Row>, name: string) => {
+    const canExpand = row.getCanExpand()
+    const open = row.getIsExpanded()
+    return (
+      <>
+        {row.depth ? <span aria-hidden className="shrink-0" style={{ width: row.depth * TREE_INDENT }} /> : null}
+        {canExpand ? (
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={fill(labels.expandRow, { name })}
+            aria-expanded={open}
+            data-row-control
+            data-tree-toggle
+            onClick={() => toggleExpanded(row)}
+            className="text-muted-foreground relative z-10 -ms-1 shrink-0"
+          >
+            <ChevronRightIcon aria-hidden className={cn("size-4 transition-transform rtl:rotate-180", open && "rotate-90 rtl:rotate-90")} />
+          </Button>
+        ) : (
+          <span aria-hidden className="-ms-1 size-6 shrink-0" />
+        )}
+      </>
+    )
+  }
+
+  /** A row's level and open state, which only a treegrid's rows carry. */
+  const treeRowProps = (row: EngineRow<Row>, level = row.depth + 1) =>
+    grid && tree
+      ? { "aria-level": level, "aria-expanded": row.getCanExpand() ? row.getIsExpanded() : undefined }
+      : {}
+
+  /** A group row: its checkbox, its name and count in the first column, and each column's aggregate. */
+  const renderGroupRow = (row: EngineRow<Row>, index: number) => {
+    const name = groupNameOf(row)
+    const records = recordsOf(row)
+    const selectedHere = records.filter(isChecked).length
+    const allHere = records.length > 0 && selectedHere === records.length
+    const column = columns.find((c) => c.id === row.groupingColumnId)
+    const size = groupSize(row)
+    // A column the rows group by at this level or above holds one value here, not an aggregate.
+    const aggregateFor = (c: DataTableColumn<Row>) => {
+      const level = grouping.indexOf(c.id)
+      return level >= 0 && level <= row.depth ? undefined : columnAggregate(c)
+    }
+    return (
+      <tr
+        key={row.id}
+        data-row-id={row.id}
+        data-row-index={index}
+        data-group=""
+        data-state={allHere ? "selected" : undefined}
+        aria-rowindex={ariaRowCount !== undefined ? index + 2 : undefined}
+        {...treeRowProps(row)}
+        // A group has no actions: the browser keeps its own right-click menu.
+        onContextMenu={(event) => event.stopPropagation()}
+        onClick={(event) => {
+          // A click on the row, not on a control in it, opens or closes the group.
+          const target = event.target as Element
+          if (target.closest(ROW_CONTROLS) || !event.currentTarget.contains(target)) return
+          toggleExpanded(row)
+        }}
+        className="group/row border-border bg-muted/50 data-[state=selected]:bg-muted relative cursor-pointer transition-colors [&>*]:border-b"
+      >
+        {selectable ? (
+          <td
+            {...gridCellProps(index, SELECT_COLUMN)}
+            style={placementStyle(selectPlacement, false, stickyTop)}
+            className={cn(
+              "border-border bg-linear-to-r from-muted/50 to-muted/50 px-3 align-middle",
+              pinnedClass(selectPlacement, false),
+              gridCellClass,
+              cellScrollMargin
+            )}
+          >
+            <Checkbox
+              aria-label={fill(labels.selectRow, { name })}
+              className="relative z-10 align-middle"
+              checked={allHere ? true : selectedHere > 0 ? "indeterminate" : false}
+              onClick={(event) => toggleRow(row, event)}
+            />
+          </td>
+        ) : null}
+        {visibleColumns.map((visible, at) => {
+          const placement = placements.get(visible.id)!
+          const numeric = NUMERIC_COLUMN_TYPES.has(columnType(visible))
+          const cellClass = cn(
+            "border-border px-3 align-middle whitespace-nowrap",
+            rowHeight,
+            pinnedClass(placement, false),
+            // A pinned cell is opaque: it lays the group row's tint over the page's surface.
+            placement.side && "bg-linear-to-r from-muted/50 to-muted/50",
+            gridCellClass,
+            cellScrollMargin
+          )
+          if (visible === treeColumn) {
+            // The name may run on over the empty cells after it, up to the
+            // next aggregate, while it stays clear of a pinned column.
+            let room = placement.width
+            if (!placement.side) {
+              for (const next of visibleColumns.slice(at + 1)) {
+                const nextPlacement = placements.get(next.id)!
+                if (nextPlacement.side || aggregateFor(next)) break
+                room += nextPlacement.width
+              }
+            }
+            const value = column ? getCellValue(column, row.original) : undefined
+            return (
+              <td
+                key={visible.id}
+                {...gridCellProps(index, visible.id)}
+                aria-readonly={grid || undefined}
+                style={placementStyle(placement, false, stickyTop)}
+                className={cn(cellClass, placement.side ? "overflow-hidden" : "relative z-[1] overflow-visible")}
+              >
+                <span className="flex min-w-0 items-center gap-1" style={{ maxWidth: room - 24 }}>
+                  {treeLead(row, name)}
+                  <span className="text-muted-foreground shrink-0">{column?.header}:</span>
+                  <span className="min-w-0 truncate font-medium">
+                    {column ? <CellContent column={column} row={row.original} value={value} context={context} /> : row.id}
+                  </span>
+                  <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+                    {size === 1 ? labels.groupCountOne : fill(labels.groupCount, { count: size })}
+                  </span>
+                </span>
+              </td>
+            )
+          }
+          const aggregate = aggregateFor(visible)
+          const text = aggregate ? formatAggregate(visible, aggregate, row.getValue(visible.id), context) : ""
+          return (
+            <td
+              key={visible.id}
+              {...gridCellProps(index, visible.id)}
+              aria-readonly={grid || undefined}
+              style={placementStyle(placement, false, stickyTop)}
+              className={cn(cellClass, "overflow-hidden", numeric && "text-right tabular-nums")}
+            >
+              {text ? (
+                <span className="block truncate">
+                  <span className="text-muted-foreground me-1.5 text-xs">{labels.aggregates[aggregate!]}</span>
+                  <span className="font-medium">{text}</span>
+                </span>
+              ) : null}
+            </td>
+          )
+        })}
+        {hasActions ? (
+          <td
+            {...gridCellProps(index, ACTIONS_COLUMN)}
+            aria-readonly={grid || undefined}
+            style={placementStyle(actionsPlacement, false, stickyTop)}
+            className={cn(
+              "border-border bg-linear-to-r from-muted/50 to-muted/50 px-2 align-middle",
+              pinnedClass(actionsPlacement, false),
+              gridCellClass,
+              cellScrollMargin
+            )}
+          />
+        ) : null}
+        <td aria-hidden className="border-border p-0" />
+      </tr>
+    )
+  }
+
+  /**
+   * A line with one cell across the table, under the row it belongs to: the
+   * row's detail panel, or the line shown while its children load or after
+   * they failed to. Its content stays in view as the table scrolls sideways.
+   */
+  const renderWideLine = (line: Line<Row>, index: number) => {
+    const { row } = line
+    const colSpan = widths.length + 1
+    // In line with the text of the rows under the row: past the selection column, the indent and the expand button.
+    const indent = { paddingInlineStart: (selectable ? SELECT_WIDTH : 0) + (row.depth + 1) * TREE_INDENT }
+    let content: React.ReactNode
+    if (line.kind === "detail") {
+      content = (
+        <div className="sticky start-0 px-4 py-3" style={{ width: boxWidth || undefined }}>
+          {renderExpanded?.(row.original)}
+        </div>
+      )
+    } else if (line.kind === "loading") {
+      content = (
+        <span className="text-muted-foreground sticky start-0 inline-flex items-center gap-2" style={indent}>
+          <Loader2Icon aria-hidden className="size-4 animate-spin" />
+          {labels.loadingChildren}
+        </span>
+      )
+    } else {
+      content = (
+        <span className="sticky start-0 inline-flex flex-wrap items-center gap-x-3 gap-y-1" style={indent}>
+          <span className="text-destructive inline-flex items-center gap-1.5">
+            <CircleAlertIcon aria-hidden className="size-4 shrink-0" />
+            {fill(labels.childrenError, { name: rowName(row.original) })}
+          </span>
+          <Button size="xs" variant="outline" data-grid-retry className="relative z-10" onClick={() => void loadChildren(row)}>
+            {labels.retry}
+          </Button>
+        </span>
+      )
+    }
+    return (
+      <tr
+        key={line.id}
+        ref={line.kind === "detail" ? rowWindow.measure : undefined}
+        data-index={index}
+        data-row-index={index}
+        data-line={line.kind}
+        aria-rowindex={ariaRowCount !== undefined ? index + 2 : undefined}
+        {...(grid && tree ? { "aria-level": row.depth + 2 } : {})}
+        onContextMenu={(event) => event.stopPropagation()}
+        className="border-border [&>*]:border-b"
+      >
+        <td
+          colSpan={colSpan}
+          {...gridCellProps(index, WIDE_COLUMN)}
+          aria-readonly={grid || undefined}
+          className={cn(
+            "border-border p-0 align-middle",
+            line.kind !== "detail" && cn("px-3", rowHeight),
+            gridCellClass,
+            cellScrollMargin
+          )}
+        >
+          {content}
+        </td>
+      </tr>
+    )
+  }
+
+  const renderLine = (line: Line<Row>, index: number) =>
+    line.kind !== "row"
+      ? renderWideLine(line, index)
+      : line.row.getIsGrouped()
+        ? renderGroupRow(line.row, index)
+        : renderRow(line.row, index)
+
   const renderRow = (row: EngineRow<Row>, index: number) => {
     const original = row.original
     const name = rowName(original)
-    const checked = allMatching ? !allMatching.except.includes(row.id) : row.getIsSelected()
+    const checked = isChecked(row)
     const actions = rowActions ? rowActions(original) : []
     const href = rowHref?.(original)
     const linked = href !== undefined || Boolean(onRowClick)
@@ -1959,6 +2626,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         data-row-index={index}
         data-state={checked ? "selected" : undefined}
         aria-rowindex={ariaRowCount !== undefined ? index + 2 : undefined}
+        {...treeRowProps(row)}
         // A row with no actions keeps the browser's own right-click menu.
         onContextMenu={actions.length ? () => setMenuRow(original) : (event) => event.stopPropagation()}
         onClick={linked ? followRow : undefined}
@@ -2078,6 +2746,14 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
               </span>
             )
           }
+          if (column === treeColumn && !isEditing) {
+            cell = (
+              <span className="flex min-w-0 items-center gap-1">
+                {treeLead(row, name)}
+                <span className="min-w-0 flex-1 truncate">{cell}</span>
+              </span>
+            )
+          }
           const editable = editor !== undefined
           return (
             <td
@@ -2165,10 +2841,10 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
       // While a change loads, the rows on screen describe the previous state:
       // they fade, and `inert` keeps a click from acting on a row about to go.
       <tbody inert={pending} className={cn("transition-opacity", pending && "opacity-60")}>
-        {shownRows.map(({ row, index, gap }) => (
-          <React.Fragment key={row.id}>
-            {spacer(gap, `before-${row.id}`)}
-            {renderRow(row, index)}
+        {shownRows.map(({ line, index, gap }) => (
+          <React.Fragment key={line.id}>
+            {spacer(gap, `before-${line.id}`)}
+            {renderLine(line, index)}
           </React.Fragment>
         ))}
         {spacer(rowWindow.after, "after")}
@@ -2248,7 +2924,8 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const tableElement = (
     <table
       ref={tableRef}
-      role={grid ? "grid" : undefined}
+      // With editing on, a grid; once rows group or expand, a treegrid, whose rows carry their level.
+      role={grid ? (tree ? "treegrid" : "grid") : undefined}
       onKeyDown={grid ? onGridKeyDown : undefined}
       aria-rowcount={ariaRowCount}
       aria-label={label}
@@ -2273,11 +2950,11 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const showFooter =
     paginated && body !== "error" && body !== "skeleton" && (total > 0 || state.page > 1)
   const showLoadFooter = loadsMore && body === "rows"
-  const from = pageRows.length ? (page - 1) * state.pageSize + 1 : 0
-  const to = pageRows.length ? from + pageRows.length - 1 : 0
+  const from = topCount ? (page - 1) * state.pageSize + 1 : 0
+  const to = topCount ? from + topCount - 1 : 0
   const canPrevious = page > 1
   const canNext =
-    pageCount !== undefined ? page < pageCount : pageRows.length >= state.pageSize
+    pageCount !== undefined ? page < pageCount : topCount >= state.pageSize
   const sizeLabelId = `${id}-page-size`
 
   const root = (
@@ -2289,7 +2966,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
       className={cn("flex min-w-0 flex-col gap-3", className)}
     >
       {toolbar}
-      {selectable && body === "rows" && (allMatching || (allPageSelected && total > pageRows.length)) ? (
+      {selectable && body === "rows" && (allMatching || (allPageSelected && recordTotal > pageRecords.length)) ? (
         <div className="bg-muted text-muted-foreground flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-md px-3 py-2 text-center text-sm">
           {allMatching ? (
             <>
@@ -2300,9 +2977,9 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
             </>
           ) : (
             <>
-              <span>{fill(loadsMore ? labels.loadedSelected : labels.pageSelected, { count: pageRows.length })}</span>
+              <span>{fill(loadsMore ? labels.loadedSelected : labels.pageSelected, { count: pageRecords.length })}</span>
               <Button variant="link" size="sm" className="h-auto p-0" onClick={selectAllMatching}>
-                {fill(labels.selectAllMatching, { count: total })}
+                {fill(labels.selectAllMatching, { count: recordTotal })}
               </Button>
             </>
           )}
@@ -2373,7 +3050,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="tabular-nums">
               {pageCount !== undefined
-                ? fill(labels.rowRange, { from, to, total })
+                ? fill(grouped ? labels.groupRange : labels.rowRange, { from, to, total })
                 : fill(labels.rowRangeOpen, { from, to })}
             </span>
             {pageCount !== undefined ? (
@@ -2463,6 +3140,13 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
       {loadsMore ? (
         <div role="status" className="sr-only">
           {loadStatus === "loading" ? labels.loadingMore : loadStatus === "error" ? labels.loadMoreError : ""}
+        </div>
+      ) : null}
+
+      {/* Announces a row's children loading, and failing to. */}
+      {lazyChildren ? (
+        <div role="status" className="sr-only">
+          {childAnnouncement}
         </div>
       ) : null}
 
