@@ -855,10 +855,12 @@ export function RecentDeployments({ rows }: { rows: Deployment[] }) {
 ### Render long lists with `virtualize`
 
 Once more than 100 rows would be in the DOM, the table virtualises: it renders the rows in
-view and 10 either side, and two spacer rows stand in for the rest, so the scroll height
-is the real one. In page-scroll mode it measures against the window, and the header still
+view and 10 either side, and spacer rows stand in for the rest, so the scroll height is
+the real one. In page-scroll mode it measures against the window, and the header still
 stays under `AppShell`'s top bar; with `height`, it measures against its own box. Every
-row is the fixed height of its density (32, 40 or 52 px), so no row is measured.
+row is the fixed height of its density (32, 40 or 52 px), so no row is measured. The row
+holding focus stays rendered however far the reader scrolls from it, so focus never drops
+to the page.
 
 It stays a `<table>`. While rows are left out, the table carries `aria-rowcount` (every row
 plus the header) and each row its `aria-rowindex`, so a screen reader announces the real
@@ -942,7 +944,8 @@ prop answers, and a cursor in a link would reload to the wrong rows. The contrac
   stops loading by itself until the reader presses it. Without a promise, the table waits
   for `rows` to change.
 - **`hasMore` says whether there is another batch.** "Load more" and the loading row show
-  only while it is `true`.
+  only while it is `true`. When the last batch loads and "Load more" goes, focus moves to
+  the first row of that batch.
 - **`rowCount` is optional.** With it, the footer reads "50 of 1,240 rows", and ticking the
   header checkbox offers "Select all 1,240 matching", which reaches your bulk action as
   `{ all: true, … }`. Without it, the footer reads "50 rows" and only the loaded rows can
@@ -1064,6 +1067,213 @@ page, so a link or a reload shows the same list from its first batch. The page s
 batch size. To keep the state in memory instead, hold `state` yourself as in
 [Keep server-mode state in memory](#keep-server-mode-state-in-memory), and fetch the first
 batch in `onStateChange`.
+
+### Edit cells with `onCellEdit`
+
+Editing turns on when the table has `onCellEdit` and a column allows it. A column opts in
+with `editable: true`, which takes the editor from its `type`, or with an `editor` of its
+own; `editable: false` turns an `editor` off. Focus a cell and press Enter or F2, or
+double-click it.
+
+| `editor` | Default for `type` | What `onCellEdit` receives |
+| --- | --- | --- |
+| `"text"` | `text` | A string |
+| `"number"` | `number`, `currency`, `percent` | A number, or `null` once the box is emptied. A `percent` column edits `25` for a value of `0.25`, and hands back `0.25` |
+| `"select"` | `status` | The chosen option's `value`, from the column's `options` |
+| `"combobox"` | None | The same, from a `Combobox` with a search box, for a long list |
+| `"checkbox"` | `boolean` | A boolean. The cell shows a checkbox; a click, Enter or Space toggles it and saves at once |
+| `"date"` | `date`, `datetime` | An `ISODate` (`"2026-12-07"`) from a `DatePicker`. A `datetime` column edits its day and keeps its time of day in the table's `timeZone`, and hands back the kind it holds: a `Date`, a timestamp or an ISO 8601 string |
+| A function | None | Whatever your editor commits |
+
+A `user` column has no editor from its type. Give it a function, called with `{ row, value,
+draft, setDraft, commit, cancel, label }`: render a component of your own from it, focus its
+control on mount, call `setDraft` as the reader types (Tab saves the draft) and `commit(value)`
+to save. It runs during render, so it must not call hooks itself.
+
+**Handlers throw; Glow never saves.** The table shows the new value at once and calls
+`onCellEdit(row, columnId, value)`, the same contract as the auth forms:
+
+- **Save it, then update `rows`.** Until `rows` changes, the table keeps showing the new
+  value. Do not change `rows` before the save succeeds, or a refused edit has nothing to go
+  back to.
+- **Throw, or reject, to refuse the edit.** The cell goes back to its value in `rows`, gets
+  `aria-invalid="true"` and an alert icon, and the error's `message` becomes its description.
+  The message shows in a tooltip while the cell has focus or the pointer is on the icon, and
+  a `role="alert"` region announces "Deployment for checkout was not saved." followed by it.
+  The table shows no toast: the message stays on the cell the reader is looking at, and
+  the announcement reaches a screen reader even after Tab has moved focus on.
+- **An edit that changes nothing calls nothing.**
+
+In production, Next.js replaces the message of an error thrown in a Server Action: checked
+on Next.js 16.3.4, the browser receives React's "An error occurred in the Server Components
+render" (minified error 441) with a `digest`, not your text. So have the Server Action
+**return** the error, and throw it in `onCellEdit`, as below.
+
+<ComponentPreview>
+
+```tsx title="components/editable-deployments.tsx"
+"use client"
+import { useState } from "react"
+import { DataTable, type DataTableColumn } from "@glowitd/ui"
+
+type Deployment = {
+  id: string
+  name: string
+  status: "ready" | "failed"
+  size: number
+  released: string
+  production: boolean
+}
+
+const columns: DataTableColumn<Deployment>[] = [
+  { id: "name", header: "Deployment", editable: true },
+  {
+    id: "status",
+    header: "Status",
+    type: "status",
+    editable: true,
+    options: [
+      { value: "ready", label: "Ready", variant: "success" },
+      { value: "failed", label: "Failed", variant: "destructive" },
+    ],
+  },
+  { id: "size", header: "Size (MB)", type: "number", editable: true },
+  { id: "released", header: "Released", type: "date", editable: true },
+  { id: "production", header: "Production", type: "boolean", editable: true },
+]
+
+const initialRows: Deployment[] = [
+  { id: "dpl_3f9a", name: "checkout", status: "ready", size: 48.2, released: "2026-12-05", production: true },
+  { id: "dpl_8c21", name: "web-storefront", status: "ready", size: 131.7, released: "2026-12-04", production: false },
+  { id: "dpl_1b07", name: "image-worker", status: "failed", size: 12.9, released: "2026-12-01", production: false },
+]
+
+export function EditableDeployments() {
+  const [rows, setRows] = useState(initialRows)
+
+  return (
+    <DataTable
+      mode="client"
+      aria-label="Editable deployments"
+      columns={columns}
+      rows={rows}
+      rowId="id"
+      pagination={false}
+      onCellEdit={async (row, column, value) => {
+        // Stands in for your save. Try a name with "fail" in it.
+        await new Promise((resolve) => setTimeout(resolve, 300))
+        if (column === "name" && String(value).includes("fail")) {
+          throw new Error("Names containing “fail” are refused.")
+        }
+        setRows((current) => current.map((r) => (r.id === row.id ? { ...r, [column]: value } : r)))
+      }}
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+On the server-mode list page in
+[Build a server-mode list page](#build-a-server-mode-list-page-with-usedatatableurlstate),
+editing is a Server Action that returns an error rather than throwing one, and a client
+table that throws it. `revalidatePath` renders the page again, so `rows` arrives with the
+saved value.
+
+```ts title="app/deployments/edit-actions.ts"
+"use server"
+import { revalidatePath } from "next/cache"
+
+/**
+ * Returns `{ error }` rather than throwing: in production Next.js hides a
+ * thrown error's message from the browser.
+ */
+export async function updateDeployment(id: string, column: string, value: unknown): Promise<{ error?: string }> {
+  if (column === "name" && (typeof value !== "string" || value.trim() === "")) {
+    return { error: "A deployment needs a name." }
+  }
+  // Replace with your update, such as UPDATE deployments SET <column> = value WHERE id = id,
+  // checking that the reader may change it.
+  revalidatePath("/deployments")
+  return {}
+}
+```
+
+```tsx title="app/deployments/editable-deployments-table.tsx"
+"use client"
+import { DataTable, useDataTableUrlState, type DataTableColumn } from "@glowitd/ui"
+import { deploymentsTable, type Deployment } from "@/lib/deployments-table"
+import { updateDeployment } from "./edit-actions"
+
+// The shared columns, with Deployment and Status made editable.
+const columns: DataTableColumn<Deployment>[] = deploymentsTable.columns.map((column) =>
+  column.id === "name" || column.id === "status" ? { ...column, editable: true } : column
+)
+
+export function EditableDeploymentsTable({ rows, rowCount }: { rows: Deployment[]; rowCount: number }) {
+  const url = useDataTableUrlState(deploymentsTable)
+
+  return (
+    <DataTable
+      mode="server"
+      aria-label="Deployments"
+      columns={columns}
+      pageSizes={deploymentsTable.pageSizes}
+      rows={rows}
+      rowCount={rowCount}
+      rowId="id"
+      filterable
+      onCellEdit={async (row, column, value) => {
+        const { error } = await updateDeployment(row.id, column, value)
+        if (error) throw new Error(error)
+      }}
+      {...url}
+    />
+  )
+}
+```
+
+Check the value on the server as you would a form's: it comes from the browser.
+
+### Move around an editable table with the keyboard
+
+With editing on, the table is an ARIA grid (`role="grid"`) and takes one Tab stop. The
+arrow keys move between cells, the header row included, and every control inside a cell
+(sort buttons, column menus, resize handles, checkboxes, the "⋯" button, links) leaves the
+Tab order and is reached through the grid instead. A read-only table never becomes a grid:
+it stays a `<table>`, which reads better with a screen reader, and Tab goes through its
+links and buttons as on any page.
+
+| Key | Where | Does |
+| --- | --- | --- |
+| ←, →, ↑, ↓ | Any cell | Moves one cell. ↑ from the first row reaches the header row. A virtualised table scrolls the row into view |
+| Home, End | Any cell | Moves to the first or last cell of the row |
+| Ctrl+Home, Ctrl+End (Cmd on a Mac) | Any cell | Moves to the first cell of the header row, or the last cell of the last row |
+| Tab, Shift+Tab | Any cell | Leaves the grid, or comes back to the cell it left |
+| Enter, Space | A header cell | Sorts by the column. Shift adds it to the sort |
+| Alt+↓ | A header cell | Opens the column's menu. Escape closes it and returns to the cell |
+| Enter, F2 | An editable cell | Starts an edit |
+| Enter, Space, F2 | A `checkbox` cell | Toggles it and saves |
+| Enter, Space | The selection cell | Ticks the row, or in the header every row. Shift ticks a range |
+| Enter, Space, Alt+↓ | The actions cell | Opens the row's menu. Alt+↓ also opens it from any cell of the row |
+| Shift+F10, or the Menu key | A row's cell | Opens the row's right-click menu |
+| Enter | Any other cell | Follows the cell's own link or button, or else the row's link. With Ctrl, Cmd or Shift, the link opens in a new tab |
+| F2 | A cell with controls that is not editable | Focuses its first control, such as a header's sort button. Tab and Shift+Tab move among the cell's controls, a resize handle keeps its arrow keys, and Escape returns to the cell |
+
+While a cell is being edited:
+
+| Key | Does |
+| --- | --- |
+| Enter | Saves a text or number edit |
+| Tab, Shift+Tab | Saves, and moves to the next or previous editable cell, row by row. At the last one, saves and stays |
+| Escape | Cancels. In a `date`, `select` or `combobox` editor, the first Escape closes the calendar or list, and the second cancels |
+| Choosing a day or an option | Saves |
+
+The calendar keeps its own keys while it is open: the arrows move between days, Page Up and
+Page Down between months. With the pointer, a click on an editable cell focuses it, a
+double-click edits it, and a click anywhere else saves the edit. A click on a cell that is
+not editable follows the row's link, as before. In grid mode the link is not stretched over
+the row, so in an editable link column only a click on the link's text follows it.
 
 ### Translate the labels with `DATA_TABLE_LABELS`
 
