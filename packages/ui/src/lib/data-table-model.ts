@@ -89,6 +89,14 @@ export type DataTableColumn<Row> = {
   options?: DataTableOption[]
   /** Overrides the table's `sortable` for this column, in either direction. */
   sortable?: boolean
+  /** Overrides the table's `hideable` for this column, in either direction. */
+  hideable?: boolean
+  /** Overrides the table's `reorderable` for this column, in either direction. */
+  reorderable?: boolean
+  /** Overrides the table's `resizable` for this column, in either direction. */
+  resizable?: boolean
+  /** Overrides the table's `pinnable` for this column, in either direction. */
+  pinnable?: boolean
   /** Client mode: the search in `state.q` looks in this column. Default `false`. */
   searchable?: boolean
   /**
@@ -107,9 +115,9 @@ export type DataTableColumn<Row> = {
    * `currency` and `date`, 110 for `number`, 100 for `percent`, 90 for `boolean`.
    */
   width?: number
-  /** The narrowest the column can be, in px. Default `60`. */
+  /** The narrowest the column can be, in px, also when it is resized. Default `60`. */
   minWidth?: number
-  /** The widest the column can be, in px. Default `800`. */
+  /** The widest the column can be, in px, also when it is resized. Default `800`. */
   maxWidth?: number
   /** The column `rowHref` and `onRowClick` turn into the row's link or button. Default: the first column. */
   primary?: boolean
@@ -374,6 +382,29 @@ export type DataTableLabels = {
   loadingOptions: string
   /** The operator names, on chips and in the operator dropdown. */
   operators: Record<DataTableFilterOperator, string>
+
+  /* ----- layout */
+  /** The toolbar button and menu that show and hide columns. */
+  columns: string
+  /** The item in the columns menu that puts every column back as the table started. */
+  resetColumns: string
+  /** The toolbar button and menu that set the row height. */
+  density: string
+  densityCompact: string
+  densityDefault: string
+  densityComfortable: string
+  /** A header's menu button. `{column}` is the header text. */
+  columnMenu: string
+  moveLeft: string
+  moveRight: string
+  pinStart: string
+  pinEnd: string
+  unpin: string
+  hideColumn: string
+  /** A header's resize handle. `{column}` is the header text. */
+  resizeColumn: string
+  /** Announced after a column moves. `{column}`, `{position}` and `{count}`. */
+  columnMoved: string
 }
 
 /**
@@ -459,6 +490,21 @@ export const DATA_TABLE_LABELS: DataTableLabels = {
     before: "before",
     after: "after",
   },
+  columns: "Columns",
+  resetColumns: "Reset columns",
+  density: "Density",
+  densityCompact: "Compact",
+  densityDefault: "Default",
+  densityComfortable: "Comfortable",
+  columnMenu: "{column} column options",
+  moveLeft: "Move left",
+  moveRight: "Move right",
+  pinStart: "Pin to start",
+  pinEnd: "Pin to end",
+  unpin: "Unpin",
+  hideColumn: "Hide column",
+  resizeColumn: "Resize {column}",
+  columnMoved: "{column} moved to position {position} of {count}.",
 }
 
 /** `DATA_TABLE_LABELS` with a `labels` prop laid over it, `operators` merged one by one. */

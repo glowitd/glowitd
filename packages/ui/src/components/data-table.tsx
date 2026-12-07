@@ -3,9 +3,6 @@
 import * as React from "react"
 import Link from "next/link"
 import {
-  ArrowDownIcon,
-  ArrowUpDownIcon,
-  ArrowUpIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronsLeftIcon,
@@ -19,7 +16,23 @@ import {
 import { filterFieldsFor } from "../lib/data-table-config"
 import { useDataTableEngine, type EngineRow } from "../lib/data-table-engine"
 import {
-  DATA_TABLE_COLUMN_WIDTHS,
+  DATA_TABLE_ROW_HEIGHTS,
+  columnWidth,
+  clampWidth,
+  completeLayout,
+  moveColumn,
+  orderedIds,
+  pinColumn,
+  pinnedSide,
+  resizeColumn,
+  resolveColumns,
+  setColumnHidden,
+  stepColumn,
+  widthBounds,
+  type DataTableDensity,
+  type DataTableLayout,
+} from "../lib/data-table-layout"
+import {
   DEFAULT_DATA_TABLE_STATE,
   NUMERIC_COLUMN_TYPES,
   applyClientQuery,
@@ -43,6 +56,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "./avatar"
 import { Badge } from "./badge"
 import { Button } from "./button"
 import { Checkbox } from "./checkbox"
+import { ColumnsMenu, DensityMenu, HeaderCell, ReorderContext } from "./data-table-header"
 import {
   ContextMenu,
   ContextMenuContent,
@@ -136,6 +150,56 @@ export type DataTableProps<Row extends object> = {
   pageSizes?: number[]
 
   /**
+   * A "Columns" menu in the toolbar, and "Hide column" in each header's menu.
+   * A column's own `hideable` overrides this. The last column showing cannot
+   * be hidden. Default `true`.
+   */
+  hideable?: boolean
+  /**
+   * Drag a header to move its column, or use "Move left" and "Move right" in
+   * the header's menu. Pinned columns do not move. A column's own
+   * `reorderable` overrides this. Default `false`.
+   */
+  reorderable?: boolean
+  /**
+   * A handle at each header's end edge: drag it, or focus it and press the
+   * arrow keys. Widths stay between the column's `minWidth` and `maxWidth`.
+   * A column's own `resizable` overrides this. Default `false`.
+   */
+  resizable?: boolean
+  /**
+   * "Pin to start" and "Pin to end" in each header's menu. A pinned column
+   * stays in place while the table scrolls sideways. The selection and
+   * actions columns are always pinned. A column's own `pinnable` overrides
+   * this. Default `false`.
+   */
+  pinnable?: boolean
+  /**
+   * The row heights the reader can choose from in the toolbar's "Density"
+   * menu: `compact` (32 px), `default` (40 px) and `comfortable` (52 px).
+   * The menu shows with two or more. Default: none, and rows are `default`.
+   */
+  densities?: DataTableDensity[]
+
+  /**
+   * The layout, controlled: column order, hidden columns, widths, pinned
+   * columns and density. Pair it with `onLayoutChange`.
+   */
+  layout?: DataTableLayout
+  /** The starting layout when uncontrolled, and what "Reset columns" returns to. Missing keys come from `DEFAULT_DATA_TABLE_LAYOUT`. */
+  defaultLayout?: Partial<DataTableLayout>
+  /** Called with the whole next layout when the reader moves, hides, resizes or pins a column, or changes the density. */
+  onLayoutChange?: (layout: DataTableLayout) => void
+
+  /**
+   * Scroll inside a box this tall (a number is px), for a table in a card or
+   * a dialog: the header sticks to the top of the box. Without it, the table
+   * scrolls with the page and its header stays under `AppShell`'s top bar.
+   * A shorter table leaves the box shorter.
+   */
+  height?: number | string
+
+  /**
    * The bulk-action bar's buttons, shown while any row is selected. Act on the
    * selection, then call `clearSelection` when the action is done.
    */
@@ -167,20 +231,76 @@ export type DataTableProps<Row extends object> = {
 
 const SELECT_WIDTH = 44
 const ACTIONS_WIDTH = 52
-const MIN_WIDTH = 60
-const MAX_WIDTH = 800
 const SKELETON_ROWS = 10
 
 /** Elements inside a cell that keep their own clicks above the row's stretched link. */
 const RAISE_CONTROLS =
   "[&_a]:relative [&_a]:z-10 [&_button]:relative [&_button]:z-10 [&_input]:relative [&_input]:z-10"
 
-/* ---------------------------------------------------------------- helpers */
-
-function columnWidth<Row>(column: DataTableColumn<Row>): number {
-  const width = column.width ?? DATA_TABLE_COLUMN_WIDTHS[columnType(column)]
-  return Math.min(column.maxWidth ?? MAX_WIDTH, Math.max(column.minWidth ?? MIN_WIDTH, width))
+/** Each density's row height, as a class: `DATA_TABLE_ROW_HEIGHTS` in Tailwind's 4 px steps. */
+const ROW_HEIGHT_CLASS: Record<DataTableDensity, string> = {
+  compact: "h-8",
+  default: "h-10",
+  comfortable: "h-13",
 }
+
+/*
+ * Stacking inside the table. A pinned cell covers the cells scrolling under
+ * it, including the controls they raise to z-10 above the row link; the
+ * header covers both as it sticks.
+ */
+const Z_PINNED_CELL = 11
+const Z_HEADER = 12
+const Z_PINNED_HEADER = 13
+
+/** Where a column sits: its width, and for a pinned column its edge and offset. */
+type Placement = {
+  width: number
+  side?: "start" | "end"
+  /** Px from its edge. */
+  offset?: number
+  /** The pinned column nearest the scrolling ones: it draws a line while columns scroll under it. */
+  edge?: boolean
+}
+
+/** The inline style that pins a cell, and keeps a header at the top of a box with `height`. */
+function placementStyle(placement: Placement, header: boolean, stickyTop: boolean): React.CSSProperties {
+  const style: React.CSSProperties = {}
+  if (placement.side) {
+    style.position = "sticky"
+    if (placement.side === "start") style.insetInlineStart = placement.offset
+    else style.insetInlineEnd = placement.offset
+    style.zIndex = header ? Z_PINNED_HEADER : Z_PINNED_CELL
+  }
+  if (header && stickyTop) {
+    style.position = "sticky"
+    style.top = 0
+    style.zIndex ??= Z_HEADER
+  }
+  return style
+}
+
+/**
+ * Classes for a pinned cell: an opaque background that follows the row's
+ * hover and selected tints, and a line at its inner edge while columns
+ * scroll under it.
+ */
+function pinnedClass(placement: Placement, header: boolean): string | undefined {
+  if (!placement.side) return undefined
+  return cn(
+    !header &&
+      "bg-background in-data-[slot=card]:bg-card group-hover/row:bg-linear-to-r group-hover/row:from-muted/50 group-hover/row:to-muted/50 group-data-[state=selected]/row:bg-muted",
+    placement.edge &&
+      "after:bg-border after:pointer-events-none after:absolute after:inset-y-0 after:w-px after:opacity-0 after:transition-opacity",
+    placement.edge &&
+      (placement.side === "start"
+        ? "after:end-0 group-data-[overflow-start]/scroll:after:opacity-100"
+        : "after:start-0 group-data-[overflow-end]/scroll:after:opacity-100")
+  )
+}
+
+/** Reads `--app-shell-top-bar-height` through `scroll-margin-top`, so the browser resolves `rem` and `calc()`. */
+const STICKY_TOP = "scroll-mt-(--app-shell-top-bar-height)"
 
 function initials(name: string): string {
   return name
@@ -385,6 +505,34 @@ const CONTEXT_PARTS: MenuParts = { Item: ContextMenuItem, Separator: ContextMenu
  * with no `"use client"`, read the URL in the page with
  * `parseDataTableSearchParams`, and spread `useDataTableUrlState(config)` onto
  * the table.
+ *
+ * The reader can hide columns from the toolbar's "Columns" menu by default.
+ * `reorderable`, `resizable`, `pinnable` and `densities` let them move,
+ * resize and pin columns and change the row height; a column's own setting
+ * overrides the table's. All of it is one `DataTableLayout`, which you can
+ * control to keep it between visits:
+ *
+ * ```tsx
+ * const [layout, setLayout] = useState<DataTableLayout>({ ...DEFAULT_DATA_TABLE_LAYOUT, pinned: { start: ["name"], end: [] } })
+ *
+ * <DataTable
+ *   mode="client"
+ *   aria-label="Deployments"
+ *   columns={columns}
+ *   rows={rows}
+ *   rowId="id"
+ *   reorderable
+ *   resizable
+ *   pinnable
+ *   densities={["compact", "default", "comfortable"]}
+ *   layout={layout}
+ *   onLayoutChange={setLayout}
+ * />
+ * ```
+ *
+ * The table scrolls with the page, and its header stays under `AppShell`'s
+ * top bar. Give it `height` to scroll inside its own box instead, as in a
+ * `Card`.
  */
 function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const {
@@ -405,6 +553,12 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     selectable = false,
     pagination = "pages",
     pageSizes = [10, 25, 50, 100],
+    hideable = true,
+    reorderable = false,
+    resizable = false,
+    pinnable = false,
+    densities = [],
+    height,
     bulkActions,
     rowActions,
     rowHref,
@@ -439,6 +593,20 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     if (!controlled) setOwnState(next)
     onStateChange?.(next)
   }
+
+  /* ----- layout: controlled, or the table's own */
+  const [initialLayout] = React.useState(() => completeLayout(props.defaultLayout))
+  const [ownLayout, setOwnLayout] = React.useState(initialLayout)
+  const layout = props.layout ? completeLayout(props.layout) : ownLayout
+  const { onLayoutChange } = props
+  const setLayout = (next: DataTableLayout) => {
+    if (!props.layout) setOwnLayout(next)
+    onLayoutChange?.(next)
+  }
+  /** A width while its handle is dragged, so the layout changes once, on release. */
+  const [dragWidth, setDragWidth] = React.useState<{ id: string; width: number } | null>(null)
+  /** What the polite live region last said about the layout, such as a column's new position. */
+  const [announcement, setAnnouncement] = React.useState("")
 
   /* ----- rows */
   const getRowId = React.useCallback(
@@ -565,24 +733,117 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   }
 
   /* ----- columns and layout */
-  const primary = columns.find((column) => column.primary) ?? columns[0]
+  // The column a row is named by, in checkbox and menu labels, whether or not it shows.
+  const namedBy = columns.find((column) => column.primary) ?? columns[0]
   const rowName = (row: Row) =>
-    (primary && formatCellValue(primary, getCellValue(primary, row), context)) || getRowId(row)
+    (namedBy && formatCellValue(namedBy, getCellValue(namedBy, row), context)) || getRowId(row)
   const hasActions = Boolean(rowActions)
+  const resolved = resolveColumns(columns, layout)
+  const visibleColumns = [...resolved.start, ...resolved.center, ...resolved.end]
+  // The row link goes in the primary column, or the first one showing once it is hidden.
+  const primary = namedBy && visibleColumns.includes(namedBy) ? namedBy : visibleColumns[0]
+
+  const canHide = (column: DataTableColumn<Row>) => column.hideable ?? hideable
+  const canReorder = (column: DataTableColumn<Row>) => column.reorderable ?? reorderable
+  const canResize = (column: DataTableColumn<Row>) => column.resizable ?? resizable
+  const canPin = (column: DataTableColumn<Row>) => column.pinnable ?? pinnable
+
+  const widthOf = (column: DataTableColumn<Row>) =>
+    dragWidth?.id === column.id ? clampWidth(column, dragWidth.width) : columnWidth(column, layout)
+  // Pinned columns stack from their edge inwards, after the selection or actions column.
+  const placements = new Map<string, Placement>()
+  let startOffset = selectable ? SELECT_WIDTH : 0
+  resolved.start.forEach((column, index) => {
+    const width = widthOf(column)
+    placements.set(column.id, { width, side: "start", offset: startOffset, edge: index === resolved.start.length - 1 })
+    startOffset += width
+  })
+  for (const column of resolved.center) placements.set(column.id, { width: widthOf(column) })
+  let endOffset = hasActions ? ACTIONS_WIDTH : 0
+  for (let index = resolved.end.length - 1; index >= 0; index--) {
+    const column = resolved.end[index]!
+    const width = widthOf(column)
+    placements.set(column.id, { width, side: "end", offset: endOffset, edge: index === 0 })
+    endOffset += width
+  }
+  const selectPlacement: Placement = { width: SELECT_WIDTH, side: "start", offset: 0, edge: !resolved.start.length }
+  const actionsPlacement: Placement = { width: ACTIONS_WIDTH, side: "end", offset: 0, edge: !resolved.end.length }
   const widths = [
     ...(selectable ? [SELECT_WIDTH] : []),
-    ...columns.map(columnWidth),
+    ...visibleColumns.map((column) => placements.get(column.id)!.width),
     ...(hasActions ? [ACTIONS_WIDTH] : []),
   ]
   const minWidth = widths.reduce((sum, width) => sum + width, 0)
-  // Every column, plus the filler that takes the space left over.
-  const span = widths.length + 1
+  const rowHeight = ROW_HEIGHT_CLASS[layout.density]
+  const stickyTop = height !== undefined
+
+  const announceMove = (next: DataTableLayout, column: DataTableColumn<Row>) => {
+    const center = resolveColumns(columns, next).center
+    const position = center.indexOf(column) + 1
+    if (position) setAnnouncement(fill(labels.columnMoved, { column: column.header, position, count: center.length }))
+  }
+  const move = (id: string, target: string) => {
+    const column = columns.find((c) => c.id === id)
+    const next = moveColumn(columns, layout, id, target)
+    if (!column || next === layout) return
+    setLayout(next)
+    announceMove(next, column)
+  }
+  const step = (column: DataTableColumn<Row>, direction: -1 | 1) => {
+    const next = stepColumn(columns, layout, column.id, direction)
+    if (next === layout) return
+    setLayout(next)
+    announceMove(next, column)
+  }
+  const resize = (column: DataTableColumn<Row>, width: number, done: boolean) => {
+    if (!done) {
+      setDragWidth({ id: column.id, width })
+      return
+    }
+    setDragWidth(null)
+    if (clampWidth(column, width) !== columnWidth(column, layout)) setLayout(resizeColumn(layout, column, width))
+  }
+  const visibleCount = visibleColumns.length
+  const sameLayout = (a: DataTableLayout, b: DataTableLayout) =>
+    JSON.stringify([orderedIds(columns, a), a.hidden, a.widths, a.pinned]) ===
+    JSON.stringify([orderedIds(columns, b), b.hidden, b.widths, b.pinned])
+  const resetColumns = () =>
+    setLayout({ ...initialLayout, density: layout.density })
 
   /* ----- the toolbar: search and filters */
   const filterFields = React.useMemo(
     () => (filterable ? filterFieldsFor({ columns, extraFilterFields }) : []),
     [filterable, columns, extraFilterFields]
   )
+  // The columns and density menus, at the end of the toolbar.
+  const byId = new Map(columns.map((column) => [column.id, column]))
+  const hideableColumns = orderedIds(columns, layout)
+    .map((columnId) => byId.get(columnId)!)
+    .filter(canHide)
+  const layoutMenus =
+    hideableColumns.length || densities.length > 1 ? (
+      <>
+        {hideableColumns.length ? (
+          <ColumnsMenu
+            labels={labels}
+            columns={hideableColumns.map((column) => {
+              const visible = !layout.hidden.includes(column.id)
+              return { id: column.id, header: column.header, visible, disabled: visible && visibleCount <= 1 }
+            })}
+            onToggle={(columnId, visible) => setLayout(setColumnHidden(layout, columnId, !visible))}
+            onReset={sameLayout(layout, initialLayout) ? undefined : resetColumns}
+          />
+        ) : null}
+        {densities.length > 1 ? (
+          <DensityMenu
+            densities={densities}
+            value={layout.density}
+            onChange={(density) => setLayout({ ...layout, density })}
+            labels={labels}
+          />
+        ) : null}
+      </>
+    ) : null
   const toolbar =
     filterable || search ? (
       <FilterBar
@@ -594,7 +855,10 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         locale={locale}
         timeZone={timeZone}
         labels={props.labels}
+        actions={layoutMenus}
       />
+    ) : layoutMenus ? (
+      <div className="flex flex-wrap items-center justify-end gap-2">{layoutMenus}</div>
     ) : null
 
   /* ----- what the body shows */
@@ -609,19 +873,83 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         ? "empty"
         : "rows"
 
-  /* ----- the scroll box gets a tab stop only when it scrolls */
+  /* ----- the scroll box: a tab stop only when it scrolls, and which edges hide columns */
   const scrollRef = React.useRef<HTMLDivElement>(null)
+  const theadRef = React.useRef<HTMLTableSectionElement>(null)
   const [scrolls, setScrolls] = React.useState(false)
+  const [overflow, setOverflow] = React.useState({ start: false, end: false })
+  const measureOverflow = React.useCallback(() => {
+    const box = scrollRef.current
+    if (!box) return
+    // scrollLeft runs negative in a right-to-left box, so take its size.
+    const scrolled = Math.abs(box.scrollLeft)
+    const start = scrolled > 0
+    const end = scrolled + box.clientWidth < box.scrollWidth - 1
+    setOverflow((current) => (current.start === start && current.end === end ? current : { start, end }))
+  }, [])
   React.useEffect(() => {
     const box = scrollRef.current
     if (!box) return
-    const measure = () => setScrolls(box.scrollWidth > box.clientWidth + 1)
+    const measure = () => {
+      setScrolls(box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1)
+      measureOverflow()
+    }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(box)
     if (box.firstElementChild) observer.observe(box.firstElementChild)
     return () => observer.disconnect()
-  }, [])
+  }, [measureOverflow])
+
+  // Page-scroll mode. The box scrolls sideways, which makes it a scroll
+  // container on both axes, so `position: sticky` on the header would stick
+  // to the box, which never scrolls up or down. Instead the header is moved
+  // down by script as the page scrolls, to sit under AppShell's top bar.
+  // One passive listener, at most one update per frame, and one layout read
+  // (the box's position) before one write (the header's transform).
+  React.useEffect(() => {
+    if (stickyTop) return
+    const box = scrollRef.current
+    const head = theadRef.current
+    if (!box || !head) return
+    let top = 0
+    let headHeight = 0
+    let frame = 0
+    let shift = 0
+    const readSizes = () => {
+      // `scroll-margin-top` holds `--app-shell-top-bar-height`, resolved to px.
+      top = parseFloat(getComputedStyle(box).scrollMarginTop) || 0
+      headHeight = head.offsetHeight
+    }
+    const apply = () => {
+      frame = 0
+      const rect = box.getBoundingClientRect()
+      const next = Math.max(0, Math.min(top - rect.top, rect.height - headHeight))
+      if (next === shift) return
+      shift = next
+      head.style.transform = next ? `translateY(${next}px)` : ""
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(apply)
+    }
+    const remeasure = () => {
+      readSizes()
+      schedule()
+    }
+    readSizes()
+    apply()
+    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("resize", remeasure, { passive: true })
+    const observer = new ResizeObserver(remeasure)
+    observer.observe(box)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("resize", remeasure)
+      observer.disconnect()
+      head.style.transform = ""
+    }
+  }, [stickyTop])
 
   /* ----- the shared right-click menu */
   const [menuRow, setMenuRow] = React.useState<Row | null>(null)
@@ -630,11 +958,22 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   /* ----- rendering */
   const sortIndex = new Map(state.sort.map((entry, index) => [entry.column, index]))
 
+  const thSurface = "bg-background in-data-[slot=card]:bg-card"
+  const fixedHeaderClass = (placement: Placement) =>
+    cn("border-border relative h-10 border-b px-3", thSurface, pinnedClass(placement, true))
+  const reorderIds = resolved.center.filter(canReorder).map((column) => column.id)
+
   const header = (
-    <thead>
+    // In page-scroll mode the script moves this down as the page scrolls; it
+    // stays above the rows, pinned cells included, as it passes over them.
+    <thead ref={theadRef} className="relative" style={stickyTop ? undefined : { zIndex: Z_PINNED_HEADER }}>
       <tr className="border-border">
         {selectable ? (
-          <th scope="col" className="border-border h-10 border-b px-3 text-left">
+          <th
+            scope="col"
+            style={placementStyle(selectPlacement, true, stickyTop)}
+            className={cn(fixedHeaderClass(selectPlacement), "text-left")}
+          >
             <Checkbox
               aria-label={labels.selectAll}
               className="align-middle"
@@ -644,62 +983,81 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
             />
           </th>
         ) : null}
-        {columns.map((column) => {
+        {visibleColumns.map((column) => {
+          const placement = placements.get(column.id)!
           const engineColumn = table.getColumn(column.id)
           const canSort = engineColumn?.getCanSort() ?? false
           const direction = state.sort.find((entry) => entry.column === column.id)?.direction
           const index = sortIndex.get(column.id)
-          const numeric = NUMERIC_COLUMN_TYPES.has(columnType(column))
-          // One header carries aria-sort: the column the rows are sorted by first.
-          const ariaSort =
-            index === 0 ? (direction === "asc" ? "ascending" : "descending") : undefined
-          const SortIcon = direction === "asc" ? ArrowUpIcon : direction === "desc" ? ArrowDownIcon : ArrowUpDownIcon
+          const side = pinnedSide(layout, column.id)
+          const centerIndex = resolved.center.indexOf(column)
+          const [min, max] = widthBounds(column)
           return (
-            <th
+            <HeaderCell
               key={column.id}
-              scope="col"
-              aria-sort={ariaSort}
-              className={cn(
-                "border-border text-muted-foreground h-10 border-b px-3 align-middle text-xs font-medium whitespace-nowrap",
-                numeric ? "text-right" : "text-left"
-              )}
-            >
-              {canSort ? (
-                <button
-                  type="button"
-                  onClick={engineColumn?.getToggleSortingHandler()}
-                  className={cn(
-                    "hover:text-foreground focus-visible:ring-ring/50 group/sort -mx-1 inline-flex max-w-[calc(100%+0.5rem)] items-center gap-1 rounded-sm px-1 py-0.5 outline-none focus-visible:ring-[3px]",
-                    numeric && "flex-row-reverse",
-                    direction && "text-foreground"
-                  )}
-                >
-                  <span className="truncate">{column.header}</span>
-                  <SortIcon
-                    aria-hidden
-                    className={cn(
-                      "size-3.5 shrink-0",
-                      !direction && "opacity-0 group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60"
-                    )}
-                  />
-                  {index !== undefined && state.sort.length > 1 ? (
-                    <span aria-hidden className="text-[0.625rem] tabular-nums">
-                      {index + 1}
-                    </span>
-                  ) : null}
-                </button>
-              ) : (
-                <span className="block truncate">{column.header}</span>
-              )}
-            </th>
+              id={column.id}
+              header={column.header}
+              numeric={NUMERIC_COLUMN_TYPES.has(columnType(column))}
+              width={placement.width}
+              style={placementStyle(placement, true, stickyTop)}
+              className={pinnedClass(placement, true)}
+              labels={labels}
+              fill={fill}
+              // One header carries aria-sort: the column the rows are sorted by first.
+              ariaSort={index === 0 ? (direction === "asc" ? "ascending" : "descending") : undefined}
+              sort={
+                canSort
+                  ? {
+                      direction,
+                      index,
+                      multi: state.sort.length > 1,
+                      onToggle: (event) => engineColumn?.getToggleSortingHandler()?.(event),
+                    }
+                  : undefined
+              }
+              reorderable={reorderIds.includes(column.id)}
+              move={
+                canReorder(column) && !side
+                  ? {
+                      left: centerIndex > 0,
+                      right: centerIndex < resolved.center.length - 1,
+                      onMove: (direction) => step(column, direction),
+                    }
+                  : undefined
+              }
+              pin={
+                canPin(column) ? { side, onPin: (next) => setLayout(pinColumn(layout, column.id, next)) } : undefined
+              }
+              hide={
+                canHide(column)
+                  ? {
+                      canHide: visibleCount > 1,
+                      onHide: () => setLayout(setColumnHidden(layout, column.id, true)),
+                    }
+                  : undefined
+              }
+              resize={
+                canResize(column)
+                  ? { min, max, onResize: (width, done) => resize(column, width, done) }
+                  : undefined
+              }
+            />
           )
         })}
         {hasActions ? (
-          <th scope="col" className="border-border h-10 border-b px-3">
+          <th
+            scope="col"
+            style={placementStyle(actionsPlacement, true, stickyTop)}
+            className={fixedHeaderClass(actionsPlacement)}
+          >
             <span className="sr-only">{labels.actionsColumn}</span>
           </th>
         ) : null}
-        <td aria-hidden className="border-border border-b p-0" />
+        <td
+          aria-hidden
+          style={stickyTop ? { position: "sticky", top: 0, zIndex: Z_HEADER } : undefined}
+          className={cn("border-border border-b p-0", thSurface)}
+        />
       </tr>
     </thead>
   )
@@ -720,7 +1078,10 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         className="group/row border-border hover:bg-muted/50 data-[state=selected]:bg-muted relative transition-colors [&>*]:border-b [&:last-child>*]:border-b-0"
       >
         {selectable ? (
-          <td className="border-border px-3 align-middle">
+          <td
+            style={placementStyle(selectPlacement, false, stickyTop)}
+            className={cn("border-border px-3 align-middle", pinnedClass(selectPlacement, false))}
+          >
             <Checkbox
               aria-label={fill(labels.selectRow, { name })}
               className="relative z-10 align-middle"
@@ -729,7 +1090,8 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
             />
           </td>
         ) : null}
-        {columns.map((column) => {
+        {visibleColumns.map((column) => {
+          const placement = placements.get(column.id)!
           const value = getCellValue(column, original)
           const numeric = NUMERIC_COLUMN_TYPES.has(columnType(column))
           const content = <CellContent column={column} row={original} value={value} context={context} />
@@ -761,10 +1123,13 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
           return (
             <td
               key={column.id}
+              style={placementStyle(placement, false, stickyTop)}
               className={cn(
-                "border-border h-10 overflow-hidden px-3 py-1 align-middle whitespace-nowrap",
+                "border-border overflow-hidden px-3 py-1 align-middle whitespace-nowrap",
+                rowHeight,
                 numeric && "text-right tabular-nums",
-                !isPrimary && RAISE_CONTROLS
+                !isPrimary && RAISE_CONTROLS,
+                pinnedClass(placement, false)
               )}
             >
               {cell}
@@ -772,7 +1137,10 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
           )
         })}
         {hasActions ? (
-          <td className="border-border px-2 text-right align-middle">
+          <td
+            style={placementStyle(actionsPlacement, false, stickyTop)}
+            className={cn("border-border px-2 text-right align-middle", pinnedClass(actionsPlacement, false))}
+          >
             {actions.length ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -799,7 +1167,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         {Array.from({ length: Math.min(state.pageSize, SKELETON_ROWS) }, (_, index) => (
           <tr key={index} className="border-border [&>*]:border-b [&:last-child>*]:border-b-0">
             {widths.map((_, cell) => (
-              <td key={cell} className="border-border h-10 px-3">
+              <td key={cell} className={cn("border-border px-3", rowHeight)}>
                 <Skeleton className="h-4 w-3/4" />
               </td>
             ))}
@@ -876,6 +1244,26 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const label = props["aria-label"]
   const labelledBy = props["aria-labelledby"]
 
+  const tableElement = (
+    <table
+      aria-label={label}
+      aria-labelledby={labelledBy}
+      aria-busy={pending || firstLoad || undefined}
+      className="w-full table-fixed border-separate border-spacing-0 text-sm"
+      style={{ minWidth }}
+    >
+      <colgroup>
+        {widths.map((width, index) => (
+          <col key={index} style={{ width }} />
+        ))}
+        {/* Takes the space left over, so every column keeps its width. */}
+        <col />
+      </colgroup>
+      {header}
+      {tbody}
+    </table>
+  )
+
   /* ----- footer */
   const showFooter =
     paginated && body !== "error" && body !== "skeleton" && (total > 0 || state.page > 1)
@@ -917,28 +1305,25 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         ) : null}
         <div
           ref={scrollRef}
-          className="focus-visible:ring-ring/50 overflow-x-auto outline-none focus-visible:ring-[3px] focus-visible:ring-inset"
+          onScroll={measureOverflow}
+          data-overflow-start={overflow.start || undefined}
+          data-overflow-end={overflow.end || undefined}
+          style={stickyTop ? { maxHeight: height } : undefined}
+          className={cn(
+            "group/scroll focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px] focus-visible:ring-inset",
+            stickyTop ? "overflow-auto" : cn("overflow-x-auto", STICKY_TOP)
+          )}
           {...(scrolls
             ? { role: "region", tabIndex: 0, "aria-label": label, "aria-labelledby": labelledBy }
             : {})}
         >
-          <table
-            aria-label={label}
-            aria-labelledby={labelledBy}
-            aria-busy={pending || firstLoad || undefined}
-            className="w-full table-fixed border-separate border-spacing-0 text-sm"
-            style={{ minWidth }}
-          >
-            <colgroup>
-              {widths.map((width, index) => (
-                <col key={index} style={{ width }} />
-              ))}
-              {/* Takes the space left over, so every column keeps its width. */}
-              <col />
-            </colgroup>
-            {header}
-            {tbody}
-          </table>
+          {reorderIds.length ? (
+            <ReorderContext id={id} items={reorderIds} onMove={move}>
+              {tableElement}
+            </ReorderContext>
+          ) : (
+            tableElement
+          )}
         </div>
         {message ? <div className="p-2">{message}</div> : null}
       </div>
@@ -1017,6 +1402,10 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
       {/* Announces the selection count as it changes, and the first load. */}
       <div role="status" className="sr-only">
         {selectedCount ? fill(labels.selected, { count: selectedCount }) : firstLoad ? labels.loading : ""}
+      </div>
+      {/* Announces where a moved column landed. */}
+      <div aria-live="polite" className="sr-only">
+        {announcement}
       </div>
 
       {selectable && selectedCount > 0 ? (

@@ -439,6 +439,10 @@ const topBar = "border-border bg-background/80 supports-[backdrop-filter]:bg-bac
  * under is marked active, so there is no state to wire. Below `md` the
  * `topnav` and `sidebar` layouts move into a sheet, and `rail` becomes a
  * bottom tab bar.
+ *
+ * The shell sets `--app-shell-top-bar-height` to its sticky top bar's height,
+ * so content that sticks below the bar, such as `DataTable`'s header, reads
+ * it rather than hard-coding the height.
  */
 function AppShell({
   layout = "sidebar",
@@ -507,7 +511,13 @@ function AppShell({
       data-slot="app-shell"
       data-layout={layout}
       data-collapsed={layout === "topnav" ? undefined : collapsed}
-      className={cn("bg-background text-foreground min-h-dvh", className)}
+      className={cn(
+        "bg-background text-foreground min-h-dvh",
+        // The sticky top bar's height, for content that sticks below it, such
+        // as DataTable's header. The topnav bar adds its 1 px border to h-14.
+        "[--app-shell-top-bar-height:3.5rem] data-[layout=topnav]:[--app-shell-top-bar-height:calc(3.5rem_+_1px)]",
+        className
+      )}
       {...props}
     >
       <a
