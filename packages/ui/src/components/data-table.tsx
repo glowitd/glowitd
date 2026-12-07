@@ -15,7 +15,12 @@ import {
   XIcon,
 } from "lucide-react"
 
+import { toast } from "sonner"
+
 import { filterFieldsFor } from "../lib/data-table-config"
+import { csvFilename, downloadCsv, toDataTableCsv, type DataTableExportOptions } from "../lib/data-table-csv"
+import { refreshPresets, sameView, type DataTableView, type DataTableViewState } from "../lib/data-table-view"
+import { todayISO } from "../lib/dates"
 import { useDataTableEngine, useRowWindow, type EngineRow } from "../lib/data-table-engine"
 import {
   DATA_TABLE_ROW_HEIGHTS,
@@ -67,6 +72,7 @@ import { Button } from "./button"
 import { Checkbox } from "./checkbox"
 import { CellEditor } from "./data-table-editor"
 import { ColumnsMenu, DensityMenu, GroupingMenu, HeaderCell, ReorderContext } from "./data-table-header"
+import { ExportMenu, ViewsMenu, errorText } from "./data-table-views"
 import {
   ContextMenu,
   ContextMenuContent,
@@ -338,6 +344,61 @@ export type DataTableProps<Row extends object> = {
   defaultExpanded?: string[]
   /** Called with the whole next list of expanded ids when the reader expands or collapses a row or group. */
   onExpandedChange?: (expanded: string[]) => void
+
+  /**
+   * Saved views, listed in the toolbar's "Views" menu. Choosing one applies
+   * its layout, sort, filters, search and grouping, and goes back to page 1.
+   * The menu shows once `views` or `onSaveView` is passed. Store views
+   * wherever you like, or spread `useLocalStorageViews(key)` for the browser.
+   */
+  views?: DataTableView[]
+  /**
+   * Saves the current view under the name the reader typed in the "Save
+   * view" dialog. Turns on "Save view…". Store it, give it an `id`, and pass
+   * it back in `views`. May be async: the dialog stays open until it settles,
+   * and shows the message if it throws.
+   */
+  onSaveView?: (name: string, view: DataTableViewState) => unknown
+  /** Deletes a saved view by its `id`. Turns on the "Delete view" submenu. A throw shows as a toast. */
+  onDeleteView?: (id: string) => unknown
+  /**
+   * Called with the whole view whenever the layout, sort, filters, search or
+   * grouping changes, but not on the first render: to keep the reader's last
+   * view between visits, or mark a saved view as changed.
+   */
+  onViewChange?: (view: DataTableViewState) => void
+
+  /**
+   * An "Export" button in the toolbar that downloads a CSV file. Default `false`.
+   *
+   * - Client mode: the table builds the file from the columns showing, in
+   *   display order, and every row that matches the filters and search, in
+   *   sort order. Grouped rows are written one per line, without the group
+   *   rows; a row's children follow it. Values are written as the cells show
+   *   them. A column with `exportable: false` is left out.
+   * - Server mode: the browser holds one page, so "Export" calls `onExport`,
+   *   and the export turns on only with it.
+   *
+   * With `selectable`, the button opens a menu with "Export all rows" and
+   * "Export N selected". The selected rows are written in the browser, in
+   * both modes, except after "Select all N matching" in server mode, which
+   * goes to `onExport` with the selection.
+   */
+  exportable?: boolean
+  /**
+   * Server mode: builds and delivers the export, for every row that matches
+   * `state`, or for `options.selection` when it is set. Build the file with
+   * `toDataTableCsv` where the rows are, then download it with `downloadCsv`,
+   * or send the browser to a route handler that streams it. May be async:
+   * the button shows a spinner until it settles, and a throw shows as a toast.
+   */
+  onExport?: (state: DataTableState, options: DataTableExportOptions<Row>) => void | Promise<unknown>
+  /**
+   * The downloaded file's name. Default: the table's `aria-label` in lower
+   * case with dashes, and today's date in `timeZone`, such as
+   * `deployments-2026-12-05.csv`; `export-2026-12-05.csv` without a label.
+   */
+  exportFilename?: string
 
   /** A BCP 47 locale for numbers, dates and counts. Default `"en-US"`. */
   locale?: string
@@ -894,6 +955,11 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     onExpand,
     renderExpanded,
     rowCanExpand,
+    views,
+    onSaveView,
+    onDeleteView,
+    exportable = false,
+    onExport,
     locale = "en-US",
     timeZone = "UTC",
     className,
@@ -1368,9 +1434,146 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const groupableColumns = orderedIds(columns, layout)
     .map((columnId) => byId.get(columnId)!)
     .filter(canGroup)
+  /* ----- views */
+  const viewState = React.useMemo<DataTableViewState>(
+    () => ({ layout, sort: state.sort, filters: state.filters, q: state.q, grouping }),
+    [layout, state.sort, state.filters, state.q, grouping]
+  )
+  // `onViewChange` fires after a change, not on the first render.
+  const viewJson = JSON.stringify(viewState)
+  const reportedView = React.useRef(viewJson)
+  const { onViewChange } = props
+  React.useEffect(() => {
+    if (reportedView.current === viewJson) return
+    reportedView.current = viewJson
+    onViewChange?.(viewState)
+  }, [viewJson, viewState, onViewChange])
+  const activeView = views?.find((view) => sameView(view, viewState, columns))
+  const applyView = (viewId: string) => {
+    const view = views?.find((other) => other.id === viewId)
+    if (!view) return
+    const known = new Set(columns.map((column) => column.id))
+    setLayout(completeLayout(view.layout))
+    if (!server) {
+      const nextGrouping = (view.grouping ?? []).filter((columnId) => known.has(columnId))
+      if (!props.grouping) setOwnGrouping(nextGrouping)
+      props.onGroupingChange?.(nextGrouping)
+    }
+    update({
+      sort: view.sort.filter((entry) => known.has(entry.column)),
+      // A preset such as "Last 30 days" means the last 30 days from today, not from the day the view was saved.
+      filters: refreshPresets(view.filters, filterFieldsFor({ columns, extraFilterFields }), timeZone),
+      q: view.q ?? "",
+      page: 1,
+    })
+    setAnnouncement(fill(labels.viewApplied, { name: view.name }))
+  }
+  const saveView = onSaveView
+    ? async (name: string) => {
+        await onSaveView(name, viewState)
+        setAnnouncement(fill(labels.viewSaved, { name }))
+      }
+    : undefined
+  const deleteView = onDeleteView
+    ? async (viewId: string) => {
+        const name = views?.find((view) => view.id === viewId)?.name ?? viewId
+        try {
+          await onDeleteView(viewId)
+          setAnnouncement(fill(labels.viewDeleted, { name }))
+        } catch (thrown) {
+          const message = fill(labels.deleteViewFailed, {
+            name,
+            message: errorText(thrown, labels.saveViewFailedFallback),
+          })
+          toast.error(message)
+        }
+      }
+    : undefined
+  const viewsMenu =
+    views !== undefined || saveView ? (
+      <ViewsMenu
+        views={views ?? []}
+        activeId={activeView?.id}
+        onApply={applyView}
+        onSave={saveView}
+        onDelete={deleteView}
+        labels={labels}
+        fill={fill}
+      />
+    ) : null
+
+  /* ----- export */
+  const canExport = exportable && (!server || Boolean(onExport))
+  if (process.env.NODE_ENV !== "production" && exportable && server && !onExport) {
+    warnOnce(
+      "exportable",
+      "DataTable: a server-mode table holds one page, so `exportable` needs `onExport` to export the matching rows."
+    )
+  }
+  const [exporting, setExporting] = React.useState(false)
+  /** The rows an export writes, in display order: no group rows, and each row's children after it. */
+  const exportRecords = () => {
+    const out: EngineRow<Row>[] = []
+    const walk = (rowsToWalk: EngineRow<Row>[]) => {
+      for (const row of rowsToWalk) {
+        if (!row.getIsGrouped()) out.push(row)
+        walk(row.subRows as EngineRow<Row>[])
+      }
+    }
+    walk(table.getSortedRowModel().rows as EngineRow<Row>[])
+    return out
+  }
+  const runExport = async (selected: boolean) => {
+    if (exporting) return
+    // The columns showing, in display order, as the layout has them (not as a narrow screen unpins them).
+    const columnIds = [...pinnedLayout.start, ...pinnedLayout.center, ...pinnedLayout.end]
+      .filter((column) => column.exportable !== false)
+      .map((column) => column.id)
+    const filename = props.exportFilename ?? csvFilename(props["aria-label"], todayISO({ timeZone }))
+    if (server && (!selected || allMatching)) {
+      if (!onExport) return
+      setExporting(true)
+      try {
+        await onExport(state, {
+          columns: columnIds,
+          filename,
+          selection: selected && selection.all ? selection : undefined,
+        })
+      } catch (thrown) {
+        const message = fill(labels.exportFailed, { message: errorText(thrown, labels.exportFailedFallback) })
+        toast.error(message)
+      } finally {
+        setExporting(false)
+      }
+      return
+    }
+    const records = selected
+      ? server
+        ? selection.all
+          ? []
+          : selection.rows
+        : exportRecords()
+            .filter(isChecked)
+            .map((row) => row.original)
+      : exportRecords().map((row) => row.original)
+    downloadCsv(toDataTableCsv(records, columns, { columnIds, locale, timeZone, labels }), filename)
+    setAnnouncement(fill(labels.exportDone, { count: records.length }))
+  }
+  const exportMenu = canExport ? (
+    <ExportMenu
+      selectable={selectable}
+      selectedCount={selectedCount}
+      pending={exporting}
+      onExport={runExport}
+      labels={labels}
+      fill={fill}
+    />
+  ) : null
+
   const layoutMenus =
-    groupableColumns.length || hideableColumns.length || densities.length > 1 ? (
+    viewsMenu || exportMenu || groupableColumns.length || hideableColumns.length || densities.length > 1 ? (
       <>
+        {viewsMenu}
         {groupableColumns.length ? (
           <GroupingMenu
             columns={groupableColumns.map((column) => ({ id: column.id, header: column.header }))}
@@ -1399,6 +1602,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
             labels={labels}
           />
         ) : null}
+        {exportMenu}
       </>
     ) : null
   const toolbar =

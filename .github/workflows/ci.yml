@@ -48,6 +48,11 @@ jobs:
       - name: DataTable URL state round-trips
         run: pnpm check:url
 
+      # DataTable's CSV export: formatting, quoting, and escaping against
+      # formula injection; and saved views comparing and reopening.
+      - name: DataTable CSV export and views
+        run: pnpm check:csv
+
       # Catches the version, the changelog and the docs site drifting apart —
       # which they did once, silently, before this check existed.
       - name: Release metadata is consistent
