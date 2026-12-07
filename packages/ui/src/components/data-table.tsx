@@ -7,6 +7,7 @@ import {
   ChevronRightIcon,
   ChevronsLeftIcon,
   ChevronsRightIcon,
+  CircleAlertIcon,
   EllipsisIcon,
   InboxIcon,
   Loader2Icon,
@@ -37,12 +38,16 @@ import {
   DEFAULT_DATA_TABLE_STATE,
   NUMERIC_COLUMN_TYPES,
   applyClientQuery,
+  columnEditor,
   columnType,
   fillLabel,
   formatCellValue,
+  fromDraft,
   getCellValue,
   isEmptyValue,
   mergeDataTableLabels,
+  sameCellValue,
+  toDraft,
   type DataTableColumn,
   type DataTableFilterField,
   type DataTableLabelsInput,
@@ -57,6 +62,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "./avatar"
 import { Badge } from "./badge"
 import { Button } from "./button"
 import { Checkbox } from "./checkbox"
+import { CellEditor } from "./data-table-editor"
 import { ColumnsMenu, DensityMenu, HeaderCell, ReorderContext } from "./data-table-header"
 import {
   ContextMenu,
@@ -252,6 +258,21 @@ export type DataTableProps<Row extends object> = {
   /** Makes each row a button, through its primary column's cell, for rows that open a sheet rather than a page. */
   onRowClick?: (row: Row) => void
 
+  /**
+   * Turns on editing for the columns that allow it (see a column's
+   * `editable` and `editor`), and with it the grid keyboard model: the table
+   * becomes `role="grid"`, takes one Tab stop, and the arrow keys move
+   * between cells, the header row included.
+   *
+   * The table calls it with the row, the column's `id` and the new value, and
+   * shows the new value at once. Save it, then update `rows`; until `rows`
+   * changes, the table keeps showing the value. Throw (or reject) to refuse
+   * the edit: the cell goes back to its value in `rows`, is marked
+   * `aria-invalid`, and shows the error's `message`, which is also announced.
+   * The table never saves anything itself.
+   */
+  onCellEdit?: (row: Row, column: string, value: unknown) => void | Promise<unknown>
+
   /** A BCP 47 locale for numbers, dates and counts. Default `"en-US"`. */
   locale?: string
   /** The IANA time zone `date` and `datetime` cells are shown in. Default `"UTC"`, so the server and the browser agree. */
@@ -278,6 +299,24 @@ const LOAD_AHEAD_ROWS = 10
 /** Controls inside a row that keep their own clicks rather than following the row's link. */
 const ROW_CONTROLS =
   "a, button, input, select, textarea, label, summary, [role=button], [role=checkbox], [role=menuitem], [role=switch], [contenteditable=true], [data-row-control]"
+
+/** The grid's keys for the selection and actions columns, beside the columns' own ids. */
+const SELECT_COLUMN = "@select"
+const ACTIONS_COLUMN = "@actions"
+
+/** What can take focus inside a cell: in grid mode each of these leaves the Tab order. */
+const CELL_FOCUSABLES =
+  'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex], [contenteditable="true"]'
+/** Every control inside a grid cell, so grid mode can take each out of the Tab order. */
+const GRID_CONTROLS = `[data-grid-cell] :is(${CELL_FOCUSABLES})`
+/** Controls that use the arrow keys themselves: on one of these, the arrows do not move between cells. */
+const KEEPS_ARROWS =
+  'input, textarea, select, [role=separator], [role=slider], [role=spinbutton], [role=combobox], [contenteditable="true"]'
+/** The keys that move between cells, also from a plain control inside one. */
+const MOVE_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"])
+
+/** What happened to a cell's last edit, until `rows` holds the saved value. */
+type CellEdit = { status: "saving" | "saved"; value: unknown } | { status: "error"; message: string }
 
 /** Elements inside a cell that keep their own clicks above the row's stretched link. */
 const RAISE_CONTROLS =
@@ -662,6 +701,34 @@ function RowActionsButton({
  * Return a promise from `onLoadMore`: the table does not call it again until
  * it settles. With `rowCount`, "Select all N matching" is offered; without
  * it, only the loaded rows can be selected.
+ *
+ * `onCellEdit` turns on editing for the columns marked `editable` (or given an
+ * `editor`), and the table becomes an ARIA grid with one Tab stop: the arrow
+ * keys move between cells, Enter or F2 edits, Escape cancels and Tab saves and
+ * moves on. The table shows the new value at once and never saves it: save it,
+ * update `rows`, and throw to refuse. Here `updateDeployment` stands for the
+ * app's own Server Action, which returns `{ error }` because Next.js hides a
+ * thrown error's message in production:
+ *
+ * ```tsx
+ * const columns: DataTableColumn<Deployment>[] = [
+ *   { id: "name", header: "Name", editable: true },
+ *   { id: "size", header: "Size (MB)", type: "number", editable: true },
+ * ]
+ *
+ * <DataTable
+ *   mode="client"
+ *   aria-label="Deployments"
+ *   columns={columns}
+ *   rows={rows}
+ *   rowId="id"
+ *   onCellEdit={async (row, column, value) => {
+ *     const { error } = await updateDeployment(row.id, column, value)
+ *     if (error) throw new Error(error)
+ *     setRows((current) => current.map((r) => (r.id === row.id ? { ...r, [column]: value } : r)))
+ *   }}
+ * />
+ * ```
  */
 function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const {
@@ -695,6 +762,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     rowActions,
     rowHref,
     onRowClick,
+    onCellEdit,
     locale = "en-US",
     timeZone = "UTC",
     className,
@@ -1020,6 +1088,90 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         ? "empty"
         : "rows"
 
+  /* ----- editing and the grid: state */
+  // Editing turns on with `onCellEdit` and a column that allows it, and the
+  // grid keyboard model comes with it. A read-only table stays a plain table,
+  // which is easier to read with a screen reader.
+  const editorFor = (column: DataTableColumn<Row>) => (onCellEdit ? columnEditor(column) : undefined)
+  const grid = Boolean(onCellEdit) && columns.some((column) => columnEditor(column) !== undefined)
+  /** The grid's columns, in display order: the selection column, the columns showing, the actions column. */
+  const gridColumns = [
+    ...(selectable ? [SELECT_COLUMN] : []),
+    ...visibleColumns.map((column) => column.id),
+    ...(hasActions ? [ACTIONS_COLUMN] : []),
+  ]
+  const indexById = React.useMemo(() => new Map(pageRows.map((row, index) => [row.id, index])), [pageRows])
+
+  /**
+   * The grid's one Tab stop. `row` is a row's id, or `null` for the header
+   * row; the indexes are where it was, for when its row or column goes.
+   */
+  type GridCell = { row: string | null; rowIndex: number; col: string; colIndex: number }
+  const [active, setActive] = React.useState<GridCell | null>(null)
+  const cellAt = (rowIndex: number, col: string): GridCell => ({
+    row: rowIndex < 0 ? null : (pageRows[rowIndex]?.id ?? null),
+    rowIndex,
+    col,
+    colIndex: gridColumns.indexOf(col),
+  })
+  /** Where the Tab stop is now: a row index (`-1` for the header) and a column key. */
+  const current: { rowIndex: number; col: string } | null = (() => {
+    if (!grid) return null
+    if (!active) {
+      // The first cell of the first row, past the selection column; the header when there are no rows.
+      return { rowIndex: pageRows.length ? 0 : -1, col: gridColumns[selectable && gridColumns.length > 1 ? 1 : 0]! }
+    }
+    // A row filtered away, or a column hidden, leaves the Tab stop nearest where it was.
+    const rowIndex =
+      active.row === null ? -1 : (indexById.get(active.row) ?? Math.min(active.rowIndex, pageRows.length - 1))
+    const col = gridColumns.includes(active.col)
+      ? active.col
+      : gridColumns[Math.max(0, Math.min(active.colIndex, gridColumns.length - 1))]!
+    return { rowIndex, col }
+  })()
+
+  /** A cell, or a row's first control (`col: null`), to focus once it has rendered. */
+  const [focusRequest, setFocusRequest] = React.useState<{ rowIndex: number; col: string | null } | null>(null)
+  const focusCell = (rowIndex: number, col: string | null) => {
+    if (grid && col !== null) setActive(cellAt(rowIndex, col))
+    setFocusRequest({ rowIndex, col })
+  }
+  /** The row holding focus. It stays rendered while virtualised, so scrolling it away cannot drop focus. */
+  const [focusRow, setFocusRow] = React.useState<number | null>(null)
+  /** The grid cell holding focus, as `rowIndex:col`, for the error tooltip. */
+  const [focusedCell, setFocusedCell] = React.useState<string | null>(null)
+  /** What last took focus inside the table, so focus can come back when it is unmounted. */
+  const lastFocus = React.useRef<{ el: HTMLElement; rowIndex: number | null; col: string | null } | null>(null)
+  /** `cursor` and `infinite`: how many rows there were when the last batch started loading. */
+  const loadFrom = React.useRef<number | null>(null)
+
+  /* ----- editing: the cell being edited, and the edits saving or refused */
+  const [editing, setEditing] = React.useState<{ id: number; row: string; col: string; draft: unknown } | null>(null)
+  /** The edit still open, by `id`: cleared the moment it ends, so a click and the focus it moves cannot end it twice. */
+  const openEdit = React.useRef<number | null>(null)
+  const editCount = React.useRef(0)
+  const [edits, setEdits] = React.useState<Record<string, CellEdit>>({})
+  /** Each cell's latest save, so an earlier one that settles late cannot overwrite it. */
+  const editRuns = React.useRef(new Map<string, number>())
+  /** The last refused edit, announced at once. */
+  const [editAnnouncement, setEditAnnouncement] = React.useState("")
+  /** The refused cell whose error tooltip the pointer opened. */
+  const [hoveredError, setHoveredError] = React.useState<string | null>(null)
+  const cellKey = (rowKey: string, col: string) => `${rowKey}\n${col}`
+  // Once `rows` changes it holds what was saved, so saved values stop standing in for it.
+  const [editedRows, setEditedRows] = React.useState(rows)
+  if (editedRows !== rows) {
+    setEditedRows(rows)
+    if (Object.values(edits).some((edit) => edit.status === "saved")) {
+      setEdits((current) => Object.fromEntries(Object.entries(current).filter(([, edit]) => edit.status !== "saved")))
+    }
+  }
+  /** A cell's value as shown: an edit saving or saved, otherwise the row's. */
+  const cellValue = (row: EngineRow<Row>, column: DataTableColumn<Row>) => {
+    const edit = edits[cellKey(row.id, column.id)]
+    return edit && edit.status !== "error" ? edit.value : getCellValue(column, row.original)
+  }
+
   /* ----- the scroll box: a tab stop only when it scrolls, and which edges hide columns */
   const rootRef = React.useRef<HTMLDivElement>(null)
   const scrollRef = React.useRef<HTMLDivElement>(null)
@@ -1034,14 +1186,20 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   // scrolls, from the top of the box when it does not. Read after every
   // render, because a banner or the toolbar above the rows can change it.
   const [rowsTop, setRowsTop] = React.useState(0)
+  /** How much of the top of the view the header covers, and in page-scroll mode `AppShell`'s top bar too. */
+  const [coveredTop, setCoveredTop] = React.useState(DATA_TABLE_ROW_HEIGHTS.default)
   const measureRowsTop = React.useCallback(() => {
     const table = tableRef.current
     const head = theadRef.current
-    if (!table || !head) return
+    const box = scrollRef.current
+    if (!table || !head || !box) return
     const next = stickyTop
       ? head.offsetHeight
       : table.getBoundingClientRect().top + window.scrollY + head.offsetHeight
     setRowsTop((current) => (Math.abs(current - next) < 0.5 ? current : next))
+    // `scroll-margin-top` holds `--app-shell-top-bar-height` in page-scroll mode.
+    const covered = head.offsetHeight + (stickyTop ? 0 : parseFloat(getComputedStyle(box).scrollMarginTop) || 0)
+    setCoveredTop((current) => (Math.abs(current - covered) < 0.5 ? current : covered))
   }, [stickyTop])
   React.useLayoutEffect(() => {
     if (virtual) measureRowsTop()
@@ -1060,10 +1218,18 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     getScrollElement: stickyTop ? getScrollBox : null,
     rowsTop,
     initialHeight: typeof height === "number" ? height : 1000,
+    // The row holding focus, the grid's Tab stop and a row about to take
+    // focus stay rendered wherever the reader scrolls.
+    keep: [focusRow, current?.rowIndex, focusRequest?.rowIndex].filter(
+      (index): index is number => typeof index === "number" && index >= 0
+    ),
+    scrollPaddingStart: coveredTop,
+    // Clear of the floating bulk-action bar.
+    scrollPaddingEnd: selectable ? 64 : 0,
   })
   const shownRows = rowWindow.indexes
-    ? rowWindow.indexes.map((index) => ({ row: pageRows[index]!, index }))
-    : pageRows.map((row, index) => ({ row, index }))
+    ? rowWindow.indexes.map((index, at) => ({ row: pageRows[index]!, index, gap: rowWindow.gaps[at]! }))
+    : pageRows.map((row, index) => ({ row, index, gap: 0 }))
   // The real size, for screen readers, when not every row is in the DOM: the
   // header row plus every row, or -1 while more can load and the total is unknown.
   const ariaRowCount =
@@ -1096,6 +1262,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const loadMore = () => {
     if (!loadsMore || !onLoadMore || !hasMore || inFlight.current || pending) return
     inFlight.current = true
+    loadFrom.current = rows.length
     setLoadStatus("loading")
     let result: unknown
     try {
@@ -1284,6 +1451,371 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     if (!control || !event.currentTarget.contains(control)) event.preventDefault()
   }
 
+  /* ----- editing: saving, starting and ending an edit */
+  const openActions = (row: EngineRow<Row>) => {
+    setActionsRow({ id: row.id, row: row.original })
+    setActionsOpen(true)
+  }
+
+  /** Shows `value` at once and hands it to `onCellEdit`; if that throws, the cell reverts and shows why. */
+  const saveCell = async (row: EngineRow<Row>, column: DataTableColumn<Row>, value: unknown) => {
+    if (!onCellEdit) return
+    const key = cellKey(row.id, column.id)
+    const run = (editRuns.current.get(key) ?? 0) + 1
+    editRuns.current.set(key, run)
+    setEdits((current) => ({ ...current, [key]: { status: "saving", value } }))
+    try {
+      await onCellEdit(row.original, column.id, value)
+      if (editRuns.current.get(key) === run) {
+        setEdits((current) => ({ ...current, [key]: { status: "saved", value } }))
+      }
+    } catch (error) {
+      if (editRuns.current.get(key) !== run) return
+      const message =
+        (error instanceof Error ? error.message : typeof error === "string" ? error : "") || labels.editFailedFallback
+      setEdits((current) => ({ ...current, [key]: { status: "error", message } }))
+      setEditAnnouncement(fill(labels.editFailed, { column: column.header, name: rowName(row.original), message }))
+    }
+  }
+
+  /** Enter, F2 or a double-click: edit the cell. A `checkbox` cell toggles and saves at once instead. */
+  const startEdit = (rowIndex: number, column: DataTableColumn<Row>) => {
+    const row = pageRows[rowIndex]
+    const editor = editorFor(column)
+    if (!row || !editor) return
+    const value = cellValue(row, column)
+    if (editor === "checkbox") {
+      void saveCell(row, column, !value)
+      return
+    }
+    setActive(cellAt(rowIndex, column.id))
+    const editId = ++editCount.current
+    openEdit.current = editId
+    setEditing({
+      id: editId,
+      row: row.id,
+      col: column.id,
+      draft: typeof editor === "function" ? value : toDraft(editor, column, value, timeZone),
+    })
+  }
+
+  /** The next editable cell after this one, row by row; this one at the end. */
+  const nextEditable = (rowIndex: number, col: string, step: 1 | -1) => {
+    const ids = visibleColumns.filter((column) => editorFor(column)).map((column) => column.id)
+    let r = rowIndex
+    let c = ids.indexOf(col) + step
+    while (r >= 0 && r < pageRows.length) {
+      if (c >= 0 && c < ids.length) return { rowIndex: r, col: ids[c]! }
+      r += step
+      c = step > 0 ? 0 : ids.length - 1
+    }
+    return { rowIndex, col }
+  }
+
+  /**
+   * Ends the edit. With `save`, hands `value` (or the draft) to `onCellEdit`
+   * when it changed. Then focuses the cell, or with `move` the next or
+   * previous editable cell; `focus: false` leaves focus where a click put it.
+   */
+  const endEdit = (options: { save: boolean; value?: { current: unknown }; move?: 1 | -1; focus?: boolean }) => {
+    if (!editing || openEdit.current !== editing.id) return
+    openEdit.current = null
+    const rowIndex = indexById.get(editing.row)
+    const column = columns.find((c) => c.id === editing.col)
+    setEditing(null)
+    if (rowIndex === undefined || !column) return
+    const row = pageRows[rowIndex]!
+    const editor = editorFor(column)
+    if (options.save && editor && editor !== "checkbox") {
+      const original = cellValue(row, column)
+      const raw = options.value ? options.value.current : editing.draft
+      const next = typeof editor === "function" ? raw : fromDraft(editor, column, raw, original, timeZone)
+      if (!sameCellValue(next, original)) void saveCell(row, column, next)
+    }
+    if (options.focus === false) return
+    const target = options.move ? nextEditable(rowIndex, column.id, options.move) : { rowIndex, col: column.id }
+    focusCell(target.rowIndex, target.col)
+  }
+  const endEditRef = React.useRef(endEdit)
+  React.useLayoutEffect(() => {
+    endEditRef.current = endEdit
+  })
+  // A press anywhere outside the cell and its popover ends the edit, saving the draft.
+  const isEditing = editing !== null
+  React.useEffect(() => {
+    if (!isEditing) return
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element
+      const cell = tableRef.current?.querySelector("[data-editing]")
+      if (cell?.contains(target)) return
+      if (target.closest("[data-radix-popper-content-wrapper], [role=listbox], [role=dialog]")) return
+      endEditRef.current({ save: true, focus: false })
+    }
+    document.addEventListener("pointerdown", onPointerDown, true)
+    return () => document.removeEventListener("pointerdown", onPointerDown, true)
+  }, [isEditing])
+
+  /* ----- the grid keyboard model */
+  /** F2 on a cell with controls: focus its first one. Tab then moves among them and Escape returns. */
+  const enterCell = (cell: HTMLElement) => {
+    cell.querySelector<HTMLElement>(CELL_FOCUSABLES)?.focus()
+  }
+  /** A click as the keyboard gives it, keeping Shift for a range of rows or a second sort column. */
+  const press = (element: Element | null, shiftKey = false) => {
+    element?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, shiftKey }))
+  }
+
+  /** Enter, Space or F2 on a cell that is not being edited. */
+  const activateCell = (event: React.KeyboardEvent, cell: HTMLElement, rowIndex: number, col: string) => {
+    const { key, shiftKey } = event
+    const checkbox = cell.querySelector("[role=checkbox]")
+    if (rowIndex < 0) {
+      // A header: Enter and Space sort (Shift adds the column to the sort), or tick every row.
+      if (key === "F2") enterCell(cell)
+      else if (col === SELECT_COLUMN) press(checkbox)
+      else press(cell.querySelector("[data-grid-sort]"), shiftKey)
+      return
+    }
+    const row = pageRows[rowIndex]
+    if (!row) return
+    if (col === SELECT_COLUMN) {
+      if (key === "F2") enterCell(cell)
+      else press(checkbox, shiftKey)
+      return
+    }
+    if (col === ACTIONS_COLUMN) {
+      if (key === "F2") enterCell(cell)
+      else if (cell.querySelector("button")) openActions(row)
+      return
+    }
+    const column = visibleColumns.find((c) => c.id === col)
+    const editor = column ? editorFor(column) : undefined
+    if (column && editor && (key !== " " || editor === "checkbox")) {
+      startEdit(rowIndex, column)
+      return
+    }
+    if (key === "F2") {
+      enterCell(cell)
+      return
+    }
+    if (key !== "Enter") return
+    // The cell's own link or button, as from a `cell` render; otherwise the row's link.
+    const control =
+      cell.querySelector<HTMLElement>("a[href], button") ??
+      cell.closest("tr")?.querySelector<HTMLElement>("[data-row-link]")
+    if (!control) return
+    if (control instanceof HTMLAnchorElement && (event.ctrlKey || event.metaKey || shiftKey)) {
+      window.open(control.href, "_blank", "noopener")
+    } else {
+      control.click()
+    }
+  }
+
+  const onGridKeyDown = (event: React.KeyboardEvent<HTMLTableElement>) => {
+    if (!current) return
+    const target = event.target as HTMLElement
+    const inTable = event.currentTarget.contains(target)
+    const { key } = event
+
+    // Tab saves and moves on, from the editor or from its open popover, even
+    // where the popover keeps Tab inside itself (and so has marked it used).
+    if (editing && key === "Tab") {
+      event.preventDefault()
+      endEdit({ save: true, move: event.shiftKey ? -1 : 1 })
+      return
+    }
+    // A key a popover, menu or calendar has already used (Radix marks Escape so) is not the grid's.
+    if (event.defaultPrevented) return
+
+    if (editing) {
+      // Every other key in the popover is the popover's: its first Escape closes it.
+      if (!inTable) return
+      if (key === "Escape") {
+        event.preventDefault()
+        endEdit({ save: false })
+      } else if (key === "Enter" && target.hasAttribute("data-grid-editor") && !event.nativeEvent.isComposing) {
+        event.preventDefault()
+        endEdit({ save: true })
+      }
+      return
+    }
+
+    if (!inTable) return
+    const cell = target.closest<HTMLElement>("[data-grid-cell]")
+    if (!cell || !event.currentTarget.contains(cell)) return
+    const header = cell.tagName === "TH"
+    const rowIndex = header ? -1 : Number(cell.closest("tr")?.dataset.rowIndex)
+    const col = cell.dataset.col
+    if (col === undefined || Number.isNaN(rowIndex)) return
+    const colIndex = gridColumns.indexOf(col)
+
+    if (target !== cell) {
+      // Focus is on a control inside the cell, from F2 or a click.
+      if (key === "Escape") {
+        event.preventDefault()
+        focusCell(rowIndex, col)
+        return
+      }
+      if (key === "Tab") {
+        const controls = Array.from(cell.querySelectorAll<HTMLElement>(CELL_FOCUSABLES))
+        const at = controls.findIndex((control) => control === target || control.contains(target))
+        const next = controls[(at + (event.shiftKey ? -1 : 1) + controls.length) % controls.length]
+        if (next) {
+          event.preventDefault()
+          next.focus()
+        }
+        return
+      }
+      // A button or link has no use for the arrows, so they still move between cells from one.
+      if (!MOVE_KEYS.has(key) || target.closest(KEEPS_ARROWS)) return
+    }
+
+    const lastRow = pageRows.length - 1
+    const lastCol = gridColumns.length - 1
+    const go = (r: number, c: number) => {
+      event.preventDefault()
+      focusCell(Math.max(-1, Math.min(r, lastRow)), gridColumns[Math.max(0, Math.min(c, lastCol))]!)
+    }
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
+    const toEnd = event.ctrlKey || event.metaKey
+    switch (key) {
+      case "ArrowDown":
+        if (event.altKey) {
+          // Alt+↓ opens the header's column menu, or the row's actions menu.
+          event.preventDefault()
+          if (header) {
+            cell
+              .querySelector("[data-grid-menu]")
+              ?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }))
+          } else if (hasActions && pageRows[rowIndex] && rowActions?.(pageRows[rowIndex]!.original).length) {
+            openActions(pageRows[rowIndex]!)
+          }
+          return
+        }
+        return go(rowIndex + 1, colIndex)
+      case "ArrowUp":
+        return go(rowIndex - 1, colIndex)
+      case "ArrowLeft":
+        return go(rowIndex, colIndex + (rtl ? 1 : -1))
+      case "ArrowRight":
+        return go(rowIndex, colIndex + (rtl ? -1 : 1))
+      case "Home":
+        return toEnd ? go(-1, 0) : go(rowIndex, 0)
+      case "End":
+        return toEnd ? go(lastRow, lastCol) : go(rowIndex, lastCol)
+      case "Enter":
+      case " ":
+      case "F2":
+        // Space would scroll the page.
+        event.preventDefault()
+        activateCell(event, cell, rowIndex, col)
+        return
+    }
+  }
+
+  /* ----- focus: tracking it, and never letting it drop to the page */
+  const onRootFocus = (event: React.FocusEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement
+    // A menu or popover in a portal reaches here through React, not the DOM.
+    if (!event.currentTarget.contains(target)) return
+    const tr = target.closest<HTMLElement>("tbody > tr[data-row-index]")
+    const rowIndex = tr ? Number(tr.dataset.rowIndex) : null
+    const cell = grid ? target.closest<HTMLElement>("[data-grid-cell]") : null
+    const col = cell?.dataset.col ?? null
+    lastFocus.current = { el: target, rowIndex, col }
+    setFocusRow(rowIndex)
+    // Focus that leaves the cell being edited ends the edit, saving the draft.
+    if (editing && !target.closest("[data-editing]")) endEdit({ save: true, focus: false })
+    if (!cell || col === null) {
+      setFocusedCell(null)
+      return
+    }
+    const cellRow = cell.tagName === "TH" ? -1 : (rowIndex ?? -1)
+    setFocusedCell(target === cell ? `${cellRow}:${col}` : null)
+    if (!current || current.rowIndex !== cellRow || current.col !== col) setActive(cellAt(cellRow, col))
+  }
+  const onRootBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    const next = event.relatedTarget as Node | null
+    // Focus went elsewhere on the page. (With no `relatedTarget` it went
+    // nowhere, as when its element is removed: then it is put back below.)
+    if (next && !event.currentTarget.contains(next)) {
+      lastFocus.current = null
+      setFocusedCell(null)
+    }
+  }
+
+  // Focus a requested cell or row once it has rendered, scrolling it clear
+  // of the sticky header (and in a virtualised table, into the window first).
+  React.useLayoutEffect(() => {
+    if (!focusRequest) return
+    setFocusRequest(null)
+    const table = tableRef.current
+    if (!table) return
+    const { rowIndex, col } = focusRequest
+    const row =
+      rowIndex < 0
+        ? table.tHead?.rows[0]
+        : table.querySelector<HTMLTableRowElement>(`tbody > tr[data-row-index="${rowIndex}"]`)
+    const target =
+      col !== null
+        ? row?.querySelector<HTMLElement>(`[data-col="${CSS.escape(col)}"]`)
+        : row?.querySelector<HTMLElement>(CELL_FOCUSABLES)
+    if (!target) return
+    if (rowIndex >= 0) rowWindow.scrollToIndex(rowIndex)
+    target.focus()
+  }, [focusRequest, rowWindow])
+
+  // When the element holding focus goes (its row filtered away or deleted,
+  // "Load more" gone after the last batch, the rows made inert while a change
+  // loads), focus moves to the nearest cell or control rather than the page.
+  React.useLayoutEffect(() => {
+    const last = lastFocus.current
+    if (!last) return
+    const inert = last.el.closest("[inert]") !== null
+    if (last.el.isConnected && !inert) return
+    const focused = document.activeElement
+    if (focused && focused !== document.body) return
+    lastFocus.current = null
+    const lastIndex = pageRows.length - 1
+    const loadMoreButton = last.el.dataset.slot === "data-table-load-more"
+    // Only the rows, the header's cells and "Load more": the toolbar and the footer keep their own focus.
+    if (!loadMoreButton && last.rowIndex === null && last.col === null) return
+    if (loadMoreButton) {
+      // The first row of the batch that loaded, where reading goes on.
+      if (lastIndex >= 0) focusCell(Math.min(loadFrom.current ?? lastIndex, lastIndex), current?.col ?? null)
+      return
+    }
+    if (grid && current) {
+      // Rows made inert cannot take focus: the column's header can.
+      focusCell(inert || lastIndex < 0 ? -1 : Math.min(last.rowIndex ?? -1, lastIndex), last.col ?? current.col)
+      return
+    }
+    if (last.rowIndex !== null && lastIndex >= 0 && !inert) focusCell(Math.min(last.rowIndex, lastIndex), null)
+  })
+
+  // Grid mode: every control inside a cell leaves the Tab order, links and
+  // buttons in `cell` renders included, so the grid is one Tab stop. They
+  // are reached through the grid instead.
+  React.useLayoutEffect(() => {
+    if (!grid) return
+    for (const control of tableRef.current?.querySelectorAll<HTMLElement>(GRID_CONTROLS) ?? []) {
+      if (control.tabIndex !== -1) control.tabIndex = -1
+    }
+  })
+
+  /** A grid cell's Tab stop and its place in the grid. Nothing outside grid mode. */
+  const gridCellProps = (rowIndex: number, col: string) =>
+    grid
+      ? {
+          "data-grid-cell": "",
+          "data-col": col,
+          tabIndex: current?.rowIndex === rowIndex && current.col === col ? 0 : -1,
+        }
+      : {}
+  const gridCellClass = grid
+    ? "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+    : undefined
+
   /* ----- rendering */
   const sortIndex = new Map(state.sort.map((entry, index) => [entry.column, index]))
 
@@ -1300,8 +1832,9 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         {selectable ? (
           <th
             scope="col"
+            {...gridCellProps(-1, SELECT_COLUMN)}
             style={placementStyle(selectPlacement, true, stickyTop)}
-            className={cn(fixedHeaderClass(selectPlacement), "text-left")}
+            className={cn(fixedHeaderClass(selectPlacement), "text-left", gridCellClass)}
           >
             <Checkbox
               aria-label={loadsMore ? labels.selectAllLoaded : labels.selectAll}
@@ -1329,7 +1862,9 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
               numeric={NUMERIC_COLUMN_TYPES.has(columnType(column))}
               width={placement.width}
               style={placementStyle(placement, true, stickyTop)}
-              className={pinnedClass(placement, true)}
+              className={cn(pinnedClass(placement, true), gridCellClass)}
+              grid={grid}
+              cellProps={gridCellProps(-1, column.id)}
               labels={labels}
               fill={fill}
               // One header carries aria-sort: the column the rows are sorted by first.
@@ -1385,8 +1920,9 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         {hasActions ? (
           <th
             scope="col"
+            {...gridCellProps(-1, ACTIONS_COLUMN)}
             style={placementStyle(actionsPlacement, true, stickyTop)}
-            className={fixedHeaderClass(actionsPlacement)}
+            className={cn(fixedHeaderClass(actionsPlacement), gridCellClass)}
           >
             <span className="sr-only">{labels.actionsColumn}</span>
           </th>
@@ -1400,6 +1936,9 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     </thead>
   )
 
+  // In page-scroll mode, a cell scrolled to by focus stops below the top bar and the header.
+  const cellScrollMargin = stickyTop ? undefined : "scroll-mt-[calc(var(--app-shell-top-bar-height,0px)_+_2.5rem)]"
+
   const renderRow = (row: EngineRow<Row>, index: number) => {
     const original = row.original
     const name = rowName(original)
@@ -1407,10 +1946,17 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     const actions = rowActions ? rowActions(original) : []
     const href = rowHref?.(original)
     const linked = href !== undefined || Boolean(onRowClick)
+    // In grid mode the link is not stretched over the row, so a click on an
+    // editable cell can focus it; a click anywhere else still follows the
+    // link, through the row's click handler.
+    const stretch = grid
+      ? "focus-visible:ring-ring focus-visible:ring-2"
+      : "focus-visible:after:ring-ring after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset"
     return (
       <tr
         key={row.id}
         data-row-id={row.id}
+        data-row-index={index}
         data-state={checked ? "selected" : undefined}
         aria-rowindex={ariaRowCount !== undefined ? index + 2 : undefined}
         // A row with no actions keeps the browser's own right-click menu.
@@ -1425,8 +1971,14 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
       >
         {selectable ? (
           <td
+            {...gridCellProps(index, SELECT_COLUMN)}
             style={placementStyle(selectPlacement, false, stickyTop)}
-            className={cn("border-border px-3 align-middle", pinnedClass(selectPlacement, false))}
+            className={cn(
+              "border-border px-3 align-middle",
+              pinnedClass(selectPlacement, false),
+              gridCellClass,
+              cellScrollMargin
+            )}
           >
             <Checkbox
               aria-label={fill(labels.selectRow, { name })}
@@ -1438,20 +1990,56 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         ) : null}
         {visibleColumns.map((column) => {
           const placement = placements.get(column.id)!
-          const value = getCellValue(column, original)
+          const value = cellValue(row, column)
           const numeric = NUMERIC_COLUMN_TYPES.has(columnType(column))
+          const editor = editorFor(column)
+          const key = cellKey(row.id, column.id)
+          const edit = edits[key]
+          const refused = edit?.status === "error" ? edit.message : undefined
+          const isEditing = editing?.row === row.id && editing.col === column.id
+          const errorId = `${id}-error-${index}-${column.id}`
           const content = <CellContent column={column} row={original} value={value} context={context} />
           const isPrimary = column === primary
           let cell: React.ReactNode = <span className="block truncate">{content}</span>
-          if (isPrimary && href !== undefined) {
-            // The link is stretched over the whole row by `after:`, so
-            // middle-click, cmd-click and screen readers treat the row as a link.
+          if (isEditing && editor && editor !== "checkbox") {
+            cell = (
+              <CellEditor
+                editor={editor}
+                column={column}
+                row={original}
+                value={value}
+                draft={editing.draft}
+                setDraft={(draft) => setEditing((current) => (current ? { ...current, draft } : current))}
+                commit={(...next: unknown[]) =>
+                  endEdit({ save: true, value: next.length ? { current: next[0] } : undefined })
+                }
+                cancel={() => endEdit({ save: false })}
+                label={fill(labels.editCell, { column: column.header, name })}
+                compact={layout.density === "compact"}
+                locale={locale}
+                timeZone={timeZone}
+              />
+            )
+          } else if (editor === "checkbox" && !column.cell) {
+            // A checkbox cell toggles and saves at once: a click, or Enter, Space or F2.
+            cell = (
+              <Checkbox
+                aria-label={fill(labels.editCell, { column: column.header, name })}
+                className="relative z-10 align-middle"
+                checked={Boolean(value)}
+                onClick={() => void saveCell(row, column, !value)}
+              />
+            )
+          } else if (isPrimary && href !== undefined) {
+            // Outside grid mode the link is stretched over the whole row by
+            // `after:`, so middle-click, cmd-click and screen readers treat
+            // the row as a link.
             cell = (
               <Link
                 href={href}
                 data-row-link
                 onClick={onRowClick ? () => onRowClick(original) : undefined}
-                className="focus-visible:after:ring-ring block truncate font-medium outline-none after:absolute after:inset-0 hover:underline focus-visible:after:ring-2 focus-visible:after:ring-inset"
+                className={cn("block truncate font-medium outline-none hover:underline", stretch)}
               >
                 {content}
               </Link>
@@ -1462,22 +2050,58 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
                 type="button"
                 data-row-link
                 onClick={() => onRowClick(original)}
-                className="focus-visible:after:ring-ring block max-w-full truncate text-left font-medium outline-none after:absolute after:inset-0 hover:underline focus-visible:after:ring-2 focus-visible:after:ring-inset"
+                className={cn("block max-w-full truncate text-left font-medium outline-none hover:underline", stretch)}
               >
                 {content}
               </button>
             )
           }
+          if (refused !== undefined && !isEditing) {
+            // The value went back to the row's. The reason is the cell's
+            // description, and shows in a tooltip on the icon while the cell
+            // has focus or the pointer is on the icon.
+            const tipOpen = hoveredError === key || focusedCell === `${index}:${column.id}`
+            cell = (
+              <span className={cn("flex min-w-0 items-center gap-1.5", numeric && "flex-row-reverse")}>
+                <Tooltip open={tipOpen} onOpenChange={(open) => setHoveredError(open ? key : null)}>
+                  <TooltipTrigger asChild>
+                    <span aria-hidden className="text-destructive relative z-10 inline-flex shrink-0">
+                      <CircleAlertIcon className="size-4" />
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent>{refused}</TooltipContent>
+                </Tooltip>
+                <span className="min-w-0 flex-1 truncate">{cell}</span>
+                <span id={errorId} hidden>
+                  {refused}
+                </span>
+              </span>
+            )
+          }
+          const editable = editor !== undefined
           return (
             <td
               key={column.id}
+              {...gridCellProps(index, column.id)}
+              // An editable cell keeps its own clicks: one focuses it, two edit it.
+              data-row-control={editable || undefined}
+              data-editing={isEditing || undefined}
+              aria-readonly={grid && !editable ? true : undefined}
+              aria-busy={edit?.status === "saving" || undefined}
+              aria-invalid={refused !== undefined || undefined}
+              aria-describedby={refused !== undefined ? errorId : undefined}
+              onDoubleClick={editable && !isEditing ? () => startEdit(index, column) : undefined}
               style={placementStyle(placement, false, stickyTop)}
               className={cn(
                 "border-border overflow-hidden px-3 align-middle whitespace-nowrap",
                 rowHeight,
                 numeric && "text-right tabular-nums",
                 !isPrimary && RAISE_CONTROLS,
-                pinnedClass(placement, false)
+                pinnedClass(placement, false),
+                gridCellClass,
+                cellScrollMargin,
+                isEditing && "px-1",
+                refused !== undefined && "ring-destructive ring-2 ring-inset"
               )}
             >
               {cell}
@@ -1486,8 +2110,14 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         })}
         {hasActions ? (
           <td
+            {...gridCellProps(index, ACTIONS_COLUMN)}
             style={placementStyle(actionsPlacement, false, stickyTop)}
-            className={cn("border-border px-2 text-right align-middle", pinnedClass(actionsPlacement, false))}
+            className={cn(
+              "border-border px-2 text-right align-middle",
+              pinnedClass(actionsPlacement, false),
+              gridCellClass,
+              cellScrollMargin
+            )}
           >
             {actions.length ? (
               <RowActionsButton
@@ -1495,10 +2125,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
                 open={actionsOpen}
                 label={fill(labels.rowActions, { name })}
                 compact={layout.density === "compact"}
-                onOpen={() => {
-                  setActionsRow({ id: row.id, row: original })
-                  setActionsOpen(true)
-                }}
+                onOpen={() => openActions(row)}
               />
             ) : null}
           </td>
@@ -1538,8 +2165,12 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
       // While a change loads, the rows on screen describe the previous state:
       // they fade, and `inert` keeps a click from acting on a row about to go.
       <tbody inert={pending} className={cn("transition-opacity", pending && "opacity-60")}>
-        {spacer(rowWindow.before, "before")}
-        {shownRows.map(({ row, index }) => renderRow(row, index))}
+        {shownRows.map(({ row, index, gap }) => (
+          <React.Fragment key={row.id}>
+            {spacer(gap, `before-${row.id}`)}
+            {renderRow(row, index)}
+          </React.Fragment>
+        ))}
         {spacer(rowWindow.after, "after")}
         {infinite && loadStatus === "loading" ? (
           // Announced by the status region below, so hidden here.
@@ -1617,6 +2248,8 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const tableElement = (
     <table
       ref={tableRef}
+      role={grid ? "grid" : undefined}
+      onKeyDown={grid ? onGridKeyDown : undefined}
       aria-rowcount={ariaRowCount}
       aria-label={label}
       aria-labelledby={labelledBy}
@@ -1648,7 +2281,13 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const sizeLabelId = `${id}-page-size`
 
   const root = (
-    <div ref={rootRef} data-slot="data-table" className={cn("flex min-w-0 flex-col gap-3", className)}>
+    <div
+      ref={rootRef}
+      data-slot="data-table"
+      onFocus={onRootFocus}
+      onBlur={onRootBlur}
+      className={cn("flex min-w-0 flex-col gap-3", className)}
+    >
       {toolbar}
       {selectable && body === "rows" && (allMatching || (allPageSelected && total > pageRows.length)) ? (
         <div className="bg-muted text-muted-foreground flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-md px-3 py-2 text-center text-sm">
@@ -1693,7 +2332,8 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
             "group/scroll focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px] focus-visible:ring-inset",
             stickyTop ? "overflow-auto" : cn("overflow-x-auto", STICKY_TOP)
           )}
-          {...(scrolls
+          // In grid mode the grid is the one Tab stop, and its cells scroll into view as they take focus.
+          {...(scrolls && !grid
             ? { role: "region", tabIndex: 0, "aria-label": label, "aria-labelledby": labelledBy }
             : {})}
         >
@@ -1800,6 +2440,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
             <Button
               size="sm"
               variant="outline"
+              data-slot="data-table-load-more"
               aria-disabled={loadStatus === "loading" || pending || undefined}
               onClick={loadMore}
             >
@@ -1825,8 +2466,26 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         </div>
       ) : null}
 
+      {/* Announces an edit that `onCellEdit` refused, at once. */}
+      {grid ? (
+        <div role="alert" className="sr-only">
+          {editAnnouncement}
+        </div>
+      ) : null}
+
       {hasActions ? (
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent
+          align="end"
+          // In grid mode, focus goes back to the cell rather than the button inside it.
+          onCloseAutoFocus={
+            grid && current
+              ? (event) => {
+                  event.preventDefault()
+                  focusCell(current.rowIndex, current.col)
+                }
+              : undefined
+          }
+        >
           <ActionItems actions={dropdownActions} parts={DROPDOWN_PARTS} />
         </DropdownMenuContent>
       ) : null}

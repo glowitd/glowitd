@@ -189,6 +189,15 @@ const PAIRS = [
   ["muted-foreground", "card", 4.5, "DataTable header in a Card"],
   ["foreground", ["muted", 0.5, "card"], 4.5, "DataTable pinned cell text in a hovered row in a Card"],
   ["muted-foreground", ["muted", 0.5, "card"], 4.5, "DataTable pinned empty cell in a hovered row in a Card"],
+  // Grid mode: the focused cell's inset ring is `ring`, and a refused edit's
+  // ring and icon `destructive`, on a selected or hovered row too. On
+  // `background` and `card` both are audited above.
+  ["ring", "muted", 3, "DataTable focused cell in a selected row"],
+  ["ring", ["muted", 0.5, "background"], 3, "DataTable focused cell in a hovered row"],
+  ["ring", "card", 3, "DataTable focused cell in a Card"],
+  ["destructive", "muted", 3, "DataTable refused cell in a selected row"],
+  ["destructive", ["muted", 0.5, "background"], 3, "DataTable refused cell in a hovered row"],
+  ["destructive", ["muted", 0.5, "card"], 3, "DataTable refused cell in a hovered row in a Card"],
 ]
 
 // ---------------------------------------------------------------------------

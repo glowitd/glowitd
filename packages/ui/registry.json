@@ -282,6 +282,20 @@
       ]
     },
     {
+      "name": "data-table-editor",
+      "type": "registry:ui",
+      "title": "Data Table Editor",
+      "description": "Data Table Editor from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/combobox.json",
+        "https://glowitd.dev/r/data-table-model.json",
+        "https://glowitd.dev/r/date-picker.json",
+        "https://glowitd.dev/r/input.json",
+        "https://glowitd.dev/r/select.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "data-table-header",
       "type": "registry:ui",
       "title": "Data Table Header",
@@ -307,6 +321,7 @@
         "https://glowitd.dev/r/checkbox.json",
         "https://glowitd.dev/r/context-menu.json",
         "https://glowitd.dev/r/data-table-config.json",
+        "https://glowitd.dev/r/data-table-editor.json",
         "https://glowitd.dev/r/data-table-engine.json",
         "https://glowitd.dev/r/data-table-header.json",
         "https://glowitd.dev/r/data-table-layout.json",
@@ -1368,6 +1383,7 @@
         "https://glowitd.dev/r/cta.json",
         "https://glowitd.dev/r/data-table.json",
         "https://glowitd.dev/r/data-table-config.json",
+        "https://glowitd.dev/r/data-table-editor.json",
         "https://glowitd.dev/r/data-table-engine.json",
         "https://glowitd.dev/r/data-table-header.json",
         "https://glowitd.dev/r/data-table-layout.json",

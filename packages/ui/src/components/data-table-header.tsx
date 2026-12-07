@@ -143,6 +143,14 @@ export type HeaderCellProps = {
     /** Called while dragging with `done: false`, and once with `done: true` when the width is final. */
     onResize: (width: number, done: boolean) => void
   }
+  /**
+   * Grid mode: the header cell is a cell of the grid. Its controls leave the
+   * Tab order (the grid reaches them), and a closed column menu returns focus
+   * to the cell rather than its button.
+   */
+  grid?: boolean
+  /** Extra attributes for the `th`, such as the grid's `tabIndex`. */
+  cellProps?: React.ThHTMLAttributes<HTMLTableCellElement> & Record<`data-${string}`, string | boolean | undefined>
 }
 
 /** One header cell: the sort button, the column menu and the resize handle. A `th`, so it stays a `columnheader`. */
@@ -200,6 +208,8 @@ function HeaderCellView({
   pin,
   hide,
   resize,
+  grid = false,
+  cellProps,
   thRef,
   thProps,
   dragStyle,
@@ -216,6 +226,7 @@ function HeaderCellView({
       ref={thRef}
       scope="col"
       aria-sort={ariaSort}
+      {...cellProps}
       {...thProps}
       style={{ ...style, ...dragStyle }}
       className={cn(
@@ -228,6 +239,8 @@ function HeaderCellView({
         {sort ? (
           <button
             type="button"
+            data-grid-sort
+            tabIndex={grid ? -1 : undefined}
             onClick={sort.onToggle}
             className={cn(
               "hover:text-foreground focus-visible:ring-ring/50 group/sort -mx-1 inline-flex min-w-0 items-center gap-1 rounded-sm px-1 py-0.5 outline-none focus-visible:ring-[3px]",
@@ -253,10 +266,12 @@ function HeaderCellView({
           <span className="block min-w-0 truncate">{header}</span>
         )}
         {hasMenu ? (
-          <ColumnMenu header={header} labels={labels} fill={fill} move={move} pin={pin} hide={hide} />
+          <ColumnMenu header={header} labels={labels} fill={fill} move={move} pin={pin} hide={hide} grid={grid} />
         ) : null}
       </div>
-      {resize ? <ResizeHandle header={header} width={width} labels={labels} fill={fill} {...resize} /> : null}
+      {resize ? (
+        <ResizeHandle header={header} width={width} labels={labels} fill={fill} grid={grid} {...resize} />
+      ) : null}
     </th>
   )
 }
@@ -269,7 +284,8 @@ function ColumnMenu({
   move,
   pin,
   hide,
-}: Pick<HeaderCellProps, "header" | "labels" | "fill" | "move" | "pin" | "hide">) {
+  grid,
+}: Pick<HeaderCellProps, "header" | "labels" | "fill" | "move" | "pin" | "hide" | "grid">) {
   const groups: React.ReactNode[] = []
   if (move) {
     groups.push(
@@ -320,6 +336,8 @@ function ColumnMenu({
               variant="ghost"
               size="icon-xs"
               aria-label={name}
+              data-grid-menu
+              tabIndex={grid ? -1 : undefined}
               // A press here opens the menu; it must not start a drag.
               onPointerDown={(event) => event.stopPropagation()}
               className="text-muted-foreground shrink-0 opacity-0 group-hover/th:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100"
@@ -333,10 +351,14 @@ function ColumnMenu({
       <DropdownMenuContent
         align="start"
         // "Move left" and "Move right" move this header in the DOM, which
-        // drops focus. Return it after the move has rendered.
+        // drops focus. Return it after the move has rendered: to the button,
+        // or in grid mode to its header cell.
         onCloseAutoFocus={(event) => {
           event.preventDefault()
-          requestAnimationFrame(() => triggerRef.current?.focus())
+          requestAnimationFrame(() => {
+            const trigger = triggerRef.current
+            ;(grid ? trigger?.closest<HTMLElement>("th") : trigger)?.focus()
+          })
         }}
       >
         {groups.map((group, index) => (
@@ -367,7 +389,9 @@ function ResizeHandle({
   onResize,
   labels,
   fill,
+  grid,
 }: {
+  grid?: boolean
   header: string
   width: number
   min: number
@@ -435,7 +459,7 @@ function ResizeHandle({
       aria-valuenow={width}
       aria-valuemin={min}
       aria-valuemax={max}
-      tabIndex={0}
+      tabIndex={grid ? -1 : 0}
       data-dragging={dragging || undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "data-table-editor",
+  "type": "registry:ui",
+  "title": "Data Table Editor",
+  "description": "Data Table Editor from the Glow design system.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://glowitd.dev/r/combobox.json",
+    "https://glowitd.dev/r/data-table-model.json",
+    "https://glowitd.dev/r/date-picker.json",
+    "https://glowitd.dev/r/input.json",
+    "https://glowitd.dev/r/select.json",
+    "https://glowitd.dev/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/data-table-editor.tsx",
+      "target": "components/ui/data-table-editor.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\n// The control that edits a `DataTable` cell. Internal: not exported from the\n// package. The table owns the edit: it holds the draft, so Tab can save it,\n// and it handles Escape and Tab. Each editor saves on its own commit gesture:\n// Enter in a text or number box, choosing an option, or choosing a day.\n\nimport * as React from \"react\"\n\nimport type { DataTableColumn, DataTableEditor } from \"@/lib/data-table-model\"\nimport { cn } from \"@/lib/utils\"\nimport { Combobox } from \"@/components/ui/combobox\"\nimport { DatePicker } from \"@/components/ui/date-picker\"\nimport { Input } from \"@/components/ui/input\"\nimport { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from \"@/components/ui/select\"\n\nexport type CellEditorProps<Row> = {\n  editor: Exclude<DataTableEditor<Row>, \"checkbox\">\n  column: DataTableColumn<Row>\n  row: Row\n  /** The cell's value before the edit. */\n  value: unknown\n  draft: unknown\n  setDraft: (draft: unknown) => void\n  /** Saves `value` when one is passed, otherwise the draft. */\n  commit: (value?: unknown) => void\n  cancel: () => void\n  /** The control's name, such as \"Branch for web-storefront-001\". */\n  label: string\n  compact: boolean\n  locale: string\n  timeZone: string\n}\n\n/** The editor for one cell. A popover editor (`select`, `combobox`, `date`) opens as it mounts. */\nexport function CellEditor<Row>({\n  editor,\n  column,\n  row,\n  value,\n  draft,\n  setDraft,\n  commit,\n  cancel,\n  label,\n  compact,\n  locale,\n  timeZone,\n}: CellEditorProps<Row>) {\n  if (typeof editor === \"function\") {\n    return <>{editor({ row, value, draft, setDraft, commit: (next?: unknown) => commit(next), cancel, label })}</>\n  }\n  // 28 px in a 32 px compact row, 32 px otherwise. The ring is drawn inside,\n  // because the cell clips what spills over its edges.\n  const height = compact ? \"h-7\" : \"h-8\"\n  const text = typeof draft === \"string\" ? draft : \"\"\n  switch (editor) {\n    case \"select\":\n      return (\n        <Select defaultOpen value={text} onValueChange={(next) => commit(next)}>\n          <SelectTrigger\n            size=\"sm\"\n            aria-label={label}\n            autoFocus\n            className={cn(\"w-full focus-visible:ring-inset\", height)}\n          >\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent>\n            {(column.options ?? []).map((option) => (\n              <SelectItem key={option.value} value={option.value}>\n                {option.label}\n              </SelectItem>\n            ))}\n          </SelectContent>\n        </Select>\n      )\n    case \"combobox\":\n      return (\n        <Combobox\n          defaultOpen\n          size=\"sm\"\n          aria-label={label}\n          options={(column.options ?? []).map((option) => ({ value: option.value, label: option.label }))}\n          value={text}\n          onValueChange={(next) => commit(next)}\n          className={height}\n        />\n      )\n    case \"date\":\n      return (\n        <DatePicker\n          defaultOpen\n          size=\"sm\"\n          aria-label={label}\n          locale={locale}\n          timeZone={timeZone}\n          value={text}\n          onValueChange={(next) => {\n            if (next) commit(next)\n          }}\n          className={height}\n        />\n      )\n    case \"number\":\n    case \"text\":\n      return (\n        <Input\n          autoFocus\n          // Enter in this box saves the edit.\n          data-grid-editor\n          aria-label={label}\n          type={editor === \"number\" ? \"number\" : \"text\"}\n          // `any`, so a decimal is valid in every number column.\n          step={editor === \"number\" ? \"any\" : undefined}\n          value={text}\n          onChange={(event) => setDraft(event.target.value)}\n          onFocus={(event) => event.currentTarget.select()}\n          className={cn(\"px-2 focus-visible:ring-inset md:text-sm\", height)}\n        />\n      )\n  }\n}\n"
+    }
+  ]
+}

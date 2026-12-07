@@ -306,9 +306,43 @@ under the `PageHeader`. For a short, fixed table with none of that, use `Table`.
   sets `--app-shell-top-bar-height`. In a `Card` or a dialog, pass `height={360}` (px, or
   any CSS length), and the table scrolls inside its own box instead.
 - Past 100 rows in the DOM the table virtualises by itself: it renders the rows in view,
-  keeps the `<table>`, and sets `aria-rowcount` and `aria-rowindex`. `virtualize={false}`
-  turns it off. The cost: find-in-page cannot see rows that are not rendered, so a long
-  list needs a `searchable` column.
+  keeps the `<table>`, and sets `aria-rowcount` and `aria-rowindex`. The row holding focus
+  stays rendered, so focus never drops to the page. `virtualize={false}` turns it off. The
+  cost: find-in-page cannot see rows that are not rendered, so a long list needs a
+  `searchable` column.
+- **Editing: handlers throw; Glow never saves.** Pass `onCellEdit={async (row, column, value) => …}`
+  and opt columns in: `editable: true` takes the editor from `type` (`text` → `"text"`;
+  `number`, `currency`, `percent` → `"number"`; `date`, `datetime` → `"date"`; `boolean` →
+  `"checkbox"`; `status` → `"select"`), or set `editor` to one of those, `"combobox"` (from
+  `options`) or a render function (`user` columns need one). The `date` editor hands back an
+  `ISODate`; a `datetime` column keeps its time of day. The table shows the new value at
+  once: save it, then update `rows`, and do not touch `rows` before the save succeeds.
+  Throw to refuse: the cell goes back to its value in `rows`, is marked `aria-invalid`,
+  shows the error's `message` in a tooltip and announces it. Next.js hides a thrown Server
+  Action error's message in production, so have the Server Action **return** `{ error }`
+  and throw `new Error(error)` in `onCellEdit`.
+- With editing on, the table is an ARIA grid with one Tab stop, and every control in a cell
+  or header leaves the Tab order. Do not add editing to get keyboard navigation: a
+  read-only table stays a `<table>`, which reads better with a screen reader. The keys:
+
+  | Key | Where | Does |
+  | --- | --- | --- |
+  | ←, →, ↑, ↓ | Any cell | Moves one cell, the header row included |
+  | Home, End | Any cell | First or last cell of the row |
+  | Ctrl+Home, Ctrl+End | Any cell | First cell of the header row, last cell of the last row |
+  | Tab, Shift+Tab | Any cell | Leaves the grid, or comes back to the same cell |
+  | Enter, Space | Header cell | Sorts; Shift adds the column to the sort |
+  | Alt+↓ | Header cell | Opens the column menu |
+  | Enter, F2 | Editable cell | Starts an edit (a `checkbox` cell toggles and saves; Space too) |
+  | Enter, Space | Selection cell | Ticks the row (Shift: a range), or in the header every row |
+  | Enter, Space, Alt+↓ | Actions cell | Opens the row's menu; Alt+↓ works from any cell of the row |
+  | Shift+F10 | A row's cell | The row's right-click menu |
+  | Enter | Other cell | Follows the cell's link or button, or the row's link |
+  | F2 | Cell with controls | Focuses its first control; Tab moves among them, Escape returns |
+  | Enter | Editing text or a number | Saves |
+  | Tab, Shift+Tab | Editing | Saves, and moves to the next or previous editable cell |
+  | Escape | Editing | Cancels; a `date`, `select` or `combobox` editor's first Escape closes its popover |
+  | Choosing a day or option | Editing | Saves |
 - **Choose `pagination` by how the reader moves through the rows.** `"pages"` (the
   default) for most lists: a total, page controls, the page in the URL. In server mode,
   `"cursor"` for an API that reads forward with a cursor (a "Load more" button), and
