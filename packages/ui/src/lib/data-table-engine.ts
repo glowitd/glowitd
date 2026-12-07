@@ -10,9 +10,15 @@
 
 import * as React from "react"
 import {
+  columnGroupingFeature,
+  constructAggregationFn,
+  createExpandedRowModel,
+  createGroupedRowModel,
   createPaginatedRowModel,
   functionalUpdate,
   createSortedRowModel,
+  rowAggregationFeature,
+  rowExpandingFeature,
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
@@ -21,22 +27,51 @@ import {
   tableFeatures,
   useTable,
   type ColumnDef,
+  type ExpandedState,
   type PaginationState,
   type RowSelectionState,
   type SortingState,
 } from "@tanstack/react-table"
 import { defaultRangeExtractor, useVirtualizer, useWindowVirtualizer, type Range } from "@tanstack/react-virtual"
 
-import { columnType, sortValue, type DataTableColumn, type DataTableSort } from "./data-table-model"
+import {
+  aggregateValues,
+  columnAggregate,
+  columnType,
+  groupKey,
+  sortValue,
+  type DataTableAggregate,
+  type DataTableColumn,
+  type DataTableSort,
+} from "./data-table-model"
+
+/** One of Glow's aggregates as a TanStack aggregation function, over each row's sort value. */
+function aggregationFn(aggregate: DataTableAggregate) {
+  return constructAggregationFn({
+    aggregate: ({ rows, getValue }) => aggregateValues(aggregate, rows.map((row) => getValue(row))),
+  })
+}
 
 /**
  * Every feature `DataTable` uses, registered once at module scope as v9
- * requires. A later feature (filtering, sizing, pinning) joins this one call.
+ * requires. A later feature joins this one call.
  */
 export const dataTableFeatures = tableFeatures({
+  columnGroupingFeature,
+  groupedRowModel: createGroupedRowModel(),
+  rowAggregationFeature,
+  aggregationFns: {
+    sum: aggregationFn("sum"),
+    count: aggregationFn("count"),
+    average: aggregationFn("average"),
+    min: aggregationFn("min"),
+    max: aggregationFn("max"),
+  },
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
   sortFns: { alphanumeric: sortFn_alphanumeric, basic: sortFn_basic },
+  rowExpandingFeature,
+  expandedRowModel: createExpandedRowModel(),
   rowPaginationFeature,
   paginatedRowModel: createPaginatedRowModel(),
   rowSelectionFeature,
@@ -44,14 +79,15 @@ export const dataTableFeatures = tableFeatures({
 
 export type DataTableFeatures = typeof dataTableFeatures
 
-/** Glow column → TanStack column. Only the accessor and sorting go across. */
+/** Glow column → TanStack column. Only the accessor, sorting, grouping and the aggregate go across. */
 export function toEngineColumns<Row extends object>(
   columns: DataTableColumn<Row>[],
-  { sortable }: { sortable: boolean }
+  { sortable, groupable, timeZone }: { sortable: boolean; groupable: boolean; timeZone: string }
 ): ColumnDef<DataTableFeatures, Row>[] {
   return columns.map((column) => {
     const type = columnType(column)
     const byValue = type !== "text" && type !== "status" && type !== "user"
+    const aggregate = columnAggregate(column)
     return {
       id: column.id,
       accessorFn: (row: Row) => sortValue(column, row),
@@ -60,6 +96,10 @@ export function toEngineColumns<Row extends object>(
       sortFn: byValue ? "basic" : "alphanumeric",
       // Empty cells sort last whichever way the column sorts.
       sortUndefined: "last",
+      enableGrouping: column.groupable ?? groupable,
+      getGroupingValue: (row: Row) => groupKey(column, row, timeZone),
+      // Explicitly none otherwise: TanStack's default, "auto", would sum every number column.
+      aggregationFn: aggregate,
     }
   })
 }
@@ -90,30 +130,61 @@ export type EngineOptions<Row extends object> = {
   selectable: boolean
   rowSelection: Record<string, true>
   onRowSelectionChange: (next: Record<string, true>) => void
+  /** The column ids the rows group by, outermost first. Empty: no grouping. */
+  grouping: string[]
+  /** Client mode with `groupable`: columns can group. */
+  groupable: boolean
+  /** The ids of the rows and groups that are expanded. */
+  expanded: string[]
+  onExpandedChange: (next: string[]) => void
+  /** A row's children, or `undefined` for none. */
+  getSubRows?: (row: Row) => Row[] | undefined
+  /** Whether a row (not a group) can expand. */
+  getRowCanExpand: (row: Row, hasChildren: boolean) => boolean
+  timeZone: string
+}
+
+function toExpandedState(ids: string[]): ExpandedState {
+  return Object.fromEntries(ids.map((id) => [id, true]))
+}
+
+function fromExpandedState(state: ExpandedState, rowIds: () => string[]): string[] {
+  if (state === true) return rowIds()
+  return Object.keys(state).filter((id) => state[id])
 }
 
 /** The TanStack table behind a `DataTable`. Its type stays inside the component. */
 export function useDataTableEngine<Row extends object>(options: EngineOptions<Row>) {
-  const { columns, sortable, sort, page, pageSize, rowSelection } = options
-  const engineColumns = React.useMemo(() => toEngineColumns(columns, { sortable }), [columns, sortable])
+  const { columns, sortable, sort, page, pageSize, rowSelection, groupable, timeZone, expanded } = options
+  const engineColumns = React.useMemo(
+    () => toEngineColumns(columns, { sortable, groupable, timeZone }),
+    [columns, sortable, groupable, timeZone]
+  )
+  const expandedState = React.useMemo(() => toExpandedState(expanded), [expanded])
   const sorting = React.useMemo(() => toSortingState(sort), [sort])
   const pagination: PaginationState = React.useMemo(
     () => ({ pageIndex: page - 1, pageSize }),
     [page, pageSize]
   )
 
-  return useTable({
+  const table = useTable({
     features: dataTableFeatures,
     columns: engineColumns,
     data: options.data,
     getRowId: options.getRowId,
-    state: { sorting, pagination, rowSelection: rowSelection as RowSelectionState },
+    getSubRows: options.getSubRows,
+    state: {
+      sorting,
+      pagination,
+      rowSelection: rowSelection as RowSelectionState,
+      grouping: options.grouping,
+      expanded: expandedState,
+    },
     onSortingChange: (updater) => options.onSortChange(fromSortingState(functionalUpdate(updater, sorting))),
     onRowSelectionChange: (updater) =>
       options.onRowSelectionChange(functionalUpdate(updater, rowSelection as RowSelectionState)),
     manualSorting: options.manual,
     manualPagination: options.manual || !options.paginate,
-    enableRowSelection: options.selectable,
     // Asc, then desc, then off. Shift-click adds a column to the sort.
     sortDescFirst: false,
     enableSortingRemoval: true,
@@ -121,7 +192,28 @@ export function useDataTableEngine<Row extends object>(options: EngineOptions<Ro
     isMultiSortEvent: (event) => Boolean((event as { shiftKey?: boolean } | undefined)?.shiftKey),
     // The table owns `page` through `DataTableState`; TanStack must not reset it.
     autoResetPageIndex: false,
+    // A group is not a record: its checkbox stands for its rows, which the
+    // table ticks itself. A parent row's own checkbox ticks only that row.
+    enableRowSelection: (row) => options.selectable && !row.getIsGrouped(),
+    enableSubRowSelection: false,
+    enableGrouping: groupable,
+    // Grouped columns stay where the layout puts them.
+    groupedColumnMode: false,
+    onExpandedChange: (updater) =>
+      options.onExpandedChange(
+        fromExpandedState(functionalUpdate(updater, expandedState), () =>
+          table.getPrePaginatedRowModel().flatRows.map((row) => row.id)
+        )
+      ),
+    getRowCanExpand: (row) =>
+      row.getIsGrouped() ? true : options.getRowCanExpand(row.original, row.subRows.length > 0),
+    // Expansion is the app's to reset, through `expanded`.
+    autoResetExpanded: false,
+    // A page holds `pageSize` top-level rows or groups; the rows under an
+    // expanded one stay on its page.
+    paginateExpandedRows: false,
   })
+  return table
 }
 
 export type DataTableEngine<Row extends object> = ReturnType<typeof useDataTableEngine<Row>>
@@ -139,6 +231,15 @@ export type RowWindowOptions = {
   count: number
   /** Every row's height in px: fixed per density, so no row is measured. */
   rowHeight: number
+  /**
+   * For a line that is not a row, such as an expanded row's detail panel:
+   * the height to assume until it is measured. `undefined` for a row, which
+   * is always `rowHeight`. Only lines with a size here are measured, through
+   * `measure`.
+   */
+  measuredSize?: (index: number) => number | undefined
+  /** A stable key per index, so a measured height stays with its line when lines come and go above it. */
+  getKey?: (index: number) => string
   /**
    * The box the rows scroll in, for a table with `height`. `null`: the rows
    * scroll with the page, and the window is measured instead.
@@ -185,12 +286,22 @@ export type RowWindow = {
    * row's own `scrollIntoView` or `focus()` does the job.
    */
   scrollToIndex: (index: number) => boolean
+  /**
+   * A ref for a line with a `measuredSize`, carrying `data-index`: its real
+   * height replaces the estimate.
+   */
+  measure: (element: HTMLTableRowElement | null) => void
 }
 
 export function useRowWindow(options: RowWindowOptions): RowWindow {
   const { enabled, count, rowHeight, getScrollElement, rowsTop, initialHeight } = options
   const inBox = getScrollElement !== null
-  const estimateSize = React.useCallback(() => rowHeight, [rowHeight])
+  const { measuredSize, getKey } = options
+  const estimateSize = React.useCallback(
+    (index: number) => measuredSize?.(index) ?? rowHeight,
+    [measuredSize, rowHeight]
+  )
+  const getItemKey = React.useCallback((index: number) => getKey?.(index) ?? index, [getKey])
   // A string, so a new array of the same indexes keeps the extractor, and
   // TanStack's memo, as they were.
   const keepKey = [...new Set(options.keep ?? [])]
@@ -210,6 +321,7 @@ export function useRowWindow(options: RowWindowOptions): RowWindow {
   const shared = {
     count,
     estimateSize,
+    getItemKey,
     overscan: OVERSCAN,
     scrollMargin: rowsTop,
     initialRect: { width: 0, height: initialHeight },
@@ -240,12 +352,20 @@ export function useRowWindow(options: RowWindowOptions): RowWindow {
     [enabled, count, virtualizer]
   )
 
-  if (!enabled) return { indexes: null, gaps: [], after: 0, scrollToIndex }
-  // Every row is `rowHeight` tall and never measured, so a run of rows left
-  // out is that many heights.
-  const indexes = virtualizer.getVirtualItems().map((item) => item.index)
-  const gaps = indexes.map((index, at) => (index - (at === 0 ? 0 : indexes[at - 1]! + 1)) * rowHeight)
-  const last = indexes[indexes.length - 1]
-  const after = last === undefined ? count * rowHeight : (count - 1 - last) * rowHeight
-  return { indexes, gaps, after, scrollToIndex }
+  const measure = React.useCallback(
+    (element: HTMLTableRowElement | null) => {
+      if (enabled) virtualizer.measureElement(element)
+    },
+    [enabled, virtualizer]
+  )
+
+  if (!enabled) return { indexes: null, gaps: [], after: 0, scrollToIndex, measure }
+  // Rows are `rowHeight` tall and never measured; only lines with a
+  // `measuredSize` are. A spacer stands in for the lines between two rendered ones.
+  const items = virtualizer.getVirtualItems()
+  const indexes = items.map((item) => item.index)
+  const gaps = items.map((item, at) => Math.max(0, item.start - (at === 0 ? rowsTop : items[at - 1]!.end)))
+  const last = items[items.length - 1]
+  const after = Math.max(0, rowsTop + virtualizer.getTotalSize() - (last ? last.end : rowsTop))
+  return { indexes, gaps, after, scrollToIndex, measure }
 }

@@ -149,7 +149,30 @@ export type DataTableColumn<Row> = {
    *   back the same kind it holds: a `Date`, a timestamp or an ISO 8601 string.
    */
   editor?: DataTableEditor<Row>
+  /**
+   * Overrides the table's `groupable` for this column, in either direction.
+   * Client mode only. Rows group by the value as the column shows it: a
+   * `status` by its option, a `user` by name, and a `date` or `datetime` by
+   * its day in the table's `timeZone`.
+   */
+  groupable?: boolean
+  /**
+   * What a group row shows in this column: a value worked out from the
+   * group's rows, formatted as the column formats its cells.
+   *
+   * - `"sum"` and `"average"`: `number`, `currency` and `percent` columns.
+   * - `"min"` and `"max"`: those, and `date` and `datetime` (the earliest
+   *   and latest).
+   * - `"count"`: any column. How many of the group's rows have a value in
+   *   it, shown as a plain number.
+   *
+   * Empty cells are left out of every aggregate. Default: none.
+   */
+  aggregate?: DataTableAggregate
 }
+
+/** What a group row shows in a column: see a column's `aggregate`. */
+export type DataTableAggregate = "sum" | "count" | "average" | "min" | "max"
 
 /** The editors a `DataTable` column can use without writing one. */
 export type DataTableEditorType = "text" | "number" | "select" | "combobox" | "checkbox" | "date"
@@ -499,14 +522,43 @@ export type DataTableLabels = {
   editFailed: string
   /** The `{message}` when the error `onCellEdit` threw has none. */
   editFailedFallback: string
+
+  /* ----- grouping and expansion */
+  /** The toolbar button and menu that group the rows. */
+  groupBy: string
+  /** The toolbar button once rows are grouped. `{count}` is how many columns they group by. */
+  groupByCount: string
+  /** The item in the toolbar menu that removes every grouping. */
+  ungroupAll: string
+  /** In a header's menu. `{column}` is the header text. */
+  groupByColumn: string
+  /** In a header's menu, once the rows group by that column. `{column}` is the header text. */
+  ungroupColumn: string
+  /** A group row's count beside its value, for one row. */
+  groupCountOne: string
+  /** A group row's count beside its value. `{count}`. */
+  groupCount: string
+  /** A group's name in its expand button and selection checkbox: `{column}` and `{value}`. */
+  groupName: string
+  /** Which groups are showing, in the footer while the rows are grouped. */
+  groupRange: string
+  /** The expand button of a row or group, with `aria-expanded`. `{name}` is the row's primary cell as text, or the group's name. */
+  expandRow: string
+  /** The row shown while `onExpand` loads a row's children, also announced. */
+  loadingChildren: string
+  /** Shown when `onExpand` throws, beside a "Try again" button, also announced. `{name}` is the row's primary cell as text. */
+  childrenError: string
+  /** The short names of the aggregates, shown before a group row's values. */
+  aggregates: Record<DataTableAggregate, string>
 }
 
 /**
- * Labels as a `labels` prop takes them: any of them, with `operators` merged
- * operator by operator.
+ * Labels as a `labels` prop takes them: any of them, with `operators` and
+ * `aggregates` merged entry by entry.
  */
-export type DataTableLabelsInput = Partial<Omit<DataTableLabels, "operators">> & {
+export type DataTableLabelsInput = Partial<Omit<DataTableLabels, "operators" | "aggregates">> & {
   operators?: Partial<DataTableLabels["operators"]>
+  aggregates?: Partial<DataTableLabels["aggregates"]>
 }
 
 /**
@@ -609,15 +661,29 @@ export const DATA_TABLE_LABELS: DataTableLabels = {
   editCell: "{column} for {name}",
   editFailed: "{column} for {name} was not saved. {message}",
   editFailedFallback: "The change could not be saved.",
+  groupBy: "Group by",
+  groupByCount: "Group by ({count})",
+  ungroupAll: "Ungroup all",
+  groupByColumn: "Group by {column}",
+  ungroupColumn: "Stop grouping by {column}",
+  groupCountOne: "1 row",
+  groupCount: "{count} rows",
+  groupName: "{column}: {value}",
+  groupRange: "{from}–{to} of {total} groups",
+  expandRow: "Expand {name}",
+  loadingChildren: "Loading rows…",
+  childrenError: "The rows under {name} could not load.",
+  aggregates: { sum: "Total", count: "Count", average: "Avg", min: "Min", max: "Max" },
 }
 
-/** `DATA_TABLE_LABELS` with a `labels` prop laid over it, `operators` merged one by one. */
+/** `DATA_TABLE_LABELS` with a `labels` prop laid over it, `operators` and `aggregates` merged one by one. */
 export function mergeDataTableLabels(labels?: DataTableLabelsInput): DataTableLabels {
   if (!labels) return DATA_TABLE_LABELS
   return {
     ...DATA_TABLE_LABELS,
     ...labels,
     operators: { ...DATA_TABLE_LABELS.operators, ...labels.operators },
+    aggregates: { ...DATA_TABLE_LABELS.aggregates, ...labels.aggregates },
   }
 }
 
@@ -1034,4 +1100,88 @@ export function sameCellValue(a: unknown, b: unknown): boolean {
   const ta = a instanceof Date ? a.getTime() : a
   const tb = b instanceof Date ? b.getTime() : b
   return Object.is(ta, tb)
+}
+
+/* ------------------------------------------------- grouping and aggregation */
+
+const RANGE_TYPES: ReadonlySet<DataTableColumnType> = new Set(["number", "currency", "percent", "date", "datetime"])
+
+/** The column types each aggregate can summarise. `count` takes any. */
+const AGGREGATE_TYPES: Record<Exclude<DataTableAggregate, "count">, ReadonlySet<DataTableColumnType>> = {
+  sum: NUMERIC_COLUMN_TYPES,
+  average: NUMERIC_COLUMN_TYPES,
+  min: RANGE_TYPES,
+  max: RANGE_TYPES,
+}
+
+/** A column's aggregate, or `undefined` when it has none or its type cannot take it. */
+export function columnAggregate<Row>(column: DataTableColumn<Row>): DataTableAggregate | undefined {
+  const aggregate = column.aggregate
+  if (!aggregate) return undefined
+  if (aggregate === "count") return aggregate
+  return AGGREGATE_TYPES[aggregate].has(columnType(column)) ? aggregate : undefined
+}
+
+/**
+ * The key a row groups under in a column: the value as the column shows it,
+ * so two rows that read the same share a group. A `status` groups by its
+ * option's value, a `user` by name, a `date` or `datetime` by its day in
+ * `timeZone`, and an empty cell under `""`.
+ */
+export function groupKey<Row>(column: DataTableColumn<Row>, row: Row, timeZone: string): string {
+  const value = getCellValue(column, row)
+  if (isEmptyValue(value)) return ""
+  switch (columnType(column)) {
+    case "date":
+    case "datetime":
+      return dayOf(value, timeZone) ?? String(value)
+    case "user":
+      return isUser(value) ? value.name : String(value)
+    case "boolean":
+      return value ? "true" : "false"
+    default:
+      return value instanceof Date ? value.toISOString() : String(value)
+  }
+}
+
+/**
+ * The aggregate of `values`, each a row's `sortValue` in the column: numbers
+ * for `number`, `currency` and `percent`, ISO 8601 strings for `date` and
+ * `datetime`. Empty values are left out; with none left, `sum` and `count`
+ * are 0 and the others `undefined`.
+ */
+export function aggregateValues(aggregate: DataTableAggregate, values: unknown[]): unknown {
+  const present = values.filter((value) => !isEmptyValue(value))
+  switch (aggregate) {
+    case "count":
+      return present.length
+    case "sum":
+    case "average": {
+      const numbers = present.map(Number).filter((n) => !Number.isNaN(n))
+      const sum = numbers.reduce((total, n) => total + n, 0)
+      if (aggregate === "sum") return sum
+      return numbers.length ? sum / numbers.length : undefined
+    }
+    case "min":
+    case "max": {
+      let result: number | string | undefined
+      for (const value of present) {
+        if (typeof value !== "number" && typeof value !== "string") continue
+        if (result === undefined || (aggregate === "min" ? value < result : value > result)) result = value
+      }
+      return result
+    }
+  }
+}
+
+/** An aggregate as a group row shows it: through the column's type, except `count`, which is a plain number. */
+export function formatAggregate<Row>(
+  column: DataTableColumn<Row>,
+  aggregate: DataTableAggregate,
+  value: unknown,
+  context: FormatContext
+): string {
+  if (isEmptyValue(value)) return ""
+  if (aggregate === "count") return Number(value).toLocaleString(context.locale)
+  return formatCellValue(column, value, context)
 }
