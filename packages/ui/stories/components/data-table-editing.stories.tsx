@@ -227,13 +227,19 @@ function bulkActions(
   )
 }
 
+/** The row link's column is not editable, so a click or Enter on it follows the link. */
+const LINKED_COLUMNS: DataTableColumn<Deployment>[] = [
+  { ...EDITABLE_COLUMNS[0]!, editable: false },
+  ...EDITABLE_COLUMNS.slice(1),
+]
+
 /**
  * Grid mode with the rest of the row features: Deployment pinned to the
  * start and Production to the end, selection, row links, row actions, the
  * density menu and 137 rows virtualised in page-scroll mode. Space on a
  * selection cell ticks the row (Shift+Space a range); Enter on the actions
- * cell, or Alt+↓ anywhere in the row, opens its menu; Enter on a cell that
- * is not editable follows the row's link. In the header, Enter sorts and
+ * cell, or Alt+↓ anywhere in the row, opens its menu; Enter on Deployment,
+ * which is not editable, follows the row's link. In the header, Enter sorts and
  * Alt+↓ opens the column's menu, and F2 reaches the resize handle.
  */
 export const GridWithPinningAndSelection: Story = {
@@ -244,7 +250,7 @@ export const GridWithPinningAndSelection: Story = {
         <DataTable
           mode="client"
           aria-label="Deployments"
-          columns={EDITABLE_COLUMNS}
+          columns={LINKED_COLUMNS}
           rows={rows}
           rowId="id"
           pagination={false}

@@ -701,6 +701,34 @@ function RowActionsButton({
  * Return a promise from `onLoadMore`: the table does not call it again until
  * it settles. With `rowCount`, "Select all N matching" is offered; without
  * it, only the loaded rows can be selected.
+ *
+ * `onCellEdit` turns on editing for the columns marked `editable` (or given an
+ * `editor`), and the table becomes an ARIA grid with one Tab stop: the arrow
+ * keys move between cells, Enter or F2 edits, Escape cancels and Tab saves and
+ * moves on. The table shows the new value at once and never saves it: save it,
+ * update `rows`, and throw to refuse. Here `updateDeployment` stands for the
+ * app's own Server Action, which returns `{ error }` because Next.js hides a
+ * thrown error's message in production:
+ *
+ * ```tsx
+ * const columns: DataTableColumn<Deployment>[] = [
+ *   { id: "name", header: "Name", editable: true },
+ *   { id: "size", header: "Size (MB)", type: "number", editable: true },
+ * ]
+ *
+ * <DataTable
+ *   mode="client"
+ *   aria-label="Deployments"
+ *   columns={columns}
+ *   rows={rows}
+ *   rowId="id"
+ *   onCellEdit={async (row, column, value) => {
+ *     const { error } = await updateDeployment(row.id, column, value)
+ *     if (error) throw new Error(error)
+ *     setRows((current) => current.map((r) => (r.id === row.id ? { ...r, [column]: value } : r)))
+ *   }}
+ * />
+ * ```
  */
 function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const {
@@ -1118,7 +1146,10 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const loadFrom = React.useRef<number | null>(null)
 
   /* ----- editing: the cell being edited, and the edits saving or refused */
-  const [editing, setEditing] = React.useState<{ row: string; col: string; draft: unknown } | null>(null)
+  const [editing, setEditing] = React.useState<{ id: number; row: string; col: string; draft: unknown } | null>(null)
+  /** The edit still open, by `id`: cleared the moment it ends, so a click and the focus it moves cannot end it twice. */
+  const openEdit = React.useRef<number | null>(null)
+  const editCount = React.useRef(0)
   const [edits, setEdits] = React.useState<Record<string, CellEdit>>({})
   /** Each cell's latest save, so an earlier one that settles late cannot overwrite it. */
   const editRuns = React.useRef(new Map<string, number>())
@@ -1458,7 +1489,10 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
       return
     }
     setActive(cellAt(rowIndex, column.id))
+    const editId = ++editCount.current
+    openEdit.current = editId
     setEditing({
+      id: editId,
       row: row.id,
       col: column.id,
       draft: typeof editor === "function" ? value : toDraft(editor, column, value, timeZone),
@@ -1484,7 +1518,8 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
    * previous editable cell; `focus: false` leaves focus where a click put it.
    */
   const endEdit = (options: { save: boolean; value?: { current: unknown }; move?: 1 | -1; focus?: boolean }) => {
-    if (!editing) return
+    if (!editing || openEdit.current !== editing.id) return
+    openEdit.current = null
     const rowIndex = indexById.get(editing.row)
     const column = columns.find((c) => c.id === editing.col)
     setEditing(null)
@@ -1577,20 +1612,23 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   }
 
   const onGridKeyDown = (event: React.KeyboardEvent<HTMLTableElement>) => {
-    // A key a popover, menu or calendar has already used (Radix marks Escape so) is not the grid's.
-    if (event.defaultPrevented || !current) return
+    if (!current) return
     const target = event.target as HTMLElement
     const inTable = event.currentTarget.contains(target)
     const { key } = event
 
+    // Tab saves and moves on, from the editor or from its open popover, even
+    // where the popover keeps Tab inside itself (and so has marked it used).
+    if (editing && key === "Tab") {
+      event.preventDefault()
+      endEdit({ save: true, move: event.shiftKey ? -1 : 1 })
+      return
+    }
+    // A key a popover, menu or calendar has already used (Radix marks Escape so) is not the grid's.
+    if (event.defaultPrevented) return
+
     if (editing) {
-      // Tab saves and moves on, from the editor or its open popover. Every
-      // other key in the popover is the popover's: its first Escape closes it.
-      if (key === "Tab") {
-        event.preventDefault()
-        endEdit({ save: true, move: event.shiftKey ? -1 : 1 })
-        return
-      }
+      // Every other key in the popover is the popover's: its first Escape closes it.
       if (!inTable) return
       if (key === "Escape") {
         event.preventDefault()
@@ -1686,6 +1724,8 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
     const col = cell?.dataset.col ?? null
     lastFocus.current = { el: target, rowIndex, col }
     setFocusRow(rowIndex)
+    // Focus that leaves the cell being edited ends the edit, saving the draft.
+    if (editing && !target.closest("[data-editing]")) endEdit({ save: true, focus: false })
     if (!cell || col === null) {
       setFocusedCell(null)
       return
