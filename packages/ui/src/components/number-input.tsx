@@ -135,7 +135,8 @@ function useRepeat() {
  *
  * With `name`, a hidden input holds the plain number ("1234.5", or "" when
  * empty), so a Server Action reads it with `Number()` whatever the locale.
- * In a `Field`, wrap it in `FieldControl`:
+ * In a `Field`, wrap it in `FieldControl`. A fragment of a form like the one
+ * in `Field`'s example, where `state` comes from `useActionState`:
  *
  * ```tsx
  * <Field>
