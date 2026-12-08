@@ -177,10 +177,10 @@ function InputOTP({
                     data-active={slot.isActive || undefined}
                     data-invalid={invalid || undefined}
                     className={cn(
-                      "border-input text-foreground relative flex size-9 items-center justify-center border-y border-r text-base shadow-xs transition-[color,box-shadow] outline-none first:rounded-l-md first:border-l last:rounded-r-md md:text-sm",
+                      "border-input bg-field text-foreground relative flex size-9 items-center justify-center border-y border-r text-base shadow-xs transition-[color,box-shadow] outline-none first:rounded-l-md first:border-l last:rounded-r-md md:text-sm",
                       digits ? "tabular-nums" : "font-mono",
                       "data-[active]:border-ring data-[active]:ring-ring/50 data-[active]:z-10 data-[active]:ring-[3px]",
-                      "data-[invalid]:border-destructive data-[invalid]:data-[active]:ring-destructive/20"
+                      "data-[invalid]:border-destructive data-[invalid]:data-[active]:ring-field-invalid"
                     )}
                   >
                     {slot.char}

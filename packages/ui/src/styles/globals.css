@@ -122,6 +122,22 @@
   --input: var(--glow-neutral-300); /* a shade darker than a hairline: fields must read as fields */
   --ring: var(--glow-lime-800);
 
+  /* Fields: the surface of an input, select, textarea, checkbox or radio, its
+     hover, and the ring of an invalid one. Light mode leaves the field clear;
+     dark mode tints it with `input`, so it reads as a well in a dark page.
+     The tint is a color-mix, the same value `bg-input/30` produces, and each
+     is declared again under `.dark`, because a custom property resolves its
+     `var()`s where it is declared and inherits the result. */
+  --field: transparent;
+  --field-hover: transparent;
+  --field-invalid: color-mix(in oklab, var(--destructive) 20%, transparent);
+
+  /* Controls: the outline button. Solid page colour with the accent on hover
+     in light mode; in dark mode, the field's tint and border. */
+  --control: var(--background);
+  --control-hover: var(--accent);
+  --control-border: var(--border);
+
   /* Surface elevation — use instead of hand-rolled greys. */
   --surface: var(--glow-neutral-0);
   --surface-raised: var(--glow-neutral-50);
@@ -194,6 +210,14 @@
   --input: var(--glow-neutral-700); /* a shade lighter than a hairline: fields must read as fields */
   --ring: var(--glow-lime-300);
 
+  --field: color-mix(in oklab, var(--input) 30%, transparent);
+  --field-hover: color-mix(in oklab, var(--input) 50%, transparent);
+  --field-invalid: color-mix(in oklab, var(--destructive) 40%, transparent);
+
+  --control: color-mix(in oklab, var(--input) 30%, transparent);
+  --control-hover: color-mix(in oklab, var(--input) 50%, transparent);
+  --control-border: var(--input);
+
   --surface: var(--glow-neutral-950);
   --surface-raised: var(--glow-neutral-900);
   --surface-sunken: var(--glow-neutral-1000);
@@ -246,6 +270,12 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-field: var(--field);
+  --color-field-hover: var(--field-hover);
+  --color-field-invalid: var(--field-invalid);
+  --color-control: var(--control);
+  --color-control-hover: var(--control-hover);
+  --color-control-border: var(--control-border);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-surface-sunken: var(--surface-sunken);
