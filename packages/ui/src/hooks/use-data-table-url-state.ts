@@ -78,7 +78,8 @@ function differsBeyondSearch(a: DataTableState, b: DataTableState): boolean {
  * Pass the same `timeZone` as to `parseDataTableSearchParams` (both default to
  * `"UTC"`), so a date preset resolves to the same days on both sides. It reads
  * `useSearchParams`, so the page must render dynamically, which a page that
- * reads `searchParams` does.
+ * reads `searchParams` does. With Cache Components on, render the table in the
+ * same `<Suspense>` boundary as the component that reads `searchParams`.
  */
 export function useDataTableUrlState<Row>(
   config: DataTableConfig<Row>,

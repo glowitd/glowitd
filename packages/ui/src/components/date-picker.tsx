@@ -29,6 +29,7 @@ import {
   stopCalendarKeys,
   useControlledState,
   useIsDateDisabled,
+  useToday,
   type CalendarOptions,
 } from "./calendar"
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./popover"
@@ -116,13 +117,19 @@ const sameRange = (a?: DateRangeValue, b?: DateRangeValue) => a?.from === b?.fro
 function useDateRangeState(props: DateRangeStateProps & Pick<CalendarOptions, "timeZone" | "today" | "weekStartsOn" | "locale">) {
   const { presets = [], timeZone, locale = DEFAULT_DATE_LOCALE } = props
   const weekStartsOn = props.weekStartsOn ?? weekStartsOnFor(locale)
-  const today = props.today ?? todayISO({ timeZone })
+  // `undefined` on the server and while hydrating, unless `today` is passed.
+  const today = useToday(props.today, timeZone)
 
   const findPreset = (id: string | undefined): DateRangePreset | undefined =>
     id === undefined
       ? undefined
       : (presets.find((p) => presetId(p) === id) ?? (isDateRangePresetId(id) ? id : undefined))
-  const resolve = (preset: DateRangePreset) => resolveDateRangePreset(preset, { today, weekStartsOn })
+  // A preset is resolved only once today is known; until then it has no range.
+  const resolve = (preset: DateRangePreset) =>
+    today === undefined ? undefined : resolveDateRangePreset(preset, { today, weekStartsOn })
+  // On a click, today can be read even if a render has not done it yet.
+  const resolveNow = (preset: DateRangePreset) =>
+    resolveDateRangePreset(preset, { today: today ?? todayISO({ timeZone }), weekStartsOn })
 
   const presetControlled = "preset" in props
   const valueControlled = "value" in props
@@ -137,9 +144,10 @@ function useDateRangeState(props: DateRangeStateProps & Pick<CalendarOptions, "t
 
   // A preset of our own stays chosen only while the value is still its range.
   const ownPresetDef = findPreset(ownPreset)
+  const ownPresetRange = ownPresetDef ? resolve(ownPresetDef) : undefined
   const preset = presetControlled
     ? props.preset
-    : ownPresetDef && sameRange(resolve(ownPresetDef), value)
+    : ownPresetRange && sameRange(ownPresetRange, value)
       ? ownPreset
       : undefined
 
@@ -149,7 +157,7 @@ function useDateRangeState(props: DateRangeStateProps & Pick<CalendarOptions, "t
     props.onValueChange?.(next, details)
   }
 
-  return { value, preset, set, findPreset, resolve, today }
+  return { value, preset, set, findPreset, resolve, resolveNow, today }
 }
 
 function presetLabel(preset: DateRangePreset, labels: DatePickerLabels) {
@@ -407,10 +415,13 @@ function DatePicker(props: DatePickerProps) {
 
 /* --------------------------------------------------- DateRangePickerPanel */
 
-/** The first month to show so that `range`'s end is in the last month shown. */
-function firstMonthFor(range: DateRangeValue | undefined, today: ISODate, months: number) {
+/**
+ * The first month to show so that `range`'s end is in the last month shown,
+ * or `undefined` with no range while today is not known yet.
+ */
+function firstMonthFor(range: DateRangeValue | undefined, today: ISODate | undefined, months: number) {
   const end = range?.to ?? today
-  return addMonths(`${end.slice(0, 8)}01`, 1 - months)
+  return end === undefined ? undefined : addMonths(`${end.slice(0, 8)}01`, 1 - months)
 }
 
 /**
@@ -442,11 +453,13 @@ function firstMonthFor(range: DateRangeValue | undefined, today: ISODate, months
 function DateRangePickerPanel(props: DateRangePickerPanelProps) {
   const { presets = [], autoFocus, className, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy } = props
   const labels = React.useMemo(() => mergeDatePickerLabels(props.labels), [props.labels])
-  const { value, preset, set, resolve, today } = useDateRangeState(props)
+  const { value, preset, set, resolve, resolveNow, today } = useDateRangeState(props)
   const isDisabled = useIsDateDisabled(props)
   const months = useIsMobile() ? 1 : 2
 
   const [month, setMonth] = React.useState(() => firstMonthFor(value, today, months))
+  // With no range, the month is known once today is, straight after hydration.
+  if (month === undefined && today !== undefined) setMonth(firstMonthFor(value, today, months))
   // Keep the chosen range in view when the layout changes between one and two months.
   const [shownMonths, setShownMonths] = React.useState(months)
   if (shownMonths !== months) {
@@ -477,6 +490,7 @@ function DateRangePickerPanel(props: DateRangePickerPanelProps) {
         >
           {presets.map((item) => {
             const id = presetId(item)
+            // `undefined` until today is known; a click then resolves it.
             const range = resolve(item)
             const active = preset === id
             return (
@@ -486,10 +500,12 @@ function DateRangePickerPanel(props: DateRangePickerPanelProps) {
                 variant="ghost"
                 size="sm"
                 aria-pressed={active}
-                disabled={!fits(range)}
+                disabled={range ? !fits(range) : false}
                 onClick={() => {
-                  setMonth(firstMonthFor(range, today, months))
-                  set(range, { preset: id })
+                  const chosen = range ?? resolveNow(item)
+                  if (!fits(chosen)) return
+                  setMonth(firstMonthFor(chosen, today, months))
+                  set(chosen, { preset: id })
                 }}
                 className="shrink-0 justify-start font-normal aria-pressed:bg-accent aria-pressed:text-accent-foreground"
               >
