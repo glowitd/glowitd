@@ -19,7 +19,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @glowitd/docs dev",
-    "docs": "pnpm --filter @glowitd/docs dev",
+    "docs:dev": "pnpm --filter @glowitd/docs dev",
     "storybook": "pnpm --filter @glowitd/ui storybook",
     "build": "pnpm -r build",
     "build:storybook": "pnpm --filter @glowitd/ui build-storybook",

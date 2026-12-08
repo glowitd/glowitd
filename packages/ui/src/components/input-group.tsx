@@ -31,11 +31,11 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="input-group"
       className={cn(
         // The box `Input` draws: height, border, radius, shadow and surface.
-        "relative flex h-9 w-full min-w-0 items-center rounded-md border border-input bg-transparent shadow-xs transition-[color,box-shadow] outline-none dark:bg-input/30",
+        "relative flex h-9 w-full min-w-0 items-center rounded-md border border-input bg-field shadow-xs transition-[color,box-shadow] outline-none",
         // Focus and invalid follow the input inside, with `Input`'s own classes.
         // Written out in full, because Tailwind finds classes by reading the source.
         "has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-[3px] has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50",
-        "has-[[data-slot=input-group-control][aria-invalid=true]]:border-destructive has-[[data-slot=input-group-control][aria-invalid=true]]:ring-destructive/20 dark:has-[[data-slot=input-group-control][aria-invalid=true]]:ring-destructive/40",
+        "has-[[data-slot=input-group-control][aria-invalid=true]]:border-destructive has-[[data-slot=input-group-control][aria-invalid=true]]:ring-field-invalid",
         "has-[[data-slot=input-group-control]:disabled]:cursor-not-allowed has-[[data-slot=input-group-control]:disabled]:opacity-50",
         // An addon brings its own padding, so the input's side next to it closes up.
         "has-[>[data-align=start]]:[&>[data-slot=input-group-control]]:pl-2 has-[>[data-align=end]]:[&>[data-slot=input-group-control]]:pr-2",
@@ -63,7 +63,7 @@ function InputGroupInput({ className, ...props }: React.ComponentProps<"input">)
       // `data-slot`, and the group finds its input by this one.
       data-slot="input-group-control"
       className={cn(
-        "h-full flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 disabled:opacity-100 dark:bg-transparent",
+        "h-full flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 disabled:opacity-100",
         className
       )}
     />

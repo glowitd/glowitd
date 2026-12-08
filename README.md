@@ -162,7 +162,7 @@ cd glowitd && pnpm install
 | Command | What it does |
 | --- | --- |
 | `pnpm storybook` | Storybook on :6006 — every component, light / dark / side-by-side |
-| `pnpm docs` | The documentation site on :3200, including the live demos |
+| `pnpm docs:dev` | The documentation site on :3200, including the live demos |
 | `pnpm check` | Typecheck + contrast audit |
 | `pnpm check:contrast` | WCAG AA audit of every token pairing, in both themes |
 | `pnpm registry:build` | Regenerate the shadcn registry and `COMPONENTS.md` |

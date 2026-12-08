@@ -320,6 +320,16 @@
       ]
     },
     {
+      "name": "chip",
+      "type": "registry:ui",
+      "title": "Chip",
+      "description": "Chip from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/badge.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "code",
       "type": "registry:ui",
       "title": "Code",
@@ -355,6 +365,7 @@
       "description": "Combobox from the Glow design system.",
       "registryDependencies": [
         "https://glowitd.dev/r/badge.json",
+        "https://glowitd.dev/r/chip.json",
         "https://glowitd.dev/r/combobox-list.json",
         "https://glowitd.dev/r/popover.json",
         "https://glowitd.dev/r/utils.json"
@@ -1682,6 +1693,7 @@
         "https://glowitd.dev/r/chart-engine.json",
         "https://glowitd.dev/r/chart-model.json",
         "https://glowitd.dev/r/checkbox.json",
+        "https://glowitd.dev/r/chip.json",
         "https://glowitd.dev/r/code.json",
         "https://glowitd.dev/r/code-block.json",
         "https://glowitd.dev/r/collapsible.json",

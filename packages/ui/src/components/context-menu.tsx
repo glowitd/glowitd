@@ -43,11 +43,15 @@ import {
  *
  * `tabIndex={0}` makes the trigger focusable, so a keyboard can open the menu.
  * Leave it off when the trigger is already a focusable element.
+ *
+ * Like `DropdownMenu`, it is non-modal unless you pass `modal`: see
+ * `DropdownMenu` for why.
  */
 function ContextMenu({
+  modal = false,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Root>) {
-  return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />
+  return <ContextMenuPrimitive.Root data-slot="context-menu" modal={modal} {...props} />
 }
 
 /** The area that opens the menu. Renders a `<span>`; pass `asChild` to use your own element. */
