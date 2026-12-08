@@ -50,6 +50,10 @@ function initials(name: string) {
  *   <DropdownMenuItem asChild><Link href="/sign-out"><LogOutIcon /> Sign out</Link></DropdownMenuItem>
  * </UserMenu>
  * ```
+ *
+ * The trigger's accessible name starts with the text it shows, then its role:
+ * "Sam Rivera, sam@acme.dev, account menu", or "Sam Rivera, account menu"
+ * where only the avatar shows. The initials are not part of it.
  */
 function UserMenu({ name, email, image, children, className }: UserMenuProps) {
   const shell = useAppShell()
@@ -66,26 +70,45 @@ function UserMenu({ name, email, image, children, className }: UserMenuProps) {
     <DropdownMenu>
       <DropdownMenuTrigger
         data-slot="user-menu"
-        aria-label={`Account menu for ${name}`}
         className={cn(
           "hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring data-[state=open]:bg-accent flex min-w-0 items-center gap-2 rounded-md p-1 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none",
           full && "pr-2",
           className
         )}
       >
-        <Avatar size="sm" className="size-7">
+        {/*
+          No aria-label: the name comes from the text, so it starts with what a
+          speech-input user sees (WCAG 2.5.3), "Sam Rivera, sam@acme.dev,
+          account menu". The initials are hidden from it. The commas are inline
+          at font-size 0, because Chromium puts a space before an sr-only span.
+          With only the avatar showing, the name is hidden text, "Sam Rivera,
+          account menu".
+        */}
+        <Avatar size="sm" className="size-7" aria-hidden>
           {image ? <AvatarImage src={image} alt="" /> : null}
           <AvatarFallback className="text-xs">{initials(name)}</AvatarFallback>
         </Avatar>
         {full ? (
           <>
             <span className="grid min-w-0 flex-1 leading-tight">
-              <span className="truncate text-sm font-medium">{name}</span>
-              {email ? <span className="text-muted-foreground truncate text-xs">{email}</span> : null}
+              <span className="truncate text-sm font-medium">
+                {name}
+                <span className="text-[0px]">,</span>
+                {email ? null : <span className="sr-only">account menu</span>}
+              </span>
+              {email ? (
+                <span className="text-muted-foreground truncate text-xs">
+                  {email}
+                  <span className="text-[0px]">,</span>
+                  <span className="sr-only">account menu</span>
+                </span>
+              ) : null}
             </span>
             <ChevronsUpDownIcon className="text-muted-foreground size-4 shrink-0" aria-hidden />
           </>
-        ) : null}
+        ) : (
+          <span className="sr-only">{name}, account menu</span>
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent side={side} align={side === "bottom" ? "end" : "start"} className="w-60">
         <DropdownMenuLabel className="grid leading-tight">
