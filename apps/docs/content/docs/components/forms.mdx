@@ -1160,7 +1160,7 @@ semicolons and new lines, so a column copied from a spreadsheet, or "a@x.com, b@
 
 Each tag is checked in this order: `transform`, then the duplicate check, then `maxTags`,
 then `validate`. A refused tag stays in the input, the input is marked `aria-invalid`, and
-the reason shows under the field as "{tag} not added: {reason}", which is part of the
+the reason shows under the field as `"{tag} not added: {reason}"`, which is part of the
 input's description. Typing clears it. Write `validate`'s message to follow "not added:",
 in lower case: "not an email address".
 
@@ -1180,10 +1180,10 @@ schema says about the list as a whole, such as "Add at least one address."
 | ↓, ↑ | Input, with `suggestions` | Opens the list, and moves the highlight through it |
 | Escape | Input, with the list open | Closes the list |
 
-The arrow keys reach each chip's remove button, named "Remove {tag}", so the buttons stay
+The arrow keys reach each chip's remove button, named `"Remove {tag}"`, so the buttons stay
 out of the Tab order: Tab moves from the input to the next control without stopping on
-each chip. A polite live region says
-"Added {tag}", "Removed {tag}" and "{tag} not added: {reason}".
+each chip. A polite live region says `"Added {tag}"`, `"Removed {tag}"` and
+`"{tag} not added: {reason}"`.
 
 ### Suggest tags
 
