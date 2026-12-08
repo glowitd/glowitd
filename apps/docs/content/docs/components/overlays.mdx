@@ -353,11 +353,18 @@ account menu. The parts:
 
 `ThemeToggle` is a `DropdownMenu`, if you want an example in the source.
 
+### Menus are non-modal by default
+
 `DropdownMenu` and `ContextMenu` are non-modal: `modal` defaults to `false`. A modal menu
 hides the rest of the page from screen readers while its buttons and links can still take
 focus, which axe reports as `aria-hidden-focus`. Escape, a click outside and choosing an
-item still close the menu, and focus returns to the trigger. Pass `modal` only when the page
-underneath must take no clicks or scrolling while the menu is open.
+item still close the menu, and focus returns to the trigger. The page behind an open menu
+still scrolls, and a click on it closes the menu and reaches what was clicked.
+
+To restore the modal behaviour, which is Radix's default, pass `modal`:
+`<DropdownMenu modal>` or `<ContextMenu modal>`. The page then takes no clicks or
+scrolling, and is hidden from screen readers, until the menu closes. Do that only when the
+page underneath must not react while the menu is open.
 
 ## ContextMenu
 

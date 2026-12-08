@@ -323,6 +323,13 @@ that slides in from the side stays a `Sheet`.
 `<AvatarGroupCount label="3 more members">+3</AvatarGroupCount>`. Slice the list yourself;
 the group does not truncate.
 
+**Menus** — `DropdownMenu` and `ContextMenu` are non-modal: `modal` defaults to `false`.
+A modal menu hides the page from screen readers while its buttons stay focusable, which
+axe reports as `aria-hidden-focus`. Escape, a click outside and choosing an item still close
+the menu. To restore the modal behaviour, which is Radix's default, pass `modal`
+(`<DropdownMenu modal>`): the page then takes no clicks or scrolling until the menu closes.
+Do that only when the page underneath must not react while the menu is open.
+
 **Empty lists and errors** — pick by what happened, because each one tells the reader
 something different:
 
