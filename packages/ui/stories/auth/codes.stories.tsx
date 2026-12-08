@@ -19,7 +19,7 @@ function Frame({ children }: { children: React.ReactNode }) {
 }
 
 function Wide({ children }: { children: React.ReactNode }) {
-  return <div className="w-[min(56rem,calc(100vw-4rem))]">{children}</div>
+  return <div className="w-full max-w-4xl">{children}</div>
 }
 
 const BACKUP_CODES = [
@@ -124,6 +124,7 @@ const settingsHandlers = {
 
 export const SettingsOff: Story = {
   name: "TwoFactorSettings — off",
+  parameters: { layout: "padded" },
   render: () => (
     <Wide>
       <TwoFactorSettings {...settingsHandlers} enabled={false} />
@@ -133,6 +134,7 @@ export const SettingsOff: Story = {
 
 export const SettingsPassword: Story = {
   name: "TwoFactorSettings — asking for the password",
+  parameters: { layout: "padded" },
   render: () => (
     <Wide>
       <TwoFactorSettings {...settingsHandlers} enabled={false} />
@@ -145,6 +147,7 @@ export const SettingsPassword: Story = {
 
 export const SettingsRefusedPassword: Story = {
   name: "TwoFactorSettings — refused password",
+  parameters: { layout: "padded" },
   render: () => (
     <Wide>
       <TwoFactorSettings
@@ -166,6 +169,7 @@ export const SettingsRefusedPassword: Story = {
 
 export const SettingsScan: Story = {
   name: "TwoFactorSettings — scan the QR code",
+  parameters: { layout: "padded" },
   render: () => (
     <Wide>
       <TwoFactorSettings {...settingsHandlers} enabled={false} />
@@ -180,6 +184,7 @@ export const SettingsScan: Story = {
 
 export const SettingsBackupCodes: Story = {
   name: "TwoFactorSettings — save the backup codes",
+  parameters: { layout: "padded" },
   render: () => (
     <Wide>
       <TwoFactorSettings {...settingsHandlers} enabled={false} />
@@ -195,6 +200,7 @@ export const SettingsBackupCodes: Story = {
 
 export const SettingsOn: Story = {
   name: "TwoFactorSettings — on",
+  parameters: { layout: "padded" },
   render: () => (
     <Wide>
       <TwoFactorSettings {...settingsHandlers} enabled />
@@ -204,6 +210,7 @@ export const SettingsOn: Story = {
 
 export const SettingsRegenerate: Story = {
   name: "TwoFactorSettings — regenerated codes",
+  parameters: { layout: "padded" },
   render: () => (
     <Wide>
       <TwoFactorSettings {...settingsHandlers} enabled />
@@ -218,6 +225,7 @@ export const SettingsRegenerate: Story = {
 
 export const SettingsTurnOff: Story = {
   name: "TwoFactorSettings — turning off",
+  parameters: { layout: "padded" },
   render: () => (
     <Wide>
       <TwoFactorSettings {...settingsHandlers} enabled />
