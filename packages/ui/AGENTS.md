@@ -283,6 +283,13 @@ in its place.
 text as children. Use it rather than a button of your own on `useCopyToClipboard`: it
 already announces success to screen readers and shows a toast when the browser refuses.
 
+**Overlays on a phone** — a panel that a thumb can swipe away is `Drawer`. Its parts mirror
+`Sheet`'s (`DrawerTrigger`, `DrawerContent`, `DrawerHeader`, `DrawerTitle`,
+`DrawerDescription`, `DrawerFooter`, `DrawerClose`), so switching is a rename. Always
+include a `DrawerTitle`: it is the drawer's accessible name. For a `Dialog` on a wide screen
+and a `Drawer` on a phone, choose one with `useMediaQuery("(min-width: 768px)")`. A menu
+that slides in from the side stays a `Sheet`.
+
 **People** — a row of avatars is `AvatarGroup`, ending in
 `<AvatarGroupCount label="3 more members">+3</AvatarGroupCount>`. Slice the list yourself;
 the group does not truncate.

@@ -48,6 +48,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `lib/data-table-csv` | `downloadCsv`, `toDataTableCsv` |
 | `components/description-list` | `DescriptionDetails`, `DescriptionItem`, `DescriptionList`, `DescriptionTerm` |
 | `components/dialog` | `Dialog`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogFooter`, `DialogHeader`, `DialogTitle`, `DialogTrigger` |
+| `components/drawer` | `Drawer`, `DrawerClose`, `DrawerContent`, `DrawerDescription`, `DrawerFooter`, `DrawerHeader`, `DrawerTitle`, `DrawerTrigger` |
 | `components/dropdown-menu` | `DropdownMenu`, `DropdownMenuCheckboxItem`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuLabel`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuShortcut`, `DropdownMenuSub`, `DropdownMenuSubContent`, `DropdownMenuSubTrigger`, `DropdownMenuTrigger` |
 | `components/empty-state` | `EmptyState` |
 | `components/error-state` | `ErrorState` |
@@ -153,5 +154,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 365 exports across 141 modules.
+Total: 373 exports across 142 modules.
 

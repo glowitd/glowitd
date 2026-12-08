@@ -283,6 +283,13 @@ in its place.
 text as children. Use it rather than a button of your own on `useCopyToClipboard`: it
 already announces success to screen readers and shows a toast when the browser refuses.
 
+**Overlays on a phone** — a panel that a thumb can swipe away is `Drawer`. Its parts mirror
+`Sheet`'s (`DrawerTrigger`, `DrawerContent`, `DrawerHeader`, `DrawerTitle`,
+`DrawerDescription`, `DrawerFooter`, `DrawerClose`), so switching is a rename. Always
+include a `DrawerTitle`: it is the drawer's accessible name. For a `Dialog` on a wide screen
+and a `Drawer` on a phone, choose one with `useMediaQuery("(min-width: 768px)")`. A menu
+that slides in from the side stays a `Sheet`.
+
 **People** — a row of avatars is `AvatarGroup`, ending in
 `<AvatarGroupCount label="3 more members">+3</AvatarGroupCount>`. Slice the list yourself;
 the group does not truncate.
@@ -319,7 +326,7 @@ under the `PageHeader`. For a short, fixed table with none of that, use `Table`.
 - `filterable` adds a `FilterBar` above the table: chips, "+ Filter" and "Clear all", with
   a field per column; a search box shows when a column is `searchable`. A filter that
   matches no column, such as "Owner is me", goes in `extraFilterFields`, and you apply it.
-  Below `md` the chips move into a sheet. For filters above a list that is not a table,
+  Below `md` the chips move into a bottom `Drawer`. For filters above a list that is not a table,
   use `FilterBar` on its own, with `useFilterState(config)` for the URL.
 - **A server-mode list page is the four files below.** Define the table once with
   `defineDataTable` in a module with no `"use client"`. The page, a Server Component,

@@ -148,7 +148,7 @@ const PAIRS = [
   // Secondary text in a popover surface (HoverCard, NavigationMenu panels,
   // menu shortcuts, Combobox empty text and option descriptions), and on an
   // accent fill (a NavigationMenu link's hover, Combobox's highlighted option).
-  ["muted-foreground", "popover", 4.5, "secondary text in a popover, hover card, menu or combobox"],
+  ["muted-foreground", "popover", 4.5, "secondary text in a popover, hover card, menu or combobox, and the Drawer grab handle"],
   ["muted-foreground", "accent", 4.5, "description on an accent fill (NavigationMenu link, Combobox option)"],
   // Secondary text on a card: DescriptionList terms, SettingsSection and
   // SettingsRow descriptions, Field descriptions and InputGroup addons. The
