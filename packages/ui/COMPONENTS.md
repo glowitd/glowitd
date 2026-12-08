@@ -22,6 +22,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `hooks/use-local-storage-views` | `useLocalStorageViews` |
 | `hooks/use-wizard-url-state` | `useWizardUrlState` |
 | `components/accordion` | `Accordion`, `AccordionContent`, `AccordionItem`, `AccordionTrigger` |
+| `components/activity-feed` | `ActivityFeed`, `ACTIVITY_FEED_LABELS` |
 | `components/alert` | `Alert`, `AlertDescription`, `AlertTitle` |
 | `components/alert-dialog` | `AlertDialog`, `AlertDialogAction`, `AlertDialogCancel`, `AlertDialogContent`, `AlertDialogDescription`, `AlertDialogFooter`, `AlertDialogHeader`, `AlertDialogTitle`, `AlertDialogTrigger` |
 | `components/app-shell` | `AppShell`, `useAppShell` |
@@ -153,5 +154,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 365 exports across 141 modules.
+Total: 367 exports across 142 modules.
 

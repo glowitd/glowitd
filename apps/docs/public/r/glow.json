@@ -8,6 +8,9 @@
   "registryDependencies": [
     "https://glowitd.dev/r/glow-theme.json",
     "https://glowitd.dev/r/accordion.json",
+    "https://glowitd.dev/r/activity-feed.json",
+    "https://glowitd.dev/r/activity-feed-model.json",
+    "https://glowitd.dev/r/activity-feed-parts.json",
     "https://glowitd.dev/r/alert.json",
     "https://glowitd.dev/r/alert-dialog.json",
     "https://glowitd.dev/r/app-shell.json",

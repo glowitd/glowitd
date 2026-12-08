@@ -581,6 +581,13 @@ page.
   under the `PageHeader`. Show a missing value as
   `<span aria-hidden className="text-muted-foreground">—</span><span className="sr-only">Not set</span>`,
   never a blank: a blank reads as still loading.
+- A record's history, or an admin area's audit log, is `ActivityFeed`. Pass `items`
+  (`actor`, `action`, `target`, `time`, and optionally `icon`, `variant` and `detail`) and
+  `now={new Date().toISOString()}` from the page, so the relative times ("5 min. ago") and
+  the "Today" and "Yesterday" headings render on the server. It is a Server Component;
+  only "Load more" needs a client component of yours, which keeps every loaded item in
+  `items` and passes `hasMore` and `onLoadMore`, as with `DataTable`'s `cursor` paging.
+  Its day headings are `h3`; set `headingLevel` to fit the page.
 - A settings page is a stack of `SettingsSection`s (`title`, `description`, `footer` for
   the save button). It draws its own card, so add no layout of your own. Put a `Form` in
   it, or `SettingsRow`s: pass `htmlFor` with the control's `id` so the label names it, and
