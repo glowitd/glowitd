@@ -1,0 +1,642 @@
+---
+title: Feedback
+description: "Alert, Banner, EmptyState, ErrorState, StatusScreen, toast, Progress, Spinner and Skeleton: how to tell a person what is happening, and which to use when."
+eyebrow: Components
+---
+
+This page covers the components that tell a person what is happening: status messages,
+app-wide banners, empty and failed states, error pages, toasts and loading states. Each is imported from
+`@glowitd/ui`; [Components](/docs/components) has the rules for composing them.
+
+## Empty lists and errors
+
+Four components cover "there is nothing to show here", and each one means something
+different, so pick by what happened:
+
+| What happened | Use | Why |
+| --- | --- | --- |
+| A list or view has nothing in it yet | [`EmptyState`](#emptystate) | Nothing is wrong, so it uses neutral colours and offers the action that fills it |
+| One panel, card or list failed to load, and the rest of the page works | [`ErrorState`](#errorstate) | It takes the failed part's place, with a retry, and leaves the page's headings alone |
+| The page loaded, but something about it needs attention: a failed build, a billing problem | [`Alert`](#alert) | It sits above the content and stays until the state changes |
+| The whole page cannot be shown: not found, an error, no access, maintenance | [`StatusScreen`](#statusscreen) | It replaces the page, and its title is the page's `h1` |
+
+Never use `EmptyState` for an error, or `Alert` for an empty list: an empty list in red
+tells the reader they have a problem when they do not, and a failure drawn as "nothing here
+yet" hides it.
+
+## Alert
+
+Use it for a message about the state of the page that stays until the state changes: a
+failed build, a billing problem, a queued job. Build it from an optional icon,
+`AlertTitle` and `AlertDescription`.
+
+`variant` is `default`, `success`, `warning`, `info` or `destructive`. The last four are the
+same status tones as [`Badge`](/docs/components/data-display#badge), so a chip and the
+message that explains it match.
+
+<ComponentPreview>
+
+```tsx title="components/build-queued.tsx"
+import { TriangleAlertIcon } from "lucide-react"
+import { Alert, AlertDescription, AlertTitle } from "@glowitd/ui"
+
+export function BuildQueued() {
+  return (
+    <Alert variant="warning">
+      <TriangleAlertIcon />
+      <AlertTitle>Build queued</AlertTitle>
+      <AlertDescription>Another deployment is running. This one starts when it finishes.</AlertDescription>
+    </Alert>
+  )
+}
+```
+
+</ComponentPreview>
+
+Each variant, with the icon a status usually carries:
+
+<ComponentPreview>
+
+```tsx title="components/status-alerts.tsx"
+import { CircleCheckIcon, CircleXIcon, InfoIcon, TerminalIcon, TriangleAlertIcon } from "lucide-react"
+import { Alert, AlertDescription, AlertTitle } from "@glowitd/ui"
+
+export function StatusAlerts() {
+  return (
+    <div className="grid gap-3">
+      <Alert>
+        <TerminalIcon />
+        <AlertTitle>CLI 2.0 is out</AlertTitle>
+        <AlertDescription>Run the upgrade command to get the new deploy output.</AlertDescription>
+      </Alert>
+      <Alert variant="success">
+        <CircleCheckIcon />
+        <AlertTitle>Domain verified</AlertTitle>
+        <AlertDescription>glow.example.com now serves this project.</AlertDescription>
+      </Alert>
+      <Alert variant="warning">
+        <TriangleAlertIcon />
+        <AlertTitle>Build queued</AlertTitle>
+        <AlertDescription>Another deployment is running. This one starts when it finishes.</AlertDescription>
+      </Alert>
+      <Alert variant="info">
+        <InfoIcon />
+        <AlertTitle>Maintenance on Sunday</AlertTitle>
+        <AlertDescription>Deploys pause from 02:00 to 03:00 UTC.</AlertDescription>
+      </Alert>
+      <Alert variant="destructive">
+        <CircleXIcon />
+        <AlertTitle>Build failed</AlertTitle>
+        <AlertDescription>The type check found 3 errors. Fix them and push again.</AlertDescription>
+      </Alert>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+## Banner
+
+Use it for a message that must stay across the top of every page of a signed-in app until
+its cause goes away: a trial ending, an incident, maintenance tonight. It is a full-width
+strip that goes in [`AppShell`](/docs/components/app-shell#appshell)'s `banner` slot.
+
+<ComponentPreview>
+
+```tsx title="components/trial-banner.tsx"
+import { Banner, Button } from "@glowitd/ui"
+
+export function TrialBanner() {
+  return (
+    <Banner
+      variant="warning"
+      action={
+        <Button size="sm" variant="outline">
+          Upgrade
+        </Button>
+      }
+    >
+      Your trial ends in 3 days.
+    </Banner>
+  )
+}
+```
+
+</ComponentPreview>
+
+### Banner, Alert, toast or StatusScreen
+
+Pick by how far the message reaches and how long it must stay:
+
+| The message | Use | Why |
+| --- | --- | --- |
+| Concerns the whole app and stays on every page: a trial ending, an incident, planned maintenance | `Banner` | It sits above the top bar on every page, until it is dismissed or its cause is gone |
+| Concerns one page and stays until that page's state changes: a failed build, a billing problem | [`Alert`](#alert) | It sits in the page, above the content it is about |
+| Confirms something that just happened: "Deployed", "Copied" | [`toast`](#toast-and-toaster) | It disappears in seconds, so it must never hold anything to act on |
+| Replaces a page that cannot be shown: not found, an error, no access | [`StatusScreen`](#statusscreen) | It takes the whole content region, with its own `h1` |
+
+### Pick a variant
+
+`variant` is `default` (a muted strip), `info`, `success`, `warning` or `destructive`. Each
+has its own icon; pass `icon` to replace it, or `icon={null}` to show none. The message is
+one line on a wide screen and wraps on a phone, where the `action` moves under it. Links in
+the message are underlined.
+
+<ComponentPreview>
+
+```tsx title="components/status-banners.tsx"
+import { WrenchIcon } from "lucide-react"
+import { Banner, Button } from "@glowitd/ui"
+
+export function StatusBanners() {
+  return (
+    <div className="grid w-full gap-3">
+      <Banner aria-label="Release">Glow CLI 2.0 is out, with faster deploy logs.</Banner>
+      <Banner variant="info" icon={<WrenchIcon />} aria-label="Maintenance">
+        Deploys pause tonight at 22:00 UTC. <a href="#status">Follow the status page</a>.
+      </Banner>
+      <Banner variant="success" aria-label="Domain">
+        glow.example.com is verified and serving traffic.
+      </Banner>
+      <Banner variant="warning" aria-label="Trial" action={<Button size="sm" variant="outline">Upgrade</Button>}>
+        Your trial ends in 3 days.
+      </Banner>
+      <Banner variant="destructive" aria-label="Incident" dismissible>
+        We are investigating failed builds in eu-west-1.
+      </Banner>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+<PropsTable
+  title="Banner"
+  props={[
+    { name: "children", type: "React.ReactNode", required: true, description: "The message. Keep it to one line on a wide screen." },
+    { name: "variant", type: '"default" | "info" | "success" | "warning" | "destructive"', defaultValue: '"default"', description: "The tone. `default` is a muted strip; the others are a 10% tint of the status colour." },
+    { name: "icon", type: "React.ReactNode", description: "Replaces the variant's icon. `null` shows none." },
+    { name: "action", type: "React.ReactNode", description: "After the message: a `Button` with `size=\"sm\"`, or a link." },
+    { name: "dismissible", type: "boolean", defaultValue: "false", description: "Show a dismiss button, named \"Dismiss announcement\"." },
+    { name: "onDismiss", type: "() => void", description: "Called after the banner hides. Glow stores nothing, so remember the dismissal here." },
+    { name: "live", type: "boolean", defaultValue: "false", description: "Announce the message when the banner appears after the page has loaded: politely, or assertively for `destructive`." },
+    { name: "aria-label", type: "string", defaultValue: '"Announcement"', description: "The region's name. Give each banner on a page its own." },
+    { name: "dismissLabel", type: "string", defaultValue: '"Dismiss announcement"', description: "The dismiss button's name, for another language." },
+  ]}
+/>
+
+### Announce a banner that appears later with `live`
+
+A banner is a region landmark named by `aria-label`, "Announcement" by default, so a
+screen reader can jump to it. When several show at once, give each its own `aria-label`,
+because two landmarks with the same name cannot be told apart in a landmark list.
+
+A banner rendered with the page is not a live region. A screen reader finds it in the
+page as it reads, rather than having it read out over the page as it loads. Set `live` on
+a banner that appears later, such as one a client component shows when an incident
+starts: its message is then announced politely, or assertively for `destructive`.
+
+A `live` banner renders its message a frame after the banner itself, because a screen
+reader announces what is added to a live region, not what it holds when it appears. So do
+not set `live` on a banner the server renders: its message would be missing from the
+server HTML.
+
+### Stack banners in AppShell with `banner`
+
+`AppShell`'s `banner` slot takes one `Banner` or an array of them and draws them full
+width above the top bar, in every layout. Several stack with the most severe `variant`
+first: `destructive`, `warning`, `info`, `success`, then `default`. The banners scroll away
+with the page while the top bar stays sticky, so `DataTable`'s sticky header still sits
+under the top bar.
+
+<Callout type="info">
+  While a banner is on screen, the sticky sidebar and rail shorten by the part of it still
+  showing, so the user menu at their foot is never pushed below the fold. The shell
+  measures this as the page scrolls; before the page hydrates, the foot of the sidebar can
+  sit under the fold by the banner's height.
+</Callout>
+
+### Remember a dismissal in a cookie
+
+`onDismiss` hides the banner and calls back; Glow stores nothing. Keep the dismissal in a
+cookie, set by a Server Action and read in the layout, so the server stops rendering the
+banner. A banner remembered in `localStorage` instead is drawn by the server and removed
+only after hydration, so it flashes on every page load.
+
+This layout passes a Server Action as `onDismiss`. A Server Component can pass one to a
+client component, which it cannot do with an ordinary function:
+
+```tsx title="app/(app)/layout.tsx"
+import { cookies } from "next/headers"
+import { BoxesIcon, RocketIcon } from "lucide-react"
+import { AppShell, Banner, type AppNavItem } from "@glowitd/ui"
+
+// Change the id when the message changes, so everyone sees the new banner.
+const BANNER_ID = "maintenance-2026-12-12"
+const COOKIE = "dismissed-banner"
+
+const nav: AppNavItem[] = [
+  { label: "Deployments", href: "/deployments", icon: <RocketIcon /> },
+  { label: "Projects", href: "/projects", icon: <BoxesIcon /> },
+]
+
+async function dismissBanner() {
+  "use server"
+  const store = await cookies()
+  store.set(COOKIE, BANNER_ID, { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true })
+}
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const dismissed = (await cookies()).get(COOKIE)?.value === BANNER_ID
+
+  return (
+    <AppShell
+      nav={nav}
+      banner={
+        dismissed ? null : (
+          <Banner variant="info" dismissible onDismiss={dismissBanner}>
+            Maintenance tonight at 22:00 UTC. Deploys pause for about 20 minutes.
+          </Banner>
+        )
+      }
+    >
+      {children}
+    </AppShell>
+  )
+}
+```
+
+Reading the cookie renders every route under the layout per request, which the pages of a
+signed-in app already do. The cookie is `httpOnly`, because only the server reads it.
+
+## EmptyState
+
+Use it where a list or a view has nothing to show yet: an empty list, no search results,
+an unconfigured feature. Give it an `icon`, a `title`, a `description` and usually an
+`action` that fills the space.
+
+<Callout type="warning">
+  `EmptyState` is for *nothing here yet*. When the data failed to load, use
+  [`ErrorState`](#errorstate) instead, so the failure is not mistaken for an empty list.
+</Callout>
+
+<ComponentPreview>
+
+```tsx title="components/no-projects.tsx"
+import { InboxIcon } from "lucide-react"
+import { Button, EmptyState } from "@glowitd/ui"
+
+export function NoProjects() {
+  return (
+    <EmptyState
+      icon={<InboxIcon />}
+      title="No projects yet"
+      description="Projects appear here once you connect a repository."
+      action={<Button size="sm">Connect a repository</Button>}
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+## ErrorState
+
+Use it in place of one panel, card or list whose data did not load, while the rest of the
+page works. It takes the same props as `EmptyState` (`icon`, `title`, `description`,
+`action`), so the two swap in the same spot. Give it an `action` that tries again.
+
+The icon sits on a destructive tint and defaults to an alert icon; pass `icon={null}` to
+hide it. It has `role="alert"`, so a screen reader announces it when it appears. Its title
+is a paragraph, not a heading, so the page's heading order does not change.
+
+<ComponentPreview>
+
+```tsx title="components/usage-error.tsx"
+"use client"
+import { useRouter } from "next/navigation"
+import { Button, ErrorState } from "@glowitd/ui"
+
+// Shown in place of the usage panel when its data did not load.
+export function UsageError() {
+  const router = useRouter()
+
+  return (
+    <ErrorState
+      title="Usage didn't load"
+      description="We couldn't reach the billing service. Try again in a moment."
+      action={
+        <Button size="sm" variant="outline" onClick={() => router.refresh()}>
+          Try again
+        </Button>
+      }
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+In a table, put it in one cell that spans every column. `TableCell` does not wrap text, so
+add `whitespace-normal`, and remove the border with `border-0`, because the table already
+draws one:
+
+<ComponentPreview>
+
+```tsx title="components/deployments-error.tsx"
+"use client"
+import { useRouter } from "next/navigation"
+import {
+  Button,
+  ErrorState,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@glowitd/ui"
+
+export function DeploymentsError() {
+  const router = useRouter()
+
+  return (
+    <div className="border-border w-full rounded-lg border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Deployment</TableHead>
+            <TableHead>Project</TableHead>
+            <TableHead className="text-right">Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow className="hover:bg-transparent">
+            <TableCell colSpan={3} className="whitespace-normal">
+              <ErrorState
+                className="border-0"
+                title="Deployments didn't load"
+                description="The request timed out. Try again in a moment."
+                action={
+                  <Button size="sm" variant="outline" onClick={() => router.refresh()}>
+                    Try again
+                  </Button>
+                }
+              />
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+## StatusScreen
+
+Use it when a whole page cannot be shown: in `not-found.tsx`, `error.tsx`, `forbidden.tsx`
+and a maintenance page. It is a centred column of an icon, a code such as "404", a title,
+a description and your actions.
+
+Its title is an `h1`. Where it opens a view under another `h1`, such as a settings tab,
+pass `as="h2"`, as with [`PageHeader`](/docs/components/layout#pageheader).
+
+It renders no `<main>`, so it fits both places it is used. Inside
+[`AppShell`](/docs/components/app-shell#appshell), the shell's `<main>` already holds the
+page. At the root, outside the shell, wrap it in your own `<main>`.
+
+### Start from a preset with `variant`
+
+`variant` fills in the code, icon, title, description and tone. Each prop you pass wins
+over the preset's, and `code={null}` or `icon={null}` hides the preset's. Without a
+`variant`, `title` is required.
+
+| `variant` | `code` | Icon | `tone` | Title |
+| --- | --- | --- | --- | --- |
+| `"not-found"` | `404` | `MapPinOffIcon` | `"default"` | Page not found |
+| `"error"` | none | `CircleAlertIcon` | `"destructive"` | This page didn't load |
+| `"forbidden"` | `403` | `LockIcon` | `"warning"` | You don't have access to this page |
+| `"maintenance"` | none | `WrenchIcon` | `"info"` | Down for maintenance |
+
+Each description says what happened and what to do next, without blaming the reader. The
+presets carry no actions, because only your app knows where "home" is.
+
+<PropsTable
+  title="StatusScreen"
+  props={[
+    { name: "variant", type: '"not-found" | "error" | "forbidden" | "maintenance"', description: "A preset for the code, icon, title, description and tone." },
+    { name: "title", type: "React.ReactNode", description: "The heading. Required without a `variant`." },
+    { name: "description", type: "React.ReactNode", description: "One or two sentences under the title." },
+    { name: "code", type: "React.ReactNode", description: "An eyebrow above the title, such as `\"404\"`. `null` hides the preset's." },
+    { name: "icon", type: "React.ReactNode", description: "The icon in the circle. `null` hides the preset's." },
+    { name: "tone", type: '"default" | "destructive" | "warning" | "info"', defaultValue: '"default"', description: "Colours the icon and the code. Each preset sets its own." },
+    { name: "actions", type: "React.ReactNode", description: "Buttons or links under the copy. Side by side from `sm`, stacked below it." },
+    { name: "as", type: '"h1" | "h2" | "h3"', defaultValue: '"h1"', description: "The title's heading level. The size does not change." },
+  ]}
+/>
+
+### A 404 page with `not-found.tsx`
+
+The root `app/not-found.tsx` handles every URL that matches no route, so it renders
+outside `AppShell` and brings its own `<main>`:
+
+```tsx title="app/not-found.tsx"
+import Link from "next/link"
+import { Button, StatusScreen } from "@glowitd/ui"
+
+export default function NotFound() {
+  return (
+    <main className="flex min-h-svh flex-col">
+      <StatusScreen
+        variant="not-found"
+        actions={
+          <Button asChild>
+            <Link href="/">Go to the home page</Link>
+          </Button>
+        }
+      />
+    </main>
+  )
+}
+```
+
+A `notFound()` call in a page under your `AppShell` layout lands on the nearest
+`not-found.tsx` instead. Put one beside that layout and the 404 draws inside the frame,
+with the navigation still there. Render `StatusScreen` on its own, because the shell
+provides the `<main>`:
+
+```tsx title="app/(app)/not-found.tsx"
+import Link from "next/link"
+import { Button, StatusScreen } from "@glowitd/ui"
+
+export default function AppNotFound() {
+  return (
+    <StatusScreen
+      variant="not-found"
+      actions={
+        <Button asChild>
+          <Link href="/projects">Go to your projects</Link>
+        </Button>
+      }
+    />
+  )
+}
+```
+
+[The app shell demo](/demo/app/sidebar/no-such-page) has one: open a page that does not
+exist and the 404 renders inside the shell.
+
+### An error page with `error.tsx`
+
+Next.js renders `error.tsx` when a page in its segment throws. It must be a client
+component, and Next.js passes it two props: `error`, and `retry`, which fetches and
+renders the segment again. This sample is checked against Next.js 16.3.4:
+
+```tsx title="app/(app)/error.tsx"
+"use client"
+import { RotateCwIcon } from "lucide-react"
+import { Button, StatusScreen } from "@glowitd/ui"
+
+export default function ErrorPage({
+  retry,
+}: {
+  error: Error & { digest?: string }
+  retry: () => void
+}) {
+  return (
+    <StatusScreen
+      variant="error"
+      actions={
+        <Button onClick={() => retry()}>
+          <RotateCwIcon /> Try again
+        </Button>
+      }
+    />
+  )
+}
+```
+
+`retry` is stable from Next.js 16.3, and was `unstable_retry` in 16.2. On Next.js 15,
+call `reset` instead, which renders the segment again without fetching it.
+
+<Callout type="warning">
+  Never render `error.message`. An error thrown in a client component keeps its original
+  message, and in development so does one thrown on the server, so it can include detail
+  you would not show a customer. To give people a reference
+  for support, show `error.digest`, which matches the entry in your server logs.
+</Callout>
+
+### A view under another heading with `as`
+
+A page the account cannot open, inside a settings layout that already renders the
+page's `h1`:
+
+<ComponentPreview>
+
+```tsx title="app/settings/billing/page.tsx"
+import Link from "next/link"
+import { Button, StatusScreen } from "@glowitd/ui"
+
+// The settings layout renders the page's h1; each tab opens with an h2.
+export default function BillingSettingsPage() {
+  return (
+    <StatusScreen
+      as="h2"
+      variant="forbidden"
+      description="Only workspace owners can see billing. Ask an owner to change your role."
+      actions={
+        <Button asChild variant="outline">
+          <Link href="/settings">Back to settings</Link>
+        </Button>
+      }
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+## toast and Toaster
+
+Use `toast` to confirm something a person just did, or to report the result of work that
+finished in the background: "Deployed", "Copied", "Could not save". It disappears on its
+own, so never put anything in a toast that the person must act on.
+
+```tsx title="components/deploy-button.tsx"
+"use client"
+import { Button, toast } from "@glowitd/ui"
+
+// Your own deploy call.
+const deploy = () => fetch("/api/deploy", { method: "POST" })
+
+export function DeployButton() {
+  return (
+    <Button
+      onClick={() =>
+        toast.promise(deploy(), { loading: "Building…", success: "Deployed", error: "Build failed" })
+      }
+    >
+      Deploy
+    </Button>
+  )
+}
+```
+
+`toast.success("Deployed to production")`, `toast.error`, `toast.warning` and `toast.info`
+take a message on their own.
+
+<ComponentPreview>
+
+```tsx title="components/toast-buttons.tsx"
+"use client"
+import { Button, toast } from "@glowitd/ui"
+
+// Stands in for real work: settles after a second.
+const save = () => new Promise<void>((resolve) => setTimeout(resolve, 1000))
+
+export function ToastButtons() {
+  return (
+    <div className="flex flex-wrap justify-center gap-2">
+      <Button variant="outline" onClick={() => toast.success("Deployed to production")}>
+        Success
+      </Button>
+      <Button variant="outline" onClick={() => toast.error("Could not save the project")}>
+        Error
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() => toast.promise(save(), { loading: "Saving…", success: "Saved", error: "Could not save" })}
+      >
+        Promise
+      </Button>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+`Toaster` is the element toasts render into. `GlowProvider` already mounts one, so do not
+add your own. If you need different placement or options, pass `toaster={false}` to
+`GlowProvider` and render `<Toaster />` yourself.
+
+## Progress
+
+Use it for work with a known size: an upload, a migration, a quota. Pass `value` from 0 to
+100. When you cannot say how far along the work is, use `Spinner`.
+
+## Spinner
+
+Use it for short work of unknown length: a button that is submitting, a panel that is
+loading. `size` is `sm`, `default`, `lg` or `xl`. It has `role="status"` and announces
+"Loading"; pass `label` to say what is loading. `spinnerVariants` returns the classes.
+
+## Skeleton
+
+Use it as a placeholder in the shape of content that is about to arrive, so the layout does
+not jump when it does. Size each one with `className` (`h-4 w-48`, `size-10 rounded-full`)
+to match the text or avatar it stands in for.

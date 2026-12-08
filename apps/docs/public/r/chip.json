@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chip",
+  "type": "registry:ui",
+  "title": "Chip",
+  "description": "Chip from the Glow design system.",
+  "dependencies": [
+    "lucide-react@^1.43.0"
+  ],
+  "registryDependencies": [
+    "https://glowitd.dev/r/badge.json",
+    "https://glowitd.dev/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/chip.tsx",
+      "target": "components/ui/chip.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\nimport { XIcon } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { Badge } from \"@/components/ui/badge\"\n\ntype ChipProps = Omit<React.ComponentProps<typeof Badge>, \"variant\" | \"asChild\"> & {\n  /** Shows a remove button after the label, which calls this. */\n  onRemove?: () => void\n  /** The remove button's accessible name, such as `\"Remove London\"`. Needed with `onRemove`. */\n  removeLabel?: string\n  /** Disables the remove button. */\n  disabled?: boolean\n  /**\n   * More props for the remove button, such as `tabIndex={-1}` and a `ref`, for\n   * a field that moves focus between chips with the arrow keys, as `TagInput`\n   * does.\n   */\n  removeButtonProps?: Omit<\n    React.ComponentProps<\"button\">,\n    \"type\" | \"onClick\" | \"aria-label\" | \"disabled\" | \"children\"\n  >\n}\n\n/**\n * A value shown as a removable chip inside a field, such as one choice on a\n * multiple `Combobox`. An internal part: `Combobox` renders it, and any field\n * that shows its values as chips reuses it, so every chip looks and behaves\n * the same. It is not exported from `@glowitd/ui`.\n *\n * ```tsx\n * <Chip data-slot=\"combobox-chip\" onRemove={() => remove(\"lhr1\")} removeLabel=\"Remove London\">\n *   London\n * </Chip>\n * ```\n *\n * The remove button draws a 16 px circle, but its hit area is 24 × 24 px\n * (WCAG 2.5.8), from a pseudo-element that reaches the chip's edge. The chip\n * is 20 px tall, so its field must leave 2 px above and below it: lay chips\n * out in a row that fills the field's height, as `Combobox` does.\n *\n * Without `onRemove` the chip keeps the button's width, so a row measured\n * without buttons (to see how many chips fit) matches the row shown.\n */\nfunction Chip({\n  className,\n  children,\n  onRemove,\n  removeLabel,\n  disabled,\n  removeButtonProps,\n  ...props\n}: ChipProps) {\n  return (\n    <Badge\n      variant=\"secondary\"\n      data-slot=\"chip\"\n      // `overflow-visible`, or the badge would clip the remove button's hit area.\n      className={cn(\"border-input max-w-40 gap-0.5 overflow-visible pr-1\", className)}\n      {...props}\n    >\n      <span className=\"truncate\">{children}</span>\n      {onRemove ? (\n        <button\n          {...removeButtonProps}\n          type=\"button\"\n          aria-label={removeLabel}\n          disabled={disabled}\n          onClick={onRemove}\n          className={cn(\n            \"focus-visible:ring-ring pointer-events-auto relative flex size-4 shrink-0 items-center justify-center rounded-full opacity-70 outline-none after:absolute after:-inset-1 after:content-[''] hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 disabled:pointer-events-none\",\n            removeButtonProps?.className\n          )}\n        >\n          <XIcon className=\"size-3\" />\n        </button>\n      ) : (\n        <span className=\"size-4 shrink-0\" />\n      )}\n    </Badge>\n  )\n}\n\nexport { Chip, type ChipProps }\n"
+    }
+  ]
+}

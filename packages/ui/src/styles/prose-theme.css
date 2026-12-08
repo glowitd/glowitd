@@ -100,8 +100,10 @@
     content: none;
   }
 
-  /* Code blocks keep their own border so they read as objects on the page. */
-  pre {
+  /* Code blocks keep their own border so they read as objects on the page.
+     Not inside `CodeBlock`, whose figure already draws the border; a second one
+     on the <pre> would nest a box inside the box. */
+  pre:not([data-slot="code-block"] pre) {
     border: 1px solid var(--border);
     border-radius: var(--radius);
   }

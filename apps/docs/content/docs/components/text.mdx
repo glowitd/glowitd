@@ -1,0 +1,75 @@
+---
+title: Text and code
+description: "Eyebrow, Code, Kbd and QRCode: the label above a heading, inline code, keyboard keys, and a QR code."
+eyebrow: Components
+---
+
+This page covers four small pieces of type and code with a job of their own. Each is imported from
+`@glowitd/ui`. The type scales and fonts they sit inside are on
+[Typography](/docs/typography).
+
+## Eyebrow
+
+Use it for the small uppercase monospace label above a heading: a section number, a
+category. `tone` is `primary` (brand ink, the default) or `muted`. Use it once per section:
+on every heading, it stops marking anything out.
+
+<ComponentPreview>
+
+```tsx title="components/story-heading.tsx"
+import { Eyebrow } from "@glowitd/ui"
+
+export function StoryHeading() {
+  return (
+    <div>
+      <Eyebrow>01 / Where we started</Eyebrow>
+      <h2>Everything was a little different.</h2>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+## Code
+
+Use it for a short piece of code inside a sentence: a command, a file name, an
+environment variable. For a whole block with a filename and copy button, use `CodeBlock`
+from the [docs components](/docs/docs-components).
+
+## Kbd
+
+Use it for a key a person presses, one `Kbd` per key: `<Kbd>⌘</Kbd><Kbd>K</Kbd>`. It renders
+a `<kbd>` element.
+
+## QRCode
+
+Use it to show a QR code, such as the `otpauth://` URI an authenticator app scans when
+two-factor is turned on. `TwoFactorSettings` uses it for that; use it yourself for any other
+code a phone should read. It renders an SVG with no client JavaScript, so it works in a
+Server Component.
+
+<ComponentPreview>
+
+```tsx title="components/authenticator-qr.tsx"
+import { QRCode } from "@glowitd/ui"
+
+const uri =
+  "otpauth://totp/Acme:sam%40acme.dev?secret=JBSWY3DPEHPK3PXP&issuer=Acme&digits=6&period=30"
+
+export function AuthenticatorQR() {
+  return <QRCode value={uri} aria-label="QR code to add Acme to your authenticator app" />
+}
+```
+
+</ComponentPreview>
+
+`value` is the text to encode, `aria-label` (required) is what a screen reader reads in its
+place, and `size` is its width and height in pixels, 192 by default. `className` goes on the
+`<svg>`.
+
+It is always dark modules on a light ground, in both themes, inside a quiet zone of four
+modules, because many authenticator apps cannot read an inverted code. The colours are the
+`--qr-foreground` and `--qr-background` tokens, which are the same in light and dark mode,
+at 19.92:1. A screen reader cannot read the code, so put what it encodes on the page another
+way too: `TwoFactorSettings` shows the secret as text with a copy button beside it.

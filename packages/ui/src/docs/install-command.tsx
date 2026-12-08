@@ -1,12 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, CopyIcon } from "lucide-react"
 
 import { cn } from "../lib/utils"
-import { Button } from "../components/button"
+import { CopyButton } from "../components/copy-button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/tabs"
-import { useCopyToClipboard } from "../hooks/use-copy-to-clipboard"
 
 export type PackageManager = "pnpm" | "npm" | "yarn" | "bun"
 
@@ -34,7 +32,10 @@ export type InstallCommandProps = Omit<React.ComponentProps<"div">, "children"> 
   type?: "add" | "run" | "exec"
   /** Flags appended to every variant, e.g. "-D". */
   flags?: string
-  /** Which tab opens first. Default "pnpm". */
+  /**
+   * Which tab opens first. Default "npm" — what `create-next-app` users most
+   * likely have.
+   */
   defaultManager?: PackageManager
   /** Limit the tabs shown. Default: all four. */
   managers?: PackageManager[]
@@ -50,18 +51,23 @@ export type InstallCommandProps = Omit<React.ComponentProps<"div">, "children"> 
  *
  * One component instead of four hand-written code blocks that drift apart the
  * first time a package name changes.
+ *
+ * Every variant is in the server-rendered HTML, so crawlers, agents, in-page find
+ * and readers without JavaScript see all four. Inactive panels carry `hidden`,
+ * which removes them from layout and the accessibility tree.
  */
 function InstallCommand({
   className,
   packages,
   type = "add",
   flags,
-  defaultManager = "pnpm",
+  defaultManager = "npm",
   managers = MANAGERS,
   ...props
 }: InstallCommandProps) {
-  const { copied, copy } = useCopyToClipboard()
-  const [active, setActive] = React.useState<PackageManager>(defaultManager)
+  const [active, setActive] = React.useState<PackageManager>(
+    managers.includes(defaultManager) ? defaultManager : managers[0]
+  )
 
   const commandFor = (manager: PackageManager) =>
     [COMMANDS[manager][type], packages, flags].filter(Boolean).join(" ")
@@ -88,20 +94,25 @@ function InstallCommand({
               </TabsTrigger>
             ))}
           </TabsList>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => void copy(commandFor(active))}
-            aria-label={copied ? "Copied" : "Copy command"}
-          >
-            {copied ? <CheckIcon className="text-success" /> : <CopyIcon />}
-          </Button>
+          <CopyButton value={commandFor(active)} label="Copy command" />
         </div>
 
         {managers.map((manager) => (
-          <TabsContent key={manager} value={manager} className="mt-0">
-            <pre className="overflow-x-auto p-4 font-mono text-[13px]">
+          <TabsContent
+            key={manager}
+            value={manager}
+            // Radix only renders the active panel's children. Mount every panel
+            // so all variants reach the HTML, and hide the inactive ones.
+            forceMount
+            hidden={manager !== active}
+            className="mt-0"
+          >
+            {/* Focusable so a keyboard user can scroll a command wider than the
+                screen; a scroll region nobody can reach hides the end of it. */}
+            <pre
+              tabIndex={0}
+              className="focus-visible:ring-ring overflow-x-auto p-4 font-mono text-[13px] focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+            >
               <code>{commandFor(manager)}</code>
             </pre>
           </TabsContent>

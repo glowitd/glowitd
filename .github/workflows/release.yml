@@ -64,22 +64,22 @@ jobs:
       # A broken release is far more expensive than a delayed one.
       # ---------------------------------------------------------------------
 
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Contrast audit
-        run: pnpm check:contrast
-
-      - name: Release metadata is consistent
-        run: pnpm check:release
+      # The same checks CI runs on every pull request, so a release can never be
+      # cut on a tree that CI would reject: types, contrast, merge, dates, URL,
+      # CSV, wizard, release metadata and docs coverage.
+      - name: Checks
+        run: pnpm check
 
       - name: Registry is up to date
         run: |
           pnpm registry:build
-          git diff --exit-code -- apps/docs/public/r packages/ui/registry.json packages/ui/COMPONENTS.md
+          git diff --exit-code -- apps/docs/public/r packages/ui/registry.json packages/ui/COMPONENTS.md apps/docs/public/AGENTS.md apps/docs/public/COMPONENTS.md
 
       - name: Build Storybook
         run: pnpm build:storybook
+
+      - name: Glow builds with Cache Components on
+        run: pnpm check:cache-components
 
       - name: Build the docs site
         run: pnpm --filter @glowitd/docs build

@@ -13,3 +13,6 @@ storybook-static
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# Live-preview modules, written from the MDX samples at build time (apps/docs/lib/remark-preview.ts)
+apps/docs/.previews

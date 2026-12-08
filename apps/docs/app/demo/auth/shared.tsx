@@ -7,16 +7,5 @@ export function Wordmark() {
   )
 }
 
-export const legal = (
-  <>
-    By continuing you agree to our{" "}
-    <a href="#" className="underline underline-offset-4">
-      terms
-    </a>{" "}
-    and{" "}
-    <a href="#" className="underline underline-offset-4">
-      privacy policy
-    </a>
-    .
-  </>
-)
+// Acme is fictional and has no terms to link to, so these are plain text.
+export const legal = <>By continuing you agree to our terms and privacy policy.</>

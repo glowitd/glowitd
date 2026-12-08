@@ -18,16 +18,31 @@ import {
   FormMessage,
 } from "../components/form"
 import { Input } from "../components/input"
+import { InputOTP } from "../components/input-otp"
 import { Spinner } from "../components/spinner"
 import { PasswordField } from "./password-field"
 import { errorMessage } from "./errors"
+import { withoutAuthHandlers } from "./handler-keys"
 
 /* -------------------------------------------------------------------------
    ForgotPasswordForm
    ---------------------------------------------------------------------- */
 
+/** How a password reset is proved: a link in an email, or a one-time code. */
+export type PasswordResetMethod = "link" | "code"
+
 export type ForgotPasswordFormProps = Omit<React.ComponentProps<"div">, "onSubmit"> & {
+  /** Email a reset link, or a reset code. Default `"link"`. */
+  method?: PasswordResetMethod
+  /** Requests a reset link, for `method="link"`. */
   onRequestReset?: (values: { email: string }) => void | Promise<void>
+  /** Requests a reset code, for `method="code"`. */
+  onRequestResetCode?: (values: { email: string }) => void | Promise<void>
+  /**
+   * Called after a reset code is requested, so the page can move to the code
+   * step. Without it, the form shows a confirmation instead.
+   */
+  onResetCodeSent?: (email: string) => void
   signInHref?: string
   error?: React.ReactNode
   defaultEmail?: string
@@ -42,17 +57,37 @@ const emailSchema = z.object({
  *
  * Reports success for **any** valid email, whether or not an account exists —
  * telling the visitor "no account with that email" would let anyone test which
- * addresses are registered. Better Auth's `forgetPassword` behaves the same way
+ * addresses are registered. Better Auth's `requestPasswordReset` behaves the same way
  * on the server.
+ *
+ * ```tsx
+ * <ForgotPasswordForm {...handlers} signInHref="/sign-in" />
+ * ```
+ *
+ * With `method="code"` it emails a one-time code instead, through
+ * `onRequestResetCode`, then calls `onResetCodeSent` so the page can show
+ * `ResetPasswordForm method="code"`:
+ *
+ * ```tsx
+ * <ForgotPasswordForm
+ *   {...handlers}
+ *   method="code"
+ *   onResetCodeSent={(email) => setEmail(email)}
+ * />
+ * ```
  */
 function ForgotPasswordForm({
   className,
+  method = "link",
   onRequestReset,
+  onRequestResetCode,
+  onResetCodeSent,
   signInHref,
   error,
   defaultEmail = "",
   ...props
 }: ForgotPasswordFormProps) {
+  const domProps = withoutAuthHandlers(props)
   const [sentTo, setSentTo] = React.useState<string | null>(null)
   const form = useForm<z.infer<typeof emailSchema>>({
     resolver: zodResolver(emailSchema),
@@ -63,7 +98,15 @@ function ForgotPasswordForm({
 
   async function submit(values: z.infer<typeof emailSchema>) {
     try {
-      await onRequestReset?.(values)
+      if (method === "code") {
+        await onRequestResetCode?.(values)
+        if (onResetCodeSent) {
+          onResetCodeSent(values.email)
+          return
+        }
+      } else {
+        await onRequestReset?.(values)
+      }
       setSentTo(values.email)
     } catch (cause) {
       form.setError("root", { message: errorMessage(cause) })
@@ -75,11 +118,12 @@ function ForgotPasswordForm({
       <div
         data-slot="forgot-password-form"
         className={cn("flex flex-col gap-4", className)}
-        {...props}
+        {...domProps}
       >
         <Alert variant="success">
           <AlertDescription>
-            If an account exists for <strong>{sentTo}</strong>, a reset link is on its way.
+            If an account exists for <strong>{sentTo}</strong>, a reset{" "}
+            {method === "code" ? "code" : "link"} is on its way.
             Check your spam folder if it doesn&rsquo;t arrive in a few minutes.
           </AlertDescription>
         </Alert>
@@ -94,7 +138,7 @@ function ForgotPasswordForm({
     <div
       data-slot="forgot-password-form"
       className={cn("flex flex-col gap-6", className)}
-      {...props}
+      {...domProps}
     >
       {error || rootError ? (
         <Alert variant="destructive" role="alert">
@@ -125,7 +169,7 @@ function ForgotPasswordForm({
           />
           <Button type="submit" disabled={busy}>
             {busy ? <Spinner className="text-current" /> : null}
-            Send reset link
+            {method === "code" ? "Send reset code" : "Send reset link"}
           </Button>
         </form>
       </Form>
@@ -150,10 +194,25 @@ function ForgotPasswordForm({
    ---------------------------------------------------------------------- */
 
 export type ResetPasswordFormProps = Omit<React.ComponentProps<"div">, "onSubmit"> & {
-  /** Called with the new password. The token comes from the URL — you pass it on. */
+  /**
+   * `"link"` (the default) for the page a reset link opens, with the token in
+   * the URL. `"code"` adds a one-time code input above the password fields.
+   */
+  method?: PasswordResetMethod
+  /** Called with the new password, for `method="link"`. The token comes from the URL — you pass it on. */
   onResetPassword?: (values: { password: string }) => void | Promise<void>
+  /** Called with the code and the new password, for `method="code"`. */
+  onResetPasswordWithCode?: (values: {
+    email: string
+    code: string
+    password: string
+  }) => void | Promise<void>
+  /** The address the reset code went to, for `method="code"`. */
+  email?: string
+  /** Characters in a reset code. Default 6. Keep it in step with the server's `otpLength`. */
+  codeLength?: number
   minPasswordLength?: number
-  /** Rendered when the token in the URL is missing or already rejected. */
+  /** Rendered when the token in the URL is missing or already rejected. Ignored with `method="code"`. */
   invalidToken?: boolean
   requestNewLinkHref?: string
   signInHref?: string
@@ -175,10 +234,21 @@ export type ResetPasswordFormProps = Omit<React.ComponentProps<"div">, "onSubmit
  *   }}
  * />
  * ```
+ *
+ * With `method="code"` it needs no token: pass the `email` the code went to,
+ * and it asks for the code above the new password.
+ *
+ * ```tsx
+ * <ResetPasswordForm {...handlers} method="code" email={email} signInHref="/sign-in" />
+ * ```
  */
 function ResetPasswordForm({
   className,
+  method = "link",
   onResetPassword,
+  onResetPasswordWithCode,
+  email = "",
+  codeLength = 6,
   minPasswordLength = 8,
   invalidToken = false,
   requestNewLinkHref,
@@ -186,12 +256,19 @@ function ResetPasswordForm({
   error,
   ...props
 }: ResetPasswordFormProps) {
+  const domProps = withoutAuthHandlers(props)
   const [done, setDone] = React.useState(false)
+
+  const withCode = method === "code"
+  const codeRef = React.useRef<HTMLInputElement>(null)
 
   const schema = React.useMemo(
     () =>
       z
         .object({
+          code: withCode
+            ? z.string().length(codeLength, `Enter the ${codeLength}-character code from the email.`)
+            : z.string(),
           password: z.string().min(minPasswordLength, `Use at least ${minPasswordLength} characters.`),
           confirm: z.string(),
         })
@@ -199,22 +276,22 @@ function ResetPasswordForm({
           message: "Both passwords need to match.",
           path: ["confirm"],
         }),
-    [minPasswordLength]
+    [minPasswordLength, withCode, codeLength]
   )
 
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
-    defaultValues: { password: "", confirm: "" },
+    defaultValues: { code: "", password: "", confirm: "" },
   })
   const busy = form.formState.isSubmitting
   const rootError = form.formState.errors.root?.message
 
-  if (invalidToken) {
+  if (invalidToken && !withCode) {
     return (
       <div
         data-slot="reset-password-form"
         className={cn("flex flex-col gap-4", className)}
-        {...props}
+        {...domProps}
       >
         <Alert variant="destructive" role="alert">
           <AlertDescription>
@@ -236,7 +313,7 @@ function ResetPasswordForm({
       <div
         data-slot="reset-password-form"
         className={cn("flex flex-col gap-4", className)}
-        {...props}
+        {...domProps}
       >
         <Alert variant="success">
           <AlertDescription>
@@ -256,7 +333,7 @@ function ResetPasswordForm({
     <div
       data-slot="reset-password-form"
       className={cn("flex flex-col gap-6", className)}
-      {...props}
+      {...domProps}
     >
       {error || rootError ? (
         <Alert variant="destructive" role="alert">
@@ -268,14 +345,59 @@ function ResetPasswordForm({
         <form
           onSubmit={form.handleSubmit(async (values) => {
             try {
-              await onResetPassword?.({ password: values.password })
+              if (withCode) {
+                await onResetPasswordWithCode?.({ email, code: values.code, password: values.password })
+              } else {
+                await onResetPassword?.({ password: values.password })
+              }
               setDone(true)
             } catch (cause) {
               form.setError("root", { message: errorMessage(cause) })
+              if (withCode) {
+                // A refused code is never kept: clear it and go back to it.
+                form.setValue("code", "")
+                requestAnimationFrame(() => codeRef.current?.focus())
+              }
             }
           })}
           className="flex flex-col gap-4"
         >
+          {withCode ? (
+            <FormField
+              control={form.control}
+              name="code"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Reset code</FormLabel>
+                  <FormControl>
+                    <InputOTP
+                      ref={(node) => {
+                        codeRef.current = node
+                        field.ref(node)
+                      }}
+                      name={field.name}
+                      length={codeLength}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      onBlur={field.onBlur}
+                      autoFocus
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {email ? (
+                      <>
+                        The code we emailed to{" "}
+                        <strong className="text-foreground font-medium">{email}</strong>.
+                      </>
+                    ) : (
+                      "The code we emailed you."
+                    )}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          ) : null}
           <FormField
             control={form.control}
             name="password"
@@ -283,7 +405,12 @@ function ResetPasswordForm({
               <FormItem>
                 <FormLabel>New password</FormLabel>
                 <FormControl>
-                  <PasswordField strength autoComplete="new-password" autoFocus {...field} />
+                  <PasswordField
+                    strength
+                    autoComplete="new-password"
+                    autoFocus={!withCode}
+                    {...field}
+                  />
                 </FormControl>
                 <FormDescription>At least {minPasswordLength} characters.</FormDescription>
                 <FormMessage />

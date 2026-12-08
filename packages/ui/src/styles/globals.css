@@ -5,7 +5,11 @@
    source. This path is correct both in the monorepo and once installed. */
 @source "../**/*.{ts,tsx}";
 
-@custom-variant dark (&:is(.dark *));
+/* `dark:` follows the nearest theme scope, so a `.light` region inside a dark
+   page (a light preview on a dark docs site) does not pick up dark variants.
+   The second selector restores them for a `.dark` region nested inside that
+   `.light` one, such as an inverted band. */
+@custom-variant dark (&:is(.dark *):not(.dark .light *), &:is(.dark .light .dark *));
 
 /* ============================================================================
    GLOW DESIGN SYSTEM — PRIMITIVE PALETTE
@@ -63,11 +67,15 @@
 /* ============================================================================
    SEMANTIC TOKENS — LIGHT (default)
    Derived from the dark palette: the neutral ramp is inverted, and the lime
-   accent is kept as a *surface* colour (lime with near-black text reads at
-   ~15:1 in both modes) while lime-800 carries accent *text* and focus rings,
+   accent is kept as a *surface* colour (primary-foreground on primary, near-black
+   on lime, is 16.80:1 in both modes) while lime-800 carries accent *text* and focus rings,
    where pure lime would fail contrast on white.
+
+   `.light` re-applies these to a region of a dark page, the way `.dark` does
+   the reverse: a theme-scoped preview, or a light/dark side-by-side.
    ========================================================================== */
-:root {
+:root,
+.light {
   --radius: 0.5rem;
 
   --background: var(--glow-neutral-0);
@@ -114,10 +122,48 @@
   --input: var(--glow-neutral-300); /* a shade darker than a hairline: fields must read as fields */
   --ring: var(--glow-lime-800);
 
+  /* Fields: the surface of an input, select, textarea, checkbox or radio, its
+     hover, and the ring of an invalid one. Light mode leaves the field clear;
+     dark mode tints it with `input`, so it reads as a well in a dark page.
+     The tint is a color-mix, the same value `bg-input/30` produces, and each
+     is declared again under `.dark`, because a custom property resolves its
+     `var()`s where it is declared and inherits the result. */
+  --field: transparent;
+  --field-hover: transparent;
+  --field-invalid: color-mix(in oklab, var(--destructive) 20%, transparent);
+
+  /* Controls: the outline button. Solid page colour with the accent on hover
+     in light mode; in dark mode, the field's tint and border. */
+  --control: var(--background);
+  --control-hover: var(--accent);
+  --control-border: var(--border);
+
+  /* The ghost button's hover: the accent in light mode, half of it in dark. */
+  --ghost-hover: var(--accent);
+
+  /* A switch's track when it is off: `input`, a little translucent in dark. */
+  --switch-track: var(--input);
+
+  /* Tabs: an inactive trigger's label, and the active trigger's surface and
+     border in the default variant. Light mode lifts the active tab to the page
+     colour; dark mode gives it the field's tint and border. */
+  --tab-foreground: color-mix(in oklab, var(--foreground) 60%, transparent);
+  --tab-active: var(--background);
+  --tab-active-border: transparent;
+
+  /* The highlight behind a focused destructive menu item. */
+  --destructive-highlight: color-mix(in oklab, var(--destructive) 10%, transparent);
+
   /* Surface elevation — use instead of hand-rolled greys. */
   --surface: var(--glow-neutral-0);
   --surface-raised: var(--glow-neutral-50);
   --surface-sunken: var(--glow-neutral-100);
+
+  /* QR codes — dark modules on a light ground in BOTH themes, because many
+     authenticator apps cannot read an inverted code. `.dark` does not redefine
+     them on purpose. */
+  --qr-foreground: var(--glow-neutral-1000);
+  --qr-background: var(--glow-neutral-0);
 
   /* Charts — the 700 shades, so every series clears 3:1 on a white plot area. */
   --chart-1: var(--glow-lime-700);
@@ -153,7 +199,7 @@
   --primary: var(--glow-lime-300); /* #D4FB4F */
   --primary-foreground: var(--glow-neutral-1000); /* #08090B */
 
-  --brand: var(--glow-lime-300); /* lime reads at ~15:1 on the dark ground */
+  --brand: var(--glow-lime-300); /* brand on background is 16.80:1 here, and 15.43:1 on card */
 
   --secondary: var(--glow-neutral-900); /* #1E232A */
   --secondary-foreground: var(--glow-neutral-50);
@@ -179,6 +225,24 @@
   --border: var(--glow-neutral-800); /* #23272E */
   --input: var(--glow-neutral-700); /* a shade lighter than a hairline: fields must read as fields */
   --ring: var(--glow-lime-300);
+
+  --field: color-mix(in oklab, var(--input) 30%, transparent);
+  --field-hover: color-mix(in oklab, var(--input) 50%, transparent);
+  --field-invalid: color-mix(in oklab, var(--destructive) 40%, transparent);
+
+  --control: color-mix(in oklab, var(--input) 30%, transparent);
+  --control-hover: color-mix(in oklab, var(--input) 50%, transparent);
+  --control-border: var(--input);
+
+  --ghost-hover: color-mix(in oklab, var(--accent) 50%, transparent);
+
+  --switch-track: color-mix(in oklab, var(--input) 80%, transparent);
+
+  --tab-foreground: var(--muted-foreground);
+  --tab-active: color-mix(in oklab, var(--input) 30%, transparent);
+  --tab-active-border: var(--input);
+
+  --destructive-highlight: color-mix(in oklab, var(--destructive) 20%, transparent);
 
   --surface: var(--glow-neutral-950);
   --surface-raised: var(--glow-neutral-900);
@@ -232,9 +296,23 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-field: var(--field);
+  --color-field-hover: var(--field-hover);
+  --color-field-invalid: var(--field-invalid);
+  --color-control: var(--control);
+  --color-control-hover: var(--control-hover);
+  --color-control-border: var(--control-border);
+  --color-ghost-hover: var(--ghost-hover);
+  --color-switch-track: var(--switch-track);
+  --color-tab-foreground: var(--tab-foreground);
+  --color-tab-active: var(--tab-active);
+  --color-tab-active-border: var(--tab-active-border);
+  --color-destructive-highlight: var(--destructive-highlight);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-surface-sunken: var(--surface-sunken);
+  --color-qr-foreground: var(--qr-foreground);
+  --color-qr-background: var(--qr-background);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -294,7 +372,8 @@
   }
 
   /* Keep the browser's own UI (scrollbars, form controls) in step with the theme. */
-  :root {
+  :root,
+  .light {
     color-scheme: light;
   }
   .dark {

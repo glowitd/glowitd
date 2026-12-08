@@ -1,0 +1,450 @@
+---
+title: Overlays
+description: "Dialog, AlertDialog, Sheet, Drawer, Popover, Tooltip, HoverCard, DropdownMenu, ContextMenu and Command: which overlay fits which job, and the parts of each."
+eyebrow: Components
+---
+
+This page covers the components that open above the page: dialogs, sheets, drawers, menus
+and tooltips. Each is imported from `@glowitd/ui`; [Components](/docs/components) has the rules
+for composing them.
+
+## Which overlay to use
+
+Most overlays open from a trigger part (`DialogTrigger`, `PopoverTrigger` and so on). Pass
+your own `Button` to it with `asChild`, so the trigger is one button rather than a button
+inside a button.
+
+| Need | Use |
+| --- | --- |
+| A focused task that blocks the page until it is done or cancelled | `Dialog` |
+| Confirmation before something destructive or irreversible | `AlertDialog` |
+| A panel of detail or filters beside the page | `Sheet` |
+| A panel on a phone that a swipe closes | `Drawer` |
+| A small form or detail anchored to a control, page still usable | `Popover` |
+| A short text label for a control, on hover or focus | `Tooltip` |
+| A preview of what a link points to, on hover or focus | `HoverCard` |
+| A list of actions or options from a button | `DropdownMenu` |
+| The same actions on right-click, as a shortcut | `ContextMenu` |
+| A searchable list of commands, often on ⌘K | `Command` |
+
+## Dialog
+
+Use it for a short task that needs the person's full attention: renaming a project,
+inviting a member. Everything behind it is inert until it closes. The parts are
+`DialogTrigger`, `DialogContent` (with a close button unless `showCloseButton={false}`),
+`DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter` and `DialogClose`.
+
+Always include a `DialogTitle`: it is the dialog's accessible name.
+
+```tsx title="components/rename-project-dialog.tsx"
+"use client"
+import { useState } from "react"
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Input,
+  Label,
+} from "@glowitd/ui"
+
+export function RenameProjectDialog({
+  name,
+  onRename,
+}: {
+  name: string
+  onRename: (name: string) => void
+}) {
+  const [value, setValue] = useState(name)
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">Rename</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Rename project</DialogTitle>
+          <DialogDescription>The new name shows in the dashboard and in deployment URLs.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-2">
+          <Label htmlFor="project-name">Name</Label>
+          <Input id="project-name" value={value} onChange={(e) => setValue(e.target.value)} />
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline">Cancel</Button>
+          </DialogClose>
+          <DialogClose asChild>
+            <Button onClick={() => onRename(value)}>Save</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+```
+
+## AlertDialog
+
+Use it to confirm an action that destroys data or cannot be undone: deleting a project,
+revoking a key. Unlike `Dialog` it cannot be dismissed by clicking outside, so the person
+has to choose. The parts are `AlertDialogTrigger`, `AlertDialogContent`,
+`AlertDialogHeader`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogFooter`,
+`AlertDialogCancel` and `AlertDialogAction`. The last two are buttons already and take
+`variant`, so a delete confirmation is `<AlertDialogAction variant="destructive">`.
+
+Say in the description exactly what will be lost, and label the action with the verb
+("Delete project"), not "OK".
+
+## Sheet
+
+Use it for a panel that slides in from an edge and holds more than a dialog should: a
+record's details, a filter set, the mobile navigation. `side` on `SheetContent` is `top`,
+`right` (the default), `bottom` or `left`. The other parts are `SheetTrigger`,
+`SheetHeader`, `SheetTitle`, `SheetDescription`, `SheetFooter` and `SheetClose`.
+
+## Drawer
+
+Use it on a phone for anything you would put in a `Dialog` or a bottom `Sheet`: it slides up
+from the bottom edge, and a swipe down closes it. The parts mirror `Sheet`'s, so switching
+is a rename: `DrawerTrigger`, `DrawerContent`, `DrawerHeader`, `DrawerTitle`,
+`DrawerDescription`, `DrawerFooter` and `DrawerClose`. `Drawer` takes `open`, `defaultOpen`
+and `onOpenChange`. `side` on `DrawerContent` is `bottom` (the default) or `top`; for a panel
+from the left or right, use `Sheet`.
+
+<ComponentPreview>
+
+```tsx title="components/share-project-drawer.tsx"
+import {
+  Button,
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@glowitd/ui"
+
+export function ShareProjectDrawer() {
+  return (
+    <Drawer>
+      <DrawerTrigger asChild>
+        <Button variant="outline">Share project</Button>
+      </DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Share project</DrawerTitle>
+          <DrawerDescription>Anyone with the link can view the checkout service.</DrawerDescription>
+        </DrawerHeader>
+        <DrawerFooter>
+          <Button>Copy link</Button>
+          <DrawerClose asChild>
+            <Button variant="outline">Done</Button>
+          </DrawerClose>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  )
+}
+```
+
+</ComponentPreview>
+
+The drawer is at most 90% of the viewport high, and anything taller scrolls inside it.
+`DrawerHeader` stays at the top and `DrawerFooter` at the bottom while the body scrolls, and
+the footer sits above the iPhone home indicator through `env(safe-area-inset-bottom)`. That
+inset is only non-zero when the page sets `viewport-fit=cover`: in Next.js, export
+`viewport` with `viewportFit: "cover"` from the root layout.
+
+### Swipe to close
+
+- A release past a third of the drawer's height, or a flick faster than 500 px a second,
+  closes it. Anything less springs back. The overlay fades as the drawer moves.
+- The drag starts anywhere on the grab handle and `DrawerHeader`. In the body it starts only
+  when the body is scrolled to the top, so scrolling the content never drags the drawer.
+- A press on an `input`, `textarea`, `select` or editable element never starts a drag, so
+  text selection works. Add `data-drawer-no-drag` to any other element that needs its own
+  drag, such as a slider.
+- With `prefers-reduced-motion: reduce`, the drawer fades in and out instead of sliding, and
+  the swipe still works. `<MotionConfig reducedMotion="always">` from `motion/react` does the
+  same.
+
+### Keyboard and screen readers
+
+Nothing depends on the gesture. Escape and a click on the overlay close the drawer, focus
+stays inside it while it is open and returns to the trigger when it closes, and
+`DrawerContent` always contains a close button. `showCloseButton={false}` hides that button
+visually but keeps it in the drawer for keyboard and screen reader users, and it appears
+when it has keyboard focus.
+
+Always include a `DrawerTitle`: it is the drawer's accessible name, and Radix warns in the
+browser console in development when it is missing. To hide the title, give it
+`className="sr-only"`. Without a `DrawerDescription`, pass `aria-describedby={undefined}` to
+`DrawerContent`.
+
+### Choose between Dialog, Sheet and Drawer
+
+| Need | Use |
+| --- | --- |
+| A short, focused task on any screen: rename, invite, confirm | `Dialog` |
+| A panel beside the page on a wide screen: a record's details, a filter set | `Sheet` |
+| A menu that slides in from the side, as `AppShell`'s mobile navigation does | `Sheet` with `side="left"` |
+| A task or a set of options on a phone, which a thumb can swipe away | `Drawer` |
+
+`FilterBar` follows this: below `md` its chips move into a bottom `Drawer` behind a "Filters
+(N)" button.
+
+### Show a Dialog on desktop and a Drawer on a phone
+
+Pick the overlay with [`useMediaQuery`](/docs/components/theming#usemediaquery-and-useismobile)
+and give both the same content. `useMediaQuery` returns `false` during server rendering, so
+the server renders the drawer's trigger and a wide screen swaps in the dialog's after
+hydration. Both triggers are the same button, so nothing on the page moves.
+
+```tsx title="components/share-project.tsx"
+"use client"
+import { useState } from "react"
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+  Input,
+  Label,
+  useMediaQuery,
+} from "@glowitd/ui"
+
+function ShareLink() {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor="share-link">Link</Label>
+      <Input id="share-link" readOnly defaultValue="https://example.com/p/checkout" />
+    </div>
+  )
+}
+
+export function ShareProject() {
+  const [open, setOpen] = useState(false)
+  const desktop = useMediaQuery("(min-width: 768px)")
+  const trigger = <Button variant="outline">Share project</Button>
+  const title = "Share project"
+  const description = "Anyone with the link can view the checkout service."
+
+  if (desktop) {
+    return (
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>{trigger}</DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+            <DialogDescription>{description}</DialogDescription>
+          </DialogHeader>
+          <ShareLink />
+        </DialogContent>
+      </Dialog>
+    )
+  }
+
+  return (
+    <Drawer open={open} onOpenChange={setOpen}>
+      <DrawerTrigger asChild>{trigger}</DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>{title}</DrawerTitle>
+          <DrawerDescription>{description}</DrawerDescription>
+        </DrawerHeader>
+        <div className="px-4 pb-6">
+          <ShareLink />
+        </div>
+      </DrawerContent>
+    </Drawer>
+  )
+}
+```
+
+## Popover
+
+Use it for a little interactive content anchored to a control, where the rest of the page
+stays usable: a date picker, a quick filter, a share link. Build it from `PopoverTrigger`
+and `PopoverContent`. If it only ever holds a line of text, use `Tooltip`.
+
+## Tooltip
+
+Use it to name an icon-only control or add a short hint, on hover and keyboard focus. Build
+it from `TooltipTrigger` and `TooltipContent`. A tooltip is invisible on touch screens, so
+never put anything there a person needs to finish a task. `GlowProvider` already supplies
+the tooltip provider; do not add one.
+
+## HoverCard
+
+Use it to preview what a link points to while the pointer rests on it: a person behind
+their name, a project behind its link, a page behind a cross-reference. Build it from
+`HoverCardTrigger` and `HoverCardContent`, which is drawn on the same surface as
+`PopoverContent`. The trigger renders an `<a>`, so pass your `Link` to it with `asChild`.
+It opens after 700 ms and closes 300 ms after the pointer leaves; `openDelay` and
+`closeDelay` on `HoverCard` change both.
+
+<Callout type="warning" title="A hover card is for previews only">
+  A touch screen has no hover, so a tap follows the trigger's link instead. Keyboard focus
+  on the trigger opens the card, but focus cannot move into it. Put nothing in it that a
+  touch or keyboard user must reach: the page the trigger links to has to hold the same
+  information. For content a person interacts with, use `Popover`.
+</Callout>
+
+<ComponentPreview>
+
+```tsx title="components/popover-link.tsx"
+import Link from "next/link"
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@glowitd/ui"
+
+export function PopoverLink() {
+  return (
+    <p className="text-sm">
+      For a small form anchored to a button, use{" "}
+      <HoverCard>
+        <HoverCardTrigger asChild>
+          <Link href="/docs/components/overlays#popover" className="text-brand font-medium underline underline-offset-4">
+            Popover
+          </Link>
+        </HoverCardTrigger>
+        <HoverCardContent className="space-y-1 text-sm">
+          <p className="font-medium">Popover</p>
+          <p className="text-muted-foreground">
+            Interactive content anchored to a control. The rest of the page stays usable.
+          </p>
+        </HoverCardContent>
+      </HoverCard>
+      .
+    </p>
+  )
+}
+```
+
+</ComponentPreview>
+
+## DropdownMenu
+
+Use it for a list of actions or options behind one button: a row's "more" menu, the
+account menu. The parts:
+
+- `DropdownMenuTrigger` and `DropdownMenuContent`, the button and the menu.
+- `DropdownMenuItem` for an action, with `DropdownMenuShortcut` for its key hint.
+- `DropdownMenuCheckboxItem` for an on/off option, and `DropdownMenuRadioGroup` with
+  `DropdownMenuRadioItem` for one-of-many.
+- `DropdownMenuLabel`, `DropdownMenuGroup` and `DropdownMenuSeparator` to organise them.
+- `DropdownMenuSub`, `DropdownMenuSubTrigger` and `DropdownMenuSubContent` for a nested menu.
+
+`ThemeToggle` is a `DropdownMenu`, if you want an example in the source.
+
+### Menus are non-modal by default
+
+`DropdownMenu` and `ContextMenu` are non-modal: `modal` defaults to `false`. A modal menu
+hides the rest of the page from screen readers while its buttons and links can still take
+focus, which axe reports as `aria-hidden-focus`. Escape, a click outside and choosing an
+item still close the menu, and focus returns to the trigger. The page behind an open menu
+still scrolls, and a click on it closes the menu and reaches what was clicked.
+
+To restore the modal behaviour, which is Radix's default, pass `modal`:
+`<DropdownMenu modal>` or `<ContextMenu modal>`. The page then takes no clicks or
+scrolling, and is hidden from screen readers, until the menu closes. Do that only when the
+page underneath must not react while the menu is open.
+
+## ContextMenu
+
+Use it for the actions on an object, opened by right-clicking it: a file in a list, a
+card on a board. It opens at the pointer. With keyboard focus on the trigger, Shift+F10
+or the Menu key opens it, so make the trigger focusable: a link or button already is, and
+any other element needs `tabIndex={0}`. On a touch screen it opens on a long press.
+
+The parts are `DropdownMenu`'s, renamed: `ContextMenuTrigger` (the area that opens it,
+pass your own element with `asChild`), `ContextMenuContent`, `ContextMenuItem` with
+`ContextMenuShortcut`, `ContextMenuCheckboxItem`, `ContextMenuRadioGroup` with
+`ContextMenuRadioItem`, `ContextMenuLabel`, `ContextMenuGroup`, `ContextMenuSeparator`, and
+`ContextMenuSub`, `ContextMenuSubTrigger` and `ContextMenuSubContent` for a nested menu.
+`ContextMenuItem` takes `variant="destructive"`, and items and labels take `inset`, as in
+`DropdownMenu`. The two menus share their class strings, so they look the same.
+
+A context menu is a shortcut, not the only way to an action: many people never
+right-click. Offer every action somewhere visible too, such as a row's `DropdownMenu`.
+
+<ComponentPreview>
+
+```tsx title="components/project-tile.tsx"
+"use client"
+import { useState } from "react"
+import { CopyIcon, ExternalLinkIcon, Trash2Icon } from "lucide-react"
+import {
+  ContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuTrigger,
+} from "@glowitd/ui"
+
+export function ProjectTile() {
+  const [pinned, setPinned] = useState(false)
+
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <div
+          tabIndex={0}
+          className="border-border text-muted-foreground focus-visible:ring-ring flex h-36 w-full max-w-xs items-center justify-center rounded-md border border-dashed text-sm outline-none focus-visible:ring-2"
+        >
+          Right-click, or focus and press Shift+F10
+        </div>
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-56">
+        <ContextMenuLabel>marketing-site</ContextMenuLabel>
+        <ContextMenuSeparator />
+        <ContextMenuItem>
+          <ExternalLinkIcon /> Open <ContextMenuShortcut>⌘O</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuItem>
+          <CopyIcon /> Copy URL
+        </ContextMenuItem>
+        <ContextMenuCheckboxItem checked={pinned} onCheckedChange={setPinned}>
+          Pin to dashboard
+        </ContextMenuCheckboxItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem variant="destructive">
+          <Trash2Icon /> Delete project
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  )
+}
+```
+
+</ComponentPreview>
+
+## Command
+
+Use it for a searchable list of commands or destinations, such as a ⌘K palette. To pick a
+value for a form field from a long list, use [`Combobox`](/docs/components/forms#combobox),
+which is built on it. `CommandDialog` shows it in a dialog, controlled with `open` and
+`onOpenChange` like `Dialog`; `Command` renders it inline. Inside go
+`CommandInput`, then `CommandList` holding `CommandGroup`s of `CommandItem`s (with
+`CommandShortcut` for key hints), `CommandSeparator` between groups and `CommandEmpty` for
+no matches. To search documentation, use `DocSearch` from the
+[docs components](/docs/docs-components), which is built on it.

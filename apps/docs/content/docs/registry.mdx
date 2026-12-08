@@ -1,0 +1,53 @@
+---
+title: Registry
+description: Every item in Glow's shadcn registry with the command that copies it into your app, when to copy instead of install, and how to serve the registry from another host.
+eyebrow: Reference
+---
+
+This page is for copying a Glow component's source into your app instead of importing it.
+[Components](/docs/components#compose-do-not-fork) explains when that is worth doing.
+
+Glow's registry serves every component, hook and helper as a
+[shadcn](https://ui.shadcn.com/docs/registry) registry item, so the shadcn CLI can copy its
+source into your app. Use it only when you need to change a component's *behaviour*;
+otherwise install the package, which upgrades with a version bump instead of a diff review.
+[Versioning](/docs/versioning#registry-copies-do-not-update) explains the trade.
+
+It holds <RegistryCount /> items, generated from the library source on every build. The raw
+index is <RegistryIndexLink />, also served as `/r/registry.json`.
+
+Items land at `components/ui/*`, `lib/*` and `hooks/*` in your app. Each one pulls in the
+items it imports, so adding `button` also adds `utils`.
+
+## Bundles: the whole system, or only the tokens
+
+The whole system in one command, or just the token layer:
+
+<RegistryCommand item="glow" />
+
+<RegistryItems type="registry:style" />
+
+## Component items
+
+<RegistryItems type="registry:ui" />
+
+## Helper and hook items
+
+<RegistryItems type="registry:lib" />
+
+## Serving the registry from another host
+
+Every URL in the registry, including the dependencies inside each item, is written at build
+time from one origin: the `homepage` field of `packages/ui/package.json`. To serve the
+registry from a preview deployment or from your own machine, build it in a clone of the
+[Glow repository](https://github.com/glowitd/glowitd) with `GLOW_REGISTRY_URL` set, then
+run the docs site:
+
+```bash
+GLOW_REGISTRY_URL=http://localhost:3200 pnpm registry:build
+GLOW_REGISTRY_URL=http://localhost:3200 pnpm docs:dev
+```
+
+The commands on this page, and every dependency URL inside the items, then point at
+`http://localhost:3200`. If you are working on Glow itself, do not commit the registry
+files that build writes.

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react"
+import { BoxesIcon, GaugeIcon, RocketIcon, RotateCcwIcon, ShieldCheckIcon } from "lucide-react"
 
 import {
   Accordion,
@@ -22,6 +23,15 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "../../src/components/pagination"
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "../../src/components/navigation-menu"
+import { navigationMenuTriggerStyle } from "../../src/lib/navigation-menu-style"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../src/components/tabs"
 
 const meta: Meta = { title: "Components/Navigation", parameters: { layout: "fullscreen" } }
@@ -122,5 +132,90 @@ export const PaginationExample: Story = {
         </PaginationItem>
       </PaginationContent>
     </Pagination>
+  ),
+}
+
+const products = [
+  { icon: <RocketIcon />, title: "Deployments", description: "A preview URL for every branch.", href: "#deployments" },
+  { icon: <RotateCcwIcon />, title: "Rollbacks", description: "Any earlier deploy, one click away.", href: "#rollbacks" },
+  { icon: <GaugeIcon />, title: "Analytics", description: "Real-user speed for every route.", href: "#analytics" },
+  { icon: <ShieldCheckIcon />, title: "Firewall", description: "Block bad traffic at the edge.", href: "#firewall" },
+]
+
+const resources = [
+  { title: "Docs", description: "Guides and the API reference.", href: "#docs" },
+  { title: "Changelog", description: "What shipped this week.", href: "#changelog" },
+  { title: "Templates", description: "Starter projects for every framework.", href: "#templates" },
+]
+
+/**
+ * A marketing header's mega menu: "Product" opens a featured link beside a
+ * grid of products, "Resources" a short list, and "Pricing" and "Branches"
+ * are plain links styled to match the triggers. "Branches" is the current page.
+ */
+export const NavigationMenuMegaMenu: Story = {
+  name: "Navigation menu (mega menu)",
+  render: () => (
+    <div className="min-h-[26rem]">
+      <NavigationMenu>
+        <NavigationMenuList>
+          <NavigationMenuItem>
+            <NavigationMenuTrigger>Product</NavigationMenuTrigger>
+            <NavigationMenuContent>
+              <div className="grid w-[calc(100vw-3rem)] gap-2 md:w-[40rem] md:grid-cols-[14rem_1fr]">
+                <NavigationMenuLink
+                  href="#platform"
+                  className="bg-muted justify-end gap-2 p-4"
+                >
+                  <BoxesIcon className="text-brand size-6" />
+                  <span className="text-base font-medium">The platform</span>
+                  <span className="text-muted-foreground">
+                    Build, preview and ship every branch from one place.
+                  </span>
+                </NavigationMenuLink>
+                <ul className="grid gap-1 sm:grid-cols-2">
+                  {products.map((p) => (
+                    <li key={p.title}>
+                      <NavigationMenuLink href={p.href} className="flex-row items-start gap-3">
+                        {p.icon}
+                        <span className="grid gap-1">
+                          <span className="font-medium">{p.title}</span>
+                          <span className="text-muted-foreground">{p.description}</span>
+                        </span>
+                      </NavigationMenuLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
+            <NavigationMenuContent>
+              <ul className="grid w-[calc(100vw-3rem)] gap-1 md:w-80">
+                {resources.map((r) => (
+                  <li key={r.title}>
+                    <NavigationMenuLink href={r.href}>
+                      <span className="font-medium">{r.title}</span>
+                      <span className="text-muted-foreground">{r.description}</span>
+                    </NavigationMenuLink>
+                  </li>
+                ))}
+              </ul>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <NavigationMenuLink href="#pricing" className={navigationMenuTriggerStyle()}>
+              Pricing
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+          <NavigationMenuItem className="hidden sm:block">
+            <NavigationMenuLink href="#branches" active className={navigationMenuTriggerStyle()}>
+              Branches
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        </NavigationMenuList>
+      </NavigationMenu>
+    </div>
   ),
 }

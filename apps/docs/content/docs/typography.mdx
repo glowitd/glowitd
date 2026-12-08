@@ -1,13 +1,14 @@
 ---
 title: Typography
-description: Two scales — one dense for applications, one large for marketing.
+description: Glow's two type scales — dense for app screens, large for marketing pages — plus the font families, the eyebrow label and long-form prose.
 eyebrow: Foundations
 ---
 
 Glow ships two type scales because a product screen and a landing page want opposite
-things.
+things. This page covers both, the fonts, and styling long-form content. Fonts are set up in
+[Install](/docs/install#add-the-provider).
 
-## The app scale
+## The app scale, for product screens
 
 Dense and information-first. Body copy is 14px, not 16px, so tables and forms stay
 compact.
@@ -20,9 +21,11 @@ compact.
 | Body | `text-sm` |
 | Caption | `text-xs text-muted-foreground` |
 
+<TypeSpecimen scale="app" />
+
 `PageHeader` already picks the right sizes — use it rather than assembling a title by hand.
 
-## The display scale
+## The display scale, for marketing pages
 
 For marketing pages, where type has to carry a full viewport.
 
@@ -35,39 +38,64 @@ For marketing pages, where type has to carry a full viewport.
 | `text-display-xl` | 72px |
 | `text-display-2xl` | 88px |
 
+<TypeSpecimen scale="display" />
+
 Line heights tighten and tracking goes negative as the size grows, which is what display
 type wants. The marketing blocks choose for you; reach for these only in a custom band.
 
-## Families
+## Font families
 
-Two variables, set from `next/font`:
+Two variables, set from `next/font`. This is the top of the root layout; the whole file,
+which puts both variables on `<html>`, is on [Install](/docs/install).
 
-```tsx
-const sans = Inter({ subsets: ["latin"], variable: "--font-glow-sans" })
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-glow-mono" })
+```tsx title="app/layout.tsx"
+import { Inter, JetBrains_Mono } from "next/font/google"
+
+const sans = Inter({ subsets: ["latin"], variable: "--font-glow-sans", display: "swap" })
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-glow-mono", display: "swap" })
 ```
 
 Mono is not just for code. Glow's signature is an uppercase monospace label above a
 heading — that is the `.eyebrow` utility, and the `Eyebrow` component that wraps it.
 
-```tsx
-<Eyebrow>01 / Where we started</Eyebrow>
-<h2>Everything was a little different.</h2>
+<ComponentPreview>
+
+```tsx title="components/story-heading.tsx"
+import { Eyebrow } from "@glowitd/ui"
+
+export function StoryHeading() {
+  return (
+    <div>
+      <Eyebrow>01 / Where we started</Eyebrow>
+      <h2>Everything was a little different.</h2>
+    </div>
+  )
+}
 ```
 
-Use it once per section. Its whole value is that it is rare.
+</ComponentPreview>
 
-## Long-form content
+Use it once per section: on every heading, it stops marking anything out.
+
+## Long-form content with `Prose`
 
 Blog posts, release notes and MDX use Tailwind Typography, themed with Glow tokens:
 
-```tsx
+```tsx title="components/article.tsx"
+import type { ReactNode } from "react"
 import { Prose } from "@glowitd/ui"
 
-<Prose size="lg">
-  <MDXContent />
-</Prose>
+// Wrap rendered MDX, or any long-form HTML, in it.
+export function Article({ children }: { children: ReactNode }) {
+  return <Prose size="lg">{children}</Prose>
+}
 ```
 
-Import `@glowitd/ui/prose.css` once in the app. There is no `prose-invert` — the tokens
-already flip, so one declaration covers both themes.
+Import `@glowitd/ui/prose.css` once, in `app/globals.css` after `@glowitd/ui/styles.css`.
+There is no `prose-invert` — the tokens already flip, so one declaration covers both themes.
+
+<Callout type="warning" title="Not in a Fumadocs app">
+  A Fumadocs site imports `@glowitd/ui/fumadocs.css` instead, which already includes the
+  prose theme. Importing both defines `.prose` twice. See
+  [Docs components](/docs/docs-components).
+</Callout>

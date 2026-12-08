@@ -4,10 +4,20 @@ import { CheckCircle2Icon, InfoIcon, TriangleAlertIcon, XOctagonIcon, InboxIcon 
 import { Alert, AlertDescription, AlertTitle } from "../../src/components/alert"
 import { Badge } from "../../src/components/badge"
 import { Button } from "../../src/components/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../src/components/card"
 import { EmptyState } from "../../src/components/empty-state"
+import { ErrorState } from "../../src/components/error-state"
 import { Progress } from "../../src/components/progress"
 import { Skeleton } from "../../src/components/skeleton"
 import { Spinner } from "../../src/components/spinner"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../src/components/table"
 import { toast } from "sonner"
 
 const meta: Meta = { title: "Components/Feedback", parameters: { layout: "fullscreen" } }
@@ -70,7 +80,7 @@ export const Loading: Story = {
         <Spinner size="lg" />
         <Spinner size="xl" />
       </div>
-      <Progress value={64} />
+      <Progress value={64} aria-label="Deploy progress" />
       <div className="space-y-2">
         <Skeleton className="h-4 w-2/3" />
         <Skeleton className="h-4 w-full" />
@@ -118,6 +128,62 @@ export const Empty: Story = {
         description="Projects appear here as soon as you connect a repository."
         action={<Button size="sm">Connect a repository</Button>}
       />
+    </div>
+  ),
+}
+
+/** `ErrorState` standing in for a card's content that failed to load. */
+export const ErrorInCard: Story = {
+  render: () => (
+    <Card className="max-w-md">
+      <CardHeader>
+        <CardTitle>Build minutes</CardTitle>
+        <CardDescription>Usage across the workspace this month.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ErrorState
+          title="Usage didn't load"
+          description="We couldn't reach the billing service. Try again in a moment."
+          action={
+            <Button size="sm" variant="outline">
+              Try again
+            </Button>
+          }
+        />
+      </CardContent>
+    </Card>
+  ),
+}
+
+/** `ErrorState` in a table body: one cell spanning every column, border removed. */
+export const ErrorInTable: Story = {
+  render: () => (
+    <div className="border-border max-w-2xl rounded-lg border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Deployment</TableHead>
+            <TableHead>Project</TableHead>
+            <TableHead className="text-right">Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow className="hover:bg-transparent">
+            <TableCell colSpan={3} className="whitespace-normal">
+              <ErrorState
+                className="border-0"
+                title="Deployments didn't load"
+                description="The request timed out. Try again in a moment."
+                action={
+                  <Button size="sm" variant="outline">
+                    Try again
+                  </Button>
+                }
+              />
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </div>
   ),
 }

@@ -1,0 +1,25 @@
+# Commits left out of the 1.0.0 changelog entry by scripts/release.mjs.
+# Each fixes code that 0.4.0 did not ship, so the fix is part of the new
+# feature, not a change for anyone upgrading. One SHA per line.
+
+# Components new in 1.0.0
+f47ff27  # fix(ui): make the date picker clear button a real 24 px box
+4671100  # fix(ui): give the date picker clear button a 24 px target, and mark InputGroup addons disabled
+a5befdd  # fix(ui): read Drawer's flick speed from pointer events, and honour the system reduced-motion setting
+f1ad555  # fix(ui): give Combobox chips a 24 px remove target, and mark disabled text
+543fcc7  # fix(ui): give BackupCodes' warning full-strength ink, and wrap the setup key between groups
+c1c34ea  # fix(ui): start a donut at 12 o'clock, and warn about a sixth series once
+3010783  # fix(ui): accept a Better Auth client with emailOTPClient, and keep backup codes on screen
+4416d9b  # fix(ui): show icon-button names as tooltips (DataTable), and keep FilterBar's search box usable on a phone
+8095262  # fix(ui): keep pinned columns from covering the table on a narrow screen
+fdef7e7  # fix(ui): move focus to the columns menu when a column is hidden from its header
+
+# Behaviour new in 1.0.0: the auth forms' alert focus (9906f5c)
+889cb79  # fix(auth): focus the error alert in an effect, once it has rendered
+
+# Docs site features new in 1.0.0
+4a6b422  # fix(docs): give docs pages a skip link target (the skip link is new)
+53588ae  # fix(docs): type the Markdown route params without RouteContext (the Markdown routes are new)
+a146e5b  # fix(docs): avoid a nested main landmark on the 404 page (the branded 404 page is new)
+b19f85e  # fix(docs): say "dark mode" in the Tokens page description again (reverts an edit made in this release)
+b6493d0  # fix(docs): repoint links to headings renamed by other PRs (renamed in this release)

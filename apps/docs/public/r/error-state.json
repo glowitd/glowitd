@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "error-state",
+  "type": "registry:ui",
+  "title": "Error State",
+  "description": "Error State from the Glow design system.",
+  "dependencies": [
+    "lucide-react@^1.43.0"
+  ],
+  "registryDependencies": [
+    "https://glowitd.dev/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/error-state.tsx",
+      "target": "components/ui/error-state.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\nimport { CircleAlertIcon } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\n\n/**\n * The \"this part failed to load\" block: the error counterpart of\n * `EmptyState`, with the same props. Use it in place of a panel, card or list\n * whose data did not arrive, and give it an `action` that retries. For a whole\n * page that failed, use `StatusScreen`; for nothing to show, `EmptyState`.\n *\n * ```tsx\n * <ErrorState\n *   title=\"Deployments didn't load\"\n *   description=\"We couldn't reach the server. Try again in a moment.\"\n *   action={<Button size=\"sm\" variant=\"outline\" onClick={refetch}>Try again</Button>}\n * />\n * ```\n *\n * It has `role=\"alert\"`, so a screen reader announces it when it appears.\n * The title is a paragraph, not a heading, so the page's heading order is\n * unchanged. `icon` defaults to an alert icon; pass `null` to hide it.\n */\nfunction ErrorState({\n  className,\n  icon = <CircleAlertIcon />,\n  title,\n  description,\n  action,\n  ...props\n}: Omit<React.ComponentProps<\"div\">, \"title\"> & {\n  icon?: React.ReactNode\n  title: React.ReactNode\n  description?: React.ReactNode\n  action?: React.ReactNode\n}) {\n  return (\n    <div\n      data-slot=\"error-state\"\n      role=\"alert\"\n      className={cn(\n        \"border-border flex flex-col items-center justify-center gap-3 rounded-lg border px-6 py-14 text-center\",\n        className\n      )}\n      {...props}\n    >\n      {icon ? (\n        <div className=\"bg-destructive/10 text-destructive flex size-10 items-center justify-center rounded-full [&_svg]:size-5\">\n          {icon}\n        </div>\n      ) : null}\n      <div className=\"space-y-1\">\n        <p className=\"text-foreground text-sm font-medium\">{title}</p>\n        {description ? (\n          <p className=\"text-muted-foreground mx-auto max-w-sm text-sm text-balance\">\n            {description}\n          </p>\n        ) : null}\n      </div>\n      {action ? <div className=\"pt-1\">{action}</div> : null}\n    </div>\n  )\n}\n\nexport { ErrorState }\n"
+    }
+  ]
+}

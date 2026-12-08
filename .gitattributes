@@ -28,4 +28,6 @@
 apps/docs/public/r/**        linguist-generated=true
 packages/ui/registry.json    linguist-generated=true
 packages/ui/COMPONENTS.md    linguist-generated=true
+apps/docs/public/AGENTS.md   linguist-generated=true
+apps/docs/public/COMPONENTS.md linguist-generated=true
 pnpm-lock.yaml               linguist-generated=true

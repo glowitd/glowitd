@@ -1,34 +1,59 @@
 import type { Meta, StoryObj } from "@storybook/react"
-import { DownloadIcon, PlusIcon, TruckIcon } from "lucide-react"
+import { DownloadIcon, PlusIcon, RotateCcwIcon, Trash2Icon, TruckIcon } from "lucide-react"
+import { toast } from "sonner"
 
-import { Badge } from "../../src/components/badge"
 import { Button } from "../../src/components/button"
+import { DataTable } from "../../src/components/data-table"
 import { EmptyState } from "../../src/components/empty-state"
 import { PageHeader } from "../../src/components/page-header"
 import { Stat } from "../../src/components/stat"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../src/components/tabs"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../../src/components/table"
+import type { DataTableColumn } from "../../src/lib/data-table-model"
 
 const meta: Meta = { title: "Patterns/Page", parameters: { layout: "fullscreen" } }
 export default meta
 type Story = StoryObj
 
-const ROWS = [
-  { ref: "checkout-service", region: "London", status: "Ready", tone: "success" },
-  { ref: "web-storefront", region: "Frankfurt", status: "Building", tone: "info" },
-  { ref: "image-worker", region: "Virginia", status: "Queued", tone: "warning" },
-] as const
+type Project = {
+  ref: string
+  region: string
+  status: "ready" | "building" | "queued" | "failed"
+  deploys: number
+  updated: string
+}
+
+const ROWS: Project[] = [
+  { ref: "checkout-service", region: "London", status: "ready", deploys: 412, updated: "2026-12-05T16:42:00Z" },
+  { ref: "web-storefront", region: "Frankfurt", status: "building", deploys: 1288, updated: "2026-12-05T17:58:00Z" },
+  { ref: "image-worker", region: "Virginia", status: "queued", deploys: 96, updated: "2026-12-05T17:59:00Z" },
+  { ref: "search-api", region: "London", status: "ready", deploys: 530, updated: "2026-12-04T09:12:00Z" },
+  { ref: "billing", region: "Frankfurt", status: "failed", deploys: 77, updated: "2026-12-03T22:31:00Z" },
+  { ref: "auth-gateway", region: "Virginia", status: "ready", deploys: 204, updated: "2026-11-29T11:05:00Z" },
+]
+
+const COLUMNS: DataTableColumn<Project>[] = [
+  { id: "ref", header: "Project", width: 220 },
+  { id: "region", header: "Region", width: 140 },
+  {
+    id: "status",
+    header: "Status",
+    type: "status",
+    options: [
+      { value: "ready", label: "Ready", variant: "success" },
+      { value: "building", label: "Building", variant: "info" },
+      { value: "queued", label: "Queued", variant: "warning" },
+      { value: "failed", label: "Failed", variant: "destructive" },
+    ],
+  },
+  { id: "deploys", header: "Deploys", type: "number" },
+  { id: "updated", header: "Updated", type: "datetime" },
+]
 
 /**
  * The standard screen skeleton: PageHeader, a stat row, then the primary
- * content. Copy this shape for every list or detail page.
+ * content: a `DataTable` for a list. Copy this shape for every list page. For
+ * one record's detail page, start from `Patterns/Detail`; for a settings
+ * page, `Patterns/Settings`.
  */
 export const ListPage: Story = {
   render: () => (
@@ -65,26 +90,38 @@ export const ListPage: Story = {
           <TabsTrigger value="issues">Issues</TabsTrigger>
         </TabsList>
         <TabsContent value="all">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Project</TableHead>
-                <TableHead>Region</TableHead>
-                <TableHead className="text-right">Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {ROWS.map((row) => (
-                <TableRow key={row.ref}>
-                  <TableCell className="font-mono text-xs">{row.ref}</TableCell>
-                  <TableCell>{row.region}</TableCell>
-                  <TableCell className="text-right">
-                    <Badge variant={row.tone}>{row.status}</Badge>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <DataTable
+            mode="client"
+            aria-label="Projects"
+            columns={COLUMNS}
+            rows={ROWS}
+            rowId="ref"
+            selectable
+            defaultState={{ pageSize: 10 }}
+            rowHref={(row) => `/projects/${row.ref}`}
+            rowActions={(row) => [
+              { label: "Redeploy", icon: <RotateCcwIcon />, onSelect: () => toast(`Redeploying ${row.ref}`) },
+              "separator",
+              {
+                label: "Delete",
+                icon: <Trash2Icon />,
+                destructive: true,
+                onSelect: () => toast.error(`Deleted ${row.ref}`),
+              },
+            ]}
+            bulkActions={(selection, { clearSelection }) => (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  toast(`Redeploying ${selection.all ? selection.count : selection.ids.length} projects`)
+                  clearSelection()
+                }}
+              >
+                <RotateCcwIcon /> Redeploy
+              </Button>
+            )}
+          />
         </TabsContent>
         <TabsContent value="issues">
           <EmptyState
@@ -94,6 +131,25 @@ export const ListPage: Story = {
           />
         </TabsContent>
       </Tabs>
+    </div>
+  ),
+}
+
+/**
+ * A PageHeader opening a view nested under the page's own `h1` — a settings
+ * tab, say. `as="h2"` keeps one `h1` per page; the title keeps its size.
+ */
+export const NestedView: Story = {
+  render: () => (
+    <div className="mx-auto max-w-5xl p-6">
+      <h1 className="sr-only">Settings</h1>
+      <PageHeader
+        as="h2"
+        eyebrow="Settings"
+        title="Billing"
+        description="Your plan, invoices and payment method."
+        actions={<Button size="sm">Change plan</Button>}
+      />
     </div>
   ),
 }

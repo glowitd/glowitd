@@ -1,0 +1,928 @@
+---
+title: Multi-step flows
+description: "Stepper and Wizard: one behaviour for onboarding, checkout, imports and setup flows, with the step in the URL, steps that refuse to advance, focus on each step's heading, and three recipes for where the data lives."
+eyebrow: Components
+---
+
+This page covers processes a reader moves through in steps: onboarding after sign-up, a
+checkout, an import, a setup flow. Each part is imported from `@glowitd/ui`; the fields
+inside a step are on [Forms](/docs/components/forms).
+
+Use `Wizard` for any multi-step process, so every flow in an app behaves the same:
+Back, Next and Skip in the same places, the step in the URL, and focus on each step's
+heading. `ProcessSteps` and `Steps` are not for this. They are static explainers for a
+marketing page and a docs page, with no state, and they do not mark the current step.
+
+**The wizard owns navigation, never data.** It knows which step is current and which are
+complete. The fields' values live where your app keeps them: one react-hook-form
+`useForm` across every step, a Server Action per step, or a draft on the server. Glow
+saves nothing itself. [Where the data lives](#where-the-data-lives-three-recipes) has
+a complete set of files for each.
+
+## Stepper
+
+The row or column of steps that shows where a reader is. It holds no state: give each step
+its `state`. `Wizard` renders one for you; use `Stepper` alone for progress the reader
+does not drive, such as an order's status.
+
+<ComponentPreview>
+
+```tsx title="components/order-progress.tsx"
+import { Stepper } from "@glowitd/ui"
+
+export function OrderProgress() {
+  return (
+    <Stepper
+      className="w-full"
+      steps={[
+        { id: "placed", label: "Order placed", state: "complete" },
+        { id: "packed", label: "Packed", state: "complete" },
+        { id: "shipped", label: "Shipped", description: "Due Thursday", state: "current" },
+        { id: "delivered", label: "Delivered" },
+      ]}
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+<PropsTable
+  title="Stepper"
+  props={[
+    { name: "steps", type: "StepperStep[]", required: true, description: "Each step: `id`, `label`, and optionally `description`, `optional`, `state` and `clickable`." },
+    { name: "orientation", type: '"horizontal" | "vertical"', defaultValue: '"horizontal"', description: "A row, or a column with room for descriptions." },
+    { name: "onStepClick", type: "(id: string) => void", description: "Makes the complete and error steps buttons. Set `clickable` on a step to change which." },
+    { name: "labels", type: "WizardLabelsInput", description: "Replaces any built-in string. See `WIZARD_LABELS`." },
+  ]}
+/>
+
+A step's `state` is `"complete"`, `"current"`, `"upcoming"` (the default) or `"error"`.
+Each shows as an icon or text as well as a colour, so it never relies on colour alone:
+
+- complete: a check mark, and "(complete)" for a screen reader;
+- error: an alert icon, and "(needs attention)" for a screen reader;
+- current: `aria-current="step"`, and a ring in the brand colour;
+- optional: "(optional)" after the label.
+
+It renders an `<ol>`. With `onStepClick`, a clickable step is a `<button>`; any other step
+is plain text, so the keyboard reaches only the steps that do something.
+
+### Below 42rem, the row collapses
+
+A horizontal stepper whose container is narrower than 42rem (672 px) shows "Step 2 of 4 ·
+Packed" over a [`Progress`](/docs/components/feedback#progress) bar instead, because four
+or five labels do not fit on a phone. It measures its container, not the viewport, so it
+also collapses in a `Dialog`, a `Sheet` or `AuthLayout`'s column. A vertical stepper never
+collapses.
+
+`Stepper` is not a client module, so a Server Component can render it, as long as it
+passes no `onStepClick`.
+
+## Wizard
+
+`Wizard` holds the steps, the current step and which steps are complete. It renders the
+`Stepper`, the current `WizardStep` and the `WizardFooter`, all inside one `<form>`. Next
+is that form's submit button, so Enter in a field presses Next.
+
+<ComponentPreview>
+
+```tsx title="components/new-project-wizard.tsx"
+"use client"
+import {
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
+  Input,
+  Wizard,
+  WizardFooter,
+  WizardStep,
+  toast,
+} from "@glowitd/ui"
+
+const steps = [
+  { id: "project", label: "Project" },
+  { id: "domain", label: "Domain", optional: true },
+  { id: "deploy", label: "Deploy" },
+]
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+export function NewProjectWizard() {
+  return (
+    <Wizard
+      className="w-full"
+      steps={steps}
+      onNext={async (step, data) => {
+        await wait(500)
+        if (step === "project" && !String(data.get("name")).trim()) {
+          throw new Error("Give the project a name.")
+        }
+      }}
+      onComplete={() => {
+        toast.success("Project created")
+      }}
+    >
+      <WizardStep id="project" description="The name appears in every preview URL.">
+        <Field>
+          <FieldLabel>Project name</FieldLabel>
+          <FieldControl>
+            <Input name="name" defaultValue="checkout-service" />
+          </FieldControl>
+        </Field>
+      </WizardStep>
+      <WizardStep id="domain" description="Skip this and use the free subdomain.">
+        <Field>
+          <FieldLabel>Custom domain</FieldLabel>
+          <FieldControl>
+            <Input name="domain" placeholder="shop.example.com" />
+          </FieldControl>
+          <FieldDescription>Point a CNAME at glow.app once the project exists.</FieldDescription>
+        </Field>
+      </WizardStep>
+      <WizardStep id="deploy">
+        <p className="text-muted-foreground text-sm">Press Finish to build and deploy the project.</p>
+      </WizardStep>
+      <WizardFooter />
+    </Wizard>
+  )
+}
+```
+
+</ComponentPreview>
+
+This preview keeps its step in memory, so it does not change this page's URL. In an app,
+spread `useWizardUrlState()` onto the wizard, as
+[Keep the step in the URL](#keep-the-step-in-the-url-with-usewizardurlstate) shows.
+
+<PropsTable
+  title="Wizard"
+  props={[
+    { name: "steps", type: "WizardStepConfig[]", required: true, description: "Every step, in order: `id`, `label`, and optionally `description` and `optional`." },
+    { name: "onNext", type: "(step: string, data: FormData) => void | Promise<unknown>", description: "Runs on Next and on Finish, with the current step's fields. Throw to stay on the step." },
+    { name: "onComplete", type: "(data: FormData) => void | Promise<unknown>", description: "Runs after `onNext` on Finish. Throws the same way." },
+    { name: "step", type: "string", description: "The current step, to control the wizard. Spread `useWizardUrlState()`, or pass state of your own." },
+    { name: "onStepChange", type: "(step: string, options: { replace: boolean }) => void", description: "Called with each step the wizard moves to." },
+    { name: "defaultStep", type: "string", description: "The first step, when the wizard is not controlled. Default: the first step that is not complete." },
+    { name: "completed", type: "readonly string[]", description: "The ids of the steps the app has saved. The wizard adds the steps completed during this visit." },
+    { name: "linear", type: "boolean", defaultValue: "true", description: "`false` lets the reader open any step, and Finish once every required step is complete." },
+    { name: "orientation", type: '"horizontal" | "vertical"', defaultValue: '"horizontal"', description: "The stepper above the step, or in a column beside it from `md` (768 px) up." },
+    { name: "labels", type: "WizardLabelsInput", description: "Replaces any built-in string. See `WIZARD_LABELS`." },
+  ]}
+/>
+
+### WizardStep and WizardFooter
+
+`WizardStep id="…"` holds one step's content, and renders only while its step is current.
+A step that is not current is unmounted, so the `FormData` that `onNext` receives holds the
+current step's fields and no others.
+
+Each step opens with a heading: the step's `label`, or `title`, and its `description`
+under it. A screen reader reads the heading as "Step 2 of 3: Domain"; the step count is
+visually hidden, because the stepper already shows it. The heading is an `h2`, under the
+page's `h1`. Pass `as="h3"` to each `WizardStep` when the wizard sits under an `h2`, as in
+a `Dialog`, whose title is one.
+
+`WizardFooter` holds the buttons:
+
+- Back on the left, from the second step on.
+- Next on the right, which reads Finish on the last step.
+- Skip beside Next, on an `optional` step that is not the last.
+
+A button of your own inside a step needs `type="button"`. A button with no `type` is a
+submit button, so it would press Next.
+
+### Block a step with onNext and onComplete
+
+`onNext(stepId, data)` runs when the reader presses Next. It may be async, and it may
+throw:
+
+- While it runs, Next shows a spinner and is disabled, and so are Back and Skip.
+- If it throws, the wizard stays on the step and shows the error's `message` in an
+  `Alert` above the footer. Focus moves to the alert, so a screen reader reads it at once.
+- If it resolves, the step counts as complete and the wizard moves on. Focus moves to the
+  new step's heading.
+
+`onComplete(data)` runs after `onNext` when the reader presses Finish, and behaves the
+same way. These are the same rules as the [auth forms'](/docs/auth) handlers: the
+handler throws, and the wizard catches it.
+
+### Keep the step in the URL with useWizardUrlState
+
+Spread `useWizardUrlState()` onto the wizard to keep the current step in the URL, as
+`?step=team`. Refresh, Back, Forward and a shared link then all keep the reader's place.
+Each step change pushes a history entry, so the browser's Back button steps back through
+the wizard. `param` changes the parameter's name: `useWizardUrlState({ param: "setup" })`.
+
+```tsx title="app/onboarding/onboarding-wizard.tsx"
+"use client"
+import {
+  Field,
+  FieldControl,
+  FieldLabel,
+  Input,
+  Wizard,
+  WizardFooter,
+  WizardStep,
+  useWizardUrlState,
+} from "@glowitd/ui"
+import { onboardingSteps } from "@/lib/onboarding-steps"
+
+export function OnboardingWizard({ completed }: { completed: string[] }) {
+  return (
+    <Wizard steps={onboardingSteps} completed={completed} {...useWizardUrlState()}>
+      <WizardStep id="profile">
+        <Field>
+          <FieldLabel>Your name</FieldLabel>
+          <FieldControl>
+            <Input name="name" autoComplete="name" />
+          </FieldControl>
+        </Field>
+      </WizardStep>
+      <WizardStep id="team">
+        <Field>
+          <FieldLabel>Team name</FieldLabel>
+          <FieldControl>
+            <Input name="team" />
+          </FieldControl>
+        </Field>
+      </WizardStep>
+      <WizardStep id="invite">
+        <Field>
+          <FieldLabel>Email addresses</FieldLabel>
+          <FieldControl>
+            <Input name="emails" />
+          </FieldControl>
+        </Field>
+      </WizardStep>
+      <WizardFooter />
+    </Wizard>
+  )
+}
+```
+
+The steps live in a module with no `"use client"`, so the page can read them too:
+
+```ts title="lib/onboarding-steps.ts"
+import type { WizardStepConfig } from "@glowitd/ui"
+
+export const onboardingSteps = [
+  { id: "profile", label: "Profile" },
+  { id: "team", label: "Team" },
+  { id: "invite", label: "Invite", optional: true },
+] satisfies WizardStepConfig[]
+```
+
+**The URL cannot skip ahead.** In a `linear` wizard (the default), the reader can reach
+the complete steps and the first step that is not complete. A URL pointing past that, a
+missing step and an unknown one all land on the first step that is not complete, and the
+wizard writes that step back into the URL with a replace, so Back does not return to the
+bad URL. That is also where a refresh lands when nothing was saved.
+
+`completed` comes from the app, because only the app knows what it saved. Without it, the
+wizard tracks completion for the current visit, and a refresh starts again at the first
+step.
+
+`useWizardUrlState` reads `useSearchParams`, so the wizard goes inside a `<Suspense>`
+boundary, as Next.js requires of every component that reads the search params. A page that
+reads `searchParams` or a draft on the server does that inside the boundary too, as in
+[Read the step on the server](#read-the-step-on-the-server-with-parsewizardstep).
+
+### Read the step on the server with parseWizardStep
+
+`parseWizardStep(searchParams, steps, { completed })` reads the step from a page's
+`searchParams`, and resolves it exactly as the wizard does in the browser. It lives in a
+module with no `"use client"`, so a Server Component page can call it, for example to
+fetch only what the current step needs:
+
+```tsx title="app/onboarding/page.tsx"
+import { Suspense } from "react"
+import { PageHeader, parseWizardStep, type WizardSearchParams } from "@glowitd/ui"
+import { getDraft } from "@/lib/drafts"
+import { onboardingSteps } from "@/lib/onboarding-steps"
+import { OnboardingWizard } from "./onboarding-wizard"
+
+type SearchParams = Promise<WizardSearchParams>
+
+const title = "Set up your workspace"
+const description = "About a minute. You can leave and come back."
+
+export default function OnboardingPage({ searchParams }: { searchParams: SearchParams }) {
+  return (
+    <Suspense fallback={<PageHeader title={title} description={description} />}>
+      <Onboarding searchParams={searchParams} />
+    </Suspense>
+  )
+}
+
+// Reads the URL and the draft, so it renders on each request, inside the Suspense boundary.
+async function Onboarding({ searchParams }: { searchParams: SearchParams }) {
+  const draft = await getDraft()
+  const step = parseWizardStep(await searchParams, onboardingSteps, { completed: draft.completed })
+  const position = onboardingSteps.findIndex((item) => item.id === step) + 1
+
+  return (
+    <>
+      <PageHeader
+        eyebrow={`Step ${position} of ${onboardingSteps.length}`}
+        title={title}
+        description={description}
+      />
+      <OnboardingWizard completed={draft.completed} />
+    </>
+  )
+}
+```
+
+`getDraft` stands for your own data layer. Pass the same `completed` and `linear` to
+`parseWizardStep` and to the `Wizard`, so the server and the browser land on the same step.
+`param` names the search parameter, as in `useWizardUrlState`.
+
+### Keep the step in state, for a Dialog or a Sheet
+
+A wizard in a `Dialog` or a `Sheet` should not change the page's URL. Pass `step` and
+`onStepChange` from state of your own instead, and reset the state when the dialog
+closes:
+
+```tsx title="components/new-workspace-dialog.tsx"
+"use client"
+import { useState } from "react"
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Field,
+  FieldControl,
+  FieldLabel,
+  Input,
+  Wizard,
+  WizardFooter,
+  WizardStep,
+  toast,
+} from "@glowitd/ui"
+
+const steps = [
+  { id: "name", label: "Name" },
+  { id: "region", label: "Region" },
+]
+
+export function NewWorkspaceDialog() {
+  const [open, setOpen] = useState(false)
+  const [step, setStep] = useState("name")
+
+  function close() {
+    setOpen(false)
+    setStep("name")
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
+      <DialogTrigger asChild>
+        <Button>New workspace</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>New workspace</DialogTitle>
+          <DialogDescription>Two steps.</DialogDescription>
+        </DialogHeader>
+        <Wizard
+          steps={steps}
+          step={step}
+          onStepChange={setStep}
+          onComplete={() => {
+            close()
+            toast.success("Workspace created")
+          }}
+        >
+          <WizardStep id="name" as="h3">
+            <Field>
+              <FieldLabel>Workspace name</FieldLabel>
+              <FieldControl>
+                <Input name="name" />
+              </FieldControl>
+            </Field>
+          </WizardStep>
+          <WizardStep id="region" as="h3">
+            <Field>
+              <FieldLabel>Region</FieldLabel>
+              <FieldControl>
+                <Input name="region" defaultValue="eu-west-1" />
+              </FieldControl>
+            </Field>
+          </WizardStep>
+          <WizardFooter />
+        </Wizard>
+      </DialogContent>
+    </Dialog>
+  )
+}
+```
+
+The dialog's title is its `h2`, so each step's heading is an `h3`.
+
+### Optional steps and non-linear wizards
+
+Mark a step `optional: true` and it gets "(optional)" after its label and a Skip button.
+Skip moves on without running `onNext`. A skipped step does not count as complete, but
+the reader can go back to it from the stepper.
+
+In a `linear` wizard, the stepper's complete steps are buttons, and so is the first step
+that is not complete; the upcoming steps are plain text. With `linear={false}`, every step
+in the stepper is a button from the start, and a URL can open any step. Finish then works
+once every step that is not `optional` is complete; until then it names the steps left,
+in the same alert as an error.
+
+### Controls of your own with useWizard
+
+`useWizard()` returns the wizard's state and actions, for a control of your own inside a
+`Wizard`: `step`, `steps`, `index`, `next`, `back`, `skip`, `goTo`, `isFirst`, `isLast`,
+`completed`, `pending` and `error`. `next()` runs `onNext` with the form's data, as Next
+does, and `goTo` ignores a step the reader cannot reach yet.
+
+```tsx title="components/start-over.tsx"
+"use client"
+import { Button, useWizard } from "@glowitd/ui"
+
+export function StartOver() {
+  const { steps, goTo, isFirst, pending } = useWizard()
+
+  return (
+    <Button type="button" variant="ghost" disabled={isFirst || pending} onClick={() => goTo(steps[0]!.id)}>
+      Start over
+    </Button>
+  )
+}
+```
+
+Render it inside the `Wizard`, beside or instead of `WizardFooter`. `next()` never
+throws: when `onNext` throws, the wizard shows the alert, stays on the step and sets
+`error`.
+
+### Flows that branch
+
+The wizard does not branch on answers. Compute `steps` from the answers instead: when a
+reader picks "Team" on the first step, the list gains an "Invite" step. Keep the answers
+that decide the list in your own state or draft, because the wizard does not hold data.
+
+### Translate the labels with WIZARD_LABELS
+
+Every built-in string can be replaced through `labels`, on `Wizard` and on `Stepper`.
+`WIZARD_LABELS` holds the English defaults; a value in braces is filled in.
+
+| Key | Default |
+| --- | --- |
+| `stepOf` | `Step {current} of {total}` |
+| `back`, `next`, `skip`, `finish` | `Back`, `Next`, `Skip`, `Finish` |
+| `optional` | `(optional)` |
+| `complete`, `error` | `(complete)`, `(needs attention)`: read after a step's label |
+| `steps` | `Steps`: the stepper list's accessible name |
+| `incomplete` | `Complete these steps first: {steps}.` |
+| `failed` | `Something went wrong. Try again.`: for a thrown value with no message |
+
+```tsx title="components/etapes.tsx"
+"use client"
+import { Wizard, WizardFooter, WizardStep, type WizardLabelsInput } from "@glowitd/ui"
+
+const labels: WizardLabelsInput = {
+  stepOf: "Étape {current} sur {total}",
+  back: "Retour",
+  next: "Suivant",
+  skip: "Passer",
+  finish: "Terminer",
+  optional: "(facultatif)",
+}
+
+export function Etapes() {
+  return (
+    <Wizard steps={[{ id: "profil", label: "Profil" }, { id: "equipe", label: "Équipe" }]} labels={labels}>
+      <WizardStep id="profil">…</WizardStep>
+      <WizardStep id="equipe">…</WizardStep>
+      <WizardFooter />
+    </Wizard>
+  )
+}
+```
+
+## Where the data lives: three recipes
+
+Pick by where your app already keeps form data. Each recipe below is a complete set of
+files.
+
+### One form across steps
+
+A single react-hook-form `useForm` holds every step's fields. react-hook-form keeps a
+field's value when its step unmounts, so going Back shows what the reader typed. `onNext`
+validates only the current step's fields with `form.trigger` and throws when they fail;
+Finish sends every value to one Server Action.
+
+```ts title="app/onboarding/actions.ts"
+"use server"
+
+export type OnboardingValues = { name: string; slug: string; emails: string }
+
+export async function createWorkspace(values: OnboardingValues): Promise<{ error?: string }> {
+  if (values.slug === "acme") return { error: "That workspace URL is taken." }
+  // Save the workspace and send the invitations here.
+  return {}
+}
+```
+
+```tsx title="app/onboarding/onboarding-form.tsx"
+"use client"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useRouter } from "next/navigation"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  Input,
+  Wizard,
+  WizardFooter,
+  WizardStep,
+  useWizardUrlState,
+} from "@glowitd/ui"
+import { createWorkspace } from "./actions"
+
+const schema = z.object({
+  name: z.string().min(2, "At least 2 characters."),
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Lowercase letters, numbers and hyphens only."),
+  emails: z.string(),
+})
+
+type Values = z.infer<typeof schema>
+
+const steps = [
+  { id: "profile", label: "Profile" },
+  { id: "workspace", label: "Workspace" },
+  { id: "invite", label: "Invite", optional: true },
+]
+
+/** The fields each step validates before Next. */
+const fields: Record<string, (keyof Values)[]> = {
+  profile: ["name"],
+  workspace: ["slug"],
+  invite: ["emails"],
+}
+
+export function OnboardingForm() {
+  const router = useRouter()
+  const form = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: { name: "", slug: "", emails: "" },
+  })
+
+  return (
+    <Form {...form}>
+      <Wizard
+        steps={steps}
+        {...useWizardUrlState()}
+        onNext={async (step) => {
+          if (!(await form.trigger(fields[step]))) throw new Error("Fix the highlighted field to continue.")
+        }}
+        onComplete={async () => {
+          const result = await createWorkspace(form.getValues())
+          if (result.error) throw new Error(result.error)
+          router.push("/dashboard")
+        }}
+      >
+        <WizardStep id="profile">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Your name</FormLabel>
+                <FormControl>
+                  <Input autoComplete="name" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </WizardStep>
+        <WizardStep id="workspace">
+          <FormField
+            control={form.control}
+            name="slug"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Workspace URL</FormLabel>
+                <FormControl>
+                  <Input {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </WizardStep>
+        <WizardStep id="invite">
+          <FormField
+            control={form.control}
+            name="emails"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email addresses</FormLabel>
+                <FormControl>
+                  <Input placeholder="priya@acme.dev, lee@acme.dev" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </WizardStep>
+        <WizardFooter />
+      </Wizard>
+    </Form>
+  )
+}
+```
+
+```tsx title="app/onboarding/page.tsx"
+import { Suspense } from "react"
+import { PageHeader } from "@glowitd/ui"
+import { OnboardingForm } from "./onboarding-form"
+
+export default function OnboardingPage() {
+  return (
+    <>
+      <PageHeader title="Set up your workspace" description="Three steps, about a minute." />
+      <Suspense>
+        <OnboardingForm />
+      </Suspense>
+    </>
+  )
+}
+```
+
+The values live in the browser only, so a refresh starts again at the first step: the
+wizard is given no `completed`, and the URL cannot skip ahead.
+
+### A Server Action per step
+
+Each step's fields go to that step's own Server Action. `onNext` receives the step's
+`FormData`, awaits the action, puts its field errors on the `Field`s, and throws its
+message. The wizard is one `<form>`, so a step cannot be a `<form>` of its own; `onNext`
+calls the action instead.
+
+```ts title="app/onboarding/actions.ts"
+"use server"
+
+export type StepResult = { error?: string; errors?: Record<string, string> }
+
+export async function saveProfile(data: FormData): Promise<StepResult> {
+  const name = String(data.get("name") ?? "").trim()
+  if (name.length < 2) return { error: "Check your name.", errors: { name: "Enter at least 2 characters." } }
+  // Save the profile here.
+  return {}
+}
+
+export async function saveWorkspace(data: FormData): Promise<StepResult> {
+  const slug = String(data.get("slug") ?? "")
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    return { error: "Check the workspace URL.", errors: { slug: "Lowercase letters, numbers and hyphens only." } }
+  }
+  // Create the workspace here.
+  return {}
+}
+
+export async function sendInvites(data: FormData): Promise<StepResult> {
+  const emails = String(data.get("emails") ?? "")
+  // Send an invitation to each address here.
+  return emails.includes(" ") ? { error: "Separate addresses with commas." } : {}
+}
+```
+
+```tsx title="app/onboarding/onboarding-wizard.tsx"
+"use client"
+import { useState } from "react"
+import { useRouter } from "next/navigation"
+import {
+  Field,
+  FieldControl,
+  FieldError,
+  FieldLabel,
+  Input,
+  Wizard,
+  WizardFooter,
+  WizardStep,
+  useWizardUrlState,
+} from "@glowitd/ui"
+import { saveProfile, saveWorkspace, sendInvites, type StepResult } from "./actions"
+
+const steps = [
+  { id: "profile", label: "Profile" },
+  { id: "workspace", label: "Workspace" },
+  { id: "invite", label: "Invite", optional: true },
+]
+
+const actions: Record<string, (data: FormData) => Promise<StepResult>> = {
+  profile: saveProfile,
+  workspace: saveWorkspace,
+  invite: sendInvites,
+}
+
+export function OnboardingWizard() {
+  const router = useRouter()
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  return (
+    <Wizard
+      steps={steps}
+      {...useWizardUrlState()}
+      onNext={async (step, data) => {
+        const result = await actions[step]!(data)
+        setErrors(result.errors ?? {})
+        if (result.error) throw new Error(result.error)
+      }}
+      onComplete={() => router.push("/dashboard")}
+    >
+      <WizardStep id="profile">
+        <Field>
+          <FieldLabel>Your name</FieldLabel>
+          <FieldControl>
+            <Input name="name" autoComplete="name" />
+          </FieldControl>
+          <FieldError>{errors.name}</FieldError>
+        </Field>
+      </WizardStep>
+      <WizardStep id="workspace">
+        <Field>
+          <FieldLabel>Workspace URL</FieldLabel>
+          <FieldControl>
+            <Input name="slug" />
+          </FieldControl>
+          <FieldError>{errors.slug}</FieldError>
+        </Field>
+      </WizardStep>
+      <WizardStep id="invite">
+        <Field>
+          <FieldLabel>Email addresses</FieldLabel>
+          <FieldControl>
+            <Input name="emails" placeholder="priya@acme.dev, lee@acme.dev" />
+          </FieldControl>
+          <FieldError>{errors.emails}</FieldError>
+        </Field>
+      </WizardStep>
+      <WizardFooter />
+    </Wizard>
+  )
+}
+```
+
+```tsx title="app/onboarding/page.tsx"
+import { Suspense } from "react"
+import { PageHeader } from "@glowitd/ui"
+import { OnboardingWizard } from "./onboarding-wizard"
+
+export default function OnboardingPage() {
+  return (
+    <>
+      <PageHeader title="Set up your workspace" description="Three steps, about a minute." />
+      <Suspense>
+        <OnboardingWizard />
+      </Suspense>
+    </>
+  )
+}
+```
+
+On the last step, Finish runs the last step's action through `onNext`, then `onComplete`.
+
+### A server-side draft
+
+Each step saves to a draft record on the server. The page reads the draft, so
+`completed` and the fields' values come from it, and a reader can leave and come back to
+the same step with what they typed. `getDraft` and `saveDraftStep` stand for your own data
+layer; `lib/onboarding-steps.ts` is the one in
+[Keep the step in the URL](#keep-the-step-in-the-url-with-usewizardurlstate).
+
+```ts title="app/onboarding/actions.ts"
+"use server"
+import { finishDraft, saveDraftStep } from "@/lib/drafts"
+
+export async function saveStep(step: string, data: FormData): Promise<{ error?: string }> {
+  const values: Record<string, string> = {}
+  for (const [key, value] of data) if (typeof value === "string") values[key] = value
+  if (step === "profile" && !values.name?.trim()) return { error: "Enter your name." }
+  await saveDraftStep(step, values)
+  return {}
+}
+
+export async function finishOnboarding(): Promise<{ error?: string }> {
+  await finishDraft()
+  return {}
+}
+```
+
+```tsx title="app/onboarding/onboarding-wizard.tsx"
+"use client"
+import { useRouter } from "next/navigation"
+import {
+  Field,
+  FieldControl,
+  FieldLabel,
+  Input,
+  Wizard,
+  WizardFooter,
+  WizardStep,
+  useWizardUrlState,
+} from "@glowitd/ui"
+import { onboardingSteps } from "@/lib/onboarding-steps"
+import { finishOnboarding, saveStep } from "./actions"
+
+export function OnboardingWizard({
+  completed,
+  values,
+}: {
+  completed: string[]
+  values: Record<string, string>
+}) {
+  const router = useRouter()
+
+  return (
+    <Wizard
+      steps={onboardingSteps}
+      completed={completed}
+      {...useWizardUrlState()}
+      onNext={async (step, data) => {
+        const result = await saveStep(step, data)
+        if (result.error) throw new Error(result.error)
+      }}
+      onComplete={async () => {
+        const result = await finishOnboarding()
+        if (result.error) throw new Error(result.error)
+        router.push("/dashboard")
+      }}
+    >
+      <WizardStep id="profile">
+        <Field>
+          <FieldLabel>Your name</FieldLabel>
+          <FieldControl>
+            <Input name="name" autoComplete="name" defaultValue={values.name} />
+          </FieldControl>
+        </Field>
+      </WizardStep>
+      <WizardStep id="team">
+        <Field>
+          <FieldLabel>Team name</FieldLabel>
+          <FieldControl>
+            <Input name="team" defaultValue={values.team} />
+          </FieldControl>
+        </Field>
+      </WizardStep>
+      <WizardStep id="invite">
+        <Field>
+          <FieldLabel>Email addresses</FieldLabel>
+          <FieldControl>
+            <Input name="emails" defaultValue={values.emails} />
+          </FieldControl>
+        </Field>
+      </WizardStep>
+      <WizardFooter />
+    </Wizard>
+  )
+}
+```
+
+```tsx title="app/onboarding/page.tsx"
+import { Suspense } from "react"
+import { connection } from "next/server"
+import { PageHeader } from "@glowitd/ui"
+import { getDraft } from "@/lib/drafts"
+import { OnboardingWizard } from "./onboarding-wizard"
+
+export default function OnboardingPage() {
+  return (
+    <>
+      <PageHeader title="Set up your workspace" description="You can leave and come back." />
+      <Suspense>
+        <Onboarding />
+      </Suspense>
+    </>
+  )
+}
+
+// Renders on every request, inside the Suspense boundary, so each step change reads the
+// draft again.
+async function Onboarding() {
+  await connection()
+  const draft = await getDraft()
+  return <OnboardingWizard completed={draft.completed} values={draft.values} />
+}
+```
+
+Each step change navigates, so the page renders again on the server and reads the draft
+again: going Back shows the values the reader saved. The draft is read inside a
+`<Suspense>` boundary, because with Cache Components on, Next.js fails the build when a
+page reads request data or uncached data outside one. The same boundary covers the
+wizard's `useSearchParams`.

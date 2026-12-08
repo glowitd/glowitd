@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hover-card",
+  "type": "registry:ui",
+  "title": "Hover Card",
+  "description": "Hover Card from the Glow design system.",
+  "dependencies": [
+    "radix-ui@^1.6.7"
+  ],
+  "registryDependencies": [
+    "https://glowitd.dev/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/hover-card.tsx",
+      "target": "components/ui/hover-card.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\nimport { HoverCard as HoverCardPrimitive } from \"radix-ui\"\n\n/**\n * A preview card that opens when a pointer rests on its trigger, or the\n * trigger has keyboard focus: a person's profile behind their name, a\n * project's summary behind its link.\n *\n * Use it for previews only. A touch screen has no hover, so a tap follows the\n * trigger's link instead, and keyboard focus opens the card but cannot move\n * into it. Put nothing there a touch or keyboard user must reach: the page the\n * trigger links to has to hold the same information. For interactive content,\n * use `Popover`.\n *\n * ```tsx\n * <HoverCard>\n *   <HoverCardTrigger asChild>\n *     <Link href=\"/people/sam\">Sam Rivera</Link>\n *   </HoverCardTrigger>\n *   <HoverCardContent>\n *     <p className=\"text-sm font-medium\">Sam Rivera</p>\n *     <p className=\"text-sm text-muted-foreground\">Platform team · Joined March 2024</p>\n *   </HoverCardContent>\n * </HoverCard>\n * ```\n *\n * It opens after 700 ms and closes 300 ms after the pointer leaves; change\n * these with `openDelay` and `closeDelay` (both in milliseconds).\n */\nfunction HoverCard({\n  ...props\n}: React.ComponentProps<typeof HoverCardPrimitive.Root>) {\n  return <HoverCardPrimitive.Root data-slot=\"hover-card\" {...props} />\n}\n\n/** What the pointer rests on. Renders an `<a>`; pass `asChild` to use your own link. */\nfunction HoverCardTrigger({\n  ...props\n}: React.ComponentProps<typeof HoverCardPrimitive.Trigger>) {\n  return (\n    <HoverCardPrimitive.Trigger data-slot=\"hover-card-trigger\" {...props} />\n  )\n}\n\n/** The card, drawn on the same surface as `PopoverContent`. */\nfunction HoverCardContent({\n  className,\n  align = \"center\",\n  sideOffset = 4,\n  ...props\n}: React.ComponentProps<typeof HoverCardPrimitive.Content>) {\n  return (\n    <HoverCardPrimitive.Portal data-slot=\"hover-card-portal\">\n      <HoverCardPrimitive.Content\n        data-slot=\"hover-card-content\"\n        align={align}\n        sideOffset={sideOffset}\n        className={cn(\n          \"z-50 w-64 origin-(--radix-hover-card-content-transform-origin) rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-hidden data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95\",\n          className\n        )}\n        {...props}\n      />\n    </HoverCardPrimitive.Portal>\n  )\n}\n\nexport { HoverCard, HoverCardTrigger, HoverCardContent }\n"
+    }
+  ]
+}

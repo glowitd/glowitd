@@ -4,6 +4,14 @@ import * as React from "react"
 import { cn } from "../lib/utils"
 import { Progress as ProgressPrimitive } from "radix-ui"
 
+/**
+ * A progress bar, `value` from 0 to 100. It is a `progressbar`, which needs a
+ * name: pass `aria-label`, or `aria-labelledby` pointing at visible text.
+ *
+ * ```tsx
+ * <Progress value={64} aria-label="Deploy progress" />
+ * ```
+ */
 function Progress({
   className,
   value,
@@ -16,6 +24,7 @@ function Progress({
         "relative h-2 w-full overflow-hidden rounded-full bg-primary/20",
         className
       )}
+      value={value}
       {...props}
     >
       <ProgressPrimitive.Indicator

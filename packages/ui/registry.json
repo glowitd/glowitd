@@ -4,10 +4,157 @@
   "homepage": "https://glowitd.dev",
   "items": [
     {
+      "name": "activity-feed-model",
+      "type": "registry:lib",
+      "title": "Activity Feed Model",
+      "description": "Activity Feed Model from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
+      "name": "chart-engine",
+      "type": "registry:lib",
+      "title": "Chart Engine",
+      "description": "Chart Engine from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/chart-model.json"
+      ]
+    },
+    {
+      "name": "chart-model",
+      "type": "registry:lib",
+      "title": "Chart Model",
+      "description": "Chart Model from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/data-table-model.json",
+        "https://glowitd.dev/r/dates.json"
+      ]
+    },
+    {
+      "name": "data-table-config",
+      "type": "registry:lib",
+      "title": "Data Table Config",
+      "description": "Data Table Config from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/data-table-model.json",
+        "https://glowitd.dev/r/dates.json"
+      ]
+    },
+    {
+      "name": "data-table-csv",
+      "type": "registry:lib",
+      "title": "Data Table Csv",
+      "description": "Data Table Csv from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/data-table-model.json"
+      ]
+    },
+    {
+      "name": "data-table-engine",
+      "type": "registry:lib",
+      "title": "Data Table Engine",
+      "description": "Data Table Engine from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/data-table-model.json"
+      ]
+    },
+    {
+      "name": "data-table-layout",
+      "type": "registry:lib",
+      "title": "Data Table Layout",
+      "description": "Data Table Layout from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/data-table-model.json"
+      ]
+    },
+    {
+      "name": "data-table-model",
+      "type": "registry:lib",
+      "title": "Data Table Model",
+      "description": "Data Table Model from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/dates.json",
+        "https://glowitd.dev/r/number-format.json"
+      ]
+    },
+    {
+      "name": "data-table-view",
+      "type": "registry:lib",
+      "title": "Data Table View",
+      "description": "Data Table View from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/data-table-layout.json",
+        "https://glowitd.dev/r/data-table-model.json",
+        "https://glowitd.dev/r/dates.json"
+      ]
+    },
+    {
+      "name": "dates",
+      "type": "registry:lib",
+      "title": "Dates",
+      "description": "Dates from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
+      "name": "file-upload-model",
+      "type": "registry:lib",
+      "title": "File Upload Model",
+      "description": "File Upload Model from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
+      "name": "menu-styles",
+      "type": "registry:lib",
+      "title": "Menu Styles",
+      "description": "The class strings DropdownMenu and ContextMenu share.",
+      "registryDependencies": []
+    },
+    {
+      "name": "navigation-menu-style",
+      "type": "registry:lib",
+      "title": "Navigation Menu Style",
+      "description": "Navigation Menu Style from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
+      "name": "number-format",
+      "type": "registry:lib",
+      "title": "Number Format",
+      "description": "Number Format from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
+      "name": "tag-input-model",
+      "type": "registry:lib",
+      "title": "Tag Input Model",
+      "description": "Tag Input Model from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
+      "name": "upload",
+      "type": "registry:lib",
+      "title": "Upload",
+      "description": "Upload from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
+      "name": "use-overflows",
+      "type": "registry:lib",
+      "title": "Use Overflows",
+      "description": "Use Overflows from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
       "name": "utils",
       "type": "registry:lib",
       "title": "cn (class utility)",
       "description": "The cn() helper every component uses.",
+      "registryDependencies": []
+    },
+    {
+      "name": "wizard-model",
+      "type": "registry:lib",
+      "title": "Wizard Model",
+      "description": "Wizard Model from the Glow design system.",
       "registryDependencies": []
     },
     {
@@ -18,10 +165,36 @@
       "registryDependencies": []
     },
     {
+      "name": "use-data-table-url-state",
+      "type": "registry:lib",
+      "title": "Use Data Table Url State",
+      "description": "Use Data Table Url State from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/data-table-config.json",
+        "https://glowitd.dev/r/data-table-model.json"
+      ]
+    },
+    {
+      "name": "use-local-storage-views",
+      "type": "registry:lib",
+      "title": "Use Local Storage Views",
+      "description": "Use Local Storage Views from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/data-table-view.json"
+      ]
+    },
+    {
       "name": "use-media-query",
       "type": "registry:lib",
       "title": "useMediaQuery",
       "description": "useMediaQuery from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
+      "name": "use-wizard-url-state",
+      "type": "registry:lib",
+      "title": "Use Wizard Url State",
+      "description": "Use Wizard Url State from the Glow design system.",
       "registryDependencies": []
     },
     {
@@ -30,6 +203,30 @@
       "title": "Accordion",
       "description": "Accordion from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "activity-feed-parts",
+      "type": "registry:ui",
+      "title": "Activity Feed Parts",
+      "description": "Activity Feed Parts from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/activity-feed-model.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/tooltip.json"
+      ]
+    },
+    {
+      "name": "activity-feed",
+      "type": "registry:ui",
+      "title": "Activity Feed",
+      "description": "Activity Feed from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/activity-feed-model.json",
+        "https://glowitd.dev/r/activity-feed-parts.json",
+        "https://glowitd.dev/r/avatar.json",
+        "https://glowitd.dev/r/empty-state.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -53,6 +250,22 @@
       ]
     },
     {
+      "name": "app-shell",
+      "type": "registry:ui",
+      "title": "App Shell",
+      "description": "App Shell from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/banner.json",
+        "https://glowitd.dev/r/breadcrumb.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/command.json",
+        "https://glowitd.dev/r/kbd.json",
+        "https://glowitd.dev/r/sheet.json",
+        "https://glowitd.dev/r/tooltip.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
@@ -71,6 +284,16 @@
       ]
     },
     {
+      "name": "banner",
+      "type": "registry:ui",
+      "title": "Banner",
+      "description": "Banner from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "breadcrumb",
       "type": "registry:ui",
       "title": "Breadcrumb",
@@ -85,6 +308,17 @@
       "title": "Button",
       "description": "Button from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "Calendar from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/dates.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -108,6 +342,20 @@
       ]
     },
     {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Chart from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/chart-engine.json",
+        "https://glowitd.dev/r/chart-model.json",
+        "https://glowitd.dev/r/skeleton.json",
+        "https://glowitd.dev/r/table.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
@@ -117,11 +365,54 @@
       ]
     },
     {
+      "name": "chip",
+      "type": "registry:ui",
+      "title": "Chip",
+      "description": "Chip from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/badge.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "code",
       "type": "registry:ui",
       "title": "Code",
       "description": "Inline code and code blocks.",
       "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "Collapsible from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "combobox-list",
+      "type": "registry:ui",
+      "title": "Combobox List",
+      "description": "Combobox List from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/command.json",
+        "https://glowitd.dev/r/spinner.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Combobox from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/badge.json",
+        "https://glowitd.dev/r/chip.json",
+        "https://glowitd.dev/r/combobox-list.json",
+        "https://glowitd.dev/r/popover.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -136,6 +427,124 @@
       ]
     },
     {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context Menu",
+      "description": "Context Menu from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/menu-styles.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "Copy Button",
+      "description": "Copy Button from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/use-copy-to-clipboard.json"
+      ]
+    },
+    {
+      "name": "data-table-editor",
+      "type": "registry:ui",
+      "title": "Data Table Editor",
+      "description": "Data Table Editor from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/combobox.json",
+        "https://glowitd.dev/r/data-table-model.json",
+        "https://glowitd.dev/r/date-picker.json",
+        "https://glowitd.dev/r/input.json",
+        "https://glowitd.dev/r/number-input.json",
+        "https://glowitd.dev/r/select.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "data-table-header",
+      "type": "registry:ui",
+      "title": "Data Table Header",
+      "description": "Data Table Header from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/data-table-layout.json",
+        "https://glowitd.dev/r/data-table-model.json",
+        "https://glowitd.dev/r/dropdown-menu.json",
+        "https://glowitd.dev/r/tooltip.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "data-table-views",
+      "type": "registry:ui",
+      "title": "Data Table Views",
+      "description": "Data Table Views from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/data-table-model.json",
+        "https://glowitd.dev/r/dialog.json",
+        "https://glowitd.dev/r/dropdown-menu.json",
+        "https://glowitd.dev/r/field.json",
+        "https://glowitd.dev/r/input.json"
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "Data Table",
+      "description": "Data Table from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/avatar.json",
+        "https://glowitd.dev/r/badge.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/checkbox.json",
+        "https://glowitd.dev/r/context-menu.json",
+        "https://glowitd.dev/r/data-table-config.json",
+        "https://glowitd.dev/r/data-table-csv.json",
+        "https://glowitd.dev/r/data-table-editor.json",
+        "https://glowitd.dev/r/data-table-engine.json",
+        "https://glowitd.dev/r/data-table-header.json",
+        "https://glowitd.dev/r/data-table-layout.json",
+        "https://glowitd.dev/r/data-table-model.json",
+        "https://glowitd.dev/r/data-table-view.json",
+        "https://glowitd.dev/r/data-table-views.json",
+        "https://glowitd.dev/r/dates.json",
+        "https://glowitd.dev/r/dropdown-menu.json",
+        "https://glowitd.dev/r/empty-state.json",
+        "https://glowitd.dev/r/error-state.json",
+        "https://glowitd.dev/r/filter-bar.json",
+        "https://glowitd.dev/r/select.json",
+        "https://glowitd.dev/r/skeleton.json",
+        "https://glowitd.dev/r/status-dot.json",
+        "https://glowitd.dev/r/tooltip.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date Picker",
+      "description": "Date Picker from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/calendar.json",
+        "https://glowitd.dev/r/dates.json",
+        "https://glowitd.dev/r/popover.json",
+        "https://glowitd.dev/r/use-media-query.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "description-list",
+      "type": "registry:ui",
+      "title": "Description List",
+      "description": "Description List from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
@@ -146,11 +555,21 @@
       ]
     },
     {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "Drawer from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown Menu",
       "description": "Dropdown Menu from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/menu-styles.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -159,6 +578,15 @@
       "type": "registry:ui",
       "title": "EmptyState",
       "description": "The standard 'nothing here yet' block.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "error-state",
+      "type": "registry:ui",
+      "title": "Error State",
+      "description": "Error State from the Glow design system.",
       "registryDependencies": [
         "https://glowitd.dev/r/utils.json"
       ]
@@ -173,12 +601,90 @@
       ]
     },
     {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Field from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/label.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "File Upload",
+      "description": "File Upload from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/avatar.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/file-upload-model.json",
+        "https://glowitd.dev/r/progress.json",
+        "https://glowitd.dev/r/tooltip.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "filter-bar",
+      "type": "registry:ui",
+      "title": "Filter Bar",
+      "description": "Filter Bar from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/calendar.json",
+        "https://glowitd.dev/r/combobox-list.json",
+        "https://glowitd.dev/r/command.json",
+        "https://glowitd.dev/r/data-table-model.json",
+        "https://glowitd.dev/r/date-picker.json",
+        "https://glowitd.dev/r/dates.json",
+        "https://glowitd.dev/r/drawer.json",
+        "https://glowitd.dev/r/input.json",
+        "https://glowitd.dev/r/number-input.json",
+        "https://glowitd.dev/r/popover.json",
+        "https://glowitd.dev/r/search-input.json",
+        "https://glowitd.dev/r/select.json",
+        "https://glowitd.dev/r/spinner.json",
+        "https://glowitd.dev/r/tooltip.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "form",
       "type": "registry:ui",
       "title": "Form",
       "description": "Form from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/field.json",
         "https://glowitd.dev/r/label.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover Card",
+      "description": "Hover Card from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "Input Group",
+      "description": "Input Group from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/input.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "input-otp",
+      "type": "registry:ui",
+      "title": "Input Otp",
+      "description": "Input Otp from the Glow design system.",
+      "registryDependencies": [
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -206,6 +712,27 @@
       "title": "Label",
       "description": "Label from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "navigation-menu",
+      "type": "registry:ui",
+      "title": "Navigation Menu",
+      "description": "Navigation Menu from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/navigation-menu-style.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "number-input",
+      "type": "registry:ui",
+      "title": "Number Input",
+      "description": "Number Input from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/input-group.json",
+        "https://glowitd.dev/r/number-format.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -248,6 +775,15 @@
       ]
     },
     {
+      "name": "qr-code",
+      "type": "registry:ui",
+      "title": "Qr Code",
+      "description": "Qr Code from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "radio-group",
       "type": "registry:ui",
       "title": "Radio Group",
@@ -262,6 +798,17 @@
       "title": "Scroll Area",
       "description": "Scroll Area from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/use-overflows.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "search-input",
+      "type": "registry:ui",
+      "title": "Search Input",
+      "description": "Search Input from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/input-group.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -280,6 +827,16 @@
       "title": "Separator",
       "description": "Separator from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "settings-section",
+      "type": "registry:ui",
+      "title": "Settings Section",
+      "description": "Settings Section from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/label.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -318,6 +875,15 @@
       "registryDependencies": []
     },
     {
+      "name": "sparkline",
+      "type": "registry:ui",
+      "title": "Sparkline",
+      "description": "Sparkline from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
@@ -332,7 +898,38 @@
       "title": "Stat",
       "description": "A single headline metric with an optional trend.",
       "registryDependencies": [
+        "https://glowitd.dev/r/sparkline.json",
         "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "status-dot",
+      "type": "registry:ui",
+      "title": "Status Dot",
+      "description": "Status Dot from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "status-screen",
+      "type": "registry:ui",
+      "title": "Status Screen",
+      "description": "Status Screen from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/eyebrow.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Stepper from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/progress.json",
+        "https://glowitd.dev/r/utils.json",
+        "https://glowitd.dev/r/wizard-model.json"
       ]
     },
     {
@@ -359,6 +956,19 @@
       "title": "Tabs",
       "description": "Tabs from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "Tag Input",
+      "description": "Tag Input from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/chip.json",
+        "https://glowitd.dev/r/combobox-list.json",
+        "https://glowitd.dev/r/popover.json",
+        "https://glowitd.dev/r/tag-input-model.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -400,6 +1010,43 @@
       ]
     },
     {
+      "name": "user-menu",
+      "type": "registry:ui",
+      "title": "User Menu",
+      "description": "User Menu from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/app-shell.json",
+        "https://glowitd.dev/r/avatar.json",
+        "https://glowitd.dev/r/dropdown-menu.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "wizard",
+      "type": "registry:ui",
+      "title": "Wizard",
+      "description": "Wizard from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/alert.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/spinner.json",
+        "https://glowitd.dev/r/stepper.json",
+        "https://glowitd.dev/r/utils.json",
+        "https://glowitd.dev/r/wizard-model.json"
+      ]
+    },
+    {
+      "name": "workspace-switcher",
+      "type": "registry:ui",
+      "title": "Workspace Switcher",
+      "description": "Workspace Switcher from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/app-shell.json",
+        "https://glowitd.dev/r/dropdown-menu.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "theme-provider",
       "type": "registry:ui",
       "title": "GlowProvider",
@@ -417,6 +1064,28 @@
       "registryDependencies": [
         "https://glowitd.dev/r/button.json",
         "https://glowitd.dev/r/dropdown-menu.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "announcement-bar-dismiss",
+      "type": "registry:ui",
+      "title": "Announcement Bar Dismiss",
+      "description": "Announcement Bar Dismiss from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/banner.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "announcement-bar",
+      "type": "registry:ui",
+      "title": "Announcement Bar",
+      "description": "Announcement Bar from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/announcement-bar-dismiss.json",
+        "https://glowitd.dev/r/section.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -569,6 +1238,7 @@
         "https://glowitd.dev/r/motion.json",
         "https://glowitd.dev/r/section.json",
         "https://glowitd.dev/r/separator.json",
+        "https://glowitd.dev/r/use-overflows.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -594,6 +1264,13 @@
       ]
     },
     {
+      "name": "site-footer-copyright",
+      "type": "registry:ui",
+      "title": "Site Footer Copyright",
+      "description": "Site Footer Copyright from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
       "name": "site-footer",
       "type": "registry:ui",
       "title": "Site Footer",
@@ -601,6 +1278,7 @@
       "registryDependencies": [
         "https://glowitd.dev/r/section.json",
         "https://glowitd.dev/r/separator.json",
+        "https://glowitd.dev/r/site-footer-copyright.json",
         "https://glowitd.dev/r/site-nav.json",
         "https://glowitd.dev/r/utils.json"
       ]
@@ -677,6 +1355,20 @@
       ]
     },
     {
+      "name": "backup-codes",
+      "type": "registry:ui",
+      "title": "Backup Codes",
+      "description": "Backup Codes from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/alert.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/checkbox.json",
+        "https://glowitd.dev/r/copy-button.json",
+        "https://glowitd.dev/r/label.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "better-auth",
       "type": "registry:ui",
       "title": "Better Auth",
@@ -693,12 +1385,22 @@
       "registryDependencies": []
     },
     {
+      "name": "handler-keys",
+      "type": "registry:ui",
+      "title": "Handler Keys",
+      "description": "Handler Keys from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/better-auth.json"
+      ]
+    },
+    {
       "name": "password-field",
       "type": "registry:ui",
       "title": "Password Field",
       "description": "Password Field from the Glow design system.",
       "registryDependencies": [
         "https://glowitd.dev/r/input.json",
+        "https://glowitd.dev/r/input-group.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -712,7 +1414,9 @@
         "https://glowitd.dev/r/button.json",
         "https://glowitd.dev/r/errors.json",
         "https://glowitd.dev/r/form.json",
+        "https://glowitd.dev/r/handler-keys.json",
         "https://glowitd.dev/r/input.json",
+        "https://glowitd.dev/r/input-otp.json",
         "https://glowitd.dev/r/password-field.json",
         "https://glowitd.dev/r/spinner.json",
         "https://glowitd.dev/r/utils.json"
@@ -736,12 +1440,14 @@
         "https://glowitd.dev/r/checkbox.json",
         "https://glowitd.dev/r/errors.json",
         "https://glowitd.dev/r/form.json",
+        "https://glowitd.dev/r/handler-keys.json",
         "https://glowitd.dev/r/input.json",
         "https://glowitd.dev/r/password-field.json",
         "https://glowitd.dev/r/providers.json",
         "https://glowitd.dev/r/social-buttons.json",
         "https://glowitd.dev/r/spinner.json",
-        "https://glowitd.dev/r/utils.json"
+        "https://glowitd.dev/r/utils.json",
+        "https://glowitd.dev/r/verify-code-form.json"
       ]
     },
     {
@@ -755,6 +1461,7 @@
         "https://glowitd.dev/r/checkbox.json",
         "https://glowitd.dev/r/errors.json",
         "https://glowitd.dev/r/form.json",
+        "https://glowitd.dev/r/handler-keys.json",
         "https://glowitd.dev/r/input.json",
         "https://glowitd.dev/r/password-field.json",
         "https://glowitd.dev/r/providers.json",
@@ -769,8 +1476,69 @@
       "title": "Social Buttons",
       "description": "Social Buttons from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/alert.json",
         "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/errors.json",
         "https://glowitd.dev/r/providers.json",
+        "https://glowitd.dev/r/spinner.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "two-factor-form",
+      "type": "registry:ui",
+      "title": "Two Factor Form",
+      "description": "Two Factor Form from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/alert.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/checkbox.json",
+        "https://glowitd.dev/r/errors.json",
+        "https://glowitd.dev/r/field.json",
+        "https://glowitd.dev/r/handler-keys.json",
+        "https://glowitd.dev/r/input.json",
+        "https://glowitd.dev/r/input-otp.json",
+        "https://glowitd.dev/r/label.json",
+        "https://glowitd.dev/r/spinner.json",
+        "https://glowitd.dev/r/utils.json",
+        "https://glowitd.dev/r/verify-code-form.json"
+      ]
+    },
+    {
+      "name": "two-factor-settings",
+      "type": "registry:ui",
+      "title": "Two Factor Settings",
+      "description": "Two Factor Settings from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/alert.json",
+        "https://glowitd.dev/r/alert-dialog.json",
+        "https://glowitd.dev/r/backup-codes.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/copy-button.json",
+        "https://glowitd.dev/r/errors.json",
+        "https://glowitd.dev/r/field.json",
+        "https://glowitd.dev/r/handler-keys.json",
+        "https://glowitd.dev/r/input-otp.json",
+        "https://glowitd.dev/r/password-field.json",
+        "https://glowitd.dev/r/qr-code.json",
+        "https://glowitd.dev/r/settings-section.json",
+        "https://glowitd.dev/r/spinner.json",
+        "https://glowitd.dev/r/status-dot.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "verify-code-form",
+      "type": "registry:ui",
+      "title": "Verify Code Form",
+      "description": "Verify Code Form from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/alert.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/errors.json",
+        "https://glowitd.dev/r/field.json",
+        "https://glowitd.dev/r/handler-keys.json",
+        "https://glowitd.dev/r/input-otp.json",
         "https://glowitd.dev/r/spinner.json",
         "https://glowitd.dev/r/utils.json"
       ]
@@ -812,8 +1580,8 @@
       "title": "Code Block",
       "description": "Code Block from the Glow design system.",
       "registryDependencies": [
-        "https://glowitd.dev/r/button.json",
-        "https://glowitd.dev/r/use-copy-to-clipboard.json",
+        "https://glowitd.dev/r/copy-button.json",
+        "https://glowitd.dev/r/use-overflows.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -888,9 +1656,8 @@
       "title": "Install Command",
       "description": "Install Command from the Glow design system.",
       "registryDependencies": [
-        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/copy-button.json",
         "https://glowitd.dev/r/tabs.json",
-        "https://glowitd.dev/r/use-copy-to-clipboard.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -980,44 +1747,85 @@
       "registryDependencies": [
         "https://glowitd.dev/r/glow-theme.json",
         "https://glowitd.dev/r/accordion.json",
+        "https://glowitd.dev/r/activity-feed.json",
+        "https://glowitd.dev/r/activity-feed-model.json",
+        "https://glowitd.dev/r/activity-feed-parts.json",
         "https://glowitd.dev/r/alert.json",
         "https://glowitd.dev/r/alert-dialog.json",
+        "https://glowitd.dev/r/announcement-bar.json",
+        "https://glowitd.dev/r/announcement-bar-dismiss.json",
+        "https://glowitd.dev/r/app-shell.json",
         "https://glowitd.dev/r/auth-layout.json",
         "https://glowitd.dev/r/auth-notice.json",
         "https://glowitd.dev/r/avatar.json",
         "https://glowitd.dev/r/backdrop.json",
+        "https://glowitd.dev/r/backup-codes.json",
         "https://glowitd.dev/r/badge.json",
+        "https://glowitd.dev/r/banner.json",
         "https://glowitd.dev/r/bento.json",
         "https://glowitd.dev/r/better-auth.json",
         "https://glowitd.dev/r/blog.json",
         "https://glowitd.dev/r/breadcrumb.json",
         "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/calendar.json",
         "https://glowitd.dev/r/callout.json",
         "https://glowitd.dev/r/card.json",
         "https://glowitd.dev/r/carousel.json",
         "https://glowitd.dev/r/changelog.json",
+        "https://glowitd.dev/r/chart.json",
+        "https://glowitd.dev/r/chart-engine.json",
+        "https://glowitd.dev/r/chart-model.json",
         "https://glowitd.dev/r/checkbox.json",
+        "https://glowitd.dev/r/chip.json",
         "https://glowitd.dev/r/code.json",
         "https://glowitd.dev/r/code-block.json",
+        "https://glowitd.dev/r/collapsible.json",
+        "https://glowitd.dev/r/combobox.json",
+        "https://glowitd.dev/r/combobox-list.json",
         "https://glowitd.dev/r/command.json",
         "https://glowitd.dev/r/component-preview.json",
         "https://glowitd.dev/r/content-cards.json",
+        "https://glowitd.dev/r/context-menu.json",
+        "https://glowitd.dev/r/copy-button.json",
         "https://glowitd.dev/r/cta.json",
+        "https://glowitd.dev/r/data-table.json",
+        "https://glowitd.dev/r/data-table-config.json",
+        "https://glowitd.dev/r/data-table-csv.json",
+        "https://glowitd.dev/r/data-table-editor.json",
+        "https://glowitd.dev/r/data-table-engine.json",
+        "https://glowitd.dev/r/data-table-header.json",
+        "https://glowitd.dev/r/data-table-layout.json",
+        "https://glowitd.dev/r/data-table-model.json",
+        "https://glowitd.dev/r/data-table-view.json",
+        "https://glowitd.dev/r/data-table-views.json",
+        "https://glowitd.dev/r/date-picker.json",
+        "https://glowitd.dev/r/dates.json",
+        "https://glowitd.dev/r/description-list.json",
         "https://glowitd.dev/r/dialog.json",
         "https://glowitd.dev/r/doc-cards.json",
         "https://glowitd.dev/r/doc-page.json",
         "https://glowitd.dev/r/doc-search.json",
+        "https://glowitd.dev/r/drawer.json",
         "https://glowitd.dev/r/dropdown-menu.json",
         "https://glowitd.dev/r/empty-state.json",
         "https://glowitd.dev/r/endpoint.json",
+        "https://glowitd.dev/r/error-state.json",
         "https://glowitd.dev/r/errors.json",
         "https://glowitd.dev/r/eyebrow.json",
         "https://glowitd.dev/r/faq.json",
         "https://glowitd.dev/r/feature.json",
+        "https://glowitd.dev/r/field.json",
         "https://glowitd.dev/r/file-tree.json",
+        "https://glowitd.dev/r/file-upload.json",
+        "https://glowitd.dev/r/file-upload-model.json",
+        "https://glowitd.dev/r/filter-bar.json",
         "https://glowitd.dev/r/form.json",
+        "https://glowitd.dev/r/handler-keys.json",
         "https://glowitd.dev/r/hero.json",
+        "https://glowitd.dev/r/hover-card.json",
         "https://glowitd.dev/r/input.json",
+        "https://glowitd.dev/r/input-group.json",
+        "https://glowitd.dev/r/input-otp.json",
         "https://glowitd.dev/r/install-command.json",
         "https://glowitd.dev/r/integrations.json",
         "https://glowitd.dev/r/kbd.json",
@@ -1025,8 +1833,13 @@
         "https://glowitd.dev/r/logo-cloud.json",
         "https://glowitd.dev/r/mdx-components.json",
         "https://glowitd.dev/r/media.json",
+        "https://glowitd.dev/r/menu-styles.json",
         "https://glowitd.dev/r/motion.json",
+        "https://glowitd.dev/r/navigation-menu.json",
+        "https://glowitd.dev/r/navigation-menu-style.json",
         "https://glowitd.dev/r/newsletter.json",
+        "https://glowitd.dev/r/number-format.json",
+        "https://glowitd.dev/r/number-input.json",
         "https://glowitd.dev/r/page-header.json",
         "https://glowitd.dev/r/pagination.json",
         "https://glowitd.dev/r/password-field.json",
@@ -1038,27 +1851,37 @@
         "https://glowitd.dev/r/props-table.json",
         "https://glowitd.dev/r/prose.json",
         "https://glowitd.dev/r/providers.json",
+        "https://glowitd.dev/r/qr-code.json",
         "https://glowitd.dev/r/radio-group.json",
         "https://glowitd.dev/r/scroll-area.json",
+        "https://glowitd.dev/r/search-input.json",
         "https://glowitd.dev/r/section.json",
         "https://glowitd.dev/r/select.json",
         "https://glowitd.dev/r/separator.json",
+        "https://glowitd.dev/r/settings-section.json",
         "https://glowitd.dev/r/sheet.json",
         "https://glowitd.dev/r/sign-in-form.json",
         "https://glowitd.dev/r/sign-up-form.json",
         "https://glowitd.dev/r/site-footer.json",
+        "https://glowitd.dev/r/site-footer-copyright.json",
         "https://glowitd.dev/r/site-nav.json",
         "https://glowitd.dev/r/skeleton.json",
         "https://glowitd.dev/r/slider.json",
         "https://glowitd.dev/r/social-buttons.json",
         "https://glowitd.dev/r/sonner.json",
+        "https://glowitd.dev/r/sparkline.json",
         "https://glowitd.dev/r/spinner.json",
         "https://glowitd.dev/r/stat.json",
         "https://glowitd.dev/r/stats-band.json",
+        "https://glowitd.dev/r/status-dot.json",
+        "https://glowitd.dev/r/status-screen.json",
+        "https://glowitd.dev/r/stepper.json",
         "https://glowitd.dev/r/steps.json",
         "https://glowitd.dev/r/switch.json",
         "https://glowitd.dev/r/table.json",
         "https://glowitd.dev/r/tabs.json",
+        "https://glowitd.dev/r/tag-input.json",
+        "https://glowitd.dev/r/tag-input-model.json",
         "https://glowitd.dev/r/team.json",
         "https://glowitd.dev/r/testimonial.json",
         "https://glowitd.dev/r/textarea.json",
@@ -1068,10 +1891,22 @@
         "https://glowitd.dev/r/toggle.json",
         "https://glowitd.dev/r/toggle-group.json",
         "https://glowitd.dev/r/tooltip.json",
+        "https://glowitd.dev/r/two-factor-form.json",
+        "https://glowitd.dev/r/two-factor-settings.json",
+        "https://glowitd.dev/r/upload.json",
         "https://glowitd.dev/r/use-copy-to-clipboard.json",
+        "https://glowitd.dev/r/use-data-table-url-state.json",
+        "https://glowitd.dev/r/use-local-storage-views.json",
         "https://glowitd.dev/r/use-media-query.json",
+        "https://glowitd.dev/r/use-overflows.json",
+        "https://glowitd.dev/r/use-wizard-url-state.json",
+        "https://glowitd.dev/r/user-menu.json",
         "https://glowitd.dev/r/utils.json",
-        "https://glowitd.dev/r/version-switcher.json"
+        "https://glowitd.dev/r/verify-code-form.json",
+        "https://glowitd.dev/r/version-switcher.json",
+        "https://glowitd.dev/r/wizard.json",
+        "https://glowitd.dev/r/wizard-model.json",
+        "https://glowitd.dev/r/workspace-switcher.json"
       ]
     }
   ]

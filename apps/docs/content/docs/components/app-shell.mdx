@@ -1,0 +1,244 @@
+---
+title: App shell
+description: "AppShell, WorkspaceSwitcher and UserMenu: the frame around every signed-in screen, drawn as a top nav, a sidebar or a rail."
+eyebrow: Components
+---
+
+This page covers the frame an app's pages sit in: the navigation, the workspace, the
+account menu and the content region. It assumes Glow is set up as in
+[Install](/docs/install); each page inside the frame starts with
+[`PageHeader`](/docs/components/layout#pageheader).
+
+[The app demo](/demo/app) is one app drawn in all three layouts. Every link in it is a real
+route, so you can try the active state, the collapse shortcut and the mobile menus.
+
+## Choose a layout
+
+`AppShell` takes one `layout` prop. Pick it by how many pages the app has, because that
+decides how much room the navigation needs.
+
+| `layout` | For | Wide screens | Below `md` (768 px) |
+| --- | --- | --- | --- |
+| `"topnav"` | Up to about seven pages | One bar: brand, pages as tabs, search, actions, account | Pages move into a left sheet |
+| `"sidebar"` (default) | About 10 to 25 pages | Labelled groups down the left; collapses to icons | The whole sidebar moves into a left sheet |
+| `"rail"` | More than that, in sections | An icon rail of groups, and a panel of the chosen group's pages | Groups become a bottom tab bar; a group's pages open in a bottom sheet |
+
+The `nav` data is the same for all three, so changing layout as an app grows is a one-word
+change. `topnav` ignores group labels and draws every item as a tab.
+
+## AppShell
+
+Put it in the layout that wraps your signed-in routes. The layout stays a Server
+Component: every prop below is data or an element, so nothing crosses to the client as a
+function.
+
+```tsx title="app/(app)/layout.tsx"
+import Link from "next/link"
+import { BoxesIcon, LogOutIcon, RocketIcon, ScrollTextIcon, SettingsIcon, UsersIcon } from "lucide-react"
+import {
+  AppShell,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  ThemeToggle,
+  UserMenu,
+  WorkspaceSwitcher,
+  type AppNavGroup,
+} from "@glowitd/ui"
+
+const nav: AppNavGroup[] = [
+  {
+    label: "Build",
+    icon: <RocketIcon />,
+    items: [
+      { label: "Deployments", href: "/deployments", icon: <RocketIcon />, badge: "3" },
+      { label: "Projects", href: "/projects", icon: <BoxesIcon /> },
+      { label: "Logs", href: "/logs", icon: <ScrollTextIcon /> },
+    ],
+  },
+  {
+    label: "Team",
+    icon: <UsersIcon />,
+    items: [
+      { label: "Members", href: "/members", icon: <UsersIcon /> },
+      { label: "Settings", href: "/settings", icon: <SettingsIcon /> },
+    ],
+  },
+]
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <AppShell
+      layout="sidebar"
+      nav={nav}
+      search
+      brand={
+        <WorkspaceSwitcher
+          value="acme"
+          workspaces={[
+            { id: "acme", name: "Acme", description: "Pro", href: "/w/acme" },
+            { id: "globex", name: "Globex", description: "Enterprise", href: "/w/globex" },
+          ]}
+        />
+      }
+      user={
+        <UserMenu name="Sam Rivera" email="sam@acme.dev">
+          <DropdownMenuItem asChild>
+            <Link href="/settings">
+              <SettingsIcon /> Settings
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="/sign-out">
+              <LogOutIcon /> Sign out
+            </Link>
+          </DropdownMenuItem>
+        </UserMenu>
+      }
+      actions={<ThemeToggle />}
+    >
+      {children}
+    </AppShell>
+  )
+}
+```
+
+<PropsTable
+  title="AppShell"
+  props={[
+    { name: "nav", type: "(AppNavItem | AppNavGroup)[]", required: true, description: "The pages: a flat list, groups, or a mix. Consecutive loose items form one unlabelled group." },
+    { name: "layout", type: '"topnav" | "sidebar" | "rail"', defaultValue: '"sidebar"', description: "Which frame to draw. See Choose a layout." },
+    { name: "brand", type: "React.ReactNode", description: "Top left: a `WorkspaceSwitcher`, or your logo in a link to `/`." },
+    { name: "user", type: "React.ReactNode", description: "The account menu, usually a `UserMenu`." },
+    { name: "actions", type: "React.ReactNode", description: "The right of the top bar: `ThemeToggle`, notifications, a help link." },
+    { name: "search", type: "boolean | string", defaultValue: "false", description: "Add a Jump to palette over `nav`, opened by a search button or ⌘K / Ctrl+K. A string sets the input's placeholder." },
+    { name: "collapsed", type: "boolean", description: "Controlled collapse: the sidebar shows icons only; the rail hides its page panel. `topnav` ignores it." },
+    { name: "defaultCollapsed", type: "boolean", defaultValue: "false", description: "The collapse state when uncontrolled." },
+    { name: "onCollapsedChange", type: "(collapsed: boolean) => void", description: "Called when the toggle button or ⌘B / Ctrl+B changes it." },
+    { name: "fluid", type: "boolean", defaultValue: "false", description: "Let the page use the full width. By default content sits in a centred `max-w-6xl` column with padding." },
+    { name: "navLabel", type: "string", defaultValue: '"Main"', description: "Accessible name of the main navigation landmark." },
+    { name: "banner", type: "React.ReactNode", description: "One `Banner` or an array of them, drawn full width above the top bar, most severe first. See [Banner](/docs/components/feedback#banner)." },
+  ]}
+/>
+
+The shell also renders a "Skip to content" link as its first focusable element, and marks
+the content region as the page's `<main>`, so do not add either yourself.
+
+`banner` holds app-wide notices such as a trial ending or an incident. They scroll away
+with the page while the top bar stays sticky, so `--app-shell-top-bar-height` and
+`DataTable`'s sticky header are unchanged. [Stack banners in AppShell with
+`banner`](/docs/components/feedback#stack-banners-in-appshell-with-banner) covers the order
+and the sidebar's height.
+
+### Navigation items: `AppNavItem` and `AppNavGroup`
+
+An item is `{ label, href, icon?, badge?, active? }`; a group is `{ label, icon?, items }`.
+
+- **Links are `next/link`**, so moving between pages is a client-side navigation.
+- **The active item follows the URL.** It is the item whose `href` the path equals or sits
+  under, the longest one winning, so `/deployments/dpl_8f3k2a` keeps "Deployments" lit.
+  An `href` of `/` only matches `/` itself. Set `active: true` on an item to override.
+- **Pass `icon` as an element**, `<RocketIcon />`, not `RocketIcon`. A Server Component
+  cannot pass a component function to a client component, but it can pass an element.
+- **The rail draws each group's `icon`.** A group with no icon gets its label's first
+  letter. A group with one item is a direct link, with no panel.
+- **`sidebar` and `rail` show the trail** "Group › Page" in the top bar, from the active
+  item.
+
+### Collapse the sidebar or the rail
+
+The toggle button in the top bar and ⌘B / Ctrl+B both collapse it. The state lasts until
+the page reloads. To remember it, control it from a client component and keep it in a
+cookie, so the server renders the right width the first time:
+
+```tsx title="app/(app)/shell.tsx"
+"use client"
+import { AppShell, type AppNavItem } from "@glowitd/ui"
+
+const nav: AppNavItem[] = [
+  { label: "Deployments", href: "/deployments" },
+  { label: "Projects", href: "/projects" },
+]
+
+export function Shell({ collapsed, children }: { collapsed: boolean; children: React.ReactNode }) {
+  return (
+    <AppShell
+      nav={nav}
+      defaultCollapsed={collapsed}
+      onCollapsedChange={(next) => {
+        document.cookie = `sidebar-collapsed=${next}; path=/; max-age=31536000`
+      }}
+    >
+      {children}
+    </AppShell>
+  )
+}
+```
+
+```tsx title="app/(app)/layout.tsx"
+import { cookies } from "next/headers"
+import { Shell } from "./shell"
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const collapsed = (await cookies()).get("sidebar-collapsed")?.value === "true"
+  return <Shell collapsed={collapsed}>{children}</Shell>
+}
+```
+
+`onCollapsedChange` is a function, so it lives in the client file with the shell, and the
+layout passes only the boolean across.
+
+### Search the navigation
+
+`search` adds a command palette listing every item in `nav`, grouped as in the sidebar.
+Choosing one navigates to it. It searches the navigation only; for searching your app's
+records, leave `search` off and put your own search in `actions`.
+
+## WorkspaceSwitcher
+
+Use it in the `brand` slot when a person can belong to more than one workspace, team or
+organisation. It shows the workspace's mark, name and `description` in a sidebar or top
+bar, and only the mark in the collapsed sidebar and the rail. A workspace without a `logo`
+gets the first letter of its name on the brand colour.
+
+Give each workspace an `href` and choosing it navigates there, which works from a Server
+Component. Without hrefs, handle `onValueChange` in a client component.
+
+<PropsTable
+  title="WorkspaceSwitcher"
+  props={[
+    { name: "workspaces", type: "Workspace[]", required: true, description: "`{ id, name, description?, logo?, href? }` for each workspace." },
+    { name: "value", type: "string", required: true, description: "The current workspace's `id`." },
+    { name: "onValueChange", type: "(id: string) => void", description: "Called with the chosen `id`, before navigating to its `href`." },
+    { name: "label", type: "string", defaultValue: '"Workspaces"', description: "The heading above the list." },
+    { name: "footer", type: "React.ReactNode", description: "Items after the list, such as a `DropdownMenuItem` linking to create a workspace." },
+  ]}
+/>
+
+## UserMenu
+
+Use it in the `user` slot. It shows the avatar, with name and email beside it in an
+expanded sidebar and the mobile menu, and opens a menu of whatever `DropdownMenuItem`s you
+pass as children. Without an `image`, the avatar shows the name's initials.
+
+<PropsTable
+  title="UserMenu"
+  props={[
+    { name: "name", type: "string", required: true, description: "Shown in the menu's header and used for the initials." },
+    { name: "email", type: "string", description: "A second line under the name." },
+    { name: "image", type: "string", description: "Avatar image URL." },
+    { name: "children", type: "React.ReactNode", description: "The menu items. Use `asChild` with `next/link` for pages." },
+  ]}
+/>
+
+## useAppShell
+
+`WorkspaceSwitcher` and `UserMenu` size themselves with `useAppShell()`, and so can your
+own slot content. It returns `null` outside an `AppShell`, and otherwise:
+
+- `layout`: the shell's `layout`;
+- `placement`: where this copy is drawn, `"topbar"`, `"sidebar"`, `"rail"` or `"sheet"`
+  (the mobile menu). The shell draws `brand` and `user` in more than one place, one per
+  screen size;
+- `compact`: `true` where there is room only for an icon, the collapsed sidebar and the
+  rail.

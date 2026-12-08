@@ -1,0 +1,183 @@
+---
+title: Theming and utilities
+description: GlowProvider, ThemeToggle and useTheme for the theme; getToken, chartColors and tokenVar for colours in JavaScript; and the cn, media-query and clipboard helpers.
+eyebrow: Components
+---
+
+This page covers the provider every Glow app needs, switching and reading the theme, using
+tokens from JavaScript, and Glow's helper hooks. Each is imported from `@glowitd/ui`;
+[Tokens](/docs/tokens) explains the colours they read.
+
+## GlowProvider
+
+The one provider a Glow app needs, once, in the root layout: theme switching with no flash
+on load, the tooltip provider and the toast portal. Setting it up is on
+[Install](/docs/install#add-the-provider).
+
+| Prop | Default | What it does |
+| --- | --- | --- |
+| `defaultTheme` | `"system"` | The theme for a visitor with no saved choice: `"light"`, `"dark"` or `"system"` |
+| `enableSystem` | `true` | Set `false` to ignore the operating system's setting. Then set `defaultTheme` to `"light"` or `"dark"` |
+| `toaster` | `true` | Set `false` if you render your own `Toaster` |
+| `theme` | `true` | Set `false` when something else already manages the theme class on `<html>`, such as Fumadocs' `RootProvider` |
+
+## ThemeToggle
+
+Use it wherever a person should be able to switch between light, dark and the system
+setting, usually in the header. The default `variant="menu"` opens a menu of all three;
+`variant="icon"` is a single button that cycles through them. The choice is saved in the
+browser and applied before the page paints on the next visit.
+
+```tsx title="components/app-header.tsx"
+import Link from "next/link"
+import { ThemeToggle } from "@glowitd/ui"
+
+export function AppHeader() {
+  return (
+    <header className="border-border flex h-14 items-center justify-between border-b px-4">
+      <Link href="/" className="font-semibold">
+        Acme
+      </Link>
+      <ThemeToggle />
+    </header>
+  )
+}
+```
+
+`ThemeToggle` is a client component already, so the header can stay a Server Component.
+
+## useTheme
+
+Use it to read or change the theme from your own code. It returns:
+
+- `theme`: the saved choice, `"light"`, `"dark"` or `"system"`.
+- `resolvedTheme`: what is on screen, `"light"` or `"dark"`. When `theme` is `"system"`,
+  this is the operating system's setting.
+- `setTheme(name)`: change it. The new choice is saved like the toggle's.
+
+You rarely need it: if every colour is a token, the page is already correct in both themes.
+Reach for it when something that is not CSS has to know the theme, or for a settings page
+that offers the choice:
+
+```tsx title="components/appearance-setting.tsx"
+"use client"
+import { useEffect, useState } from "react"
+import { Label, RadioGroup, RadioGroupItem, useTheme } from "@glowitd/ui"
+
+const options = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "Match my system" },
+]
+
+export function AppearanceSetting() {
+  const { theme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+
+  // The saved theme is only known in the browser, so render nothing on the server.
+  if (!mounted) return null
+
+  return (
+    <RadioGroup value={theme} onValueChange={setTheme}>
+      {options.map((o) => (
+        <div key={o.value} className="flex items-center gap-2">
+          <RadioGroupItem value={o.value} id={`theme-${o.value}`} />
+          <Label htmlFor={`theme-${o.value}`}>{o.label}</Label>
+        </div>
+      ))}
+    </RadioGroup>
+  )
+}
+```
+
+`theme` and `resolvedTheme` are `undefined` during server rendering and the first client
+render. Wait until the component has mounted before rendering anything that depends on
+them, as `AppearanceSetting` does, or the server and client markup will not match.
+
+## getToken, chartColors and tokenVar
+
+For places CSS classes cannot reach: a canvas, generated SVG, another chart library. For a
+chart, use Glow's own: [`LineChart`, `AreaChart`, `BarChart`, `DonutChart`](/docs/components/data-display#charts)
+and [`Sparkline`](/docs/components/data-display#sparkline) colour themselves with the chart
+tokens and follow the theme. Read `chartColors()` only for another library that draws on a
+canvas.
+
+- `tokenVar(name)` returns `"var(--name)"`. It works anywhere a CSS value does, including
+  inline styles and SVG attributes in a Server Component, and it follows the theme with no
+  JavaScript. Prefer it whenever the consumer accepts a CSS colour.
+- `getToken(name)` returns a token's current colour value, read from the page. Use it for a
+  library that needs the actual colour, such as a canvas chart.
+- `chartColors()` returns the five `--chart-1` … `--chart-5` series colours, the same way.
+
+```tsx title="components/usage-meter.tsx"
+import { tokenVar } from "@glowitd/ui"
+
+// A Server Component. The fill is "var(--chart-1)", so it switches with the theme.
+export function UsageMeter({ used }: { used: number }) {
+  const width = Math.round(Math.min(Math.max(used, 0), 1) * 100)
+
+  return (
+    <svg viewBox="0 0 100 8" className="h-2 w-32" role="img" aria-label={`${width}% of quota used`}>
+      <rect width="100" height="8" rx="4" fill={tokenVar("muted")} />
+      <rect width={width} height="8" rx="4" fill={tokenVar("chart-1")} />
+    </svg>
+  )
+}
+```
+
+`getToken` and `chartColors` are browser-only. During server rendering `getToken` returns
+`""` and `chartColors()` returns five empty strings (an array, so it is truthy). Read them
+after the page has mounted, and again when the theme changes:
+
+```tsx title="hooks/use-chart-colors.ts"
+"use client"
+import { useEffect, useState } from "react"
+import { chartColors, getToken, useTheme } from "@glowitd/ui"
+
+export function useChartColors() {
+  const { resolvedTheme } = useTheme()
+  const [colors, setColors] = useState({ series: [] as string[], border: "" })
+
+  useEffect(() => {
+    // The provider switches the theme class in its own effect, which runs after this one,
+    // so wait a frame before reading the new values.
+    const frame = requestAnimationFrame(() =>
+      setColors({
+        series: chartColors(),        // the five chart tokens, resolved
+        border: getToken("border"),   // one token, current theme
+      })
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [resolvedTheme])
+
+  return colors
+}
+```
+
+`palette` is the raw lime and neutral ramps as hex values. They do not change with the
+theme, so they are only for output that has no theme at all, such as an email template.
+Everywhere else, use a token.
+
+## cn
+
+Joins class names and resolves Tailwind conflicts, so the last class wins:
+`cn("px-4 py-2", isActive && "bg-accent", className)`. Every Glow component merges its
+`className` prop with it; use it the same way in your own components.
+
+## useMediaQuery and useIsMobile
+
+`useMediaQuery("(min-width: 1024px)")` returns whether a CSS media query matches, and
+updates when it changes. `useIsMobile()` is the same for widths below 768px, Tailwind's
+`md` breakpoint. Both return `false` during server rendering, so for layout that only
+differs by screen size, prefer responsive classes (`md:flex`); use these when the
+*behaviour* differs, such as a `Sheet` on mobile and a `Popover` on desktop.
+
+## useCopyToClipboard
+
+Copies text and gives you a `copied` flag that resets after two seconds, for "Copied"
+feedback on a button: `const { copied, copy } = useCopyToClipboard()`. `copy(text)`
+resolves to `false` if the browser refused. Pass `{ timeout }` in milliseconds to change
+how long `copied` stays true. For a copy button, use
+[`CopyButton`](/docs/components/actions#copybutton), which is built on this hook and
+already announces success and shows failure.

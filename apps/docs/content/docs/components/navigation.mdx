@@ -1,0 +1,141 @@
+---
+title: Navigation
+description: "Tabs, Breadcrumb, Pagination and NavigationMenu: switching views on a page, showing where a page sits, paging through long lists, and site menus with dropdown panels."
+eyebrow: Components
+---
+
+This page covers the components for moving between views and pages. Each is imported from
+`@glowitd/ui`; [Components](/docs/components) has the rules for composing them.
+
+## Tabs
+
+Use it to switch between views of the same object without leaving the page: a project's
+overview, deployments and settings. Build it from `TabsList` holding a `TabsTrigger` per
+view, and a `TabsContent` per view with the same `value`. `TabsList` has
+`variant="default"` (a filled track) and `variant="line"` (an underline, for the top of a
+page). If each view needs its own URL, use links styled as tabs instead.
+
+<ComponentPreview>
+
+```tsx title="components/project-tabs.tsx"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@glowitd/ui"
+
+export function ProjectTabs() {
+  return (
+    <Tabs defaultValue="overview">
+      <TabsList variant="line">
+        <TabsTrigger value="overview">Overview</TabsTrigger>
+        <TabsTrigger value="deployments">Deployments</TabsTrigger>
+        <TabsTrigger value="settings">Settings</TabsTrigger>
+      </TabsList>
+      <TabsContent value="overview">Live on 3 domains, last deployed 4 minutes ago.</TabsContent>
+      <TabsContent value="deployments">248 deployments today, 2 failed.</TabsContent>
+      <TabsContent value="settings">Build, environment and domain settings.</TabsContent>
+    </Tabs>
+  )
+}
+```
+
+</ComponentPreview>
+
+## Breadcrumb
+
+Use it to show where a page sits in a hierarchy, with a link to each level above:
+Workspace › Projects › marketing-site. The parts are `BreadcrumbList`, `BreadcrumbItem`,
+`BreadcrumbLink` (pass a Next `Link` with `asChild`), `BreadcrumbPage` for the current
+page, `BreadcrumbSeparator` between items and `BreadcrumbEllipsis` for collapsed levels.
+
+## Pagination
+
+Use it for a long list split into numbered pages: search results, an audit log. The parts
+are `PaginationContent` holding `PaginationItem`s, each with a `PaginationLink`
+(`isActive` on the current page), plus `PaginationPrevious`, `PaginationNext` and
+`PaginationEllipsis`. They render links, so put the page in the URL (`?page=3`) and each
+page can be shared and bookmarked.
+
+## NavigationMenu
+
+Use it for a website's top-level links where some open a panel of further links: the
+"Product" and "Resources" mega menus of a marketing header. Inside an app, use
+[`AppShell`](/docs/components/app-shell) instead.
+
+The parts:
+
+- `NavigationMenuList` holding a `NavigationMenuItem` per entry.
+- `NavigationMenuTrigger` and `NavigationMenuContent` in an item that opens a panel. Lay
+  out the panel yourself, and give it a width.
+- `NavigationMenuLink` for each link, in a panel or at the top level. Pass `next/link`
+  with `asChild`, and `active` on the current page's link: it sets `aria-current="page"`.
+- `NavigationMenuViewport`, the surface the panels open in, drawn like `PopoverContent`.
+  `NavigationMenu` renders it below the list and resizes it to each panel; pass
+  `viewport={false}` to draw each panel under its own trigger instead.
+- `NavigationMenuIndicator`, an optional arrow under the open trigger.
+
+The left and right arrow keys move between the top-level items. Enter or Space opens a
+panel, the down arrow or Tab moves into it, and Escape closes it and returns focus to its
+trigger.
+
+<ComponentPreview height="min-h-96" center={false}>
+
+```tsx title="components/docs-menu.tsx"
+import Link from "next/link"
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+  navigationMenuTriggerStyle,
+} from "@glowitd/ui"
+
+const components = [
+  { title: "Actions", href: "/docs/components/actions", description: "Buttons and toggles." },
+  { title: "Forms", href: "/docs/components/forms", description: "Inputs, selects and validation." },
+  { title: "Overlays", href: "/docs/components/overlays", description: "Dialogs, menus and popovers." },
+  { title: "Navigation", href: "/docs/components/navigation", description: "Tabs, breadcrumbs and menus." },
+]
+
+export function DocsMenu() {
+  return (
+    <NavigationMenu>
+      <NavigationMenuList>
+        <NavigationMenuItem>
+          <NavigationMenuTrigger>Components</NavigationMenuTrigger>
+          <NavigationMenuContent>
+            <ul className="grid w-[min(32rem,calc(100vw-6rem))] gap-1 sm:grid-cols-2">
+              {components.map((c) => (
+                <li key={c.href}>
+                  <NavigationMenuLink asChild>
+                    <Link href={c.href}>
+                      <span className="font-medium">{c.title}</span>
+                      <span className="text-muted-foreground">{c.description}</span>
+                    </Link>
+                  </NavigationMenuLink>
+                </li>
+              ))}
+            </ul>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+        <NavigationMenuItem>
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/docs/tokens">Tokens</Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+      </NavigationMenuList>
+    </NavigationMenu>
+  )
+}
+```
+
+</ComponentPreview>
+
+On a narrow screen, put the same links in a `Sheet`, as `SiteNav` does: a row of
+triggers does not fit, and a panel cannot be wider than the screen.
+
+### Style a top-level link with `navigationMenuTriggerStyle`
+
+`navigationMenuTriggerStyle()` returns the triggers' classes, which match `SiteNav`'s
+links. Put it on a top-level `NavigationMenuLink`, as the Tokens link in `DocsMenu` does,
+so a plain link lines up with the triggers beside it. It is an ordinary function, so a
+Server Component can call it.

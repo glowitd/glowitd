@@ -1,29 +1,92 @@
 ---
 title: Auth screens
-description: Email and password, magic links, and five social providers — wired to Better Auth with one adapter.
+description: Sign-in, sign-up, password-reset and two-factor screens for a Next.js app, wired to Better Auth — the components, the adapter, the server they expect, and the security rules.
 eyebrow: Building
 ---
 
+This page is for adding sign-in and account screens to an app that uses Better Auth. It
+assumes Glow is set up as in [Install](/docs/install).
+
 The auth components are **presentational**. They own validation, pending state, error copy
-and the success screens, and import nothing from `better-auth`.
+and the success screens, and import nothing from `better-auth`. You hand them callbacks;
+`createBetterAuthHandlers` builds those callbacks from a Better Auth client, and it is the
+only thing in Glow that knows Better Auth exists.
 
-## The adapter
+**See it live:** [sign in](/demo/auth/sign-in), [sign up](/demo/auth/sign-up),
+[forgot password](/demo/auth/forgot-password),
+[reset password](/demo/auth/reset-password?token=demo) and
+[check your email](/demo/auth/check-email). The demos run on stand-in handlers, so nothing
+is sent; an address at `example.com` shows the error state.
 
-One function is the whole bridge.
+<DemoShot
+  name="auth-sign-in"
+  href="/demo/auth/sign-in"
+  alt="The sign-in demo: social sign-in buttons, an email and password form, and a dark brand panel with a customer quote."
+  label="Open the sign-in demo"
+/>
+
+## Every auth component and its job
+
+{/* Source: packages/ui/AGENTS.md, "Auth screens". Keep the two in step;
+    scripts/check-layer-docs.mjs fails CI if an export is missing from this page. */}
+
+| Component | Job |
+| --- | --- |
+| `AuthLayout` | The page shell. `variant="centred" \| "split"`; the split layout's brand panel is hidden below `lg` |
+| `AuthAside` | Default contents of the split layout's dark brand panel: a quote, its author and role |
+| `AuthHeader` | Title and description above a form. Renders an `h1` |
+| `AuthFooterLink` | The "Already have an account? Sign in" line under a form |
+| `SignInForm` | `methods` from `"password"`, `"magic-link"` and `"email-code"`, in any combination, plus `providers` |
+| `SignUpForm` | Same methods, plus a name field, password strength and a terms checkbox |
+| `ForgotPasswordForm` | Request a reset link, or a reset code with `method="code"` |
+| `ResetPasswordForm` | Set a new password. Pass `invalidToken` when the URL has no token; with `method="code"`, pass `email` and it asks for the code |
+| `TwoFactorForm` | The second step of a sign-in: `methods` from `"totp"`, `"otp"` (an emailed code) and `"backup"`, with "Trust this device" |
+| `TwoFactorSettings` | Turn two-factor on (password, QR code, first code, backup codes), regenerate backup codes, turn it off. Pass `enabled` |
+| `VerifyCodeForm` | "Enter the code we emailed you". `kind="sign-in" \| "verification" \| "reset"`, with a rate-limited resend |
+| `BackupCodes` | The backup codes, shown once, with "Copy all" and "Download" |
+| `CheckEmail` | "We've emailed you". `kind="magic-link" \| "verification" \| "reset"`, with a rate-limited resend |
+| `VerifyEmailNotice` | The page a verification link lands on. `status="pending" \| "success" \| "error"` |
+| `AuthNotice` | The generic "dead end" screen `CheckEmail` and `VerifyEmailNotice` are built from |
+| `SocialButtons` / `SocialButton` | Provider buttons; with 4 or more they collapse to icon-only marks |
+| `AuthDivider` | The "or" rule between the social buttons and the email form |
+| `SOCIAL_PROVIDERS` / `NATIVE_PROVIDERS` | Every provider's label and mark, and the ids Better Auth supports natively |
+| `PasswordField` | Password input with a reveal toggle and an optional strength meter |
+| `PasswordStrength` / `scorePassword` | The meter on its own, and the rough 0–4 score behind it |
+| `errorMessage` | Maps a Better Auth error code to copy a person can act on |
+| `AUTH_ERROR_MESSAGES` | The map `errorMessage` reads, so you can extend or translate it |
+| `createBetterAuthHandlers` | The adapter: a Better Auth client in, the forms' callbacks out |
+
+## Connecting to Better Auth
+
+`createBetterAuthHandlers` is the adapter: one function is the whole connection. The client needs the plugins for the methods you offer:
+`magicLinkClient()` for magic links, `twoFactorClient()` for two-factor and
+`emailOTPClient()` for emailed codes. Social providers, Bitbucket included, need no client
+plugin.
 
 ```tsx title="lib/auth-client.ts"
 import { createAuthClient } from "better-auth/react"
-import { magicLinkClient, genericOAuthClient } from "better-auth/client/plugins"
+import { emailOTPClient, magicLinkClient, twoFactorClient } from "better-auth/client/plugins"
 
 export const authClient = createAuthClient({
-  plugins: [magicLinkClient(), genericOAuthClient()],
+  plugins: [
+    magicLinkClient(),
+    // After a password sign-in that needs a second factor: your own /two-factor page.
+    twoFactorClient({
+      onTwoFactorRedirect({ twoFactorMethods }) {
+        const methods = [...(twoFactorMethods ?? ["totp"]), "backup"].join(",")
+        window.location.href = `/two-factor?methods=${methods}`
+      },
+    }),
+    emailOTPClient(),
+  ],
 })
 ```
 
 ```tsx title="app/(auth)/sign-in/page.tsx"
 "use client"
-import { AuthHeader, AuthLayout, SignInForm, createBetterAuthHandlers } from "@glowitd/ui"
+import { AuthAside, AuthHeader, AuthLayout, SignInForm, createBetterAuthHandlers } from "@glowitd/ui"
 import { authClient } from "@/lib/auth-client"
+import { Wordmark } from "@/components/wordmark" // your own logo component
 
 const handlers = createBetterAuthHandlers(authClient, {
   callbackURL: "/app",
@@ -32,7 +95,17 @@ const handlers = createBetterAuthHandlers(authClient, {
 
 export default function SignInPage() {
   return (
-    <AuthLayout variant="split" logo={<Wordmark />} aside={<AuthAside quote="…" author="…" />}>
+    <AuthLayout
+      variant="split"
+      logo={<Wordmark />}
+      aside={
+        <AuthAside
+          quote="We moved every team onto it in a week."
+          author="Priya Shah"
+          role="Head of Platform, Northwind"
+        />
+      }
+    >
       <AuthHeader title="Sign in" description="Welcome back." />
       <SignInForm
         {...handlers}
@@ -49,41 +122,782 @@ export default function SignInPage() {
 Spread the same `handlers` onto every auth form — each picks what it needs and ignores the
 rest.
 
+Password reset works with Better Auth 1.2 to 1.7. Better Auth 1.4 removed `forgetPassword` in
+favour of `requestPasswordReset`; the adapter calls `requestPasswordReset` and falls back to
+`forgetPassword` on older clients, so you do not need to know which one you have.
+
+## The Better Auth server the client expects
+
+The client in [Connecting to Better Auth](#connecting-to-better-auth) assumes a Better Auth server with email and password, magic links, the
+four native social providers, the `genericOAuth` plugin for Bitbucket, and the `twoFactor`
+and `emailOTP` plugins for codes. This is the
+minimum that matches it. `sendEmail` is your own mailer, and you still need a database:
+see Better Auth's [installation guide](https://www.better-auth.com/docs/installation).
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { emailOTP, genericOAuth, magicLink, twoFactor } from "better-auth/plugins"
+
+import { sendEmail } from "@/lib/email" // your own mailer
+
+export const auth = betterAuth({
+  // database: …  — your adapter, from the installation guide.
+  emailAndPassword: {
+    enabled: true,
+    // The real password policy. Keep the forms' `minPasswordLength` in step.
+    minPasswordLength: 8,
+    requireEmailVerification: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail({ to: user.email, subject: "Reset your password", text: url })
+    },
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendEmail({ to: user.email, subject: "Verify your email", text: url })
+    },
+  },
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    },
+    microsoft: {
+      clientId: process.env.MICROSOFT_CLIENT_ID!,
+      clientSecret: process.env.MICROSOFT_CLIENT_SECRET!,
+    },
+    github: {
+      clientId: process.env.GITHUB_CLIENT_ID!,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+    },
+    facebook: {
+      clientId: process.env.FACEBOOK_CLIENT_ID!,
+      clientSecret: process.env.FACEBOOK_CLIENT_SECRET!,
+    },
+  },
+  plugins: [
+    magicLink({
+      sendMagicLink: async ({ email, url }) => {
+        await sendEmail({ to: email, subject: "Your sign-in link", text: url })
+      },
+    }),
+    twoFactor({
+      // The name an authenticator app shows beside the code. Defaults to the app name.
+      issuer: "Acme",
+      // A code is 6 digits by default (`totpOptions.digits`). Keep the forms' `length` in step.
+      otpOptions: {
+        // The emailed second factor: TwoFactorForm's "Email me a code instead".
+        sendOTP: async ({ user, otp }) => {
+          await sendEmail({ to: user.email, subject: "Your sign-in code", text: otp })
+        },
+      },
+    }),
+    emailOTP({
+      // 6 by default. Keep the forms' `length` and `codeLength` in step.
+      otpLength: 6,
+      // Sign-in, verification and reset codes, for SignInForm's "email-code",
+      // VerifyCodeForm and the `method="code"` reset forms.
+      sendVerificationOTP: async ({ email, otp, type }) => {
+        const subject =
+          type === "sign-in"
+            ? "Your sign-in code"
+            : type === "forget-password"
+              ? "Your password reset code"
+              : "Your verification code"
+        await sendEmail({ to: email, subject, text: otp })
+      },
+    }),
+    genericOAuth({
+      config: [
+        {
+          providerId: "bitbucket", // must match Glow's provider id
+          clientId: process.env.BITBUCKET_CLIENT_ID!,
+          clientSecret: process.env.BITBUCKET_CLIENT_SECRET!,
+          authorizationUrl: "https://bitbucket.org/site/oauth2/authorize",
+          tokenUrl: "https://bitbucket.org/site/oauth2/access_token",
+          scopes: ["account", "email"],
+          // Bitbucket's user endpoint has no email address, so fetch it separately.
+          getUserInfo: async (tokens) => {
+            const headers = { Authorization: `Bearer ${tokens.accessToken}` }
+            const [user, emails] = await Promise.all([
+              fetch("https://api.bitbucket.org/2.0/user", { headers }).then((r) => r.json()),
+              fetch("https://api.bitbucket.org/2.0/user/emails", { headers }).then((r) => r.json()),
+            ])
+            const primary = (
+              emails.values as { email: string; is_primary: boolean; is_confirmed: boolean }[]
+            ).find((e) => e.is_primary)
+            if (!primary) return null
+            return {
+              id: user.uuid,
+              name: user.display_name,
+              email: primary.email,
+              image: user.links?.avatar?.href,
+              emailVerified: primary.is_confirmed,
+            }
+          },
+        },
+      ],
+    }),
+  ],
+})
+```
+
+```ts title="app/api/auth/[...all]/route.ts"
+import { toNextJsHandler } from "better-auth/next-js"
+import { auth } from "@/lib/auth"
+
+export const { GET, POST } = toNextJsHandler(auth)
+```
+
+`twoFactor` adds a `twoFactor` table and a `twoFactorEnabled` column on the user, so run
+Better Auth's migration after adding it.
+
+Each piece has its own Better Auth page:
+[email and password](https://www.better-auth.com/docs/authentication/email-password),
+[magic link](https://www.better-auth.com/docs/plugins/magic-link),
+[two-factor](https://www.better-auth.com/docs/plugins/2fa),
+[email OTP](https://www.better-auth.com/docs/plugins/email-otp),
+[generic OAuth](https://www.better-auth.com/docs/plugins/generic-oauth), and the
+[Google](https://www.better-auth.com/docs/authentication/google),
+[Microsoft](https://www.better-auth.com/docs/authentication/microsoft),
+[GitHub](https://www.better-auth.com/docs/authentication/github) and
+[Facebook](https://www.better-auth.com/docs/authentication/facebook) providers.
+
+<Callout title="Checked against Better Auth 1.6 and 1.7">
+  Glow's CI type-checks every sample on this page against `better-auth` 1.6.35 and 1.7.30.
+  Sign-in with Bitbucket, two-factor setup and emailed-code sign-in were run end to end
+  against both. Password reset by link also works on Better Auth 1.2 to 1.5; reset by code
+  needs 1.4 or later. Better Auth passes `twoFactorMethods` to `onTwoFactorRedirect` from
+  1.6.2; before that the client above falls back to `totp`.
+</Callout>
+
+## Sign-up, check-email, forgot-password and reset-password pages
+
+### Sign up
+
+With `requireEmailVerification` on, a new account has no session until its address is
+verified, so send the person to the check-email screen once the form succeeds.
+
+```tsx title="app/(auth)/sign-up/page.tsx"
+"use client"
+import { useRouter } from "next/navigation"
+import { AuthHeader, AuthLayout, SignUpForm, createBetterAuthHandlers } from "@glowitd/ui"
+import { authClient } from "@/lib/auth-client"
+import { Wordmark } from "@/components/wordmark" // your own logo component
+
+const handlers = createBetterAuthHandlers(authClient, { callbackURL: "/app" })
+
+export default function SignUpPage() {
+  const router = useRouter()
+
+  return (
+    <AuthLayout logo={<Wordmark />}>
+      <AuthHeader title="Create an account" description="Free while you evaluate." />
+      <SignUpForm
+        {...handlers}
+        onSignUp={async (values) => {
+          await handlers.onSignUp(values)
+          router.push(`/check-email?email=${encodeURIComponent(values.email)}`)
+        }}
+        providers={["google", "microsoft", "github"]}
+        terms={
+          <>
+            I agree to the <a href="/terms">terms of service</a> and{" "}
+            <a href="/privacy">privacy policy</a>.
+          </>
+        }
+        signInHref="/sign-in"
+      />
+    </AuthLayout>
+  )
+}
+```
+
+### Check your email
+
+`CheckEmail` shows the address so a typo is obvious, and its resend button waits 30 seconds
+between sends (`resendCooldown`).
+
+```tsx title="app/(auth)/check-email/page.tsx"
+"use client"
+import { use } from "react"
+import { AuthLayout, CheckEmail, createBetterAuthHandlers } from "@glowitd/ui"
+import { authClient } from "@/lib/auth-client"
+import { Wordmark } from "@/components/wordmark" // your own logo component
+
+const handlers = createBetterAuthHandlers(authClient, { callbackURL: "/app" })
+
+export default function CheckEmailPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ email?: string | string[] }>
+}) {
+  const { email } = use(searchParams)
+  const address = typeof email === "string" ? email : undefined
+
+  return (
+    <AuthLayout logo={<Wordmark />}>
+      <CheckEmail
+        kind="verification"
+        email={address}
+        onResend={address ? () => handlers.onResendVerification({ email: address }) : undefined}
+        changeEmailHref="/sign-up"
+      />
+    </AuthLayout>
+  )
+}
+```
+
+### Forgot password
+
+```tsx title="app/(auth)/forgot-password/page.tsx"
+"use client"
+import { AuthHeader, AuthLayout, ForgotPasswordForm, createBetterAuthHandlers } from "@glowitd/ui"
+import { authClient } from "@/lib/auth-client"
+import { Wordmark } from "@/components/wordmark" // your own logo component
+
+const handlers = createBetterAuthHandlers(authClient, { resetPasswordURL: "/reset-password" })
+
+export default function ForgotPasswordPage() {
+  return (
+    <AuthLayout logo={<Wordmark />}>
+      <AuthHeader
+        align="center"
+        title="Reset your password"
+        description="Enter your email and we'll send you a link."
+      />
+      <ForgotPasswordForm {...handlers} signInHref="/sign-in" />
+    </AuthLayout>
+  )
+}
+```
+
+### Reset password
+
+Better Auth's reset email points at `resetPasswordURL` with the one-time token in
+`?token=`. Read it in the page and pass it to the adapter; when it is missing, the link was
+wrong or Better Auth already rejected it.
+
+```tsx title="app/(auth)/reset-password/page.tsx"
+"use client"
+import { use } from "react"
+import { AuthHeader, AuthLayout, ResetPasswordForm, createBetterAuthHandlers } from "@glowitd/ui"
+import { authClient } from "@/lib/auth-client"
+import { Wordmark } from "@/components/wordmark" // your own logo component
+
+export default function ResetPasswordPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ token?: string | string[] }>
+}) {
+  const { token } = use(searchParams)
+  const valid = typeof token === "string" && token.length > 0
+  const handlers = createBetterAuthHandlers(authClient, { token: valid ? token : undefined })
+
+  return (
+    <AuthLayout logo={<Wordmark />}>
+      <AuthHeader align="center" title="Choose a new password" />
+      <ResetPasswordForm
+        {...handlers}
+        invalidToken={!valid}
+        requestNewLinkHref="/forgot-password"
+        signInHref="/sign-in"
+      />
+    </AuthLayout>
+  )
+}
+```
+
+## Two-factor and emailed-code pages
+
+These pages need the `twoFactor` and `emailOTP` plugins from
+[The Better Auth server the client expects](#the-better-auth-server-the-client-expects), and
+`twoFactorClient()` and `emailOTPClient()` on the client. The code inputs are `InputOTP`
+(see [Forms](/docs/components/forms#inputotp)), and the setup QR code is `QRCode` (see
+[Text and code](/docs/components/text#qrcode)).
+
+### Ask for the second factor with TwoFactorForm
+
+`TwoFactorForm` is the screen after a password sign-in when two-factor is on. `methods`
+orders the methods: `"totp"` is an authenticator app, `"otp"` is a code Better Auth emails
+through `sendOTP`, and `"backup"` is a saved backup code. The first is shown, with a link
+to each of the others.
+
+<ComponentPreview>
+
+```tsx title="components/two-factor-demo.tsx"
+"use client"
+import { TwoFactorForm } from "@glowitd/ui"
+
+// Stand-in handlers: any code is refused, so you can see the error state.
+const refuse = async () => {
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  throw Object.assign(new Error("Invalid code"), { code: "INVALID_CODE" })
+}
+
+export function TwoFactorDemo() {
+  return (
+    <div className="w-full max-w-sm">
+      <TwoFactorForm
+        methods={["totp", "otp", "backup"]}
+        onVerifyTotp={refuse}
+        onSendTwoFactorOtp={async () => undefined}
+        onVerifyTwoFactorOtp={refuse}
+        onVerifyBackupCode={refuse}
+      />
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+A code submits itself once every slot is filled. A refused code clears the field,
+refocuses it, and shows the error above it. Choosing "Email me a code instead" sends the
+code at once, and the resend button then waits `resendCooldown` seconds (30 by default). A
+backup code is typed into a plain `Input`, because it is 10 characters with a hyphen and is
+usually pasted; the adapter drops spaces and puts back a missing hyphen, because Better
+Auth compares backup codes exactly. "Trust this device" is unchecked by default and is sent
+to every verify handler as `trustDevice`.
+
+Routing to this page is the app's job. The `twoFactorClient({ onTwoFactorRedirect })` in
+[Connecting to Better Auth](#connecting-to-better-auth) sends the person here with the
+methods in the URL, and the page passes them on:
+
+```tsx title="app/(auth)/two-factor/page.tsx"
+"use client"
+import { use } from "react"
+import { useRouter } from "next/navigation"
+import {
+  AuthHeader,
+  AuthLayout,
+  TwoFactorForm,
+  createBetterAuthHandlers,
+  type TwoFactorMethod,
+} from "@glowitd/ui"
+import { authClient } from "@/lib/auth-client"
+import { Wordmark } from "@/components/wordmark" // your own logo component
+
+const handlers = createBetterAuthHandlers(authClient)
+const KNOWN: TwoFactorMethod[] = ["totp", "otp", "backup"]
+
+export default function TwoFactorPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ methods?: string | string[] }>
+}) {
+  const { methods } = use(searchParams)
+  const router = useRouter()
+  const listed = (typeof methods === "string" ? methods.split(",") : []).filter(
+    (method): method is TwoFactorMethod => KNOWN.includes(method as TwoFactorMethod)
+  )
+
+  return (
+    <AuthLayout logo={<Wordmark />}>
+      <AuthHeader title="Two-factor authentication" description="One more step to sign in." />
+      <TwoFactorForm
+        {...handlers}
+        methods={listed.length > 0 ? listed : ["totp", "backup"]}
+        onVerified={() => router.push("/app")}
+        signInHref="/sign-in"
+      />
+    </AuthLayout>
+  )
+}
+```
+
+Better Auth does not redirect after a second factor, so `onVerified` does.
+
+### Turn two-factor on and off with TwoFactorSettings
+
+`TwoFactorSettings` manages two-factor in an account's security settings. Pass the current
+state as `enabled`.
+
+- **Off**, it shows "Turn on two-factor". That asks for the password, because Better
+  Auth's `enable` requires it, then shows the QR code, the key as text with a copy button,
+  and an `InputOTP` for a first code. Then it shows the backup codes, and "Done" stays
+  disabled until the person ticks "I have saved these codes".
+- **On**, it offers "Regenerate backup codes" (password, then the new codes) and, in a
+  `variant="danger"` section, "Turn off two-factor" (password, in an `AlertDialog`).
+
+<ComponentPreview>
+
+```tsx title="components/two-factor-settings-demo.tsx"
+"use client"
+import * as React from "react"
+import { TwoFactorSettings } from "@glowitd/ui"
+
+// Stand-in handlers. Any password works except "wrong".
+const codes = ["k3Fq9-x2PaL", "Ab7Kd-9QmZt", "pW4rT-n8YcE", "Zx2Lm-Q7vBs", "h6Jd3-RtK9w", "Ue8Np-4sGfA"]
+const uri = "otpauth://totp/Acme:sam%40acme.dev?secret=JBSWY3DPEHPK3PXP&issuer=Acme"
+
+async function checkPassword(password: string) {
+  await new Promise((resolve) => setTimeout(resolve, 500))
+  if (password === "wrong") throw Object.assign(new Error("Invalid password"), { code: "INVALID_PASSWORD" })
+}
+
+export function TwoFactorSettingsDemo() {
+  const [enabled, setEnabled] = React.useState(false)
+
+  return (
+    <div className="w-full">
+      <TwoFactorSettings
+        enabled={enabled}
+        onEnabledChange={setEnabled}
+        onEnableTwoFactor={async ({ password }) => {
+          await checkPassword(password)
+          return { totpURI: uri, backupCodes: codes }
+        }}
+        onVerifyTotp={async () => undefined}
+        onGenerateBackupCodes={async ({ password }) => {
+          await checkPassword(password)
+          return { backupCodes: [...codes].reverse() }
+        }}
+        onDisableTwoFactor={({ password }) => checkPassword(password)}
+      />
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+A security settings page reads `twoFactorEnabled` from the session. The section titles are
+`h2`s under the page's `PageHeader`; inside a tab whose heading is an `h2`, pass `as="h3"`.
+
+```tsx title="app/(app)/settings/security/page.tsx"
+"use client"
+import { PageHeader, Skeleton, TwoFactorSettings, createBetterAuthHandlers } from "@glowitd/ui"
+import { authClient } from "@/lib/auth-client"
+
+const handlers = createBetterAuthHandlers(authClient)
+
+export default function SecuritySettingsPage() {
+  const { data: session, isPending, refetch } = authClient.useSession()
+
+  return (
+    <div className="space-y-8">
+      <PageHeader title="Security" description="How you sign in to your account." />
+      {isPending || !session ? (
+        <Skeleton className="h-48" />
+      ) : (
+        <TwoFactorSettings
+          {...handlers}
+          enabled={Boolean(session.user.twoFactorEnabled)}
+          onEnabledChange={() => refetch()}
+        />
+      )}
+    </div>
+  )
+}
+```
+
+Better Auth turns two-factor on when the first code is confirmed, and refreshes the session
+then. `TwoFactorSettings` ignores a change to `enabled` while a flow is in progress, so the
+backup codes stay on screen until "Done".
+
+### Show backup codes with BackupCodes
+
+`BackupCodes` is the list `TwoFactorSettings` shows: the codes in two columns of the mono
+font, "Copy all", "Download" (a `.txt` file, named by `filename`), and a warning that each
+code works once and will not be shown again. Pass `onDone` for the "I have saved these
+codes" checkbox and "Done" button.
+
+<ComponentPreview>
+
+```tsx title="components/backup-codes-demo.tsx"
+"use client"
+import { BackupCodes } from "@glowitd/ui"
+
+const codes = [
+  "k3Fq9-x2PaL", "Ab7Kd-9QmZt", "pW4rT-n8YcE", "Zx2Lm-Q7vBs", "h6Jd3-RtK9w",
+  "Ue8Np-4sGfA", "c5Vq1-LmX7z", "Ty9Bw-3HdKe", "m2Rg8-PzQ4n", "Fs7Yc-6WaJu",
+]
+
+export function BackupCodesDemo() {
+  return (
+    <div className="w-full max-w-sm">
+      <BackupCodes codes={codes} filename="acme-backup-codes.txt" onDone={() => undefined} />
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+### Sign in with an emailed code
+
+Add `"email-code"` to `SignInForm`'s `methods`, alone or beside `"password"` and
+`"magic-link"`. The form asks for the email and calls `onSendSignInCode`, then replaces
+itself with a `VerifyCodeForm`: the code input, the address it went to, "Use a different
+email", and a resend button that waits 30 seconds. Completing the code calls
+`onSignInWithCode`. Better Auth does not redirect after a code sign-in, so redirect once
+it resolves.
+
+```tsx title="app/(auth)/sign-in/page.tsx"
+"use client"
+import { useRouter } from "next/navigation"
+import { AuthHeader, AuthLayout, SignInForm, createBetterAuthHandlers } from "@glowitd/ui"
+import { authClient } from "@/lib/auth-client"
+import { Wordmark } from "@/components/wordmark" // your own logo component
+
+const handlers = createBetterAuthHandlers(authClient, { callbackURL: "/app" })
+
+export default function SignInPage() {
+  const router = useRouter()
+
+  return (
+    <AuthLayout logo={<Wordmark />}>
+      <AuthHeader title="Sign in" description="Welcome back." />
+      <SignInForm
+        {...handlers}
+        methods={["password", "email-code"]}
+        onSignInWithCode={async (values) => {
+          await handlers.onSignInWithCode(values)
+          router.push("/app")
+        }}
+        forgotPasswordHref="/forgot-password"
+        signUpHref="/sign-up"
+      />
+    </AuthLayout>
+  )
+}
+```
+
+With Better Auth's defaults, a code sign-in for an unknown address creates the account.
+Set `emailOTP({ disableSignUp: true })` to stop that. A code sign-in is not followed by
+the two-factor step: Better Auth asks for a second factor only after a password.
+
+### Verify an email address with VerifyCodeForm
+
+`VerifyCodeForm` is the code screen on its own, for the screens you build. `kind` sets the
+copy: `"sign-in"`, `"verification"` or `"reset"`. It takes `email`, `onVerify({ code })`,
+`onResend`, `resendCooldown`, and `onChangeEmail` or `changeEmailHref`.
+
+<ComponentPreview>
+
+```tsx title="components/verify-code-demo.tsx"
+"use client"
+import { VerifyCodeForm } from "@glowitd/ui"
+
+// A stand-in: 123456 is accepted, anything else refused.
+async function verify({ code }: { code: string }) {
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  if (code !== "123456") throw Object.assign(new Error("Invalid OTP"), { code: "INVALID_OTP" })
+}
+
+export function VerifyCodeDemo() {
+  return (
+    <div className="w-full max-w-sm">
+      <VerifyCodeForm
+        kind="verification"
+        email="sam@acme.dev"
+        onVerify={verify}
+        onResend={async () => undefined}
+        onChangeEmail={() => undefined}
+      />
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+To verify by code instead of by link, set `emailOTP({ sendVerificationOnSignUp: true })` on
+the server, and send a new account to this page instead of the check-email page:
+
+```tsx title="app/(auth)/verify-email/page.tsx"
+"use client"
+import { use } from "react"
+import { useRouter } from "next/navigation"
+import { AuthHeader, AuthLayout, VerifyCodeForm, createBetterAuthHandlers } from "@glowitd/ui"
+import { authClient } from "@/lib/auth-client"
+import { Wordmark } from "@/components/wordmark" // your own logo component
+
+const handlers = createBetterAuthHandlers(authClient)
+
+export default function VerifyEmailPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ email?: string | string[] }>
+}) {
+  const { email } = use(searchParams)
+  const address = typeof email === "string" ? email : ""
+  const router = useRouter()
+
+  return (
+    <AuthLayout logo={<Wordmark />}>
+      <AuthHeader align="center" title="Verify your email" />
+      <VerifyCodeForm
+        kind="verification"
+        email={address}
+        onVerify={async ({ code }) => {
+          await handlers.onVerifyEmailCode({ email: address, code })
+          router.push("/app")
+        }}
+        onResend={() => handlers.onSendVerificationCode({ email: address })}
+        changeEmailHref="/sign-up"
+      />
+    </AuthLayout>
+  )
+}
+```
+
+`VerifyEmailNotice` is unchanged: it is for the page a verification *link* lands on.
+
+### Reset a password with a code
+
+Pass `method="code"` to both reset forms. `ForgotPasswordForm` then calls
+`onRequestResetCode` and hands the address to `onResetCodeSent`, and `ResetPasswordForm`
+asks for the code above the new password and calls `onResetPasswordWithCode`. It takes
+`email` and needs no token, so one page can hold both steps:
+
+```tsx title="app/(auth)/forgot-password/page.tsx"
+"use client"
+import { useState } from "react"
+import {
+  AuthHeader,
+  AuthLayout,
+  ForgotPasswordForm,
+  ResetPasswordForm,
+  createBetterAuthHandlers,
+} from "@glowitd/ui"
+import { authClient } from "@/lib/auth-client"
+import { Wordmark } from "@/components/wordmark" // your own logo component
+
+const handlers = createBetterAuthHandlers(authClient)
+
+export default function ForgotPasswordPage() {
+  const [email, setEmail] = useState<string | null>(null)
+
+  return (
+    <AuthLayout logo={<Wordmark />}>
+      {email ? (
+        <>
+          <AuthHeader align="center" title="Choose a new password" />
+          <ResetPasswordForm {...handlers} method="code" email={email} signInHref="/sign-in" />
+        </>
+      ) : (
+        <>
+          <AuthHeader
+            align="center"
+            title="Reset your password"
+            description="Enter your email and we'll send you a code."
+          />
+          <ForgotPasswordForm
+            {...handlers}
+            method="code"
+            onResetCodeSent={setEmail}
+            signInHref="/sign-in"
+          />
+        </>
+      )}
+    </AuthLayout>
+  )
+}
+```
+
+The form moves on for any valid address, whether or not it has an account, and a code for
+an unknown address is refused as a wrong code is.
+
 ## Handlers throw; the form catches
 
-Every `on*` callback may be async and should throw on failure. The form renders the message
-in an alert and clears its pending state.
+Every `on*` callback may be async and should throw on failure, `onSocial` included. The
+form renders `errorMessage(error)` in an alert, moves focus to it so a keyboard or
+screen-reader user lands on the message, and clears its pending state. A failed sign-in
+never becomes an unhandled rejection.
+
+While `onSocial` runs, the pressed provider button shows a spinner, and the other provider
+buttons and the email form's buttons are disabled. A successful social sign-in navigates
+to the provider, so nothing else changes.
+
+`SocialButtons` used on its own, outside the forms, catches `onSocial` the same way. With
+no `onError`, it shows the message in an alert under the buttons and moves focus there.
+With `onError`, it passes the error to you and shows nothing itself; the forms use this
+to show the message in their own alert. `SocialButton`, a single button, has nowhere to
+show a message, so pass it `onError`.
+
+```tsx title="components/social-sign-in.tsx"
+"use client"
+
+import { SocialButtons, createBetterAuthHandlers } from "@glowitd/ui"
+import { authClient } from "@/lib/auth-client"
+
+const handlers = createBetterAuthHandlers(authClient, { callbackURL: "/app" })
+
+export function SocialSignIn() {
+  return <SocialButtons providers={["google", "github"]} onSocial={handlers.onSocial} />
+}
+```
+
+`errorMessage` has copy for the errors Better Auth 1.6 and 1.7 return from
+`signIn.social`, such as `PROVIDER_NOT_FOUND` and `USER_EMAIL_NOT_FOUND`, and for a
+request that never reached the server.
 
 <Callout type="info">
   Better Auth *returns* `{ data, error }` rather than throwing. The adapter converts a
-  returned error into a throw for you, so you never have to check twice.
+  returned error into a throw for you, so you never have to check twice. When you call the
+  client yourself, throw the `error` it returns.
 </Callout>
 
 ## Never reveal whether an account exists
 
-<Callout type="danger" title="This is not a copy preference">
+<Callout type="danger" title="Identical errors are a security control, not a copy preference">
   `errorMessage` maps `USER_NOT_FOUND` and `INVALID_PASSWORD` to the **same** sentence, and
   `ForgotPasswordForm` reports success for any valid email. Distinguishing them hands an
   attacker a working account-enumeration oracle — they can test which addresses are
   registered, one request at a time. Do not "improve" this.
 </Callout>
 
+## Sending a code reveals nothing either
+
+Sending a sign-in, verification or reset code reports success for any valid email, and
+checking a code for an unknown address fails as a wrong code does. Better Auth 1.7 already
+answers this way; older versions return `USER_NOT_FOUND`, which the adapter turns into
+the same answers. Keep it that way, for the reason in
+[Never reveal whether an account exists](#never-reveal-whether-an-account-exists).
+
+## Codes never go in the URL
+
+A code is never put in a URL, never logged to `console`, and is cleared from the form after
+a failed attempt. Pass the email address between pages if you must, as the reset sample
+does in state, but never the code.
+
+## Backup codes are shown once
+
+`BackupCodes` warns that each code works once and will not be shown again. Do not store or
+log them in your app: Better Auth keeps them encrypted, and `TwoFactorSettings` forgets
+them once "Done" is pressed.
+
 ## Bitbucket is not a native provider
 
-Better Auth ships `google`, `microsoft`, `github` and `facebook` as first-class providers.
-Bitbucket needs the `genericOAuth` plugin and a different call.
+Better Auth ships `google`, `microsoft`, `github` and `facebook` as built-in providers.
+Bitbucket is configured on the server with the `genericOAuth` plugin, as in
+[The Better Auth server the client expects](#the-better-auth-server-the-client-expects). Its
+`providerId` must be `"bitbucket"`, the id Glow's button sends.
 
-```ts
-// native
-authClient.signIn.social({ provider: "google" })
+The client signs in to it the same way as to a built-in provider, because `genericOAuth`
+registers its providers as social ones. The adapter does this for you; the call it makes is:
 
-// generic
-authClient.signIn.oauth2({ providerId: "bitbucket" })
+```ts title="lib/social-sign-in.ts"
+import { authClient } from "@/lib/auth-client"
+
+export const signInWithGoogle = () => authClient.signIn.social({ provider: "google" })
+
+export const signInWithBitbucket = () => authClient.signIn.social({ provider: "bitbucket" })
 ```
 
-The adapter routes it automatically. You still have to configure `genericOAuth()` on the
-server and `genericOAuthClient()` on the client — if you forget, the button throws a
-message that says exactly that.
+Better Auth 1.7 removed `genericOAuthClient()` and `signIn.oauth2`, so do not add them to
+the client. If the server has no `genericOAuth` plugin for Bitbucket, Better Auth answers
+`PROVIDER_NOT_FOUND` and `onSocial` throws it.
+
+Register this callback URL in the Bitbucket OAuth consumer, on your app's origin:
+
+| Better Auth | Callback URL |
+| --- | --- |
+| 1.7 | `/api/auth/callback/bitbucket` |
+| 1.6 | `/api/auth/oauth2/callback/bitbucket` |
 
 ## Provider marks keep their own colours
 
@@ -94,8 +908,23 @@ it is monochrome by design, which is why it works in both themes.
 Check each provider's brand guidelines before a public launch — several restrict button
 wording and minimum sizes.
 
-## Password rules
+## Password length is enforced on the server
 
 `minPasswordLength` styles the message. The real policy lives on the server, in Better
 Auth's `emailAndPassword.minPasswordLength`. Keep the two in step; the UI cannot enforce
 anything.
+
+## Read the reset token yourself
+
+`ResetPasswordForm` never touches the URL. Read `?token=` in the page, pass it to the
+adapter as `createBetterAuthHandlers(authClient, { token })`, and set `invalidToken` when it
+is missing, as in the [reset-password sample](#reset-password). Without a token the form
+shows a "this link is invalid or has expired" message and a link to request a new one,
+instead of a form that can only fail.
+
+## Code length is presentational too
+
+`InputOTP`'s `length`, and `codeLength` on `SignInForm` and `ResetPasswordForm`, only draw
+the slots. The server decides how long a code is: `twoFactor({ totpOptions: { digits } })`
+and `emailOTP({ otpLength })`, both 6 by default. Keep them in step, or a code can never
+be completed.

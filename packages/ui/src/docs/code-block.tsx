@@ -1,11 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, CopyIcon, FileIcon, TerminalIcon } from "lucide-react"
+import { FileIcon, TerminalIcon } from "lucide-react"
 
 import { cn } from "../lib/utils"
-import { Button } from "../components/button"
-import { useCopyToClipboard } from "../hooks/use-copy-to-clipboard"
+import { useOverflows } from "../lib/use-overflows"
+import { CopyButton } from "../components/copy-button"
 
 export type CodeBlockProps = React.ComponentProps<"figure"> & {
   /** Shown in the header bar — a path, or a command's shell name. */
@@ -59,13 +59,15 @@ function CodeBlock({
   children,
   ...props
 }: CodeBlockProps) {
-  const { copied, copy } = useCopyToClipboard()
   const bodyRef = React.useRef<HTMLDivElement>(null)
-
-  function handleCopy() {
-    // Prefer the raw source; fall back to whatever is rendered.
-    void copy(code ?? bodyRef.current?.textContent ?? "")
-  }
+  // A sample wider than the block scrolls sideways; while it does, the body is a
+  // Tab stop, so a keyboard can reach it and scroll it with the arrow keys.
+  // Unless the sample is one already: Shiki gives its <pre> `tabindex="0"`.
+  const [hasStop, setHasStop] = React.useState(false)
+  React.useEffect(() => {
+    setHasStop(!!bodyRef.current?.querySelector("[tabindex]:not([tabindex^=\"-\"])"))
+  }, [children])
+  const overflows = useOverflows(bodyRef, "x")
 
   const header = filename ?? (lang ? <span className="font-mono">{lang}</span> : null)
 
@@ -90,28 +92,32 @@ function CodeBlock({
       ) : null}
 
       {!noCopy ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onClick={handleCopy}
-          aria-label={copied ? "Copied" : "Copy code"}
+        <CopyButton
+          // Prefer the raw source; fall back to whatever is rendered.
+          value={() => code ?? bodyRef.current?.textContent ?? ""}
+          label="Copy code"
           className={cn(
             "absolute right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100",
             header ? "top-1.5" : "top-2"
           )}
-        >
-          {copied ? <CheckIcon className="text-success" /> : <CopyIcon />}
-        </Button>
+        />
       ) : null}
 
       <div
         ref={bodyRef}
+        tabIndex={overflows && !hasStop ? 0 : undefined}
         className={cn(
-          "overflow-x-auto text-[13px] leading-relaxed",
+          "overflow-x-auto text-[13px] leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
           // Shiki emits its own <pre>; strip the margin and background it brings
           // so the figure's surface shows through.
           "[&_pre]:!bg-transparent [&_pre]:m-0 [&_pre]:p-4",
+          // Inside prose, Typography's inline-code chip (`.prose :where(code)`:
+          // background, border, padding, radius) also matches the <code> in the
+          // <pre>. That <code> is display: inline, so the chip paints once per
+          // line box. Fumadocs' plugin has no `pre code` reset, so do it here,
+          // whichever Typography plugin the app registered.
+          "[&_pre_code]:rounded-none [&_pre_code]:border-0 [&_pre_code]:bg-transparent [&_pre_code]:p-0",
+          "[&_pre_code]:[font-size:inherit] [&_pre_code]:[font-weight:inherit]",
           "[&_code]:font-mono",
           lineNumbers && [
             "[&_code]:grid [&_code]:[counter-reset:line]",

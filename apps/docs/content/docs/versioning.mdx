@@ -1,16 +1,58 @@
 ---
 title: Versioning
-description: What the version numbers mean, and what counts as a breaking change.
+description: "What a Glow version number promises from 1.0.0 on: what the public API is, which changes are major, minor or patch, how deprecations work, and why registry copies do not update."
 eyebrow: Reference
 ---
 
-Glow follows [semantic versioning](https://semver.org). The version on npm, the version in
-this site's header, and the release history on the [changelog](/changelog) all come from
-the same file — a check in CI fails the build if they ever disagree.
+This page is for deciding whether an upgrade is safe. Glow follows
+[semantic versioning](https://semver.org) from 1.0.0 on: a breaking change comes only in a
+major release. The version lives in three places — `packages/ui/package.json` (which this
+site's header reads), the workspace root `package.json`, and the entry on the
+[changelog](/changelog) — kept in agreement by `pnpm check:release`, which fails CI when
+they differ.
 
 <InstallCommand packages="@glowitd/ui" />
 
-## What counts as breaking
+## What 1.0 promises
+
+Within a major version, an upgrade does not break an app that uses only the public API
+below. A minor or patch release never removes or renames any of it, or changes what it
+does. Anything that would goes in the next major release, listed in a "Breaking changes"
+callout at the top of its changelog entry with what to change.
+
+## The public API
+
+These are what the promise covers:
+
+- **The entry points** in `exports` in `packages/ui/package.json`: `@glowitd/ui`,
+  `@glowitd/ui/styles.css`, `@glowitd/ui/fumadocs.css`, `@glowitd/ui/prose.css`,
+  `@glowitd/ui/prose-theme.css`, `@glowitd/ui/tokens` and `@glowitd/ui/package.json`. Any
+  other path fails to resolve.
+- **The exported names** listed in `COMPONENTS.md`, which ships in the package at
+  `node_modules/@glowitd/ui/COMPONENTS.md` and is generated from the source: every
+  component, hook, helper, constant and type.
+- **The token names**: the semantic tokens and their utilities, such as `--background` and
+  `bg-background`, and the primitive ramps such as `--glow-lime-50` to `--glow-lime-950`,
+  as [Tokens](/docs/tokens) lists them.
+- **The documented props**: each prop and prop value in a component's types and on its docs
+  page, with its documented default.
+- **The documented `data-slot` hooks**: a `data-slot` attribute a docs page or doc comment
+  tells you to select. None is documented today.
+
+These are not public, and can change in any release:
+
+- **Internal modules**: any file under `src/` that the root does not export from. Their
+  names and paths are implementation detail, even though the package ships them as source.
+- **Class strings**: the Tailwind classes a component renders, and the classes an exported
+  recipe such as `buttonVariants` or `sectionVariants` returns. The recipe's name and its
+  variants are public; the classes it produces are not. Style a component with
+  `className`, its props and the tokens, never by matching its classes.
+- **Undocumented DOM**: the element structure inside a component, and any `data-slot` or
+  other `data-*` attribute no page documents.
+- **Token values**: a colour can change in a minor release; see
+  [Why a colour change is only a minor](#which-changes-are-major-minor-or-patch).
+
+## Which changes are major, minor or patch
 
 A **major** release is one where an app that compiled before might not compile now, or
 looks different without you changing anything.
@@ -35,43 +77,39 @@ looks different without you changing anything.
   a palette nobody dared improve. If a value changes, the release notes say so.
 </Callout>
 
-## Pre-1.0
-
-Glow is pre-1.0, which in practice means minor releases can contain breaking changes if
-they have to. They will always be listed in a callout at the top of the release entry, and
-we will avoid them where a deprecation would do instead.
-
-## Deprecations
+## How deprecations work
 
 Something marked **Deprecated** keeps working for at least one minor release, and its entry
-says what to use instead. It is removed no earlier than the next major.
+says what to use instead. It is removed no earlier than the next major. Its type carries an
+`@deprecated` note, so your editor strikes it through where you use it.
 
-```tsx
-// The deprecated prop still works, and the type carries the note.
-<Callout icon={<InfoIcon />}>…</Callout>
-```
+For example, `createBetterAuthHandlers`' `genericProviders` option is deprecated in 1.0.0:
+every provider now signs in through `signIn.social`, so the option is still accepted and no
+longer used. It can be removed in 2.0.0 at the earliest.
 
-## The registry
+## Registry copies do not update
 
 Components pulled in with the shadcn CLI are a **copy**, taken at the moment you ran the
-command. They do not update when the package does.
+command. They do not update when the package does, and the promise above does not cover
+them: a copy is your code.
 
-```bash
-npx shadcn@latest add https://glowitd.dev/r/button.json
-```
+<RegistryCommand item="button" />
 
 That is the trade: you own the file and can change it freely, and in exchange you pick up
 fixes by re-running the command and reading the diff. The registry is regenerated from the
 library source on every release, so it always matches the version it shipped with.
+[Registry](/docs/registry) lists every item.
 
 <Callout type="tip">
   Import from `@glowitd/ui` unless you genuinely need to change a component's *behaviour*.
   Upgrades are then a version bump rather than a diff review.
 </Callout>
 
-## Release cadence
+## When releases happen
 
 There is no schedule. Releases happen when something is ready, triggered by hand from the
-repository's Actions tab. Every release is verified — typecheck, a WCAG AA contrast audit of
-every token pairing in both themes, a Storybook build and a docs build — before a version
-number is touched.
+repository's Actions tab. Every release runs the checks CI runs before a version number is
+touched: `pnpm check` (types, a WCAG AA contrast audit of every token pairing in both
+themes, the `cn()` merge, date, URL, CSV and wizard checks, release metadata and docs
+coverage), a check that the registry is up to date, a Storybook build, a build of an app
+with Cache Components on, and a docs build.

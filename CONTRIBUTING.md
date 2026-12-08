@@ -21,8 +21,8 @@ pnpm install
 | Command | What it does |
 | --- | --- |
 | `pnpm storybook` | Storybook on :6006 — every component, with a light / dark / side-by-side toolbar |
-| `pnpm docs` | The documentation site on :3200, including the live demos |
-| `pnpm check` | Typecheck every package, then audit contrast |
+| `pnpm docs:dev` | The documentation site on :3200, including the live demos |
+| `pnpm check` | Typecheck every package, then the contrast, merge, release and docs checks |
 | `pnpm check:contrast` | WCAG AA audit of every token pairing, in both themes |
 | `pnpm registry:build` | Regenerate the shadcn registry and `COMPONENTS.md` |
 | `pnpm chromatic` | Publish Storybook to Chromatic and run visual tests |
@@ -104,8 +104,12 @@ component has any interactive part — it is the fastest way to catch a control 
   a screenshot.
 - **Report failures honestly.** If a check fails and you could not work out why, say so in
   the description. That is useful information, not an admission.
-CI runs typecheck, the contrast audit, the release-metadata check, a Storybook build and a
-docs build on every pull request. All five must pass.
+- **Write the description to [`WRITING.md`](WRITING.md#pull-requests):** summary, what
+  changed, how it was verified, where the code disagreed with the issue, decisions for the
+  reviewer, and anything left undone.
+
+CI runs every step in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on every pull
+request, and all of them must pass.
 
 ---
 
@@ -174,12 +178,31 @@ feat(tokens)!: rename --brand to --brand-ink
 | `revert` | Changed | Undoing an earlier commit |
 | `chore`, `ci`, `build`, `test`, `style` | *(omitted)* | Housekeeping nobody upgrading needs to read about |
 
-**Breaking changes** get a `!` after the type — `feat(tokens)!:` — or a
-`BREAKING CHANGE:` line in the body. They are listed once, in a prominent callout at the
-top of the release entry, and they force a major bump.
+**Breaking changes** get a `!` after the type — `feat(tokens)!:` — and a
+`BREAKING CHANGE:` footer that says what broke and what to change it to:
+
+```
+feat(tokens)!: rename --brand to --brand-ink
+
+BREAKING CHANGE: the `--brand` custom property is now `--brand-ink`. Rename any
+`var(--brand)` in your own CSS; the `text-brand` utility is unchanged.
+```
+
+The footer text is copied verbatim into a prominent callout at the top of the release
+entry, so write it for someone upgrading. It runs until a blank line or the next footer
+(`Closes #12`, `Co-Authored-By: …`). A `!` with no footer falls back to the subject, which
+rarely says what to migrate, and the release script warns about it. A breaking commit
+forces a major bump.
+
+`chore(deps)` commits are left out like other chores, except a Dependabot bump that crosses
+a major version of something in the package's `dependencies` or `peerDependencies`: that
+is listed under **Changed**. A `deps` commit the script cannot read as a bump is listed in a
+warning, so check it by hand.
 
 A commit without a conventional prefix is not rejected; it lands under **Changed** with its
-raw subject. That is a fallback, not a plan — it reads exactly as well as you would expect.
+raw subject, and the release script warns about it. That is a fallback, not a plan — it
+reads exactly as well as you would expect. Merge commits are left out of the changelog
+altogether.
 
 The **scope** in brackets is optional and freeform; use the component or the area
 (`button`, `tokens`, `auth`, `marketing`, `docs`).
@@ -203,14 +226,15 @@ Collapsing them back into one token will fail the audit.
 Maintainers only. Releases are manual, from the **Actions** tab → **Release** →
 *Run workflow*. Pick `patch`, `minor` or `major` and optionally write a one-line summary.
 
-The workflow verifies everything first — typecheck, contrast, release metadata, a fresh
-registry, a Storybook build and a docs build — and only then touches a version number. A
-broken release costs far more than a delayed one.
+The workflow verifies everything first — `pnpm check`, a fresh registry, a Storybook build,
+the Cache Components app and a docs build, the same steps as CI — and only then touches a
+version number. A broken release costs far more than a delayed one.
 
 Then it:
 
 1. Generates `apps/docs/content/changelog/vX-Y-Z.mdx` from the commits since the last tag,
-   bucketed by their conventional-commit type.
+   bucketed by their conventional-commit type, with the version's release notes if it has
+   any (see [Release notes](#release-notes)).
 2. Writes the new version to both `package.json` files.
 3. Commits as `chore(release): vX.Y.Z` and tags `vX.Y.Z`.
 4. Publishes to npm with **Trusted Publishing** — the workflow's OIDC identity is exchanged
@@ -222,6 +246,43 @@ Then it:
    earlier would leave a version on npm with no tag behind it.
 
 Publishing happens *before* the push, so a failed publish leaves nothing tagged remotely.
+
+### Release notes
+
+The workflow writes the changelog entry and publishes it in the same run, so nobody can
+edit the entry before it is public. Anything written by hand goes into two optional files
+for the version, committed before the release:
+
+| File | What `scripts/release.mjs` does with it |
+| --- | --- |
+| `apps/docs/content/release-notes/vX-Y-Z.md` | Its frontmatter `summary` becomes the entry's description, unless the workflow's summary field is filled in. Its body, MDX, goes after the breaking-changes callout, so it reaches the changelog page and the GitHub Release |
+| `apps/docs/content/release-notes/vX-Y-Z-exclude.txt` | One commit SHA per line, with `#` comments. Those commits are left out of the entry's sections: for example a `fix` to a component that is new in the same release, which nobody upgrading ever had |
+
+`pnpm release <bump> --dry-run` prints which files it read, every excluded commit, and a
+warning for a SHA that matches nothing. Breaking changes need no file: each
+`BREAKING CHANGE:` footer is copied into the callout.
+
+### Cutting a release
+
+These are the steps for 1.0.0, in order. They are the maintainer's: an agent or contributor
+prepares the release notes, and never runs them.
+
+1. **Merge `v1` into `main` with a merge commit, not a squash.** A squash collapses the
+   changelog to one line, and changes every SHA the exclude list names. Until the merge,
+   the links `AGENTS.md` makes to `blob/main/` files that exist only on `v1` are dead.
+2. **Confirm CI is green on `main`.**
+3. **Confirm the docs are live on `https://glowitd.dev`**, the `homepage` in
+   `packages/ui/package.json`: `https://glowitd.dev/r/button.json` returns the registry
+   item. On the production deployment `GLOW_REGISTRY_URL` must be unset or
+   `https://glowitd.dev`, so the registry's JSON and the docs' commands name the same host.
+4. **Preview the entry.** On `main`, `pnpm release major --dry-run` should print
+   `release notes: apps/docs/content/release-notes/v1-0-0.md`, two breaking changes, the
+   excluded commits, and no warnings. Read the MDX it prints.
+5. **Run the Release workflow from `main`** with bump `major`. Leave the summary field blank:
+   the summary comes from `v1-0-0.md`. Text typed into the field replaces it.
+6. **Check the result**: the npm page (`https://www.npmjs.com/package/@glowitd/ui`) shows
+   1.0.0 with a provenance badge, the GitHub Release `v1.0.0` has the notes, and
+   `https://glowitd.dev/changelog` lists 1.0.0 once the docs redeploy from `main`.
 
 ### Trying it without publishing
 

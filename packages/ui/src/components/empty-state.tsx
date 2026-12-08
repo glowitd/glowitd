@@ -4,7 +4,7 @@ import { cn } from "../lib/utils"
 
 /**
  * The standard "nothing here yet" block. Use for empty lists, zero search
- * results and unconfigured features — never for errors (use `Alert`).
+ * results and unconfigured features — never for errors (use `ErrorState`).
  *
  * ```tsx
  * <EmptyState

@@ -1,0 +1,16 @@
+{
+  "title": "Components",
+  "pages": [
+    "app-shell",
+    "actions",
+    "forms",
+    "multi-step",
+    "data-display",
+    "feedback",
+    "overlays",
+    "navigation",
+    "layout",
+    "text",
+    "theming"
+  ]
+}

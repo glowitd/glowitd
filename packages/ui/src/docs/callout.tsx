@@ -42,8 +42,23 @@ const DEFAULT_TITLES = {
   danger: "Don't",
 } as const
 
+/**
+ * A string title with `backticks` renders the quoted parts as inline code. MDX
+ * passes an attribute string through literally, so without this a title such
+ * as "needs `block`" would show its backticks.
+ */
+function renderTitle(title: React.ReactNode) {
+  if (typeof title !== "string") return title
+  const parts = title.split("`")
+  // No backticks, or an unpaired one: leave the string alone.
+  if (parts.length < 3 || parts.length % 2 === 0) return title
+  return parts
+    .map((part, i) => (i % 2 === 1 ? <code key={i}>{part}</code> : part))
+}
+
 export type CalloutProps = Omit<React.ComponentProps<"aside">, "title"> &
   VariantProps<typeof calloutVariants> & {
+    /** A string may quote code in backticks: `title="Add \`block\`"`. */
     title?: React.ReactNode
     /** Replace the default icon, or pass `null` for none. */
     icon?: React.ReactNode
@@ -74,6 +89,9 @@ function Callout({ className, type = "note", title, icon, children, ...props }: 
 
   return (
     <aside
+      // A `note`, not the `complementary` landmark an `<aside>` would be: a page
+      // with several callouts would otherwise have several unnamed landmarks.
+      role="note"
       data-slot="callout"
       data-type={type}
       className={cn(calloutVariants({ type }), className)}
@@ -81,7 +99,7 @@ function Callout({ className, type = "note", title, icon, children, ...props }: 
     >
       {icon === null ? null : icon ? icon : <Icon aria-hidden />}
       <div className="min-w-0 flex-1 [&>:first-child]:mt-0 [&>:last-child]:mb-0">
-        {heading ? <p className="text-foreground mb-1 font-medium">{heading}</p> : null}
+        {heading ? <p className="text-foreground mb-1 font-medium">{renderTitle(heading)}</p> : null}
         {children}
       </div>
     </aside>

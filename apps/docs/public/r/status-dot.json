@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "status-dot",
+  "type": "registry:ui",
+  "title": "Status Dot",
+  "description": "Status Dot from the Glow design system.",
+  "dependencies": [
+    "class-variance-authority@^0.7.1"
+  ],
+  "registryDependencies": [
+    "https://glowitd.dev/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/status-dot.tsx",
+      "target": "components/ui/status-dot.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst statusDotVariants = cva(\"relative inline-block size-2 shrink-0 rounded-full\", {\n  variants: {\n    variant: {\n      success: \"bg-success\",\n      warning: \"bg-warning\",\n      info: \"bg-info\",\n      destructive: \"bg-destructive\",\n      // `bg-muted` is a surface colour and vanishes on a card; the muted ink\n      // keeps the dot at 3:1 like the others.\n      muted: \"bg-muted-foreground\",\n    },\n  },\n  defaultVariants: {\n    variant: \"muted\",\n  },\n})\n\ntype StatusDotProps = Omit<React.ComponentProps<\"span\">, \"children\"> &\n  VariantProps<typeof statusDotVariants> & {\n    /** A soft ping around the dot, for a live or in-progress state. Still under reduced motion. */\n    pulse?: boolean\n    /**\n     * Visually hidden text read out in place of the dot. Pass it only when the\n     * dot stands alone; beside visible text, leave it out.\n     */\n    label?: string\n  }\n\n/**\n * A small coloured dot for health or presence: running, degraded, failed,\n * online. The variants are `Badge`'s four status tones plus `muted`, so a dot\n * and a badge for the same state match.\n *\n * ```tsx\n * <span className=\"flex items-center gap-2 text-sm\">\n *   <StatusDot variant=\"success\" /> Running\n * </span>\n * <StatusDot variant=\"info\" pulse label=\"Building\" />\n * ```\n *\n * Colour is never the only signal (WCAG 1.4.1). Without `label` the dot is\n * `aria-hidden`, so put the state in visible text beside it. With `label` it\n * renders that text visually hidden instead, for a dot shown alone, such as\n * in a narrow table column. `variant` defaults to `muted`.\n */\nfunction StatusDot({ className, variant = \"muted\", pulse = false, label, ...props }: StatusDotProps) {\n  return (\n    <span\n      data-slot=\"status-dot\"\n      data-variant={variant}\n      aria-hidden={label ? undefined : true}\n      className={cn(statusDotVariants({ variant }), className)}\n      {...props}\n    >\n      {pulse ? (\n        <span className=\"absolute inset-0 animate-ping rounded-full bg-inherit opacity-75 motion-reduce:animate-none\" />\n      ) : null}\n      {label ? <span className=\"sr-only\">{label}</span> : null}\n    </span>\n  )\n}\n\nexport { StatusDot, type StatusDotProps }\n"
+    }
+  ]
+}
