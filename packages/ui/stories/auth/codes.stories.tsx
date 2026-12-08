@@ -19,7 +19,7 @@ function Frame({ children }: { children: React.ReactNode }) {
 }
 
 function Wide({ children }: { children: React.ReactNode }) {
-  return <div className="w-[min(56rem,calc(100vw-2rem))]">{children}</div>
+  return <div className="w-[min(56rem,calc(100vw-4rem))]">{children}</div>
 }
 
 const BACKUP_CODES = [

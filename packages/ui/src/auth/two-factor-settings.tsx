@@ -203,7 +203,7 @@ function ScanStep({
             <p className="text-foreground text-sm font-medium">Can&rsquo;t scan it?</p>
             <p className="text-muted-foreground text-sm">Type this key into the app instead.</p>
             <div className="flex items-center gap-1">
-              <code className="bg-muted text-foreground rounded-md px-2 py-1 font-mono text-sm break-all">
+              <code className="bg-muted text-foreground rounded-md px-2 py-1 font-mono text-sm break-words">
                 {groupSecret(secret)}
               </code>
               <CopyButton value={secret} label="Copy key" copiedLabel="Key copied" />
