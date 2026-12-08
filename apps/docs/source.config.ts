@@ -3,6 +3,7 @@ import { z } from "zod"
 
 import { remarkGlowImports } from "./lib/remark-glow-imports"
 import { remarkPreview } from "./lib/remark-preview"
+import { glowShikiLight } from "./lib/shiki-theme"
 
 /**
  * Frontmatter is declared here rather than by extending Fumadocs'
@@ -95,10 +96,10 @@ export default defineConfig({
     // So a block is highlighted once, at build time, and serves both themes with
     // no client-side re-render and no flash on toggle.
     rehypeCodeOptions: {
-      // The "-default" variants, which are GitHub's current palettes: the older
-      // "github-light" puts red keywords and orange parameters below 4.5:1 on
-      // the code surface; "github-light-default" clears it.
-      themes: { light: "github-light-default", dark: "github-dark-default" },
+      // Every token colour clears 4.5:1 on the code surfaces in both themes.
+      // No bundled light theme does, so the light one is derived from GitHub
+      // Light High Contrast: see `lib/shiki-theme.ts`.
+      themes: { light: glowShikiLight, dark: "github-dark-default" },
       defaultColor: false,
       inline: "tailing-curly-colon",
     },
