@@ -803,8 +803,37 @@ an unknown address is refused as a wrong code is.
 
 ## Handlers throw; the form catches
 
-Every `on*` callback may be async and should throw on failure. The form renders the message
-in an alert and clears its pending state.
+Every `on*` callback may be async and should throw on failure, `onSocial` included. The
+form renders `errorMessage(error)` in an alert, moves focus to it so a keyboard or
+screen-reader user lands on the message, and clears its pending state. A failed sign-in
+never becomes an unhandled rejection.
+
+While `onSocial` runs, the pressed provider button shows a spinner, and the other provider
+buttons and the email form's buttons are disabled. A successful social sign-in navigates
+to the provider, so nothing else changes.
+
+`SocialButtons` used on its own, outside the forms, catches `onSocial` the same way. With
+no `onError`, it shows the message in an alert under the buttons and moves focus there.
+With `onError`, it passes the error to you and shows nothing itself; the forms use this
+to show the message in their own alert. `SocialButton`, a single button, has nowhere to
+show a message, so pass it `onError`.
+
+```tsx title="components/social-sign-in.tsx"
+"use client"
+
+import { SocialButtons, createBetterAuthHandlers } from "@glowitd/ui"
+import { authClient } from "@/lib/auth-client"
+
+const handlers = createBetterAuthHandlers(authClient, { callbackURL: "/app" })
+
+export function SocialSignIn() {
+  return <SocialButtons providers={["google", "github"]} onSocial={handlers.onSocial} />
+}
+```
+
+`errorMessage` has copy for the errors Better Auth 1.6 and 1.7 return from
+`signIn.social`, such as `PROVIDER_NOT_FOUND` and `USER_EMAIL_NOT_FOUND`, and for a
+request that never reached the server.
 
 <Callout type="info">
   Better Auth *returns* `{ data, error }` rather than throwing. The adapter converts a

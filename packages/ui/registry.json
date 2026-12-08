@@ -1476,7 +1476,9 @@
       "title": "Social Buttons",
       "description": "Social Buttons from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/alert.json",
         "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/errors.json",
         "https://glowitd.dev/r/providers.json",
         "https://glowitd.dev/r/spinner.json",
         "https://glowitd.dev/r/utils.json"

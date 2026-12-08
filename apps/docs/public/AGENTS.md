@@ -1054,8 +1054,11 @@ two-factor, code sign-in and security settings pages.
 ### Rules for auth screens
 
 1. **Handlers throw; the form catches.** Every `on*` callback may be async and should
-   throw on failure. The form renders the message in an alert and clears its pending
-   state. `createBetterAuthHandlers` already converts Better Auth's returned
+   throw on failure, `onSocial` included. The form renders the message in an alert,
+   moves focus to it and clears its pending state, so a failed sign-in never becomes
+   an unhandled rejection. `SocialButtons` on its own does the same: it shows the
+   message in an alert under the buttons, or passes the error to `onError` if you give
+   it one. `createBetterAuthHandlers` already converts Better Auth's returned
    `{ error }` into a throw for you.
 2. **Never reveal whether an account exists.** `errorMessage` deliberately maps
    `USER_NOT_FOUND` and `INVALID_PASSWORD` to the *same* sentence, and
