@@ -48,7 +48,7 @@ bar is the same everywhere: every sentence is **verified**, and every sample is
   "excellent contrast", "a few steps", "everything".
 - **State limits plainly.** Say what does not work, which versions you checked, and what
   is not done. A claim of support covers exactly what was verified: "Password reset works
-  with Better Auth 1.2 to 1.7; generic OAuth providers need 1.2 to 1.6."
+  with Better Auth 1.2 to 1.7; reset by code needs 1.4 or later."
 - **Name things exactly as the code does**, in backticks: `PageHeader`, `tone="muted"`,
   `text-brand`, `pnpm registry:build`.
 - **British English**: colour, behaviour, organisation, licence (noun).
@@ -159,5 +159,6 @@ Before → after, from this repo's own corrections:
   Checked against `alert.tsx` and `badge.tsx`.
 - "Lime on white is 1.4:1" → "Lime on white is 1.19:1", as `pnpm check:contrast` prints
   it.
-- "The adapter works with Better Auth 1.2 to 1.7" → separate ranges for password reset
-  (1.2 to 1.7) and generic OAuth (1.2 to 1.6), because 1.7 removed `genericOAuthClient`.
+- "Bitbucket needs Better Auth 1.6; 1.7 removed its route" → "Bitbucket signs in through
+  `signIn.social` on Better Auth 1.6 and 1.7." The first was read from the package's
+  exports; the second was run against a server on each version.

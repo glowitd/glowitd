@@ -94,9 +94,9 @@ export type SocialProvider = {
   label: string
   icon: React.ComponentType<React.ComponentProps<"svg">>
   /**
-   * True when Better Auth has no first-class provider for this and the app must
-   * use the `genericOAuth` plugin. `createBetterAuthHandlers` routes these to
-   * `signIn.oauth2({ providerId })` instead of `signIn.social({ provider })`.
+   * True when Better Auth has no built-in provider for this, so the server
+   * must configure it with the `genericOAuth` plugin. The client signs in to it
+   * with `signIn.social({ provider })`, like any other provider.
    */
   generic?: boolean
 }

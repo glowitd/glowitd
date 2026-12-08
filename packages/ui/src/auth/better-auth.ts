@@ -6,10 +6,10 @@
  *
  * ```tsx
  * import { createAuthClient } from "better-auth/react"
- * import { magicLinkClient, genericOAuthClient } from "better-auth/client/plugins"
+ * import { magicLinkClient } from "better-auth/client/plugins"
  * import { createBetterAuthHandlers, SignInForm } from "@glowitd/ui"
  *
- * const authClient = createAuthClient({ plugins: [magicLinkClient(), genericOAuthClient()] })
+ * const authClient = createAuthClient({ plugins: [magicLinkClient()] })
  * const handlers = createBetterAuthHandlers(authClient, { callbackURL: "/app" })
  *
  * <SignInForm {...handlers} methods={["password", "magic-link"]}
@@ -18,24 +18,21 @@
  *
  * `@glowitd/ui` does not depend on `better-auth`. The client is accepted
  * structurally — anything with the right method shapes works, which is also why
- * it is trivial to mock in Storybook.
+ * it is trivial to mock in Storybook. Its types are checked against Better Auth
+ * 1.6.35 and 1.7.30.
  *
  * Three behaviours worth knowing:
  *
  * - Better Auth **returns** `{ data, error }` rather than throwing. The forms
  *   expect a throw, so every wrapper here converts a returned `error` into one.
- * - **Bitbucket is not a native Better Auth provider.** It goes through the
- *   `genericOAuth` plugin and `signIn.oauth2({ providerId })`, not
- *   `signIn.social({ provider })`. This adapter routes it automatically; you
- *   still have to configure `genericOAuth` on the server and
- *   `genericOAuthClient()` on the client.
+ * - **Bitbucket is not a native Better Auth provider.** The server needs the
+ *   `genericOAuth` plugin for it, and the client needs no plugin. The adapter
+ *   signs in to every provider with `signIn.social({ provider })`: the
+ *   `genericOAuth` plugin registers its providers as social ones, and Better
+ *   Auth 1.7 removed the `signIn.oauth2` route that 1.6 also offered.
  * - **Password reset requests** call `requestPasswordReset`, and fall back to
  *   `forgetPassword` — its name before Better Auth 1.4 — on older clients, so
  *   they work from Better Auth 1.2 to 1.7.
- *
- * Generic OAuth providers, Bitbucket included, need Better Auth 1.2 to 1.6:
- * Better Auth 1.7 removed `genericOAuthClient` and `signIn.oauth2`, which that
- * route depends on.
  *
  * The code handlers need a plugin each: `twoFactor()` and `twoFactorClient()`
  * for two-factor, `emailOTP()` and `emailOTPClient()` for emailed codes. A
@@ -43,7 +40,7 @@
  * "Email codes are not enabled." Codes are never logged and never put in a URL.
  */
 
-import { SOCIAL_PROVIDERS, type SocialProviderId } from "./providers"
+import type { SocialProviderId } from "./providers"
 
 /** What Better Auth returns from every client call. */
 type AuthResult = { data?: unknown; error?: { code?: string; message?: string } | null }
@@ -70,6 +67,11 @@ export type BetterAuthClientLike = {
     email?(args: Record<string, unknown>): Promise<AuthResult>
     social?(args: Record<string, unknown>): Promise<AuthResult>
     magicLink?(args: Record<string, unknown>): Promise<AuthResult>
+    /**
+     * @deprecated Not called: generic providers sign in through `social`.
+     * Better Auth 1.7 removed `signIn.oauth2`. Kept so a client or mock that
+     * has it still type-checks.
+     */
     oauth2?(args: Record<string, unknown>): Promise<AuthResult>
     /** From the `emailOTPClient()` plugin. */
     emailOtp?(args: Record<string, unknown>): Promise<AuthResult>
@@ -115,8 +117,8 @@ export type BetterAuthHandlerOptions = {
   /** Where a new user lands after verifying. Falls back to `callbackURL`. */
   newUserCallbackURL?: string
   /**
-   * Provider ids to route through the `genericOAuth` plugin rather than
-   * `signIn.social`. Bitbucket is included automatically; add your own here.
+   * @deprecated Ignored. Every provider, generic or native, signs in through
+   * `signIn.social`, so the adapter no longer needs to know which are generic.
    */
   genericProviders?: SocialProviderId[]
   /** Reset token, when you are wiring `ResetPasswordForm`. Read it from the URL. */
@@ -201,21 +203,7 @@ export function createBetterAuthHandlers(
   client: BetterAuthClientLike,
   options: BetterAuthHandlerOptions = {}
 ) {
-  const {
-    callbackURL,
-    resetPasswordURL = "/reset-password",
-    newUserCallbackURL,
-    genericProviders = [],
-    token,
-  } = options
-
-  const generic = new Set<string>([
-    ...genericProviders,
-    // Anything the registry already knows needs the plugin.
-    ...Object.values(SOCIAL_PROVIDERS)
-      .filter((p) => p.generic)
-      .map((p) => p.id),
-  ])
+  const { callbackURL, resetPasswordURL = "/reset-password", newUserCallbackURL, token } = options
 
   return {
     async onSignIn({
@@ -260,15 +248,8 @@ export function createBetterAuthHandlers(
     },
 
     async onSocial(provider: SocialProviderId) {
-      if (generic.has(provider)) {
-        if (!client.signIn?.oauth2) {
-          throw new Error(
-            `${SOCIAL_PROVIDERS[provider].label} needs the genericOAuth plugin. Add genericOAuth() on the server and genericOAuthClient() on the client.`
-          )
-        }
-        unwrap(await client.signIn.oauth2({ providerId: provider, callbackURL }))
-        return
-      }
+      // Bitbucket too: `genericOAuth()` registers its providers as social ones.
+      // A server without that plugin answers PROVIDER_NOT_FOUND.
       if (!client.signIn?.social) throw new Error("Social sign-in is not enabled.")
       unwrap(await client.signIn.social({ provider, callbackURL }))
     },
