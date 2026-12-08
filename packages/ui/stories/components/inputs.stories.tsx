@@ -22,10 +22,10 @@ const meta: Meta = { title: "Components/Inputs", parameters: { layout: "fullscre
 export default meta
 type Story = StoryObj
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+function Field({ id, label, hint, children }: { id?: string; label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-2">
-      <Label>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       {children}
       {hint ? <p className="text-muted-foreground text-xs">{hint}</p> : null}
     </div>
@@ -35,17 +35,17 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 export const TextFields: Story = {
   render: () => (
     <div className="grid max-w-sm gap-5">
-      <Field label="Project name" hint="Shown in the dashboard.">
-        <Input placeholder="Acme-000000" />
+      <Field id="project-name" label="Project name" hint="Shown in the dashboard.">
+        <Input id="project-name" placeholder="Acme-000000" />
       </Field>
-      <Field label="Disabled">
-        <Input placeholder="Read only" disabled />
+      <Field id="read-only" label="Disabled">
+        <Input id="read-only" placeholder="Read only" disabled />
       </Field>
-      <Field label="Invalid" hint="Lowercase letters, numbers and hyphens only.">
-        <Input defaultValue="Checkout Service" aria-invalid />
+      <Field id="invalid-name" label="Invalid" hint="Lowercase letters, numbers and hyphens only.">
+        <Input id="invalid-name" defaultValue="Checkout Service" aria-invalid />
       </Field>
-      <Field label="Delivery instructions">
-        <Textarea placeholder="Anything the team should know…" rows={4} />
+      <Field id="delivery" label="Delivery instructions">
+        <Textarea id="delivery" placeholder="Anything the team should know…" rows={4} />
       </Field>
     </div>
   ),
@@ -54,9 +54,9 @@ export const TextFields: Story = {
 export const Choice: Story = {
   render: () => (
     <div className="grid max-w-sm gap-6">
-      <Field label="Region">
+      <Field id="region" label="Region">
         <Select defaultValue="dpd">
-          <SelectTrigger>
+          <SelectTrigger id="region">
             <SelectValue placeholder="Choose a region" />
           </SelectTrigger>
           <SelectContent>
@@ -107,7 +107,7 @@ export const RangeAndToggles: Story = {
   render: () => (
     <div className="grid max-w-sm gap-6">
       <Field label="Storage limit (GB)">
-        <Slider defaultValue={[12]} max={30} step={1} />
+        <Slider aria-label="Storage limit (GB)" defaultValue={[12]} max={30} step={1} />
       </Field>
       <div className="flex items-center gap-2">
         <Toggle aria-label="Bold">B</Toggle>

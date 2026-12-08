@@ -184,8 +184,8 @@ export const Pieces: Story = {
   render: () => (
     <Frame>
       <div className="grid gap-2">
-        <Label>Password field, with strength meter</Label>
-        <PasswordField strength defaultValue="correct-horse" />
+        <Label htmlFor="pieces-password">Password field, with strength meter</Label>
+        <PasswordField id="pieces-password" strength defaultValue="correct-horse" />
       </div>
       <div className="grid gap-2">
         <Label>Social buttons — stacked</Label>
