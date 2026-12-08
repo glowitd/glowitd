@@ -342,7 +342,9 @@ function ComparisonTable({
         tabIndex={overflows ? 0 : undefined}
         aria-label={overflows ? (typeof title === "string" ? title : "Plan comparison") : undefined}
         role={overflows ? "region" : undefined}
-        className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        // `relative`, so the sr-only text in its cells is clipped with them and
+        // does not widen the page.
+        className="relative overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
         <table className="w-full min-w-2xl border-collapse text-left">
           <thead>
