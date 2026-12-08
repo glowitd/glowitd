@@ -8,6 +8,9 @@ import { SignUpForm } from "../../src/auth/sign-up-form"
 import { ForgotPasswordForm, ResetPasswordForm } from "../../src/auth/password-reset"
 import { SocialButtons } from "../../src/auth/social-buttons"
 import { PasswordField } from "../../src/auth/password-field"
+import { TwoFactorForm } from "../../src/auth/two-factor-form"
+import { TwoFactorSettings } from "../../src/auth/two-factor-settings"
+import { VerifyCodeForm } from "../../src/auth/verify-code-form"
 import { Label } from "../../src/components/label"
 import { fakeHandler, happyHandlers } from "./_fixtures"
 
@@ -212,11 +215,32 @@ export const Pieces: Story = {
 const resolved = async () => ({ data: null, error: null })
 const fullHandlerSet = createBetterAuthHandlers(
   {
-    signIn: { email: resolved, social: resolved, magicLink: resolved, oauth2: resolved },
+    signIn: {
+      email: resolved,
+      social: resolved,
+      magicLink: resolved,
+      oauth2: resolved,
+      emailOtp: resolved,
+    },
     signUp: { email: resolved },
     requestPasswordReset: resolved,
     resetPassword: resolved,
     sendVerificationEmail: resolved,
+    twoFactor: {
+      enable: resolved,
+      disable: resolved,
+      verifyTotp: resolved,
+      sendOtp: resolved,
+      verifyOtp: resolved,
+      verifyBackupCode: resolved,
+      generateBackupCodes: resolved,
+    },
+    emailOtp: {
+      sendVerificationOtp: resolved,
+      verifyEmail: resolved,
+      requestPasswordReset: resolved,
+      resetPassword: resolved,
+    },
   },
   { token: "story-token" }
 )
@@ -243,6 +267,9 @@ export const FullHandlerSet: Story = {
       <SignUpForm {...fullHandlerSet} />
       <ForgotPasswordForm {...fullHandlerSet} />
       <ResetPasswordForm {...fullHandlerSet} />
+      <TwoFactorForm {...fullHandlerSet} />
+      <VerifyCodeForm {...fullHandlerSet} email="sam@acme.dev" />
+      <TwoFactorSettings {...fullHandlerSet} enabled={false} />
     </Frame>
   ),
   play: async () => {

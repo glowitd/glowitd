@@ -54,6 +54,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/form` | `Form`, `FormControl`, `FormDescription`, `FormField`, `FormItem`, `FormLabel`, `FormMessage`, `useFormField` |
 | `components/hover-card` | `HoverCard`, `HoverCardContent`, `HoverCardTrigger` |
 | `components/input` | `Input` |
+| `components/input-otp` | `InputOTP` |
 | `components/input-group` | `InputGroup`, `InputGroupAddon`, `InputGroupButton`, `InputGroupInput` |
 | `components/kbd` | `Kbd` |
 | `components/label` | `Label` |
@@ -63,6 +64,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/pagination` | `Pagination`, `PaginationContent`, `PaginationEllipsis`, `PaginationItem`, `PaginationLink`, `PaginationNext`, `PaginationPrevious` |
 | `components/popover` | `Popover`, `PopoverContent`, `PopoverTrigger` |
 | `components/progress` | `Progress` |
+| `components/qr-code` | `QRCode` |
 | `components/radio-group` | `RadioGroup`, `RadioGroupItem` |
 | `components/scroll-area` | `ScrollArea`, `ScrollBar` |
 | `components/search-input` | `SearchInput` |
@@ -112,6 +114,10 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `auth/providers` | `NATIVE_PROVIDERS`, `SOCIAL_PROVIDERS` |
 | `auth/password-field` | `PasswordField`, `PasswordStrength`, `scorePassword` |
 | `auth/sign-in-form` | `SignInForm` |
+| `auth/verify-code-form` | `VerifyCodeForm` |
+| `auth/two-factor-form` | `TwoFactorForm` |
+| `auth/two-factor-settings` | `TwoFactorSettings` |
+| `auth/backup-codes` | `BackupCodes` |
 | `auth/sign-up-form` | `SignUpForm` |
 | `auth/password-reset` | `ForgotPasswordForm`, `ResetPasswordForm` |
 | `auth/auth-notice` | `AuthNotice`, `CheckEmail`, `VerifyEmailNotice` |
@@ -136,5 +142,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 340 exports across 124 modules.
+Total: 346 exports across 130 modules.
 

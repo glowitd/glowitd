@@ -36,7 +36,7 @@ Any other `@glowitd/ui/…` path fails to resolve.
 
 Do **not** install or import `@radix-ui/*`, `sonner`, `cmdk`, `class-variance-authority`,
 `lucide-react` wrappers, `next-themes`, `@daypicker/react`, `react-day-picker`,
-`date-fns`, `@tanstack/react-table`, `@tanstack/react-virtual` or `@dnd-kit/*` directly. Glow already owns them, and its exports never expose their types, so
+`date-fns`, `@tanstack/react-table`, `@tanstack/react-virtual`, `@dnd-kit/*`, `input-otp` or `uqr` directly. Glow already owns them, and its exports never expose their types, so
 it can replace one without breaking your app. (Import icons from `lucide-react` directly —
 that one is expected.)
 
@@ -216,7 +216,9 @@ nothing until it has content, so pass it `state.errors?.name` and leave it in pl
 icon, a prefix such as `https://`, a unit or a button inside an input's border, use
 `InputGroup` with `InputGroupInput`, `InputGroupAddon` and `InputGroupButton`, rather than
 positioning them over an `Input`: the group draws the border, focus ring and error state
-around the addons too. For a search box, use `SearchInput`. For one choice
+around the addons too. For a search box, use `SearchInput`. For a one-time code (an authenticator app's 6 digits, an
+emailed code), use `InputOTP`: one real input with `autoComplete="one-time-code"`, so
+paste and SMS autofill work, and `onComplete` fires when the last slot fills. For one choice
 from a short list, use `Select`. Past about 15
 options, or when they load from a server, use `Combobox`: it adds a search box, and
 `multiple` picks several. Inside `FormControl`, pass it `field.value` and `field.onChange`.
@@ -845,10 +847,26 @@ Better Auth exists.
 ```tsx
 // lib/auth-client.ts
 import { createAuthClient } from "better-auth/react"
-import { magicLinkClient, genericOAuthClient } from "better-auth/client/plugins"
+import {
+  emailOTPClient,
+  genericOAuthClient,
+  magicLinkClient,
+  twoFactorClient,
+} from "better-auth/client/plugins"
 
 export const authClient = createAuthClient({
-  plugins: [magicLinkClient(), genericOAuthClient()],
+  plugins: [
+    magicLinkClient(),
+    genericOAuthClient(),
+    // After a password sign-in that needs a second factor: your own /two-factor page.
+    twoFactorClient({
+      onTwoFactorRedirect({ twoFactorMethods }) {
+        const methods = [...(twoFactorMethods ?? ["totp"]), "backup"].join(",")
+        window.location.href = `/two-factor?methods=${methods}`
+      },
+    }),
+    emailOTPClient(),
+  ],
 })
 ```
 
@@ -895,8 +913,9 @@ ignores the rest.
 
 The docs site's
 [Auth screens](https://github.com/glowitd/glowitd/blob/main/apps/docs/content/docs/auth.mdx)
-page has the matching Better Auth server configuration and complete sign-up, check-email,
-forgot-password and reset-password pages.
+page has the matching Better Auth server configuration, including the `twoFactor` and
+`emailOTP` plugins, and complete sign-up, check-email, forgot-password, reset-password,
+two-factor, code sign-in and security settings pages.
 
 ### The components
 
@@ -906,10 +925,14 @@ forgot-password and reset-password pages.
 | `AuthAside` | Default contents of the split layout's dark brand panel |
 | `AuthHeader` | Title + description above a form. Renders an `h1` |
 | `AuthFooterLink` | The "Already have an account? Sign in" line under a form |
-| `SignInForm` | `methods={["password"]}`, `["magic-link"]` or both, plus `providers` |
+| `SignInForm` | `methods` from `"password"`, `"magic-link"` and `"email-code"`, in any combination, plus `providers` |
 | `SignUpForm` | Same methods, plus name field, password strength and a terms checkbox |
-| `ForgotPasswordForm` | Request a reset link |
-| `ResetPasswordForm` | Set a new password. Pass `invalidToken` when the URL has no token |
+| `ForgotPasswordForm` | Request a reset link, or a reset code with `method="code"` |
+| `ResetPasswordForm` | Set a new password. Pass `invalidToken` when the URL has no token; with `method="code"`, pass `email` and it asks for the code |
+| `TwoFactorForm` | The second step of a sign-in: `methods` from `"totp"`, `"otp"` (an emailed code) and `"backup"`, with "Trust this device" |
+| `TwoFactorSettings` | Turn two-factor on (password, QR code, first code, backup codes), regenerate backup codes, turn it off. Pass `enabled` |
+| `VerifyCodeForm` | "Enter the code we emailed you". `kind="sign-in" \| "verification" \| "reset"`, with a rate-limited resend |
+| `BackupCodes` | The backup codes, shown once, with "Copy all" and "Download" |
 | `CheckEmail` | "We've emailed you" — `kind="magic-link" \| "verification" \| "reset"`, with a rate-limited resend |
 | `VerifyEmailNotice` | The page a verification link lands on. `status="pending" \| "success" \| "error"` |
 | `SocialButtons` / `SocialButton` | Provider buttons; collapse to marks when there are 4+ |
@@ -949,7 +972,26 @@ forgot-password and reset-password pages.
    `emailAndPassword.minPasswordLength`. Keep the two in step.
 6. **Read the reset token yourself.** `ResetPasswordForm` never touches the URL —
    read `?token=` in the page, pass it as `createBetterAuthHandlers(authClient, { token })`,
-   and set `invalidToken` when it is missing.
+   and set `invalidToken` when it is missing. Route to the two-factor page yourself the
+   same way: `twoFactorClient({ onTwoFactorRedirect })` sends the person to your
+   `/two-factor` page with the methods in the URL, and the page passes them to
+   `TwoFactorForm`. Better Auth reports the methods there from 1.6.2; add `"backup"`
+   yourself, because it never lists it.
+7. **Sending a code reveals nothing either.** Sending a sign-in, verification or reset
+   code reports success for any valid email, and checking a code for an unknown address
+   fails as a wrong code does. The adapter maps Better Auth's `USER_NOT_FOUND` to those
+   answers. Keep it that way.
+8. **Codes never go in the URL**, never reach `console`, and are cleared from the form
+   after a failed attempt. Pass the email address between pages if you must, never the
+   code.
+9. **Backup codes are shown once.** `BackupCodes` warns that each works once and will not
+   be shown again. Never store or log them in your app; Better Auth keeps them encrypted.
+10. **Code length is presentational**, like `minPasswordLength`. The server decides it:
+    `twoFactor({ totpOptions: { digits } })` and `emailOTP({ otpLength })`, both 6 by
+    default. Keep `length` and `codeLength` in step.
+11. **Better Auth versions for codes.** The two-factor and emailed-code handlers are
+    checked against Better Auth 1.6.35 and 1.7.30, and run end to end against 1.7.30.
+    Reset by code needs 1.4 or later (`emailOtp.requestPasswordReset`).
 
 ---
 

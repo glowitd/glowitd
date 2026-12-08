@@ -1,10 +1,10 @@
 ---
 title: Text and code
-description: "Eyebrow, Code and Kbd: the label above a heading, inline code, and keyboard keys."
+description: "Eyebrow, Code, Kbd and QRCode: the label above a heading, inline code, keyboard keys, and a QR code."
 eyebrow: Components
 ---
 
-This page covers three small pieces of type with a job of their own. Each is imported from
+This page covers four small pieces of type and code with a job of their own. Each is imported from
 `@glowitd/ui`. The type scales and fonts they sit inside are on
 [Typography](/docs/typography).
 
@@ -41,3 +41,35 @@ from the [docs components](/docs/docs-components).
 
 Use it for a key a person presses, one `Kbd` per key: `<Kbd>⌘</Kbd><Kbd>K</Kbd>`. It renders
 a `<kbd>` element.
+
+## QRCode
+
+Use it to show a QR code, such as the `otpauth://` URI an authenticator app scans when
+two-factor is turned on. `TwoFactorSettings` uses it for that; use it yourself for any other
+code a phone should read. It renders an SVG with no client JavaScript, so it works in a
+Server Component.
+
+<ComponentPreview>
+
+```tsx title="components/authenticator-qr.tsx"
+import { QRCode } from "@glowitd/ui"
+
+const uri =
+  "otpauth://totp/Acme:sam%40acme.dev?secret=JBSWY3DPEHPK3PXP&issuer=Acme&digits=6&period=30"
+
+export function AuthenticatorQR() {
+  return <QRCode value={uri} aria-label="QR code to add Acme to your authenticator app" />
+}
+```
+
+</ComponentPreview>
+
+`value` is the text to encode, `aria-label` (required) is what a screen reader reads in its
+place, and `size` is its width and height in pixels, 192 by default. `className` goes on the
+`<svg>`.
+
+It is always dark modules on a light ground, in both themes, inside a quiet zone of four
+modules, because many authenticator apps cannot read an inverted code. The colours are the
+`--qr-foreground` and `--qr-background` tokens, which are the same in light and dark mode,
+at 19.92:1. A screen reader cannot read the code, so put what it encodes on the page another
+way too: `TwoFactorSettings` shows the secret as text with a copy button beside it.
