@@ -36,6 +36,13 @@ Two more groups exist in the token file but are deliberately not in this table.
 the command palette, toasts): use those components rather than the tokens. `sidebar-*`
 is there for compatibility with shadcn/ui's sidebar; no Glow component uses it.
 
+Fields and outline controls have tokens of their own, for when you build one yourself. A
+field takes the same surface as `Input`: `bg-field`, `hover:bg-field-hover` and
+`aria-invalid:ring-field-invalid`, beside `border-input`. A field is clear in light mode and
+tinted in dark mode, so these tokens replace the `dark:` variants the field would otherwise
+need. An outline control takes `bg-control`, `hover:bg-control-hover` and
+`border-control-border`, as `Button variant="outline"` does.
+
 Each token in the table, in both themes side by side, drawn by its own utility. The value
 under each sample is the colour the token resolves to in that theme:
 

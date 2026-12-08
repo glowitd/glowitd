@@ -156,9 +156,9 @@ const PAIRS = [
   // `destructive` against `card` and `background`, all covered by the text
   // pairings above.
   ["muted-foreground", "card", 4.5, "secondary text on a card (DescriptionList term, SettingsSection and Field description, InputGroup addon)"],
-  // InputGroup: addon text and icons on the field's surface, which is
-  // `bg-input/30` over the page in dark mode and transparent in light (checked
-  // here as the same tint, the stricter case).
+  // InputGroup: addon text and icons on the field's surface, `bg-field`, which
+  // is `input` at 30% over the page in dark mode and transparent in light
+  // (checked here as the same tint in both, the stricter case).
   ["muted-foreground", ["input", 0.3, "background"], 4.5, "InputGroup addon text and icon, and input placeholder"],
   ["muted-foreground", ["input", 0.3, "card"], 4.5, "InputGroup addon and input placeholder in a card"],
   // Charts: each series colour is a graphical object (WCAG 1.4.11) on the page,
@@ -175,10 +175,24 @@ const PAIRS = [
   // QRCode: the same dark-on-light pair in both themes. Scanners need far more
   // than 3:1, so it is held to 7:1.
   ["qr-foreground", "qr-background", 7, "QRCode modules on their ground"],
-  // BackupCodes' warning: full-strength `warning` text on the alert's 5% tint,
-  // on the page and in TwoFactorSettings' card.
-  ["warning", ["warning", 0.05, "background"], 4.5, "BackupCodes warning text"],
-  ["warning", ["warning", 0.05, "card"], 4.5, "BackupCodes warning text in a card"],
+  // Alert: each variant's title and description. The default variant is
+  // `card-foreground` and `muted-foreground` on its own opaque `bg-card`, so
+  // the page under it does not matter. Each status variant's title is
+  // `text-status`, and its description `text-status/90` (full strength for
+  // `warning`), on the alert's 5% tint, laid over the page and over a card.
+  ["card-foreground", "card", 4.5, "Alert default title"],
+  ["muted-foreground", "card", 4.5, "Alert default description"],
+  ...["destructive", "success", "warning", "info"].flatMap((status) =>
+    ["background", "card"].flatMap((base) => [
+      [status, [status, 0.05, base], 4.5, `Alert ${status} title on ${base}`],
+      [
+        status === "warning" ? status : [status, 0.9],
+        [status, 0.05, base],
+        4.5,
+        `Alert ${status} description on ${base}`,
+      ],
+    ]),
+  ),
   // CopyButton's check mark on the sunken surface of CodeBlock and InstallCommand.
   ["success", "surface-sunken", 3, "CopyButton check mark in CodeBlock and InstallCommand"],
   // Calendar: today is a 1 px `brand` ring, in a picker's popover, and on a day
@@ -228,6 +242,16 @@ const PAIRS = [
   ...["success", "warning", "info", "destructive"].flatMap((tone) =>
     ["background", "card"].map((bg) => [tone, [tone, 0.1, bg], 3, `ActivityFeed ${tone} icon on ${bg}`]),
   ),
+  // Banner: `foreground` text (links included) and the variant's icon on the
+  // strip, which is `muted` or the status colour's 10% tint over the page.
+  // AnnouncementBar is `foreground` on `muted`, or the dark theme's
+  // `foreground` on `background` when inverted, both audited above.
+  ["foreground", "muted", 4.5, "Banner default text"],
+  ["muted-foreground", "muted", 3, "Banner default icon"],
+  ...["info", "success", "warning", "destructive"].flatMap((tone) => [
+    ["foreground", [tone, 0.1, "background"], 4.5, `Banner ${tone} text`],
+    [tone, [tone, 0.1, "background"], 3, `Banner ${tone} icon`],
+  ]),
 ]
 
 // ---------------------------------------------------------------------------
@@ -332,17 +356,20 @@ for (const [themeName, vars] of [
 ]) {
   console.log(`\n  ${themeName.toUpperCase()}`)
   for (const [fg, bg, min, label, advisory] of PAIRS) {
-    const a = resolve(`--${fg}`, vars)
     const b = Array.isArray(bg)
       ? over(resolve(`--${bg[0]}`, vars), bg[1], resolve(`--${bg[2]}`, vars))
       : resolve(`--${bg}`, vars)
+    // A foreground written `[token, alpha]` is `text-token/alpha`, laid over
+    // the background it sits on.
+    const a = Array.isArray(fg) ? over(resolve(`--${fg[0]}`, vars), fg[1], b) : resolve(`--${fg}`, vars)
     const ratio = contrast(a, b)
     const ok = ratio >= min
     if (!ok && !advisory) failures++
     const mark = ok ? "PASS" : advisory ? "NOTE" : "FAIL"
     const bgName = Array.isArray(bg) ? `${bg[0]}/${bg[1] * 100} over ${bg[2]}` : bg
+    const fgName = Array.isArray(fg) ? `${fg[0]}/${fg[1] * 100}` : fg
     console.log(
-      `  ${mark}  ${ratio.toFixed(2).padStart(6)}:1  (min ${min})  ${fg} on ${bgName} — ${label}`,
+      `  ${mark}  ${ratio.toFixed(2).padStart(6)}:1  (min ${min})  ${fgName} on ${bgName} — ${label}`,
     )
   }
 

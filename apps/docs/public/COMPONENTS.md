@@ -24,6 +24,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/accordion` | `Accordion`, `AccordionContent`, `AccordionItem`, `AccordionTrigger` |
 | `components/activity-feed` | `ActivityFeed`, `ACTIVITY_FEED_LABELS` |
 | `components/alert` | `Alert`, `AlertDescription`, `AlertTitle` |
+| `components/banner` | `Banner` |
 | `components/alert-dialog` | `AlertDialog`, `AlertDialogAction`, `AlertDialogCancel`, `AlertDialogContent`, `AlertDialogDescription`, `AlertDialogFooter`, `AlertDialogHeader`, `AlertDialogTitle`, `AlertDialogTrigger` |
 | `components/app-shell` | `AppShell`, `useAppShell` |
 | `components/avatar` | `Avatar`, `AvatarBadge`, `AvatarFallback`, `AvatarGroup`, `AvatarGroupCount`, `AvatarImage` |
@@ -112,6 +113,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `marketing/stats-band` | `Metric`, `StatsBand` |
 | `marketing/faq` | `Faq` |
 | `marketing/site-nav` | `SiteNav` |
+| `marketing/announcement-bar` | `AnnouncementBar` |
 | `marketing/site-footer` | `SiteFooter` |
 | `marketing/pricing` | `BillingToggle`, `ComparisonTable`, `PricingCard`, `PricingTable` |
 | `marketing/content-cards` | `BlogCard`, `CaseStudyCard`, `ContentGrid` |
@@ -154,5 +156,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 367 exports across 142 modules.
+Total: 369 exports across 144 modules.
 

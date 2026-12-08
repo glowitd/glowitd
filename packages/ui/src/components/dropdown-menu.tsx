@@ -16,10 +16,38 @@ import {
   menuSubTriggerClass,
 } from "../lib/menu-styles"
 
+/**
+ * A menu of actions that opens from a trigger.
+ *
+ * Glow's menus are non-modal: `modal` defaults to `false` here and on
+ * `ContextMenu`, so every menu built on them (`UserMenu`, `WorkspaceSwitcher`,
+ * `ThemeToggle`, `VersionSwitcher` and the `DataTable` menus) follows one
+ * rule. A modal Radix menu hides the rest of the page from screen readers
+ * with `aria-hidden` while its buttons and links stay focusable, which is the
+ * `aria-hidden-focus` failure. A menu has nothing to trap: Escape, a click
+ * outside and choosing an item all close it, focus returns to the trigger,
+ * and Tab is held inside the open menu either way.
+ *
+ * Pass `modal` only for a menu that must stop the page underneath from taking
+ * clicks and scrolling while it is open. Dialogs and sheets stay modal.
+ *
+ * ```tsx
+ * <DropdownMenu>
+ *   <DropdownMenuTrigger asChild>
+ *     <Button variant="outline">Options</Button>
+ *   </DropdownMenuTrigger>
+ *   <DropdownMenuContent>
+ *     <DropdownMenuItem>Rename</DropdownMenuItem>
+ *     <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
+ *   </DropdownMenuContent>
+ * </DropdownMenu>
+ * ```
+ */
 function DropdownMenu({
+  modal = false,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" modal={modal} {...props} />
 }
 
 function DropdownMenuPortal({

@@ -10,6 +10,9 @@ const config = {
   reactStrictMode: true,
   transpilePackages: ["@glowitd/ui"],
   experimental: { optimizePackageImports: ["@glowitd/ui", "lucide-react"] },
+  // `next dev` otherwise writes `AGENTS.md` and `CLAUDE.md` into this app when
+  // it detects a coding agent. The repo's own instructions live at the root.
+  agentRules: false,
   // Docs pages that moved. Keep old URLs working for links already out there.
   redirects() {
     return [

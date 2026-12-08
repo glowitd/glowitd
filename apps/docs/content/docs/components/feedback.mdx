@@ -1,11 +1,11 @@
 ---
 title: Feedback
-description: "Alert, EmptyState, ErrorState, StatusScreen, toast, Progress, Spinner and Skeleton: how to tell a person what is happening, and which to use when."
+description: "Alert, Banner, EmptyState, ErrorState, StatusScreen, toast, Progress, Spinner and Skeleton: how to tell a person what is happening, and which to use when."
 eyebrow: Components
 ---
 
 This page covers the components that tell a person what is happening: status messages,
-empty and failed states, error pages, toasts and loading states. Each is imported from
+app-wide banners, empty and failed states, error pages, toasts and loading states. Each is imported from
 `@glowitd/ui`; [Components](/docs/components) has the rules for composing them.
 
 ## Empty lists and errors
@@ -95,6 +95,181 @@ export function StatusAlerts() {
 ```
 
 </ComponentPreview>
+
+## Banner
+
+Use it for a message that must stay across the top of every page of a signed-in app until
+its cause goes away: a trial ending, an incident, maintenance tonight. It is a full-width
+strip that goes in [`AppShell`](/docs/components/app-shell#appshell)'s `banner` slot.
+
+<ComponentPreview>
+
+```tsx title="components/trial-banner.tsx"
+import { Banner, Button } from "@glowitd/ui"
+
+export function TrialBanner() {
+  return (
+    <Banner
+      variant="warning"
+      action={
+        <Button size="sm" variant="outline">
+          Upgrade
+        </Button>
+      }
+    >
+      Your trial ends in 3 days.
+    </Banner>
+  )
+}
+```
+
+</ComponentPreview>
+
+### Banner, Alert, toast or StatusScreen
+
+Pick by how far the message reaches and how long it must stay:
+
+| The message | Use | Why |
+| --- | --- | --- |
+| Concerns the whole app and stays on every page: a trial ending, an incident, planned maintenance | `Banner` | It sits above the top bar on every page, until it is dismissed or its cause is gone |
+| Concerns one page and stays until that page's state changes: a failed build, a billing problem | [`Alert`](#alert) | It sits in the page, above the content it is about |
+| Confirms something that just happened: "Deployed", "Copied" | [`toast`](#toast-and-toaster) | It disappears in seconds, so it must never hold anything to act on |
+| Replaces a page that cannot be shown: not found, an error, no access | [`StatusScreen`](#statusscreen) | It takes the whole content region, with its own `h1` |
+
+### Pick a variant
+
+`variant` is `default` (a muted strip), `info`, `success`, `warning` or `destructive`. Each
+has its own icon; pass `icon` to replace it, or `icon={null}` to show none. The message is
+one line on a wide screen and wraps on a phone, where the `action` moves under it. Links in
+the message are underlined.
+
+<ComponentPreview>
+
+```tsx title="components/status-banners.tsx"
+import { WrenchIcon } from "lucide-react"
+import { Banner, Button } from "@glowitd/ui"
+
+export function StatusBanners() {
+  return (
+    <div className="grid w-full gap-3">
+      <Banner aria-label="Release">Glow CLI 2.0 is out, with faster deploy logs.</Banner>
+      <Banner variant="info" icon={<WrenchIcon />} aria-label="Maintenance">
+        Deploys pause tonight at 22:00 UTC. <a href="#status">Follow the status page</a>.
+      </Banner>
+      <Banner variant="success" aria-label="Domain">
+        glow.example.com is verified and serving traffic.
+      </Banner>
+      <Banner variant="warning" aria-label="Trial" action={<Button size="sm" variant="outline">Upgrade</Button>}>
+        Your trial ends in 3 days.
+      </Banner>
+      <Banner variant="destructive" aria-label="Incident" dismissible>
+        We are investigating failed builds in eu-west-1.
+      </Banner>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+<PropsTable
+  title="Banner"
+  props={[
+    { name: "children", type: "React.ReactNode", required: true, description: "The message. Keep it to one line on a wide screen." },
+    { name: "variant", type: '"default" | "info" | "success" | "warning" | "destructive"', defaultValue: '"default"', description: "The tone. `default` is a muted strip; the others are a 10% tint of the status colour." },
+    { name: "icon", type: "React.ReactNode", description: "Replaces the variant's icon. `null` shows none." },
+    { name: "action", type: "React.ReactNode", description: "After the message: a `Button` with `size=\"sm\"`, or a link." },
+    { name: "dismissible", type: "boolean", defaultValue: "false", description: "Show a dismiss button, named \"Dismiss announcement\"." },
+    { name: "onDismiss", type: "() => void", description: "Called after the banner hides. Glow stores nothing, so remember the dismissal here." },
+    { name: "live", type: "boolean", defaultValue: "false", description: "Announce the message when the banner appears after the page has loaded: politely, or assertively for `destructive`." },
+    { name: "aria-label", type: "string", defaultValue: '"Announcement"', description: "The region's name. Give each banner on a page its own." },
+    { name: "dismissLabel", type: "string", defaultValue: '"Dismiss announcement"', description: "The dismiss button's name, for another language." },
+  ]}
+/>
+
+### Announce a banner that appears later with `live`
+
+A banner is a region landmark named by `aria-label`, "Announcement" by default, so a
+screen reader can jump to it. When several show at once, give each its own `aria-label`,
+because two landmarks with the same name cannot be told apart in a landmark list.
+
+A banner rendered with the page is not a live region. A screen reader finds it in the
+page as it reads, rather than having it read out over the page as it loads. Set `live` on
+a banner that appears later, such as one a client component shows when an incident
+starts: its message is then announced politely, or assertively for `destructive`.
+
+A `live` banner renders its message a frame after the banner itself, because a screen
+reader announces what is added to a live region, not what it holds when it appears. So do
+not set `live` on a banner the server renders: its message would be missing from the
+server HTML.
+
+### Stack banners in AppShell with `banner`
+
+`AppShell`'s `banner` slot takes one `Banner` or an array of them and draws them full
+width above the top bar, in every layout. Several stack with the most severe `variant`
+first: `destructive`, `warning`, `info`, `success`, then `default`. The banners scroll away
+with the page while the top bar stays sticky, so `DataTable`'s sticky header still sits
+under the top bar.
+
+<Callout type="info">
+  While a banner is on screen, the sticky sidebar and rail shorten by the part of it still
+  showing, so the user menu at their foot is never pushed below the fold. The shell
+  measures this as the page scrolls; before the page hydrates, the foot of the sidebar can
+  sit under the fold by the banner's height.
+</Callout>
+
+### Remember a dismissal in a cookie
+
+`onDismiss` hides the banner and calls back; Glow stores nothing. Keep the dismissal in a
+cookie, set by a Server Action and read in the layout, so the server stops rendering the
+banner. A banner remembered in `localStorage` instead is drawn by the server and removed
+only after hydration, so it flashes on every page load.
+
+This layout passes a Server Action as `onDismiss`. A Server Component can pass one to a
+client component, which it cannot do with an ordinary function:
+
+```tsx title="app/(app)/layout.tsx"
+import { cookies } from "next/headers"
+import { BoxesIcon, RocketIcon } from "lucide-react"
+import { AppShell, Banner, type AppNavItem } from "@glowitd/ui"
+
+// Change the id when the message changes, so everyone sees the new banner.
+const BANNER_ID = "maintenance-2026-12-12"
+const COOKIE = "dismissed-banner"
+
+const nav: AppNavItem[] = [
+  { label: "Deployments", href: "/deployments", icon: <RocketIcon /> },
+  { label: "Projects", href: "/projects", icon: <BoxesIcon /> },
+]
+
+async function dismissBanner() {
+  "use server"
+  const store = await cookies()
+  store.set(COOKIE, BANNER_ID, { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true })
+}
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const dismissed = (await cookies()).get(COOKIE)?.value === BANNER_ID
+
+  return (
+    <AppShell
+      nav={nav}
+      banner={
+        dismissed ? null : (
+          <Banner variant="info" dismissible onDismiss={dismissBanner}>
+            Maintenance tonight at 22:00 UTC. Deploys pause for about 20 minutes.
+          </Banner>
+        )
+      }
+    >
+      {children}
+    </AppShell>
+  )
+}
+```
+
+Reading the cookie renders every route under the layout per request, which the pages of a
+signed-in app already do. The cookie is `httpOnly`, because only the server reads it.
 
 ## EmptyState
 

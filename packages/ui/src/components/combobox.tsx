@@ -1,10 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { ChevronDownIcon, XIcon } from "lucide-react"
+import { ChevronDownIcon } from "lucide-react"
 
 import { cn } from "../lib/utils"
 import { Badge } from "./badge"
+import { Chip } from "./chip"
 import { ComboboxList, type ComboboxOption } from "./combobox-list"
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./popover"
 
@@ -123,35 +124,6 @@ function useFittingChips(count: number, key: string) {
   }, [key])
 
   return { areaRef, measureRef, fit: Math.min(fit, count) }
-}
-
-function Chip({
-  option,
-  onRemove,
-  disabled,
-}: {
-  option: ComboboxOption
-  onRemove?: () => void
-  disabled?: boolean
-}) {
-  return (
-    <Badge variant="secondary" data-slot="combobox-chip" className="max-w-40 gap-0.5 border-input pr-1">
-      <span className="truncate">{option.label}</span>
-      {onRemove ? (
-        <button
-          type="button"
-          aria-label={`Remove ${option.label}`}
-          disabled={disabled}
-          onClick={onRemove}
-          className="pointer-events-auto flex size-4 shrink-0 items-center justify-center rounded-full opacity-70 outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none"
-        >
-          <XIcon className="size-3" />
-        </button>
-      ) : (
-        <span className="size-4 shrink-0" />
-      )}
-    </Badge>
-  )
 }
 
 /**
@@ -311,7 +283,7 @@ function Combobox(props: ComboboxProps) {
                 }
               }}
               data-slot="combobox-trigger"
-              className="absolute inset-0 -z-10 rounded-md border border-input bg-transparent shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40"
+              className="absolute inset-0 -z-10 rounded-md border border-input bg-field shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed aria-invalid:border-destructive hover:bg-field-hover aria-invalid:ring-field-invalid"
             >
               <span className="sr-only">
                 {chosen.length ? chosen.map((o) => o.label).join(", ") : placeholder}
@@ -319,10 +291,15 @@ function Combobox(props: ComboboxProps) {
             </button>
           </PopoverTrigger>
 
+          {/* Full height, so a chip's 24 px remove target fits inside it.
+              `aria-disabled` marks the text here as part of a disabled
+              control, which the trigger alone cannot: the text is not inside
+              the trigger. Contrast rules do not apply to disabled controls. */}
           <div
             ref={areaRef}
             aria-hidden={multiple ? undefined : true}
-            className="pointer-events-none relative flex min-w-0 flex-1 items-center gap-1 overflow-hidden whitespace-nowrap"
+            aria-disabled={disabled || undefined}
+            className="pointer-events-none relative flex min-w-0 flex-1 items-center gap-1 self-stretch overflow-hidden whitespace-nowrap"
           >
             {chosen.length === 0 ? (
               <span aria-hidden className="truncate text-muted-foreground">
@@ -338,10 +315,13 @@ function Combobox(props: ComboboxProps) {
                 {shown.map((option) => (
                   <Chip
                     key={option.value}
-                    option={option}
+                    data-slot="combobox-chip"
                     disabled={disabled}
                     onRemove={() => remove(option.value)}
-                  />
+                    removeLabel={`Remove ${option.label}`}
+                  >
+                    {option.label}
+                  </Chip>
                 ))}
                 {hidden > 0 ? (
                   <Badge variant="secondary" aria-hidden className="shrink-0 border-input">
@@ -359,7 +339,9 @@ function Combobox(props: ComboboxProps) {
                 className="invisible absolute top-0 left-0 flex gap-1"
               >
                 {chosen.map((option) => (
-                  <Chip key={option.value} option={option} />
+                  <Chip key={option.value} data-slot="combobox-chip">
+                    {option.label}
+                  </Chip>
                 ))}
                 <Badge variant="secondary" className="border-input">+{chosen.length}</Badge>
               </div>

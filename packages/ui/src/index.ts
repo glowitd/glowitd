@@ -76,6 +76,7 @@ export {
   type ActivityVariant,
 } from "./components/activity-feed"
 export { Alert, AlertDescription, AlertTitle } from "./components/alert"
+export { Banner, type BannerProps, type BannerVariant } from "./components/banner"
 export {
   AlertDialog,
   AlertDialogAction,
@@ -497,6 +498,7 @@ export {
 export { Metric, StatsBand, type MetricProps, type StatsBandProps } from "./marketing/stats-band"
 export { Faq, type FaqItem, type FaqProps } from "./marketing/faq"
 export { SiteNav, type NavLink, type SiteNavProps } from "./marketing/site-nav"
+export { AnnouncementBar, type AnnouncementBarProps } from "./marketing/announcement-bar"
 export { SiteFooter, type FooterColumn, type SiteFooterProps } from "./marketing/site-footer"
 export {
   BillingToggle,
