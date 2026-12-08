@@ -28,8 +28,11 @@ import {
  * outside and choosing an item all close it, focus returns to the trigger,
  * and Tab is held inside the open menu either way.
  *
- * Pass `modal` only for a menu that must stop the page underneath from taking
- * clicks and scrolling while it is open. Dialogs and sheets stay modal.
+ * So the page behind an open menu still scrolls, and a click on it closes the
+ * menu and reaches what was clicked. To restore the modal behaviour, which is
+ * Radix's default, pass `modal`: `<DropdownMenu modal>`. The page then takes no
+ * clicks or scrolling, and is hidden from screen readers, until the menu
+ * closes. Do that only for a menu that needs it. Dialogs and sheets stay modal.
  *
  * ```tsx
  * <DropdownMenu>

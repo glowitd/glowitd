@@ -138,6 +138,22 @@
   --control-hover: var(--accent);
   --control-border: var(--border);
 
+  /* The ghost button's hover: the accent in light mode, half of it in dark. */
+  --ghost-hover: var(--accent);
+
+  /* A switch's track when it is off: `input`, a little translucent in dark. */
+  --switch-track: var(--input);
+
+  /* Tabs: an inactive trigger's label, and the active trigger's surface and
+     border in the default variant. Light mode lifts the active tab to the page
+     colour; dark mode gives it the field's tint and border. */
+  --tab-foreground: color-mix(in oklab, var(--foreground) 60%, transparent);
+  --tab-active: var(--background);
+  --tab-active-border: transparent;
+
+  /* The highlight behind a focused destructive menu item. */
+  --destructive-highlight: color-mix(in oklab, var(--destructive) 10%, transparent);
+
   /* Surface elevation — use instead of hand-rolled greys. */
   --surface: var(--glow-neutral-0);
   --surface-raised: var(--glow-neutral-50);
@@ -218,6 +234,16 @@
   --control-hover: color-mix(in oklab, var(--input) 50%, transparent);
   --control-border: var(--input);
 
+  --ghost-hover: color-mix(in oklab, var(--accent) 50%, transparent);
+
+  --switch-track: color-mix(in oklab, var(--input) 80%, transparent);
+
+  --tab-foreground: var(--muted-foreground);
+  --tab-active: color-mix(in oklab, var(--input) 30%, transparent);
+  --tab-active-border: var(--input);
+
+  --destructive-highlight: color-mix(in oklab, var(--destructive) 20%, transparent);
+
   --surface: var(--glow-neutral-950);
   --surface-raised: var(--glow-neutral-900);
   --surface-sunken: var(--glow-neutral-1000);
@@ -276,6 +302,12 @@
   --color-control: var(--control);
   --color-control-hover: var(--control-hover);
   --color-control-border: var(--control-border);
+  --color-ghost-hover: var(--ghost-hover);
+  --color-switch-track: var(--switch-track);
+  --color-tab-foreground: var(--tab-foreground);
+  --color-tab-active: var(--tab-active);
+  --color-tab-active-border: var(--tab-active-border);
+  --color-destructive-highlight: var(--destructive-highlight);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-surface-sunken: var(--surface-sunken);

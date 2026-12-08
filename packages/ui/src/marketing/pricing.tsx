@@ -4,6 +4,7 @@ import * as React from "react"
 import { CheckIcon, MinusIcon } from "lucide-react"
 
 import { cn } from "../lib/utils"
+import { useOverflows } from "../lib/use-overflows"
 import { Badge } from "../components/badge"
 import { Separator } from "../components/separator"
 import { Section, SectionHeading } from "./section"
@@ -321,6 +322,9 @@ function ComparisonTable({
   tone = "default",
   ...props
 }: ComparisonTableProps) {
+  const scrollRef = React.useRef<HTMLDivElement>(null)
+  // The matrix scrolls sideways on a phone; while it does, it is a Tab stop.
+  const overflows = useOverflows(scrollRef, "x")
   return (
     <Section data-slot="comparison-table" tone={tone} width="wide" className={className} {...props}>
       {title ? (
@@ -333,11 +337,21 @@ function ComparisonTable({
         />
       ) : null}
 
-      <div className="overflow-x-auto">
+      <div
+        ref={scrollRef}
+        tabIndex={overflows ? 0 : undefined}
+        aria-label={overflows ? (typeof title === "string" ? title : "Plan comparison") : undefined}
+        role={overflows ? "region" : undefined}
+        // `relative`, so the sr-only text in its cells is clipped with them and
+        // does not widen the page.
+        className="relative overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
         <table className="w-full min-w-2xl border-collapse text-left">
           <thead>
             <tr>
-              <th scope="col" className="w-2/5 pb-4" />
+              <th scope="col" className="w-2/5 pb-4">
+                <span className="sr-only">Feature</span>
+              </th>
               {plans.map((plan, i) => (
                 <th
                   key={i}

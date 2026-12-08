@@ -3,11 +3,76 @@
 import * as React from "react"
 import { cn } from "../lib/utils"
 
+/** The name of a table that scrolls: its caption, or its header row. */
+function scrollRegionName(table: HTMLTableElement) {
+  const caption = table.caption?.textContent?.trim()
+  if (caption) return caption
+  const headers = [...(table.tHead?.rows[0]?.cells ?? [])]
+    .map((cell) => cell.textContent?.trim())
+    .filter(Boolean)
+  return headers.length ? `Table: ${headers.join(", ")}` : "Table"
+}
+
+/**
+ * A table, in a wrapper that scrolls it sideways when it is wider than its
+ * container.
+ *
+ * While it scrolls, the wrapper is a `region` in the Tab order, with a focus
+ * ring, so a keyboard can reach it and scroll it with the arrow keys. Its name
+ * is the table's `aria-label`, or else its `TableCaption`, or else its header
+ * row ("Table: Deployment, Status"). A table that fits adds no Tab stop. A
+ * `ResizeObserver` decides which, so the wrapper follows the container.
+ *
+ * ```tsx
+ * <Table>
+ *   <TableCaption>Deployments in the last hour.</TableCaption>
+ *   <TableHeader>
+ *     <TableRow>
+ *       <TableHead>Deployment</TableHead>
+ *       <TableHead>Status</TableHead>
+ *     </TableRow>
+ *   </TableHeader>
+ *   <TableBody>
+ *     <TableRow>
+ *       <TableCell>dpl_3f9a</TableCell>
+ *       <TableCell>Ready</TableCell>
+ *     </TableRow>
+ *   </TableBody>
+ * </Table>
+ * ```
+ */
 function Table({ className, ...props }: React.ComponentProps<"table">) {
+  const containerRef = React.useRef<HTMLDivElement>(null)
+  // The region's name while the table overflows, or `null` while it fits.
+  const [regionName, setRegionName] = React.useState<string | null>(null)
+  const ariaLabel = props["aria-label"]
+
+  React.useEffect(() => {
+    const container = containerRef.current
+    const table = container?.querySelector<HTMLTableElement>(":scope > table")
+    if (!container || !table) return
+    const measure = () =>
+      setRegionName(
+        container.scrollWidth > container.clientWidth
+          ? ariaLabel || scrollRegionName(table)
+          : null
+      )
+    const observer = new ResizeObserver(measure)
+    observer.observe(container)
+    observer.observe(table)
+    return () => observer.disconnect()
+  }, [ariaLabel])
+
   return (
     <div
+      ref={containerRef}
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      {...(regionName !== null && {
+        role: "region",
+        tabIndex: 0,
+        "aria-label": regionName,
+      })}
+      className="relative w-full overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     >
       <table
         data-slot="table"

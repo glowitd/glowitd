@@ -80,7 +80,7 @@ export const Loading: Story = {
         <Spinner size="lg" />
         <Spinner size="xl" />
       </div>
-      <Progress value={64} />
+      <Progress value={64} aria-label="Deploy progress" />
       <div className="space-y-2">
         <Skeleton className="h-4 w-2/3" />
         <Skeleton className="h-4 w-full" />

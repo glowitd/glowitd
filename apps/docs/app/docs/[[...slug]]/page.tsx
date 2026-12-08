@@ -25,6 +25,9 @@ export default async function Page(props: { params: Promise<{ slug?: string[] }>
 
   return (
     <DocsPage
+      // The skip link's target. Fumadocs puts the id on the `<article>` inside
+      // its `<main>`, in place of its own `nd-page`, which nothing reads.
+      id="main-content"
       toc={page.data.toc}
       full={page.data.full}
       // Both tables of contents are labelled navigation landmarks.

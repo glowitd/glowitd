@@ -3,7 +3,7 @@ import { z } from "zod"
 
 import { remarkGlowImports } from "./lib/remark-glow-imports"
 import { remarkPreview } from "./lib/remark-preview"
-import { glowShikiLight } from "./lib/shiki-theme"
+import { glowShikiThemes } from "./lib/shiki-theme"
 
 /**
  * Frontmatter is declared here rather than by extending Fumadocs'
@@ -97,9 +97,9 @@ export default defineConfig({
     // no client-side re-render and no flash on toggle.
     rehypeCodeOptions: {
       // Every token colour clears 4.5:1 on the code surfaces in both themes.
-      // No bundled light theme does, so the light one is derived from GitHub
-      // Light High Contrast: see `lib/shiki-theme.ts`.
-      themes: { light: glowShikiLight, dark: "github-dark-default" },
+      // The pair is defined once, in `lib/shiki-theme.ts`, for every path
+      // that highlights code.
+      themes: glowShikiThemes,
       defaultColor: false,
       inline: "tailing-curly-colon",
     },

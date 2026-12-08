@@ -70,6 +70,29 @@ function InputGroupInput({ className, ...props }: React.ComponentProps<"input">)
   )
 }
 
+/**
+ * Whether the input in `addon`'s group is disabled and `addon` holds no enabled
+ * button. Watched with a `MutationObserver`, because the input is a sibling the
+ * addon cannot read during render.
+ */
+function useControlDisabled(addon: HTMLElement | null) {
+  const [disabled, setDisabled] = React.useState(false)
+  React.useEffect(() => {
+    const group = addon?.parentElement
+    if (!addon || !group) return
+    const read = () =>
+      setDisabled(
+        !!group.querySelector<HTMLInputElement>(CONTROL)?.disabled &&
+          !addon.querySelector("button:not(:disabled)")
+      )
+    read()
+    const observer = new MutationObserver(read)
+    observer.observe(group, { subtree: true, childList: true, attributes: true, attributeFilter: ["disabled"] })
+    return () => observer.disconnect()
+  }, [addon])
+  return disabled
+}
+
 export type InputGroupAddonProps = React.ComponentProps<"div"> & {
   /** Which side of the input it sits on, whatever its place in the markup. Default `"start"`. */
   align?: "start" | "end"
@@ -83,6 +106,10 @@ export type InputGroupAddonProps = React.ComponentProps<"div"> & {
  * The addon is not part of the input's accessible name. When a unit changes
  * what the value means, say it in the label too: "Weight (kg)".
  *
+ * While the input is disabled, an addon with no enabled button in it carries
+ * `aria-disabled`, so contrast checkers treat its dimmed text as part of a
+ * disabled control, which WCAG 1.4.3 exempts.
+ *
  * ```tsx
  * <InputGroup>
  *   <InputGroupInput aria-label="Weight in kilograms" inputMode="decimal" />
@@ -90,11 +117,24 @@ export type InputGroupAddonProps = React.ComponentProps<"div"> & {
  * </InputGroup>
  * ```
  */
-function InputGroupAddon({ className, align = "start", onClick, ...props }: InputGroupAddonProps) {
+function InputGroupAddon({ className, align = "start", onClick, ref, ...props }: InputGroupAddonProps) {
+  const [node, setNode] = React.useState<HTMLDivElement | null>(null)
+  const disabled = useControlDisabled(node)
+  const setRef = React.useCallback(
+    (element: HTMLDivElement | null) => {
+      setNode(element)
+      if (typeof ref === "function") ref(element)
+      else if (ref) ref.current = element
+    },
+    [ref]
+  )
+
   return (
     <div
+      ref={setRef}
       data-slot="input-group-addon"
       data-align={align}
+      aria-disabled={disabled || undefined}
       className={cn(
         "flex h-full shrink-0 cursor-text items-center gap-2 text-base text-muted-foreground md:text-sm select-none [&>svg:not([class*='size-'])]:size-4",
         align === "start" ? "order-first pl-3 has-[>button]:pl-0.5" : "order-last pr-3 has-[>button]:pr-0.5",
