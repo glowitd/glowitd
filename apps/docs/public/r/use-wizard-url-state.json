@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-wizard-url-state",
+  "type": "registry:lib",
+  "title": "Use Wizard Url State",
+  "description": "Use Wizard Url State from the Glow design system.",
+  "dependencies": [
+    "@/lib",
+    "@glowitd/ui",
+    "next@>=15"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/hooks/use-wizard-url-state.ts",
+      "target": "hooks/use-wizard-url-state.ts",
+      "type": "registry:lib",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { usePathname, useRouter, useSearchParams } from \"next/navigation\"\n\nexport type UseWizardUrlStateOptions = {\n  /** The search parameter that holds the step. Default `\"step\"`, as `parseWizardStep`. */\n  param?: string\n}\n\n/** What `useWizardUrlState` returns: spread it onto a `Wizard`. */\nexport type WizardUrlState = {\n  /** The step in the URL, with a change still loading laid over it. `undefined` when the URL has none. */\n  step: string | undefined\n  /** Writes a step into the URL. */\n  onStepChange: (step: string, options?: { replace?: boolean }) => void\n}\n\n/**\n * Keeps a `Wizard`'s current step in the URL, as `?step=details`, so\n * refresh, Back, Forward and a shared link all keep the reader's place.\n * Spread the result onto the wizard:\n *\n * ```tsx\n * \"use client\"\n * import { Wizard, WizardFooter, WizardStep, useWizardUrlState } from \"@glowitd/ui\"\n * import { onboardingSteps } from \"@/lib/onboarding-steps\"\n *\n * export function Onboarding({ completed }: { completed: string[] }) {\n *   return (\n *     <Wizard steps={onboardingSteps} completed={completed} {...useWizardUrlState()}>\n *       <WizardStep id=\"profile\">…</WizardStep>\n *       <WizardStep id=\"team\">…</WizardStep>\n *       <WizardFooter />\n *     </Wizard>\n *   )\n * }\n * ```\n *\n * Each step change pushes a history entry, so the browser's Back steps back\n * through the wizard. The wizard resolves the URL's step as `parseWizardStep`\n * does on the server: a step the reader cannot reach yet, a missing step and\n * an unknown one land on the first step that is not complete, and the wizard\n * writes that step back with a replace. Keys of the URL that are not the\n * step's are kept.\n *\n * The change shows at once through `useOptimistic`, while the page re-renders\n * on the server with the new `searchParams`. It reads `useSearchParams`, so a\n * page that does not read `searchParams` itself needs a `<Suspense>` boundary\n * around the wizard, as Next.js requires of any component that calls it.\n */\nexport function useWizardUrlState({ param = \"step\" }: UseWizardUrlStateOptions = {}): WizardUrlState {\n  const router = useRouter()\n  const pathname = usePathname()\n  const search = useSearchParams().toString()\n  const urlStep = new URLSearchParams(search).get(param) ?? undefined\n\n  const [, startTransition] = React.useTransition()\n  const [step, setStep] = React.useOptimistic(urlStep)\n\n  const onStepChange = React.useCallback(\n    (next: string, { replace = false }: { replace?: boolean } = {}) => {\n      const params = new URLSearchParams(search)\n      params.set(param, next)\n      const href = `${pathname}?${params}`\n      startTransition(() => {\n        setStep(next)\n        if (replace) router.replace(href, { scroll: false })\n        else router.push(href, { scroll: false })\n      })\n    },\n    [search, param, pathname, router, setStep]\n  )\n\n  return { step, onStepChange }\n}\n"
+    }
+  ]
+}

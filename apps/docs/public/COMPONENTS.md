@@ -20,6 +20,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `hooks/use-copy-to-clipboard` | `useCopyToClipboard` |
 | `hooks/use-data-table-url-state` | `useDataTableUrlState`, `useFilterState` |
 | `hooks/use-local-storage-views` | `useLocalStorageViews` |
+| `hooks/use-wizard-url-state` | `useWizardUrlState` |
 | `components/accordion` | `Accordion`, `AccordionContent`, `AccordionItem`, `AccordionTrigger` |
 | `components/alert` | `Alert`, `AlertDescription`, `AlertTitle` |
 | `components/alert-dialog` | `AlertDialog`, `AlertDialogAction`, `AlertDialogCancel`, `AlertDialogContent`, `AlertDialogDescription`, `AlertDialogFooter`, `AlertDialogHeader`, `AlertDialogTitle`, `AlertDialogTrigger` |
@@ -79,6 +80,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/sparkline` | `Sparkline` |
 | `components/spinner` | `Spinner`, `spinnerVariants` |
 | `components/stat` | `Stat` |
+| `components/stepper` | `Stepper` |
 | `components/status-dot` | `StatusDot` |
 | `components/status-screen` | `StatusScreen` |
 | `components/switch` | `Switch` |
@@ -91,6 +93,8 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/tooltip` | `Tooltip`, `TooltipContent`, `TooltipTrigger` |
 | `components/user-menu` | `UserMenu` |
 | `components/workspace-switcher` | `WorkspaceSwitcher` |
+| `components/wizard` | `Wizard`, `WizardFooter`, `WizardStep`, `useWizard` |
+| `lib/wizard-model` | `WIZARD_LABELS`, `parseWizardStep` |
 | `components/carousel` | `Carousel`, `CarouselContent`, `CarouselItem`, `CarouselNext`, `CarouselPrevious` |
 | `marketing/section` | `Container`, `INVERTED_PANEL`, `Section`, `SectionHeading`, `containerVariants`, `sectionVariants` |
 | `marketing/motion` | `Reveal`, `Stagger`, `StaggerItem` |
@@ -145,5 +149,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 352 exports across 133 modules.
+Total: 360 exports across 137 modules.
 
