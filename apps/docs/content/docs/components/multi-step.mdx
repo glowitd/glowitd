@@ -284,9 +284,10 @@ bad URL. That is also where a refresh lands when nothing was saved.
 wizard tracks completion for the current visit, and a refresh starts again at the first
 step.
 
-`useWizardUrlState` reads `useSearchParams`, so the page must render dynamically. A page
-that reads `searchParams` already does; any other page needs a `<Suspense>` boundary
-around the wizard, as Next.js requires of every component that reads the search params.
+`useWizardUrlState` reads `useSearchParams`, so the wizard goes inside a `<Suspense>`
+boundary, as Next.js requires of every component that reads the search params. A page that
+reads `searchParams` or a draft on the server does that inside the boundary too, as in
+[Read the step on the server](#read-the-step-on-the-server-with-parsewizardstep).
 
 ### Read the step on the server with parseWizardStep
 
@@ -296,16 +297,27 @@ module with no `"use client"`, so a Server Component page can call it, for examp
 fetch only what the current step needs:
 
 ```tsx title="app/onboarding/page.tsx"
+import { Suspense } from "react"
 import { PageHeader, parseWizardStep, type WizardSearchParams } from "@glowitd/ui"
 import { getDraft } from "@/lib/drafts"
 import { onboardingSteps } from "@/lib/onboarding-steps"
 import { OnboardingWizard } from "./onboarding-wizard"
 
-export default async function OnboardingPage({
-  searchParams,
-}: {
-  searchParams: Promise<WizardSearchParams>
-}) {
+type SearchParams = Promise<WizardSearchParams>
+
+const title = "Set up your workspace"
+const description = "About a minute. You can leave and come back."
+
+export default function OnboardingPage({ searchParams }: { searchParams: SearchParams }) {
+  return (
+    <Suspense fallback={<PageHeader title={title} description={description} />}>
+      <Onboarding searchParams={searchParams} />
+    </Suspense>
+  )
+}
+
+// Reads the URL and the draft, so it renders on each request, inside the Suspense boundary.
+async function Onboarding({ searchParams }: { searchParams: SearchParams }) {
   const draft = await getDraft()
   const step = parseWizardStep(await searchParams, onboardingSteps, { completed: draft.completed })
   const position = onboardingSteps.findIndex((item) => item.id === step) + 1
@@ -314,8 +326,8 @@ export default async function OnboardingPage({
     <>
       <PageHeader
         eyebrow={`Step ${position} of ${onboardingSteps.length}`}
-        title="Set up your workspace"
-        description="About a minute. You can leave and come back."
+        title={title}
+        description={description}
       />
       <OnboardingWizard completed={draft.completed} />
     </>
@@ -883,25 +895,34 @@ export function OnboardingWizard({
 ```
 
 ```tsx title="app/onboarding/page.tsx"
+import { Suspense } from "react"
 import { connection } from "next/server"
 import { PageHeader } from "@glowitd/ui"
 import { getDraft } from "@/lib/drafts"
 import { OnboardingWizard } from "./onboarding-wizard"
 
-export default async function OnboardingPage() {
-  // Render on every request, so each step change reads the draft again.
-  await connection()
-  const draft = await getDraft()
-
+export default function OnboardingPage() {
   return (
     <>
       <PageHeader title="Set up your workspace" description="You can leave and come back." />
-      <OnboardingWizard completed={draft.completed} values={draft.values} />
+      <Suspense>
+        <Onboarding />
+      </Suspense>
     </>
   )
+}
+
+// Renders on every request, inside the Suspense boundary, so each step change reads the
+// draft again.
+async function Onboarding() {
+  await connection()
+  const draft = await getDraft()
+  return <OnboardingWizard completed={draft.completed} values={draft.values} />
 }
 ```
 
 Each step change navigates, so the page renders again on the server and reads the draft
-again: going Back shows the values the reader saved. The page renders on every request,
-so the wizard needs no `<Suspense>` boundary.
+again: going Back shows the values the reader saved. The draft is read inside a
+`<Suspense>` boundary, because with Cache Components on, Next.js fails the build when a
+page reads request data or uncached data outside one. The same boundary covers the
+wizard's `useSearchParams`.
