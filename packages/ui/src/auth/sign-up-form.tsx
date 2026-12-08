@@ -21,7 +21,13 @@ import {
 import { Input } from "../components/input"
 import { Spinner } from "../components/spinner"
 import { PasswordField } from "./password-field"
-import { AuthDivider, SocialButtons, type SocialSignInHandler } from "./social-buttons"
+import {
+  AuthDivider,
+  FOCUSED_ALERT,
+  SocialButtons,
+  useAlertFocus,
+  type SocialSignInHandler,
+} from "./social-buttons"
 import type { SocialProviderId } from "./providers"
 import { errorMessage } from "./errors"
 import { withoutAuthHandlers } from "./handler-keys"
@@ -64,6 +70,7 @@ export type SignUpFormProps = Omit<React.ComponentProps<"div">, "onSubmit"> & {
     password: string
   }) => void | Promise<void>
   onMagicLink?: (values: { name: string; email: string }) => void | Promise<void>
+  /** Social sign-up with one of `providers`. Throw to show an error. */
   onSocial?: SocialSignInHandler
   /**
    * Better Auth's `signUp.email` requires a name, so it is collected by default.
@@ -95,6 +102,10 @@ export type SignUpFormProps = Omit<React.ComponentProps<"div">, "onSubmit"> & {
  *   signInHref="/sign-in"
  * />
  * ```
+ *
+ * Handlers may throw, `onSocial` included; the message is caught, shown in an
+ * alert above the form, and focus moves to it. While a provider's sign-up
+ * runs, its button shows a spinner and the other buttons are disabled.
  *
  * The password rule here is presentational. Enforce the real policy on the
  * server — Better Auth's `emailAndPassword.minPasswordLength` — and keep the
@@ -149,8 +160,27 @@ function SignUpForm({
     defaultValues: { name: "", email: defaultEmail, password: "", terms: false },
   })
 
+  const [socialPending, setSocialPending] = React.useState(false)
+  const [alertRef, focusAlert] = useAlertFocus()
   const busy = form.formState.isSubmitting
   const rootError = form.formState.errors.root?.message
+
+  /** Shows a handler's failure in the alert above the form, and moves focus there. */
+  function fail(cause: unknown) {
+    form.setError("root", { message: errorMessage(cause) })
+    focusAlert()
+  }
+
+  /** Disables the email form while a provider runs. `SocialButtons` catches the throw. */
+  async function social(provider: SocialProviderId) {
+    form.clearErrors("root")
+    setSocialPending(true)
+    try {
+      await onSocial?.(provider)
+    } finally {
+      setSocialPending(false)
+    }
+  }
 
   async function submit(values: SignUpValues) {
     try {
@@ -161,7 +191,7 @@ function SignUpForm({
         setLinkSentTo(values.email)
       }
     } catch (cause) {
-      form.setError("root", { message: errorMessage(cause) })
+      fail(cause)
     }
   }
 
@@ -184,20 +214,32 @@ function SignUpForm({
   return (
     <div data-slot="sign-up-form" className={cn("flex flex-col gap-6", className)} {...domProps}>
       {error || rootError ? (
-        <Alert variant="destructive" role="alert">
-          <AlertDescription>{error ?? rootError}</AlertDescription>
+        <Alert ref={alertRef} tabIndex={-1} variant="destructive" className={FOCUSED_ALERT}>
+          {/* A handler's failure is newer than an `error` passed in, so it wins. */}
+          <AlertDescription>{rootError ?? error}</AlertDescription>
         </Alert>
       ) : null}
 
       {providers.length > 0 ? (
         <>
-          <SocialButtons providers={providers} onSocial={onSocial} disabled={busy} />
+          <SocialButtons
+            providers={providers}
+            onSocial={onSocial ? social : undefined}
+            onError={fail}
+            disabled={busy}
+          />
           <AuthDivider />
         </>
       ) : null}
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-4">
+        <form
+          onSubmit={(event) =>
+            // A provider is signing up; Enter must not start a second sign-up.
+            socialPending ? event.preventDefault() : form.handleSubmit(submit)(event)
+          }
+          className="flex flex-col gap-4"
+        >
           {nameField !== "hidden" ? (
             <FormField
               control={form.control}
@@ -291,7 +333,7 @@ function SignUpForm({
             />
           ) : null}
 
-          <Button type="submit" disabled={busy}>
+          <Button type="submit" disabled={busy || socialPending}>
             {busy ? <Spinner className="text-current" /> : null}
             {withPassword ? "Create account" : "Email me a link"}
           </Button>
@@ -300,7 +342,7 @@ function SignUpForm({
             <Button
               type="button"
               variant="ghost"
-              disabled={busy}
+              disabled={busy || socialPending}
               onClick={async () => {
                 const ok = await form.trigger(["email", "name"])
                 if (!ok) return
@@ -309,7 +351,7 @@ function SignUpForm({
                   await onMagicLink?.({ name: values.name, email: values.email })
                   setLinkSentTo(values.email)
                 } catch (cause) {
-                  form.setError("root", { message: errorMessage(cause) })
+                  fail(cause)
                 }
               }}
             >

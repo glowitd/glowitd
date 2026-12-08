@@ -13,7 +13,8 @@ Glow needs:
 
 - **Next.js 15 or later, using the App Router.** The Pages Router is not supported.
 - **React 19** and React DOM 19.
-- **Tailwind CSS v4**, run through PostCSS. Step 2 installs it. Tailwind v3 does not work.
+- **Tailwind CSS 4.1 or later**, run through PostCSS. Step 2 installs it. Tailwind 4.0 lacks the
+  `pointer-coarse:` variant the data table uses, and Tailwind v3 does not work.
 
 Starting from scratch, create the app with `create-next-app` and answer **no** to Tailwind:
 step 2 sets Tailwind up the way Glow needs it.
@@ -36,7 +37,7 @@ it yourself: under pnpm, a package's own dependencies are not importable from yo
 
 ### Add Tailwind's PostCSS plugin
 
-Glow is Tailwind CSS v4 only, and Tailwind runs in your app's PostCSS pipeline.
+Glow needs Tailwind CSS 4.1 or later, and Tailwind runs in your app's PostCSS pipeline.
 `tailwindcss` is a peer dependency of `@glowitd/ui`; `@tailwindcss/postcss` is the plugin that
 runs it.
 
@@ -70,6 +71,10 @@ export default nextConfig
 Keep any other options your `next.config.ts` already sets, such as `cacheComponents`. If it
 has a `turbopack.rules` entry for `@tailwindcss/turbopack` (from answering yes to Tailwind),
 delete that entry: `postcss.config.mjs` now runs Tailwind.
+
+Glow builds with Cache Components on. A page that reads `searchParams`, `cookies()` or
+`headers()` does it inside a `<Suspense>` boundary, as the
+[server-mode list page](/docs/components/data-display#build-a-server-mode-list-page-with-usedatatableurlstate) does.
 
 ### Import the stylesheet
 

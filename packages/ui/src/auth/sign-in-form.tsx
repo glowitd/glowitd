@@ -20,7 +20,13 @@ import {
 import { Input } from "../components/input"
 import { Spinner } from "../components/spinner"
 import { PasswordField } from "./password-field"
-import { AuthDivider, SocialButtons, type SocialSignInHandler } from "./social-buttons"
+import {
+  AuthDivider,
+  FOCUSED_ALERT,
+  SocialButtons,
+  useAlertFocus,
+  type SocialSignInHandler,
+} from "./social-buttons"
 import type { SocialProviderId } from "./providers"
 import { errorMessage } from "./errors"
 import { withoutAuthHandlers } from "./handler-keys"
@@ -47,6 +53,7 @@ export type SignInFormProps = Omit<React.ComponentProps<"div">, "onSubmit"> & {
   }) => void | Promise<void>
   /** Magic-link request. Throw to show an error. */
   onMagicLink?: (values: { email: string }) => void | Promise<void>
+  /** Social sign-in with one of `providers`. Throw to show an error. */
   onSocial?: SocialSignInHandler
   /** Shown after a magic link is sent. Default is a short confirmation. */
   onMagicLinkSent?: (email: string) => void
@@ -92,8 +99,10 @@ type Values = z.infer<typeof schema>
  * />
  * ```
  *
- * Handlers may throw; the message is caught and shown in an alert above the
- * form. Nothing here talks to a network — wire it with the adapter or your own
+ * Handlers may throw, `onSocial` included; the message is caught, shown in an
+ * alert above the form, and focus moves to it. While a provider's sign-in
+ * runs, its button shows a spinner and the other buttons are disabled.
+ * Nothing here talks to a network — wire it with the adapter or your own
  * callbacks.
  *
  * With `"email-code"`, the form asks for the email and calls
@@ -159,14 +168,33 @@ function SignInForm({
     defaultValues: { email: defaultEmail, password: "", rememberMe: false },
   })
 
+  const [socialPending, setSocialPending] = React.useState(false)
+  const [alertRef, focusAlert] = useAlertFocus()
   const busy = form.formState.isSubmitting
   const rootError = form.formState.errors.root?.message
+
+  /** Shows a handler's failure in the alert above the form, and moves focus there. */
+  function fail(cause: unknown) {
+    form.setError("root", { message: errorMessage(cause) })
+    focusAlert()
+  }
+
+  /** Disables the email form while a provider runs. `SocialButtons` catches the throw. */
+  async function social(provider: SocialProviderId) {
+    form.clearErrors("root")
+    setSocialPending(true)
+    try {
+      await onSocial?.(provider)
+    } finally {
+      setSocialPending(false)
+    }
+  }
 
   async function submitPassword(values: Values) {
     try {
       await onSignIn?.(values)
     } catch (cause) {
-      form.setError("root", { message: errorMessage(cause) })
+      fail(cause)
     }
   }
 
@@ -180,7 +208,7 @@ function SignInForm({
       setLinkSentTo(email)
       onMagicLinkSent?.(email)
     } catch (cause) {
-      form.setError("root", { message: errorMessage(cause) })
+      fail(cause)
     }
   }
 
@@ -193,7 +221,7 @@ function SignInForm({
       await onSendSignInCode?.({ email })
       setCodeSentTo(email)
     } catch (cause) {
-      form.setError("root", { message: errorMessage(cause) })
+      fail(cause)
     } finally {
       setSendingCode(false)
     }
@@ -237,14 +265,20 @@ function SignInForm({
   return (
     <div data-slot="sign-in-form" className={cn("flex flex-col gap-6", className)} {...domProps}>
       {error || rootError ? (
-        <Alert variant="destructive" role="alert">
-          <AlertDescription>{error ?? rootError}</AlertDescription>
+        <Alert ref={alertRef} tabIndex={-1} variant="destructive" className={FOCUSED_ALERT}>
+          {/* A handler's failure is newer than an `error` passed in, so it wins. */}
+          <AlertDescription>{rootError ?? error}</AlertDescription>
         </Alert>
       ) : null}
 
       {providers.length > 0 ? (
         <>
-          <SocialButtons providers={providers} onSocial={onSocial} disabled={busy} />
+          <SocialButtons
+            providers={providers}
+            onSocial={onSocial ? social : undefined}
+            onError={fail}
+            disabled={busy || sendingCode}
+          />
           <AuthDivider />
         </>
       ) : null}
@@ -252,6 +286,8 @@ function SignInForm({
       <Form {...form}>
         <form
           onSubmit={(event) => {
+            // A provider is signing in; Enter must not start a second sign-in.
+            if (socialPending) return event.preventDefault()
             // Enter in the email field runs the main method, not only the password one.
             if (primary === "password" || primary === null) {
               return form.handleSubmit(submitPassword)(event)
@@ -323,7 +359,7 @@ function SignInForm({
           ) : null}
 
           {withPassword ? (
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" disabled={busy || socialPending}>
               {busy ? <Spinner className="text-current" /> : null}
               Sign in
             </Button>
@@ -334,7 +370,7 @@ function SignInForm({
               type="button"
               variant={primary === "magic-link" ? "default" : "ghost"}
               onClick={submitMagicLink}
-              disabled={busy}
+              disabled={busy || socialPending}
             >
               {busy && primary === "magic-link" ? <Spinner className="text-current" /> : null}
               {primary === "magic-link" ? "Email me a sign-in link" : "Email me a sign-in link instead"}
@@ -346,7 +382,7 @@ function SignInForm({
               type="button"
               variant={primary === "email-code" ? "default" : "ghost"}
               onClick={submitCode}
-              disabled={busy || sendingCode}
+              disabled={busy || sendingCode || socialPending}
             >
               {sendingCode ? <Spinner className="text-current" /> : null}
               {primary === "email-code" ? "Email me a sign-in code" : "Email me a code instead"}

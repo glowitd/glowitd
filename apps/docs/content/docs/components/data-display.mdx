@@ -317,8 +317,9 @@ and clears the selection.
 
 A server-mode list page is four files. The columns live in a module with no `"use client"`,
 made with `defineDataTable`, so the page and the table read the URL the same way. The page,
-a Server Component, parses `searchParams` with `parseDataTableSearchParams` and fetches. A
-small client component holds the table and spreads `useDataTableUrlState` onto it, which
+a Server Component, parses `searchParams` with `parseDataTableSearchParams` and fetches,
+inside a `<Suspense>` boundary so the rest of the page can be prerendered; with Cache
+Components on, the build fails without one. A small client component holds the table and spreads `useDataTableUrlState` onto it, which
 writes every change back to the URL.
 
 ```ts title="lib/deployments-table.ts"
@@ -388,23 +389,30 @@ export async function findDeployments({ filters, q, sort, page, pageSize }: Data
 ```
 
 ```tsx title="app/deployments/page.tsx"
-import { PageHeader, parseDataTableSearchParams } from "@glowitd/ui"
+import { Suspense } from "react"
+import { PageHeader, Skeleton, parseDataTableSearchParams } from "@glowitd/ui"
 import { findDeployments } from "@/lib/deployments"
 import { deploymentsTable } from "@/lib/deployments-table"
 import { DeploymentsTable } from "./deployments-table"
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
+type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
-export default async function DeploymentsPage({ searchParams }: Props) {
-  const state = parseDataTableSearchParams(deploymentsTable, await searchParams)
-  const { rows, total } = await findDeployments(state)
-
+export default function DeploymentsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <PageHeader title="Deployments" description="Every deployment, newest first." />
-      <DeploymentsTable rows={rows} rowCount={total} />
+      <Suspense fallback={<Skeleton className="h-96" />}>
+        <Deployments searchParams={searchParams} />
+      </Suspense>
     </>
   )
+}
+
+// Reads the URL, so it renders on each request, inside the Suspense boundary.
+async function Deployments({ searchParams }: { searchParams: SearchParams }) {
+  const state = parseDataTableSearchParams(deploymentsTable, await searchParams)
+  const { rows, total } = await findDeployments(state)
+  return <DeploymentsTable rows={rows} rowCount={total} />
 }
 ```
 
@@ -1004,23 +1012,30 @@ export async function loadDeployments(state: DataTableState, cursor: string) {
 ```
 
 ```tsx title="app/deployments/history/page.tsx"
-import { PageHeader, parseDataTableSearchParams } from "@glowitd/ui"
+import { Suspense } from "react"
+import { PageHeader, Skeleton, parseDataTableSearchParams } from "@glowitd/ui"
 import { findDeploymentsAfter } from "@/lib/deployments-feed"
 import { deploymentsTable } from "@/lib/deployments-table"
 import { DeploymentHistory } from "./deployment-history"
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
+type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
-export default async function DeploymentHistoryPage({ searchParams }: Props) {
-  const state = parseDataTableSearchParams(deploymentsTable, await searchParams)
-  const first = await findDeploymentsAfter(state, null)
-
+export default function DeploymentHistoryPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <PageHeader title="Deployment history" description="Every deployment, newest first." />
-      <DeploymentHistory first={first} />
+      <Suspense fallback={<Skeleton className="h-96" />}>
+        <History searchParams={searchParams} />
+      </Suspense>
     </>
   )
+}
+
+// Reads the URL, so it renders on each request, inside the Suspense boundary.
+async function History({ searchParams }: { searchParams: SearchParams }) {
+  const state = parseDataTableSearchParams(deploymentsTable, await searchParams)
+  const first = await findDeploymentsAfter(state, null)
+  return <DeploymentHistory first={first} />
 }
 ```
 
@@ -2494,23 +2509,34 @@ export function AuditFilters() {
 ```
 
 ```tsx title="app/audit-log/page.tsx"
-import { ActivityFeed, PageHeader, parseDataTableSearchParams, type DataTableSearchParams } from "@glowitd/ui"
+import { Suspense } from "react"
+import { ActivityFeed, PageHeader, Skeleton, parseDataTableSearchParams, type DataTableSearchParams } from "@glowitd/ui"
 import { auditLogFilters } from "@/lib/audit-log-filters"
 import { searchAuditLog } from "@/lib/audit-log"
 import { AuditFilters } from "./audit-filters"
 
-export default async function AuditLogPage({ searchParams }: { searchParams: Promise<DataTableSearchParams> }) {
-  const { filters } = parseDataTableSearchParams(auditLogFilters, await searchParams)
-  const events = await searchAuditLog(filters)
+type SearchParams = Promise<DataTableSearchParams>
 
+export default function AuditLogPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <PageHeader title="Audit log" description="Every change to this workspace, newest first." />
-      <div className="grid gap-6">
-        <AuditFilters />
-        <ActivityFeed items={events} now={new Date().toISOString()} headingLevel={2} />
-      </div>
+      <Suspense fallback={<Skeleton className="h-96" />}>
+        <AuditLog searchParams={searchParams} />
+      </Suspense>
     </>
+  )
+}
+
+// Reads the URL, and the request time once it has, inside the Suspense boundary.
+async function AuditLog({ searchParams }: { searchParams: SearchParams }) {
+  const { filters } = parseDataTableSearchParams(auditLogFilters, await searchParams)
+  const events = await searchAuditLog(filters)
+  return (
+    <div className="grid gap-6">
+      <AuditFilters />
+      <ActivityFeed items={events} now={new Date().toISOString()} headingLevel={2} />
+    </div>
   )
 }
 ```

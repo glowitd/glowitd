@@ -3,6 +3,7 @@ import * as React from "react"
 import { cn } from "../lib/utils"
 import { Separator } from "../components/separator"
 import { Container, INVERTED_PANEL } from "./section"
+import { SiteFooterCopyright } from "./site-footer-copyright"
 import type { NavLink } from "./site-nav"
 
 export type FooterColumn = {
@@ -17,7 +18,12 @@ export type SiteFooterProps = React.ComponentProps<"footer"> & {
   columns?: FooterColumn[]
   /** Social icon links, a newsletter form, a status badge. */
   aside?: React.ReactNode
-  /** Left of the bottom bar. Defaults to a copyright line. */
+  /**
+   * Left of the bottom bar. Default: "© 2026. All rights reserved.", with the
+   * year read in the browser after hydration, so a prerender never reads the
+   * clock; until then the line reads "All rights reserved.". Pass your own
+   * line, such as `"© 2026 Acme Inc."`, to have the year in the server's HTML.
+   */
   legal?: React.ReactNode
   /** Right of the bottom bar — privacy, terms, the theme toggle. */
   legalLinks?: React.ReactNode
@@ -100,7 +106,7 @@ function SiteFooter({
         <Separator />
 
         <div className="text-muted-foreground flex flex-col items-start justify-between gap-4 py-6 text-sm sm:flex-row sm:items-center">
-          <p>{legal ?? `© ${new Date().getFullYear()}. All rights reserved.`}</p>
+          <p>{legal ?? <SiteFooterCopyright />}</p>
           {legalLinks ? (
             <div className="[&_a]:hover:text-foreground flex items-center gap-6 [&_a]:transition-colors">
               {legalLinks}

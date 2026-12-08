@@ -9,7 +9,7 @@ and match the installed version. Point your app's own `AGENTS.md` or `CLAUDE.md`
 
 ## Install
 
-Glow is Tailwind CSS v4 only; Tailwind runs in your app's PostCSS pipeline.
+Glow needs Tailwind CSS 4.1 or later; Tailwind runs in your app's PostCSS pipeline.
 
 ```bash
 pnpm add @glowitd/ui lucide-react

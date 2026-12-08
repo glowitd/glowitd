@@ -1,6 +1,14 @@
+import { mkdirSync } from "node:fs"
 import { createMDX } from "fumadocs-mdx/next"
 
 const withMDX = createMDX()
+
+// `lib/remark-preview.ts` writes each `<ComponentPreview>` sample to
+// `.previews/` while the MDX compiles, and the page imports it from there.
+// From Next.js 16.4, Turbopack does not see files in a folder that was missing
+// when the build started, so a clean build fails with "Module not found". The
+// folder is created here, before Turbopack starts.
+mkdirSync(new URL(".previews", import.meta.url), { recursive: true })
 
 /** `Accept` asks for Markdown, e.g. `curl -H "Accept: text/markdown"`. */
 const wantsMarkdown = [{ type: "header", key: "accept", value: "(.*)text/markdown(.*)" }]

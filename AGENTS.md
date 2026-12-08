@@ -28,6 +28,7 @@ This file covers working on Glow itself.
 | Verify version ↔ changelog consistency | `pnpm check:release` |
 | Every marketing, auth and docs export is named on its docs page | `pnpm check:docs` |
 | Types and all eight checks above (contrast, merge, dates, URL, CSV, wizard, release, docs) | `pnpm check` |
+| `next build` of `apps/cache-components`, an app with `cacheComponents` on that renders the components a prerender once failed on. CI runs it; `pnpm check` does not | `pnpm check:cache-components` |
 | Search ranking regression check, against a running docs site | `pnpm --filter @glowitd/docs check:search [url]` |
 | Preview a release without changing anything | `pnpm release <patch\|minor\|major> --dry-run` |
 
@@ -72,6 +73,11 @@ Rules for changing the library:
 - **Palette changes go in `packages/ui/src/styles/globals.css` and nowhere else.** Then run
   `pnpm check:contrast` — it fails the build on any WCAG AA regression.
 - **Components must not contain raw colours either.** Same rule 2 applies inside the library.
+- **Never read the clock or a random number while rendering.** `new Date()`, `Date.now()`
+  and `Math.random()` during a render fail the build of an app with `cacheComponents` on.
+  Read them in an event handler, or after hydration with `useSyncExternalStore` and a
+  server snapshot, as `useToday` in `calendar.tsx` does. Add a page that renders a new
+  component of this kind to `apps/cache-components`, which CI builds.
 - **Never name a utility class `text-*` unless it really is a text colour or size.**
   `tailwind-merge` groups by prefix and will silently strip it when a colour is applied
   alongside. This is why the eyebrow utility is `.eyebrow`, not `.text-eyebrow`. A real

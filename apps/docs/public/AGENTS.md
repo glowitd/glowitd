@@ -122,7 +122,8 @@ what goes in it.
 
 ## Setting up a new app
 
-Glow is Tailwind CSS v4 only, and Tailwind runs in the app's PostCSS pipeline. Five steps.
+Glow needs Tailwind CSS 4.1 or later, because the data table uses its `pointer-coarse:`
+variant. Tailwind runs in the app's PostCSS pipeline. Five steps.
 
 **1. Install.** `tailwindcss` is a peer dependency; `@tailwindcss/postcss` is the plugin that
 runs it. Install `lucide-react` too: the app imports icons from it, and under pnpm Glow's own
@@ -155,6 +156,10 @@ const nextConfig: NextConfig = {
 
 export default nextConfig
 ```
+
+Keep the options `create-next-app` wrote, `cacheComponents: true` included: Glow builds with
+Cache Components on, and a page that reads `searchParams`, `cookies()` or `headers()` does
+it inside a `<Suspense>` boundary, as the server-mode list page under **Recipes** does.
 
 **4. One stylesheet.** Replace the whole of `app/globals.css`:
 
@@ -367,8 +372,9 @@ under the `PageHeader`. For a short, fixed table with none of that, use `Table`.
 - **A server-mode list page is the four files below.** Define the table once with
   `defineDataTable` in a module with no `"use client"`. The page, a Server Component,
   reads the URL with `parseDataTableSearchParams(config, await searchParams)` and
-  fetches; a small client component spreads `useDataTableUrlState(config)` onto
-  `DataTable`. Both take the same config, so the server and the browser read the URL the
+  fetches, inside a `<Suspense>` boundary so the rest of the page can be prerendered (with
+  Cache Components on, the build fails without one); a small client component spreads
+  `useDataTableUrlState(config)` onto `DataTable`. Both take the same config, so the server and the browser read the URL the
   same way. The state is `{ sort, filters, q, page, pageSize }`, `page` from 1; each
   filter is `{ column, type, operator, value }`, and all of them must match.
 - `selectable` adds checkboxes and the bulk-action bar; `bulkActions={(selection, { clearSelection }) => …}`
@@ -527,23 +533,30 @@ export const deploymentsTable = defineDataTable<Deployment>({
 
 ```tsx
 // app/deployments/page.tsx
-import { PageHeader, parseDataTableSearchParams } from "@glowitd/ui"
+import { Suspense } from "react"
+import { PageHeader, Skeleton, parseDataTableSearchParams } from "@glowitd/ui"
 import { findDeployments } from "@/lib/deployments" // your data layer: a query from the state
 import { deploymentsTable } from "@/lib/deployments-table"
 import { DeploymentsTable } from "./deployments-table"
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
+type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
-export default async function DeploymentsPage({ searchParams }: Props) {
-  const state = parseDataTableSearchParams(deploymentsTable, await searchParams)
-  const { rows, total } = await findDeployments(state)
-
+export default function DeploymentsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <PageHeader title="Deployments" description="Every deployment, newest first." />
-      <DeploymentsTable rows={rows} rowCount={total} />
+      <Suspense fallback={<Skeleton className="h-96" />}>
+        <Deployments searchParams={searchParams} />
+      </Suspense>
     </>
   )
+}
+
+// Reads the URL, so it renders on each request, inside the Suspense boundary.
+async function Deployments({ searchParams }: { searchParams: SearchParams }) {
+  const state = parseDataTableSearchParams(deploymentsTable, await searchParams)
+  const { rows, total } = await findDeployments(state)
+  return <DeploymentsTable rows={rows} rowCount={total} />
 }
 ```
 
@@ -1041,8 +1054,11 @@ two-factor, code sign-in and security settings pages.
 ### Rules for auth screens
 
 1. **Handlers throw; the form catches.** Every `on*` callback may be async and should
-   throw on failure. The form renders the message in an alert and clears its pending
-   state. `createBetterAuthHandlers` already converts Better Auth's returned
+   throw on failure, `onSocial` included. The form renders the message in an alert,
+   moves focus to it and clears its pending state, so a failed sign-in never becomes
+   an unhandled rejection. `SocialButtons` on its own does the same: it shows the
+   message in an alert under the buttons, or passes the error to `onError` if you give
+   it one. `createBetterAuthHandlers` already converts Better Auth's returned
    `{ error }` into a throw for you.
 2. **Never reveal whether an account exists.** `errorMessage` deliberately maps
    `USER_NOT_FOUND` and `INVALID_PASSWORD` to the *same* sentence, and
