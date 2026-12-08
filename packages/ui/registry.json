@@ -87,6 +87,13 @@
       "registryDependencies": []
     },
     {
+      "name": "file-upload-model",
+      "type": "registry:lib",
+      "title": "File Upload Model",
+      "description": "File Upload Model from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
       "name": "menu-styles",
       "type": "registry:lib",
       "title": "Menu Styles",
@@ -101,10 +108,24 @@
       "registryDependencies": []
     },
     {
+      "name": "upload",
+      "type": "registry:lib",
+      "title": "Upload",
+      "description": "Upload from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
       "name": "utils",
       "type": "registry:lib",
       "title": "cn (class utility)",
       "description": "The cn() helper every component uses.",
+      "registryDependencies": []
+    },
+    {
+      "name": "wizard-model",
+      "type": "registry:lib",
+      "title": "Wizard Model",
+      "description": "Wizard Model from the Glow design system.",
       "registryDependencies": []
     },
     {
@@ -138,6 +159,13 @@
       "type": "registry:lib",
       "title": "useMediaQuery",
       "description": "useMediaQuery from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
+      "name": "use-wizard-url-state",
+      "type": "registry:lib",
+      "title": "Use Wizard Url State",
+      "description": "Use Wizard Url State from the Glow design system.",
       "registryDependencies": []
     },
     {
@@ -509,6 +537,20 @@
       ]
     },
     {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "File Upload",
+      "description": "File Upload from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/avatar.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/file-upload-model.json",
+        "https://glowitd.dev/r/progress.json",
+        "https://glowitd.dev/r/tooltip.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "filter-bar",
       "type": "registry:ui",
       "title": "Filter Bar",
@@ -793,6 +835,17 @@
       ]
     },
     {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Stepper from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/progress.json",
+        "https://glowitd.dev/r/utils.json",
+        "https://glowitd.dev/r/wizard-model.json"
+      ]
+    },
+    {
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
@@ -866,6 +919,20 @@
         "https://glowitd.dev/r/avatar.json",
         "https://glowitd.dev/r/dropdown-menu.json",
         "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "wizard",
+      "type": "registry:ui",
+      "title": "Wizard",
+      "description": "Wizard from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/alert.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/spinner.json",
+        "https://glowitd.dev/r/stepper.json",
+        "https://glowitd.dev/r/utils.json",
+        "https://glowitd.dev/r/wizard-model.json"
       ]
     },
     {
@@ -1608,6 +1675,8 @@
         "https://glowitd.dev/r/feature.json",
         "https://glowitd.dev/r/field.json",
         "https://glowitd.dev/r/file-tree.json",
+        "https://glowitd.dev/r/file-upload.json",
+        "https://glowitd.dev/r/file-upload-model.json",
         "https://glowitd.dev/r/filter-bar.json",
         "https://glowitd.dev/r/form.json",
         "https://glowitd.dev/r/handler-keys.json",
@@ -1662,6 +1731,7 @@
         "https://glowitd.dev/r/stats-band.json",
         "https://glowitd.dev/r/status-dot.json",
         "https://glowitd.dev/r/status-screen.json",
+        "https://glowitd.dev/r/stepper.json",
         "https://glowitd.dev/r/steps.json",
         "https://glowitd.dev/r/switch.json",
         "https://glowitd.dev/r/table.json",
@@ -1677,14 +1747,18 @@
         "https://glowitd.dev/r/tooltip.json",
         "https://glowitd.dev/r/two-factor-form.json",
         "https://glowitd.dev/r/two-factor-settings.json",
+        "https://glowitd.dev/r/upload.json",
         "https://glowitd.dev/r/use-copy-to-clipboard.json",
         "https://glowitd.dev/r/use-data-table-url-state.json",
         "https://glowitd.dev/r/use-local-storage-views.json",
         "https://glowitd.dev/r/use-media-query.json",
+        "https://glowitd.dev/r/use-wizard-url-state.json",
         "https://glowitd.dev/r/user-menu.json",
         "https://glowitd.dev/r/utils.json",
         "https://glowitd.dev/r/verify-code-form.json",
         "https://glowitd.dev/r/version-switcher.json",
+        "https://glowitd.dev/r/wizard.json",
+        "https://glowitd.dev/r/wizard-model.json",
         "https://glowitd.dev/r/workspace-switcher.json"
       ]
     }
