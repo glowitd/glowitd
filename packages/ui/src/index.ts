@@ -66,6 +66,15 @@ export {
   AccordionItem,
   AccordionTrigger,
 } from "./components/accordion"
+/* Not a client module, so a Server Component can render a feed. */
+export {
+  ActivityFeed,
+  ACTIVITY_FEED_LABELS,
+  type ActivityFeedLabels,
+  type ActivityFeedProps,
+  type ActivityItem,
+  type ActivityVariant,
+} from "./components/activity-feed"
 export { Alert, AlertDescription, AlertTitle } from "./components/alert"
 export { Banner, type BannerProps, type BannerVariant } from "./components/banner"
 export {

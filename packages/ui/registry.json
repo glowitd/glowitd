@@ -4,6 +4,13 @@
   "homepage": "https://glowitd.dev",
   "items": [
     {
+      "name": "activity-feed-model",
+      "type": "registry:lib",
+      "title": "Activity Feed Model",
+      "description": "Activity Feed Model from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
       "name": "chart-engine",
       "type": "registry:lib",
       "title": "Chart Engine",
@@ -182,6 +189,30 @@
       "title": "Accordion",
       "description": "Accordion from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "activity-feed-parts",
+      "type": "registry:ui",
+      "title": "Activity Feed Parts",
+      "description": "Activity Feed Parts from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/activity-feed-model.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/tooltip.json"
+      ]
+    },
+    {
+      "name": "activity-feed",
+      "type": "registry:ui",
+      "title": "Activity Feed",
+      "description": "Activity Feed from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/activity-feed-model.json",
+        "https://glowitd.dev/r/activity-feed-parts.json",
+        "https://glowitd.dev/r/avatar.json",
+        "https://glowitd.dev/r/empty-state.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -1676,6 +1707,9 @@
       "registryDependencies": [
         "https://glowitd.dev/r/glow-theme.json",
         "https://glowitd.dev/r/accordion.json",
+        "https://glowitd.dev/r/activity-feed.json",
+        "https://glowitd.dev/r/activity-feed-model.json",
+        "https://glowitd.dev/r/activity-feed-parts.json",
         "https://glowitd.dev/r/alert.json",
         "https://glowitd.dev/r/alert-dialog.json",
         "https://glowitd.dev/r/announcement-bar.json",
