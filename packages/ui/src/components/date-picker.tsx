@@ -284,7 +284,8 @@ function DateFieldShell({
                 triggerRef.current?.focus()
               }}
               data-slot="date-picker-clear"
-              className="relative flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
+              // Drawn at 20 px; the `after:` box widens its hit area to 28 px, past WCAG 2.5.8's 24.
+              className="relative flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 outline-none after:absolute after:-inset-1 after:content-[''] hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
             >
               <XIcon className="size-3.5" />
             </button>
