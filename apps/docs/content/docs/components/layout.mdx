@@ -335,8 +335,9 @@ its settings page. Both sit inside `AppShell` and open with a `PageHeader`.
 
 - **A detail page** is a `PageHeader` with the record's name, a status `Badge` and its
   actions; a [`DescriptionList`](/docs/components/data-display#descriptionlist) with
-  `layout="grid"` summarising it; then `inline` lists in `Card`s for the full details, and a
-  `Table` of related rows.
+  `layout="grid"` summarising it; then `inline` lists in `Card`s for the full details, a
+  `Table` of related rows, and the record's history in an
+  [`ActivityFeed`](/docs/components/data-display#activityfeed).
 - **A settings page** is a `PageHeader`, then a stack of `SettingsSection`s with
   `space-y-6` between them: forms with a save `footer`, lists of `SettingsRow`s, and a
   `danger` section last.

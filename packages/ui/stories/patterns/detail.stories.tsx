@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { CopyIcon, ExternalLinkIcon, RotateCcwIcon } from "lucide-react"
 
+import { ActivityFeed } from "../../src/components/activity-feed"
 import { Avatar, AvatarFallback } from "../../src/components/avatar"
 import { Badge } from "../../src/components/badge"
 import { Button } from "../../src/components/button"
@@ -20,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "../../src/components/table"
+import { DEPLOYMENT_HISTORY, NOW } from "../components/_activity"
 
 const meta: Meta = { title: "Patterns/Detail", parameters: { layout: "fullscreen" } }
 export default meta
@@ -45,7 +47,8 @@ const EVENTS = [
 
 /**
  * One record: PageHeader with status and actions, a grid summary, the full
- * details in a card, then related rows. The frame matches `Patterns/Page`.
+ * details in a card, related rows, then the record's history in an
+ * `ActivityFeed`. The frame matches `Patterns/Page`.
  */
 export const DeploymentDetail: Story = {
   render: () => (
@@ -177,6 +180,9 @@ export const DeploymentDetail: Story = {
           ))}
         </TableBody>
       </Table>
+
+      <h2 className="mt-10 mb-4 text-base font-semibold text-foreground">History</h2>
+      <ActivityFeed items={DEPLOYMENT_HISTORY} now={NOW} />
     </div>
   ),
 }

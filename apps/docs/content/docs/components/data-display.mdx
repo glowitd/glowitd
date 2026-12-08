@@ -1,6 +1,6 @@
 ---
 title: Data display
-description: "Card, Table, DataTable, FilterBar, DescriptionList, Stat, the charts, Sparkline, Badge, StatusDot, Avatar, AvatarGroup, Accordion, Collapsible and Carousel: when to use each in an app screen, with live examples."
+description: "Card, Table, DataTable, FilterBar, DescriptionList, ActivityFeed, Stat, the charts, Sparkline, Badge, StatusDot, Avatar, AvatarGroup, Accordion, Collapsible and Carousel: when to use each in an app screen, with live examples."
 eyebrow: Components
 ---
 
@@ -2170,6 +2170,389 @@ The layouts style the `DescriptionItem`, not the list, so a pair outside one los
 spacing and hairline. A whole detail page is a `PageHeader`, a `grid` summary, then
 `inline` lists in cards and a `Table` of related rows: see
 [Detail and settings pages](/docs/components/layout#detail-and-settings-pages).
+
+## ActivityFeed
+
+Use it for a record's history on a detail page, or an admin area's audit log: who did what,
+to what, and when. Each item is a line such as "**Sam Rivera** deployed **#42** · 5 min.
+ago", with its `detail` indented under it, and the items are grouped under a heading per
+day. It is set at `Table`'s density, `text-sm` with the times in `text-muted-foreground`.
+For a dated history on a marketing page, such as a roadmap, use `Timeline` instead.
+
+`ActivityFeed` is a Server Component, so a page renders it with no `"use client"`. Its
+times and "Load more" are small client parts inside it.
+
+<ComponentPreview>
+
+```tsx title="components/deployment-history.tsx"
+import { AlertTriangleIcon, CheckIcon, GitBranchIcon, RocketIcon } from "lucide-react"
+import { ActivityFeed, type ActivityItem } from "@glowitd/ui"
+
+const items: ActivityItem[] = [
+  {
+    id: "evt_6",
+    actor: null,
+    action: "promoted the deployment to",
+    target: <a href="https://checkout.example.com" className="text-brand underline-offset-4 hover:underline">checkout.example.com</a>,
+    time: "2026-11-30T14:56:00Z",
+    icon: <RocketIcon />,
+    variant: "success",
+  },
+  {
+    id: "evt_5",
+    actor: null,
+    action: "passed 18 of 18 checks",
+    time: "2026-11-30T14:55:10Z",
+    icon: <CheckIcon />,
+    variant: "success",
+  },
+  {
+    id: "evt_4",
+    actor: { name: "Sam Rivera" },
+    action: "approved the deployment",
+    time: "2026-11-30T14:40:00Z",
+    detail: (
+      <blockquote className="border-border text-muted-foreground border-l-2 pl-3">
+        Totals match staging to the penny. Ship it.
+      </blockquote>
+    ),
+  },
+  {
+    id: "evt_3",
+    actor: { name: "Priya Shah" },
+    action: "pushed a commit to",
+    target: <code className="font-mono text-xs">main</code>,
+    time: "2026-11-30T14:31:00Z",
+    icon: <GitBranchIcon />,
+  },
+  {
+    id: "evt_2",
+    actor: null,
+    action: "flagged a slow build step",
+    time: "2026-11-29T18:12:00Z",
+    icon: <AlertTriangleIcon />,
+    variant: "warning",
+  },
+  { id: "evt_1", actor: { name: "Priya Shah" }, action: "created the deployment", time: "2026-11-29T18:02:00Z" },
+]
+
+export function DeploymentHistory() {
+  // A fixed time, so this example always reads the same. A page passes the request time.
+  return <ActivityFeed items={items} now="2026-11-30T15:00:00Z" className="w-full" />
+}
+```
+
+</ComponentPreview>
+
+Each item is an `ActivityItem`:
+
+| Field | Type | Does |
+| --- | --- | --- |
+| `id` | `string` | Unique within the feed |
+| `actor` | `{ name: string; avatarUrl?: string } \| null` | Who did it, in medium weight. `null` is the system, named by `labels.system` ("System") |
+| `action` | `ReactNode` | What they did: "deployed", "changed the status of" |
+| `target` | `ReactNode` | What they did it to, such as a link, in medium weight |
+| `time` | `string` | When, as an ISO 8601 date-time such as `"2026-11-30T14:05:00Z"` |
+| `icon` | `ReactNode` | Shown in a circle in place of the actor's avatar. Without it, the avatar shows the actor's initials, or the image at `avatarUrl`; the system gets a dot |
+| `variant` | `"default" \| "success" \| "warning" \| "info" \| "destructive"` | Tints the icon's circle: the status colour on its own 10% tint. An avatar is never tinted |
+| `detail` | `ReactNode` | Indented under the line: a quoted comment, a diff summary, a `DescriptionList` |
+
+| Prop | Default | Does |
+| --- | --- | --- |
+| `items` | | Every item loaded so far. The feed sorts them by `time` |
+| `now` | | The time relative times are measured from, as an ISO 8601 date-time. See [Render relative times on the server with `now`](#render-relative-times-on-the-server-with-now) |
+| `groupBy` | `"day"` | A heading per day in `timeZone`: "Today", "Yesterday", then the full date. `false` lists every item in one `<ol>` |
+| `order` | `"newest"` | `"newest"` or `"oldest"` first. Items with the same time keep the order you passed |
+| `headingLevel` | `3` | The day headings' level, `2` to `6` |
+| `locale` | `"en-US"` | Dates and relative times, through `Intl` |
+| `timeZone` | `"UTC"` | Which day an item falls on, and the time zone times are shown in |
+| `hasMore`, `onLoadMore` | `false` | "Load more": see [Load more items with `hasMore` and `onLoadMore`](#load-more-items-with-hasmore-and-onloadmore) |
+| `emptyText` | `labels.empty` | The title of the `EmptyState` shown when `items` is empty |
+| `labels` | `ACTIVITY_FEED_LABELS` | Replaces any string |
+
+Each day is an `<ol>` under a real heading, `h3` by default, so a screen reader lists the
+days and the items in each. Under a page's `h1` and a section's `h2`, keep `3`; in a card
+under an `h3`, pass `headingLevel={4}`. The icons and avatars are hidden from screen readers,
+because the text already names the actor. Each time is a `<time dateTime>` that takes focus:
+hovering or focusing it shows the exact date and time in a `Tooltip`, and the same text is
+its accessible name.
+
+### Render relative times on the server with `now`
+
+A relative time ("5 min. ago") depends on when it is read, and the server renders earlier
+than the browser hydrates. Rendering it on both would make the text differ, so the feed
+measures relative times from `now`, which the page passes in:
+
+```tsx title="app/deployments/[id]/page.tsx"
+import { ActivityFeed, PageHeader } from "@glowitd/ui"
+import { getDeploymentHistory } from "@/lib/deployments"
+
+export default async function DeploymentPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const history = await getDeploymentHistory(id)
+
+  return (
+    <>
+      <PageHeader eyebrow="Deployments" title={id} />
+      <h2 className="mb-4 text-base font-semibold">History</h2>
+      <ActivityFeed items={history} now={new Date().toISOString()} />
+    </>
+  )
+}
+```
+
+With `now`, every time and the "Today" and "Yesterday" headings are rendered on the server,
+and they stay measured from `now` until the page renders again.
+
+Without `now`, the server renders absolute times ("2:05 PM" under a day heading, "Nov 30,
+2026, 2:05 PM" with `groupBy={false}`) and full dates in the headings. Once the page
+hydrates, the browser switches to relative times and "Today" and "Yesterday", measured from
+its own clock, and updates them every 15 seconds. The switch causes no hydration warning: the
+time is read with `useSyncExternalStore`, whose server value React also uses while it
+hydrates, and the browser's clock only on the render after. Pass `now` when you can, because
+then the first paint is already the final text.
+
+### Load more items with `hasMore` and `onLoadMore`
+
+"Load more" works like `DataTable`'s `pagination="cursor"`. You keep every loaded item in
+`items` and the next cursor beside them; `onLoadMore` fetches the next batch and appends it,
+and `hasMore` says whether there is another. `onLoadMore` is a function, so the feed that
+takes it is rendered from a client component of yours. The page fetches the first batch on
+the server and passes it in:
+
+```tsx title="app/audit-log/actions.ts"
+"use server"
+import type { ActivityItem } from "@glowitd/ui"
+import { getAuditLog } from "@/lib/audit-log"
+
+export async function loadAuditLog(cursor: string): Promise<{ items: ActivityItem[]; cursor: string | null }> {
+  return getAuditLog({ cursor, limit: 25 })
+}
+```
+
+```tsx title="app/audit-log/audit-feed.tsx"
+"use client"
+import { useState } from "react"
+import { ActivityFeed, type ActivityItem } from "@glowitd/ui"
+import { loadAuditLog } from "./actions"
+
+export function AuditFeed({ first, cursor, now }: { first: ActivityItem[]; cursor: string | null; now: string }) {
+  const [feed, setFeed] = useState({ items: first, cursor })
+
+  return (
+    <ActivityFeed
+      items={feed.items}
+      now={now}
+      hasMore={feed.cursor !== null}
+      onLoadMore={async () => {
+        if (feed.cursor === null) return
+        const next = await loadAuditLog(feed.cursor)
+        setFeed((current) => ({ items: [...current.items, ...next.items], cursor: next.cursor }))
+      }}
+    />
+  )
+}
+```
+
+Return a promise from `onLoadMore`: the button does not call it again until the promise
+settles, so two quick clicks load one batch. While it loads, the button shows a spinner and
+is `aria-disabled`, so focus stays on it. If the promise rejects, the feed shows "More
+activity could not load." and a "Try again" button. With no promise, the button waits until
+`items` changes.
+
+### Filter the feed with `FilterBar`
+
+The feed filters nothing itself. Put a [`FilterBar`](#filterbar) above it and filter the
+items before you pass them in. Here the filters on actor, action type and date are kept in
+memory:
+
+<ComponentPreview>
+
+```tsx title="components/audit-log.tsx"
+"use client"
+import { useState } from "react"
+import { KeyRoundIcon, RocketIcon, UserPlusIcon } from "lucide-react"
+import {
+  ActivityFeed,
+  FilterBar,
+  type ActivityItem,
+  type DataTableFilter,
+  type DataTableFilterField,
+} from "@glowitd/ui"
+
+type AuditEvent = ActivityItem & { actorId: string; type: "deploy" | "member" | "security" }
+
+const events: AuditEvent[] = [
+  { id: "a5", actorId: "sam", type: "deploy", actor: { name: "Sam Rivera" }, action: "deployed", target: "checkout #212", time: "2026-11-30T14:50:00Z", icon: <RocketIcon />, variant: "success" },
+  { id: "a4", actorId: "priya", type: "security", actor: { name: "Priya Shah" }, action: "revoked a token for", target: "ci-runner", time: "2026-11-30T11:20:00Z", icon: <KeyRoundIcon />, variant: "destructive" },
+  { id: "a3", actorId: "priya", type: "member", actor: { name: "Priya Shah" }, action: "invited", target: "ama@example.com", time: "2026-11-29T16:05:00Z", icon: <UserPlusIcon />, variant: "info" },
+  { id: "a2", actorId: "jonas", type: "deploy", actor: { name: "Jonas Berg" }, action: "deployed", target: "search-api #88", time: "2026-11-29T09:40:00Z", icon: <RocketIcon />, variant: "success" },
+  { id: "a1", actorId: "sam", type: "security", actor: { name: "Sam Rivera" }, action: "turned on two-factor for", target: "the workspace", time: "2026-11-27T13:00:00Z", icon: <KeyRoundIcon /> },
+]
+
+const fields: DataTableFilterField[] = [
+  {
+    id: "actor",
+    label: "Actor",
+    type: "enum",
+    options: [
+      { value: "sam", label: "Sam Rivera" },
+      { value: "priya", label: "Priya Shah" },
+      { value: "jonas", label: "Jonas Berg" },
+    ],
+  },
+  {
+    id: "type",
+    label: "Action",
+    type: "enum",
+    options: [
+      { value: "deploy", label: "Deploys" },
+      { value: "member", label: "Members" },
+      { value: "security", label: "Security" },
+    ],
+  },
+  { id: "time", label: "Date", type: "date" },
+]
+
+function matches(event: AuditEvent, filter: DataTableFilter): boolean {
+  if (filter.type === "enum") {
+    const value = filter.column === "actor" ? event.actorId : event.type
+    return filter.value.includes(value) === (filter.operator === "any-of")
+  }
+  if (filter.type !== "date") return true
+  // Times are UTC, so the first 10 characters are the day.
+  const day = event.time.slice(0, 10)
+  if (filter.operator === "between") return day >= filter.value.from && day <= filter.value.to
+  return filter.operator === "before" ? day < filter.value : day > filter.value
+}
+
+export function AuditLog() {
+  const [filters, setFilters] = useState<DataTableFilter[]>([
+    { column: "type", type: "enum", operator: "any-of", value: ["deploy", "security"] },
+  ])
+  const shown = events.filter((event) => filters.every((filter) => matches(event, filter)))
+
+  return (
+    <div className="grid w-full gap-6">
+      <FilterBar fields={fields} filters={filters} onFiltersChange={setFilters} />
+      <ActivityFeed items={shown} now="2026-11-30T15:00:00Z" emptyText="No events match these filters" />
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+In an app, keep the filters in the URL instead, as in
+[Keep the filters in the URL with `useFilterState`](#keep-the-filters-in-the-url-with-usefilterstate).
+The bar writes them; the page, a Server Component, reads them back with
+`parseDataTableSearchParams` and the same config, and fetches the matching events:
+
+```ts title="lib/audit-log-filters.ts"
+import { defineDataTable } from "@glowitd/ui"
+
+export const auditLogFilters = defineDataTable({
+  extraFilterFields: [
+    {
+      id: "actor",
+      label: "Actor",
+      type: "enum",
+      options: [
+        { value: "sam", label: "Sam Rivera" },
+        { value: "priya", label: "Priya Shah" },
+      ],
+    },
+    {
+      id: "type",
+      label: "Action",
+      type: "enum",
+      options: [
+        { value: "deploy", label: "Deploys" },
+        { value: "member", label: "Members" },
+        { value: "security", label: "Security" },
+      ],
+    },
+    { id: "time", label: "Date", type: "date", presets: ["today", "last-7-days", "last-30-days"] },
+  ],
+})
+```
+
+```tsx title="app/audit-log/audit-filters.tsx"
+"use client"
+import { FilterBar, useFilterState } from "@glowitd/ui"
+import { auditLogFilters } from "@/lib/audit-log-filters"
+
+export function AuditFilters() {
+  return <FilterBar {...useFilterState(auditLogFilters)} />
+}
+```
+
+```tsx title="app/audit-log/page.tsx"
+import { ActivityFeed, PageHeader, parseDataTableSearchParams, type DataTableSearchParams } from "@glowitd/ui"
+import { auditLogFilters } from "@/lib/audit-log-filters"
+import { searchAuditLog } from "@/lib/audit-log"
+import { AuditFilters } from "./audit-filters"
+
+export default async function AuditLogPage({ searchParams }: { searchParams: Promise<DataTableSearchParams> }) {
+  const { filters } = parseDataTableSearchParams(auditLogFilters, await searchParams)
+  const events = await searchAuditLog(filters)
+
+  return (
+    <>
+      <PageHeader title="Audit log" description="Every change to this workspace, newest first." />
+      <div className="grid gap-6">
+        <AuditFilters />
+        <ActivityFeed items={events} now={new Date().toISOString()} headingLevel={2} />
+      </div>
+    </>
+  )
+}
+```
+
+`searchAuditLog` is your own query: it turns each `DataTableFilter` into a condition on your
+events, such as `actor_id IN (…)` for the actor filter.
+
+### Translate the labels with `ACTIVITY_FEED_LABELS`
+
+`ACTIVITY_FEED_LABELS` holds every string the feed shows. Pass `labels` to replace any of
+them. Dates and relative times come from `Intl.DateTimeFormat` and
+`Intl.RelativeTimeFormat`, so they follow `locale` with no labels:
+
+```tsx title="components/historique.tsx"
+import { ActivityFeed, type ActivityItem } from "@glowitd/ui"
+
+export function Historique({ items, now }: { items: ActivityItem[]; now: string }) {
+  return (
+    <ActivityFeed
+      items={items}
+      now={now}
+      locale="fr-FR"
+      timeZone="Europe/Paris"
+      labels={{
+        loadMore: "Charger plus",
+        loadingMore: "Chargement de l’activité…",
+        loadMoreError: "Impossible de charger plus d’activité.",
+        retry: "Réessayer",
+        empty: "Aucune activité",
+        today: "Aujourd’hui",
+        yesterday: "Hier",
+        system: "Système",
+      }}
+    />
+  )
+}
+```
+
+| Key | Default |
+| --- | --- |
+| `loadMore` | "Load more" |
+| `loadingMore` | "Loading more activity…", announced while a batch loads |
+| `loadMoreError` | "More activity could not load." |
+| `retry` | "Try again" |
+| `empty` | "No activity yet" |
+| `today` | "Today" |
+| `yesterday` | "Yesterday" |
+| `system` | "System", the name of an item whose `actor` is `null` |
 
 ## Stat
 
