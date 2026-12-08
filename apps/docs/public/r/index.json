@@ -517,6 +517,15 @@
       ]
     },
     {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "Drawer from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown Menu",
@@ -590,12 +599,12 @@
         "https://glowitd.dev/r/data-table-model.json",
         "https://glowitd.dev/r/date-picker.json",
         "https://glowitd.dev/r/dates.json",
+        "https://glowitd.dev/r/drawer.json",
         "https://glowitd.dev/r/input.json",
         "https://glowitd.dev/r/number-input.json",
         "https://glowitd.dev/r/popover.json",
         "https://glowitd.dev/r/search-input.json",
         "https://glowitd.dev/r/select.json",
-        "https://glowitd.dev/r/sheet.json",
         "https://glowitd.dev/r/spinner.json",
         "https://glowitd.dev/r/tooltip.json",
         "https://glowitd.dev/r/utils.json"
@@ -1742,6 +1751,7 @@
         "https://glowitd.dev/r/doc-cards.json",
         "https://glowitd.dev/r/doc-page.json",
         "https://glowitd.dev/r/doc-search.json",
+        "https://glowitd.dev/r/drawer.json",
         "https://glowitd.dev/r/dropdown-menu.json",
         "https://glowitd.dev/r/empty-state.json",
         "https://glowitd.dev/r/endpoint.json",
