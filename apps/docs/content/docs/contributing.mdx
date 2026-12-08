@@ -20,7 +20,7 @@ Run these from the repository root.
 | Task | Command |
 | --- | --- |
 | Storybook: every component in light, dark and side by side | `pnpm storybook` |
-| Docs site, with the demos at `/demo` | `pnpm docs` → http://localhost:3200 |
+| Docs site, with the demos at `/demo` | `pnpm docs:dev` → http://localhost:3200 |
 | Types | `pnpm typecheck` |
 | Contrast audit of every token pair, in both themes | `pnpm check:contrast` |
 | Version and changelog consistency | `pnpm check:release` |
@@ -29,7 +29,7 @@ Run these from the repository root.
 | Rebuild the registry, `COMPONENTS.md` and this site's copies of the contract | `pnpm registry:build` |
 | Preview a release without changing anything | `pnpm release <patch\|minor\|major> --dry-run` |
 
-`pnpm dev` is an alias for `pnpm docs`; there is no separate demo app.
+`pnpm dev` is an alias for `pnpm docs:dev`; there is no separate demo app.
 
 The registry is served from this site at `/r/*.json`, so `registry:build` writes into
 `apps/docs/public/r`. It also copies `packages/ui/AGENTS.md` and `COMPONENTS.md` into

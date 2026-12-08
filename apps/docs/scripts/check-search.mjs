@@ -4,7 +4,7 @@
  *
  * Asks a running docs site's `/api/search` the questions readers actually ask,
  * and fails if the page they want is not the first result. Run it against
- * `pnpm docs` (or any deployment) after changing content or `lib/search.ts`:
+ * `pnpm docs:dev` (or any deployment) after changing content or `lib/search.ts`:
  *
  *   pnpm --filter @glowitd/docs check:search                  # http://localhost:3200
  *   pnpm --filter @glowitd/docs check:search https://glowitd.dev

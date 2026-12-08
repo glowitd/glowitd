@@ -16,7 +16,7 @@ This file covers working on Glow itself.
 | Task | Command |
 | --- | --- |
 | Storybook (every component, light/dark/side-by-side) | `pnpm storybook` |
-| Docs site, demos and registry | `pnpm docs` → http://localhost:3200 |
+| Docs site, demos and registry | `pnpm docs:dev` → http://localhost:3200 |
 | Types | `pnpm typecheck` |
 | Contrast audit of every token pair, both themes | `pnpm check:contrast` |
 | `cn()` merges every custom `text-*` utility correctly | `pnpm check:merge` |
@@ -47,7 +47,7 @@ environment variables override it:
 | `NEXT_PUBLIC_REGISTRY_URL` | The docs site only | Overrides the host in the docs' commands, not in the JSON |
 
 To try the registry locally: `GLOW_REGISTRY_URL=http://localhost:3200 pnpm registry:build`,
-then `GLOW_REGISTRY_URL=http://localhost:3200 pnpm docs`. Do not commit the JSON that
+then `GLOW_REGISTRY_URL=http://localhost:3200 pnpm docs:dev`. Do not commit the JSON that
 writes; CI expects it built against the default host.
 
 **Commits use [Conventional Commits](https://www.conventionalcommits.org)** — `feat:`,
