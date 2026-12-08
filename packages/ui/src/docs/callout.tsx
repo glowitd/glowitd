@@ -89,6 +89,9 @@ function Callout({ className, type = "note", title, icon, children, ...props }: 
 
   return (
     <aside
+      // A `note`, not the `complementary` landmark an `<aside>` would be: a page
+      // with several callouts would otherwise have several unnamed landmarks.
+      role="note"
       data-slot="callout"
       data-type={type}
       className={cn(calloutVariants({ type }), className)}
