@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "announcement-bar",
+  "type": "registry:ui",
+  "title": "Announcement Bar",
+  "description": "Announcement Bar from the Glow design system.",
+  "dependencies": [
+    "lucide-react@^1.43.0"
+  ],
+  "registryDependencies": [
+    "https://glowitd.dev/r/announcement-bar-dismiss.json",
+    "https://glowitd.dev/r/section.json",
+    "https://glowitd.dev/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/marketing/announcement-bar.tsx",
+      "target": "components/marketing/announcement-bar.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\nimport { ArrowRightIcon } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { AnnouncementBarDismissible } from \"@/components/marketing/announcement-bar-dismiss\"\nimport { INVERTED_PANEL } from \"@/components/marketing/section\"\n\nexport type AnnouncementBarProps = Omit<React.ComponentProps<\"section\">, \"children\" | \"ref\"> & {\n  /** Short text, such as \"Glow 2.0 is out\". */\n  children: React.ReactNode\n  /** Makes the whole bar a link to this URL, ending in an arrow. */\n  href?: string\n  /** Text before the arrow, such as \"Read the post\". Shown only with `href`. */\n  linkLabel?: React.ReactNode\n  /** `\"default\"` is a muted strip; `\"inverted\"` is always dark, in both themes. Default `\"default\"`. */\n  tone?: \"default\" | \"inverted\"\n  /**\n   * Add a dismiss button. Only this makes the bar render a client component;\n   * without it the bar stays a Server Component. Default `false`.\n   */\n  dismissible?: boolean\n  /**\n   * Called once the bar is dismissed. From a Server Component, pass a Server\n   * Action, such as one that sets a cookie. Glow stores nothing.\n   */\n  onDismiss?: () => void | Promise<void>\n  /** The region's accessible name. Default `\"Announcement\"`. */\n  \"aria-label\"?: string\n  /** The dismiss button's accessible name. Default `\"Dismiss announcement\"`. */\n  dismissLabel?: string\n}\n\n/**\n * The thin strip above `SiteNav` on a marketing page: a launch, an event, a\n * new post. Give it `href` and the whole bar is the link.\n *\n * ```tsx\n * // app/page.tsx — a Server Component\n * <>\n *   <AnnouncementBar href=\"/blog/glow-2\" linkLabel=\"Read the post\">\n *     Glow 2.0 is out\n *   </AnnouncementBar>\n *   <SiteNav logo={<Wordmark />} links={links} />\n *   <main>…</main>\n * </>\n * ```\n *\n * It renders on the server. With `dismissible`, only the dismiss button and\n * the hidden state are a client component; pass a Server Action as\n * `onDismiss` to remember the choice in a cookie, and stop rendering the bar\n * when the cookie is set. Like every block above the fold, it never animates\n * in. It is a region named \"Announcement\"; it scrolls away with the page\n * while a sticky `SiteNav` below it stays put.\n */\nfunction AnnouncementBar({\n  children,\n  href,\n  linkLabel,\n  tone = \"default\",\n  dismissible = false,\n  onDismiss,\n  \"aria-label\": label = \"Announcement\",\n  dismissLabel = \"Dismiss announcement\",\n  className,\n  ...props\n}: AnnouncementBarProps) {\n  // Room for the dismiss button on both sides keeps the text centred.\n  const row = cn(\n    \"flex min-h-10 flex-wrap items-center justify-center gap-x-2 gap-y-0.5 py-2 text-center text-sm\",\n    dismissible ? \"px-12 sm:px-14\" : \"px-4\"\n  )\n\n  const content = href ? (\n    <a\n      href={href}\n      className={cn(\n        row,\n        \"group focus-visible:ring-ring underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset\"\n      )}\n    >\n      <span>{children}</span>\n      <span className=\"inline-flex items-center gap-1 font-medium whitespace-nowrap\">\n        {linkLabel}\n        <ArrowRightIcon\n          aria-hidden\n          className=\"size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5\"\n        />\n      </span>\n    </a>\n  ) : (\n    <p className={row}>{children}</p>\n  )\n\n  const shared = {\n    \"data-slot\": \"announcement-bar\",\n    \"data-tone\": tone,\n    \"aria-label\": label,\n    className: cn(\n      \"border-border w-full border-b\",\n      tone === \"inverted\" ? INVERTED_PANEL : \"bg-muted text-foreground\",\n      className\n    ),\n    ...props,\n  }\n\n  if (dismissible) {\n    return (\n      <AnnouncementBarDismissible {...shared} onDismiss={onDismiss} dismissLabel={dismissLabel}>\n        {content}\n      </AnnouncementBarDismissible>\n    )\n  }\n  return <section {...shared}>{content}</section>\n}\n\nexport { AnnouncementBar }\n"
+    }
+  ]
+}

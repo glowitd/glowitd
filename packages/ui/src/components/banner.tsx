@@ -36,7 +36,7 @@ export type BannerProps = Omit<React.ComponentProps<"section">, "children" | "ro
 }
 
 const bannerVariants = cva(
-  "flex w-full items-center gap-3 border-b px-4 py-2 text-sm text-foreground sm:px-6 [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4",
+  "flex w-full items-start gap-3 border-b px-4 py-2 text-sm text-foreground sm:px-6 [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4",
   {
     variants: {
       variant: {
@@ -187,7 +187,7 @@ function Banner({
       {...props}
     >
       {shownIcon != null && shownIcon !== false ? (
-        <span aria-hidden className={cn("flex shrink-0 [&_svg]:size-4", preset.className)}>
+        <span aria-hidden className={cn("flex h-8 shrink-0 items-center [&_svg]:size-4", preset.className)}>
           {shownIcon}
         </span>
       ) : null}
@@ -196,7 +196,7 @@ function Banner({
           data-slot="banner-message"
           aria-live={live ? (variant === "destructive" ? "assertive" : "polite") : undefined}
           aria-atomic={live ? true : undefined}
-          className="min-w-0"
+          className="min-w-0 py-1.5"
         >
           {ready ? children : null}
         </div>
