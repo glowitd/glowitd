@@ -212,7 +212,7 @@ function ActivityFeedItem({
 function ActivityFeedIcon({ item }: { item: ActivityItem }) {
   if (!item.icon && item.actor) {
     return (
-      <Avatar aria-hidden data-slot="activity-feed-avatar" className="ring-background ring-4">
+      <Avatar aria-hidden data-slot="activity-feed-avatar">
         {item.actor.avatarUrl ? <AvatarImage src={item.actor.avatarUrl} alt="" /> : null}
         <AvatarFallback className="text-xs">{initials(item.actor.name)}</AvatarFallback>
       </Avatar>
@@ -224,7 +224,7 @@ function ActivityFeedIcon({ item }: { item: ActivityItem }) {
       data-slot="activity-feed-icon"
       data-variant={item.variant ?? "default"}
       className={cn(
-        "ring-background relative flex size-8 shrink-0 items-center justify-center rounded-full ring-4 [&_svg]:size-4",
+        "relative flex size-8 shrink-0 items-center justify-center rounded-full [&_svg]:size-4",
         ICON_TINT[item.variant ?? "default"]
       )}
     >
