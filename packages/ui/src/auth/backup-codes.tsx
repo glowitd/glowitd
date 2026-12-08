@@ -63,8 +63,7 @@ function BackupCodes({
 
   return (
     <div data-slot="backup-codes" className={cn("flex flex-col gap-4", className)} {...props}>
-      {/* Full-strength ink: the variant's 90% description fails AA on its tint in light mode. */}
-      <Alert variant="warning" className="*:data-[slot=alert-description]:text-warning">
+      <Alert variant="warning">
         <TriangleAlertIcon aria-hidden="true" />
         <AlertDescription>
           Each code works once. Save them somewhere safe now, such as a password manager: they

@@ -185,12 +185,89 @@ export default function Page() {
 | `NewsletterSection` / `NewsletterForm` | Email capture; owns its pending, error and success states |
 | `Faq` | Accordion questions. `layout="stacked" \| "split"` |
 | `SiteNav` / `SiteFooter` | Page chrome. `SiteNav` has a sheet-based mobile menu |
+| [`AnnouncementBar`](#announcementbar) | The thin strip above `SiteNav`: a launch, an event, a new post. `tone="default" \| "inverted"`; with `href`, the whole bar is the link |
 | `BrowserFrame` / `DeviceFrame` | Chrome around a screenshot: a browser window, a phone bezel |
 | `Section` / `Container` / `SectionHeading` | Build a band the blocks do not cover |
 | `sectionVariants` / `containerVariants` | The class recipes behind `Section` and `Container`, for an element that cannot be one |
 | `INVERTED_PANEL` | The class string that makes any element an always-dark panel (see `tone="inverted"`) |
 | `GridBackdrop` / `GlowBackdrop` / `HairlineBackdrop` | Decorative backgrounds |
 | `Reveal` / `Stagger` / `StaggerItem` | Scroll-triggered motion |
+
+## AnnouncementBar
+
+A thin strip above `SiteNav` for a launch, an event or a new post. Give it `href` and the
+whole bar is one link, ending in `linkLabel` and an arrow. `tone` is `"default"`, a muted
+strip, or `"inverted"`, always dark in both themes (`INVERTED_PANEL`). It is a region named
+"Announcement"; pass `aria-label` to change the name.
+
+<ComponentPreview>
+
+```tsx title="components/launch-announcement.tsx"
+import { AnnouncementBar } from "@glowitd/ui"
+
+export function LaunchAnnouncement() {
+  return (
+    <div className="grid w-full gap-3">
+      <AnnouncementBar href="#launch" linkLabel="Read the post" aria-label="Launch">
+        Glow 2.0 is out, with previews for every branch
+      </AnnouncementBar>
+      <AnnouncementBar tone="inverted" href="#stream" linkLabel="Save a seat" aria-label="Launch stream">
+        Join the launch stream on 12 January
+      </AnnouncementBar>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+Put it first on the page, before `SiteNav`. It scrolls away with the page while a sticky
+`SiteNav` stays at the top. Like `Hero`, it never animates in, because it is above the
+fold.
+
+### Keep it on the server, or make it dismissible
+
+Without `dismissible`, `AnnouncementBar` is a Server Component and sends no JavaScript.
+`dismissible` adds a "Dismiss announcement" button; only that button and the hidden state
+run on the client, and the bar's content is still rendered on the server. Glow stores
+nothing: pass a Server Action as `onDismiss` to set a cookie, and read the cookie in the
+page so the bar is not rendered again.
+
+```tsx title="app/page.tsx"
+import { cookies } from "next/headers"
+import { AnnouncementBar, SiteNav } from "@glowitd/ui"
+
+// Change the id with the message, so everyone sees the next announcement.
+const ANNOUNCEMENT_ID = "glow-2-launch"
+const COOKIE = "dismissed-announcement"
+
+async function dismissAnnouncement() {
+  "use server"
+  const store = await cookies()
+  store.set(COOKIE, ANNOUNCEMENT_ID, { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true })
+}
+
+export default async function Page() {
+  const dismissed = (await cookies()).get(COOKIE)?.value === ANNOUNCEMENT_ID
+
+  return (
+    <>
+      {dismissed ? null : (
+        <AnnouncementBar href="/blog/glow-2" linkLabel="Read the post" dismissible onDismiss={dismissAnnouncement}>
+          Glow 2.0 is out
+        </AnnouncementBar>
+      )}
+      <SiteNav logo={<span className="font-semibold">Acme</span>} links={[{ label: "Pricing", href: "/pricing" }]} />
+      <main>{/* your blocks */}</main>
+    </>
+  )
+}
+```
+
+<Callout type="warning">
+  Reading a cookie renders the page per request instead of once at build time. If the
+  page must stay static, leave the bar without `dismissible`.
+</Callout>
 
 ## Set a band's background with `tone`
 
@@ -280,5 +357,6 @@ is the usual mistake.
 Blocks are Server Components. Only `SiteNav`, the pricing blocks (`PricingTable`,
 `PricingCard`, `BillingToggle`, `ComparisonTable`), the newsletter blocks (`NewsletterForm`,
 `NewsletterSection`) and the motion primitives run on the client, because they hold state
-or share a file with one that does. Do not add `"use client"` to a page just to use a
-block.
+or share a file with one that does. `AnnouncementBar` stays a Server Component unless it is
+`dismissible`, and then only its dismiss button runs on the client. Do not add
+`"use client"` to a page just to use a block.

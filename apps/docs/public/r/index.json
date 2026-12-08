@@ -210,6 +210,7 @@
       "title": "App Shell",
       "description": "App Shell from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/banner.json",
         "https://glowitd.dev/r/breadcrumb.json",
         "https://glowitd.dev/r/button.json",
         "https://glowitd.dev/r/command.json",
@@ -234,6 +235,16 @@
       "title": "Badge",
       "description": "Badge from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "banner",
+      "type": "registry:ui",
+      "title": "Banner",
+      "description": "Banner from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -309,6 +320,16 @@
       ]
     },
     {
+      "name": "chip",
+      "type": "registry:ui",
+      "title": "Chip",
+      "description": "Chip from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/badge.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "code",
       "type": "registry:ui",
       "title": "Code",
@@ -344,6 +365,7 @@
       "description": "Combobox from the Glow design system.",
       "registryDependencies": [
         "https://glowitd.dev/r/badge.json",
+        "https://glowitd.dev/r/chip.json",
         "https://glowitd.dev/r/combobox-list.json",
         "https://glowitd.dev/r/popover.json",
         "https://glowitd.dev/r/utils.json"
@@ -983,6 +1005,28 @@
       "registryDependencies": [
         "https://glowitd.dev/r/button.json",
         "https://glowitd.dev/r/dropdown-menu.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "announcement-bar-dismiss",
+      "type": "registry:ui",
+      "title": "Announcement Bar Dismiss",
+      "description": "Announcement Bar Dismiss from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/banner.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "announcement-bar",
+      "type": "registry:ui",
+      "title": "Announcement Bar",
+      "description": "Announcement Bar from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/announcement-bar-dismiss.json",
+        "https://glowitd.dev/r/section.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -1634,6 +1678,8 @@
         "https://glowitd.dev/r/accordion.json",
         "https://glowitd.dev/r/alert.json",
         "https://glowitd.dev/r/alert-dialog.json",
+        "https://glowitd.dev/r/announcement-bar.json",
+        "https://glowitd.dev/r/announcement-bar-dismiss.json",
         "https://glowitd.dev/r/app-shell.json",
         "https://glowitd.dev/r/auth-layout.json",
         "https://glowitd.dev/r/auth-notice.json",
@@ -1641,6 +1687,7 @@
         "https://glowitd.dev/r/backdrop.json",
         "https://glowitd.dev/r/backup-codes.json",
         "https://glowitd.dev/r/badge.json",
+        "https://glowitd.dev/r/banner.json",
         "https://glowitd.dev/r/bento.json",
         "https://glowitd.dev/r/better-auth.json",
         "https://glowitd.dev/r/blog.json",
@@ -1655,6 +1702,7 @@
         "https://glowitd.dev/r/chart-engine.json",
         "https://glowitd.dev/r/chart-model.json",
         "https://glowitd.dev/r/checkbox.json",
+        "https://glowitd.dev/r/chip.json",
         "https://glowitd.dev/r/code.json",
         "https://glowitd.dev/r/code-block.json",
         "https://glowitd.dev/r/collapsible.json",

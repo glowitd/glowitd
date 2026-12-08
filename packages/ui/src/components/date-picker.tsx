@@ -253,7 +253,7 @@ function DateFieldShell({
               aria-describedby={ariaDescribedBy}
               aria-invalid={ariaInvalid}
               data-slot="date-picker-trigger"
-              className="absolute inset-0 -z-10 rounded-md border border-input bg-transparent shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40"
+              className="absolute inset-0 -z-10 rounded-md border border-input bg-field shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed aria-invalid:border-destructive hover:bg-field-hover aria-invalid:ring-field-invalid"
             >
               <span id={valueId} className="sr-only">
                 {text ?? placeholder}

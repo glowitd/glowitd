@@ -72,6 +72,12 @@ why rule 3 works:
 | Elevation | `bg-surface`, `bg-surface-raised`, `bg-surface-sunken` |
 | Chart series | Glow's charts colour themselves. Otherwise `fill-chart-1`, `fill-chart-2`, `fill-chart-3`, `fill-chart-4`, `fill-chart-5` (or `bg-`, `stroke-`, `text-`); `chartColors()` for a canvas chart library |
 
+A field you build yourself takes the same surface as `Input`: `bg-field`,
+`hover:bg-field-hover` and `aria-invalid:ring-field-invalid`, beside `border-input`. A field
+is clear in light mode and tinted in dark mode, so these tokens replace the `dark:` variants
+the field would otherwise need. An outline control takes `bg-control`,
+`hover:bg-control-hover` and `border-control-border`, as `Button variant="outline"` does.
+
 `primary` is the lime, used as a **surface** with a near-black label in both themes.
 `brand` is the same brand identity used as **ink** — dark lime in light mode, bright lime in
 dark mode — because lime text on white is unreadable. If you are colouring text or an icon
@@ -278,6 +284,23 @@ For health or presence beside a name (running, failed, online), use
 `<StatusDot variant="success|warning|info|destructive|muted" />` next to visible text, never
 a coloured `span`. A dot with no text beside it needs `label`, which a screen reader reads
 in its place.
+
+Pick a message component by how far it reaches and how long it stays:
+
+- A message about the whole app that stays on every page (a trial ending, an incident,
+  maintenance tonight): `<Banner variant="default|info|success|warning|destructive">` in
+  `AppShell`'s `banner` slot. Several stack, most severe first; give each its own
+  `aria-label`. Set `live` only on a banner that appears after the page loads, so one the
+  server renders is not read out over the page.
+- A message about one page that stays until its state changes: `Alert`, in the page.
+- A confirmation that vanishes in seconds ("Deployed"): `toast`. Never put anything to act
+  on in one.
+- A page that cannot be shown at all: `StatusScreen` (see **Empty lists and errors**).
+
+A dismissible `Banner` hides itself and calls `onDismiss`; Glow stores nothing. Pass a
+Server Action that sets a cookie, and read the cookie in the layout so the banner is not
+rendered again. A banner remembered in `localStorage` flashes on every load before
+hydration.
 
 **Copy to clipboard** — `<CopyButton value={apiKey} label="Copy API key" />`, or with
 text as children. Use it rather than a button of your own on `useCopyToClipboard`: it
@@ -666,7 +689,7 @@ prop.
 
 | Component | Job |
 | --- | --- |
-| `AppShell` | The frame. `nav`, `brand`, `user`, `actions`, `search`, `collapsed` / `defaultCollapsed` / `onCollapsedChange`, `fluid` |
+| `AppShell` | The frame. `nav`, `brand`, `user`, `actions`, `search`, `collapsed` / `defaultCollapsed` / `onCollapsedChange`, `fluid`, `banner` |
 | `WorkspaceSwitcher` | The current workspace with a menu to switch. Goes in `brand` |
 | `UserMenu` | Avatar and account menu; you pass the `DropdownMenuItem`s. Goes in `user` |
 | `useAppShell` | `{ layout, placement, compact }` for your own slot content, or `null` outside a shell |
@@ -854,6 +877,7 @@ export default function Page() {
 | `NewsletterSection` / `NewsletterForm` | Email capture; owns its pending/error/success states |
 | `Faq` | Accordion questions. `layout="stacked" \| "split"` |
 | `SiteNav` / `SiteFooter` | Page chrome, with a sheet-based mobile menu |
+| `AnnouncementBar` | The thin strip above `SiteNav`. `tone="default" \| "inverted"`; with `href`, the whole bar is the link |
 | `BrowserFrame` / `DeviceFrame` | Chrome around a screenshot |
 | `Section` / `Container` / `SectionHeading` | Build a band the blocks do not cover |
 | `sectionVariants` / `containerVariants` | The class recipes behind `Section` and `Container`, for an element that cannot be one |
@@ -880,8 +904,9 @@ export default function Page() {
 5. **Blocks are Server Components.** Only `SiteNav`, the pricing blocks (`PricingTable`,
    `PricingCard`, `BillingToggle`, `ComparisonTable`), the newsletter blocks
    (`NewsletterForm`, `NewsletterSection`) and the motion primitives are client components,
-   because they hold state or share a file with one that does. Do not add `"use client"`
-   to a page just to use a block.
+   because they hold state or share a file with one that does. `AnnouncementBar` stays a
+   Server Component unless it is `dismissible`, and then only its dismiss button is one.
+   Do not add `"use client"` to a page just to use a block.
 6. **Use the display scale for marketing type**: `text-display-xs` through `text-display-2xl`.
    The app scale (`text-sm` body, `text-2xl` headings) is deliberately dense and will look
    undersized on a landing page. Blocks already pick the right size — this is for your own

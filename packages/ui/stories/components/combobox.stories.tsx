@@ -83,7 +83,7 @@ function MultipleDemo() {
         />
       </Field>
       <p className="text-muted-foreground text-sm">Value: {JSON.stringify(value)}</p>
-      <div className="grid w-[28rem] gap-2">
+      <div className="grid w-full max-w-[28rem] gap-2">
         <Label htmlFor="services-wide">Wider, so more chips fit</Label>
         <Combobox id="services-wide" name="services" multiple options={services} defaultValue={["api", "web", "worker"]} />
       </div>

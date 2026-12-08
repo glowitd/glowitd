@@ -13,6 +13,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "./breadcrumb"
+import { bannerSeverity } from "./banner"
 import { Button } from "./button"
 import {
   CommandDialog,
@@ -91,6 +92,12 @@ export type AppShellProps = Omit<React.ComponentProps<"div">, "children"> & {
   fluid?: boolean
   /** Accessible name for the main navigation. Default `"Main"`. */
   navLabel?: string
+  /**
+   * One `Banner`, or an array of them, drawn full width above the top bar.
+   * Several stack with the most severe `variant` first. The banners scroll
+   * away with the page; the top bar stays sticky.
+   */
+  banner?: React.ReactNode
   children?: React.ReactNode
 }
 
@@ -404,6 +411,73 @@ function Main({ id, fluid, className, children }: { id: string; fluid: boolean; 
   )
 }
 
+/**
+ * The `banner` slot's children, most severe `variant` first. A fragment is
+ * opened, so `<>{a}{b}</>` sorts like `[a, b]`; the sort is stable.
+ */
+function sortBanners(banner: React.ReactNode): React.ReactNode[] {
+  let nodes = React.Children.toArray(banner)
+  if (nodes.length === 1 && React.isValidElement(nodes[0]) && nodes[0].type === React.Fragment) {
+    nodes = React.Children.toArray((nodes[0].props as { children?: React.ReactNode }).children)
+  }
+  return nodes
+    .map((node, index) => ({ node, index, rank: bannerSeverity(node) }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map(({ node }) => node)
+}
+
+/**
+ * Keeps `--app-shell-banner-offset` on the shell at the height of the banners
+ * still on screen. The sticky sidebar and rail subtract it from the viewport
+ * height, so their foot (the user menu) is never pushed below the fold while
+ * a banner shows. It changes only while a banner is in view, so scrolling the
+ * rest of the page writes nothing.
+ */
+function useBannerOffset(
+  rootRef: React.RefObject<HTMLDivElement | null>,
+  bannersRef: React.RefObject<HTMLDivElement | null>,
+  enabled: boolean
+) {
+  React.useLayoutEffect(() => {
+    const root = rootRef.current
+    const banners = bannersRef.current
+    if (!enabled || !root || !banners) return
+    let frame = 0
+    let offset = -1
+    const apply = () => {
+      frame = 0
+      const next = Math.max(0, Math.round(banners.getBoundingClientRect().bottom))
+      if (next === offset) return
+      offset = next
+      root.style.setProperty("--app-shell-banner-offset", `${next}px`)
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(apply)
+    }
+    apply()
+    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("resize", schedule, { passive: true })
+    const observer = new ResizeObserver(schedule)
+    observer.observe(banners)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("resize", schedule)
+      observer.disconnect()
+      root.style.removeProperty("--app-shell-banner-offset")
+    }
+  }, [rootRef, bannersRef, enabled])
+}
+
+function mergeRefs<T>(...refs: (React.Ref<T> | undefined)[]) {
+  return (node: T | null) => {
+    for (const ref of refs) {
+      if (typeof ref === "function") ref(node)
+      else if (ref) ref.current = node
+    }
+  }
+}
+
 const topBar = "border-border bg-background/80 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-30 border-b backdrop-blur"
 
 // ---------------------------------------------------------------------------
@@ -443,6 +517,16 @@ const topBar = "border-border bg-background/80 supports-[backdrop-filter]:bg-bac
  * The shell sets `--app-shell-top-bar-height` to its sticky top bar's height,
  * so content that sticks below the bar, such as `DataTable`'s header, reads
  * it rather than hard-coding the height.
+ *
+ * `banner` takes a `Banner`, or an array of them, and draws them full width
+ * above the top bar, most severe first. They scroll away with the page while
+ * the top bar stays sticky:
+ *
+ * ```tsx
+ * <AppShell nav={nav} banner={<Banner variant="info">Maintenance tonight at 22:00 UTC.</Banner>}>
+ *   {children}
+ * </AppShell>
+ * ```
  */
 function AppShell({
   layout = "sidebar",
@@ -456,8 +540,10 @@ function AppShell({
   onCollapsedChange,
   fluid = false,
   navLabel = "Main",
+  banner,
   className,
   children,
+  ref,
   ...props
 }: AppShellProps) {
   const pathname = usePathname() ?? "/"
@@ -479,6 +565,12 @@ function AppShell({
   const [mobileOpen, setMobileOpen] = React.useState(false)
   const [searchOpen, setSearchOpen] = React.useState(false)
   const mainId = React.useId()
+
+  const banners = React.useMemo(() => sortBanners(banner), [banner])
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  const setRootRef = React.useMemo(() => mergeRefs(rootRef, ref), [ref])
+  const bannersRef = React.useRef<HTMLDivElement>(null)
+  useBannerOffset(rootRef, bannersRef, banners.length > 0)
 
   // A navigation closes the mobile menu.
   React.useEffect(() => setMobileOpen(false), [pathname])
@@ -516,9 +608,14 @@ function AppShell({
         // The sticky top bar's height, for content that sticks below it, such
         // as DataTable's header. The topnav bar adds its 1 px border to h-14.
         "[--app-shell-top-bar-height:3.5rem] data-[layout=topnav]:[--app-shell-top-bar-height:calc(3.5rem_+_1px)]",
+        // The sidebar and rail panels' height: the viewport, less the part of
+        // the banners still on screen, which useBannerOffset keeps in
+        // --app-shell-banner-offset as the page scrolls.
+        "[--app-shell-panel-height:calc(100dvh_-_var(--app-shell-banner-offset,0px))]",
         className
       )}
       {...props}
+      ref={setRootRef}
     >
       <a
         href={`#${mainId}`}
@@ -526,6 +623,11 @@ function AppShell({
       >
         Skip to content
       </a>
+      {banners.length > 0 ? (
+        <div ref={bannersRef} data-slot="app-shell-banners">
+          {banners}
+        </div>
+      ) : null}
       {layout === "topnav" ? <TopNavLayout {...shared} /> : null}
       {layout === "sidebar" ? <SidebarLayout {...shared} /> : null}
       {layout === "rail" ? <RailLayout {...shared} /> : null}
@@ -705,7 +807,7 @@ function SidebarLayout(p: LayoutProps) {
     <div className="flex min-h-dvh">
       <aside
         className={cn(
-          "border-sidebar-border bg-sidebar text-sidebar-foreground sticky top-0 hidden h-dvh shrink-0 flex-col border-r transition-[width] duration-200 md:flex",
+          "border-sidebar-border bg-sidebar text-sidebar-foreground sticky top-0 hidden h-(--app-shell-panel-height) shrink-0 flex-col border-r transition-[width] duration-200 md:flex",
           compact ? "w-14" : "w-60"
         )}
       >
@@ -814,7 +916,7 @@ function RailLayout(p: LayoutProps) {
   return (
     <div className="flex min-h-dvh">
       {/* Rail: one button per group */}
-      <div className="border-sidebar-border bg-sidebar text-sidebar-foreground sticky top-0 hidden h-dvh w-14 shrink-0 flex-col items-center gap-1 border-r py-2 md:flex">
+      <div className="border-sidebar-border bg-sidebar text-sidebar-foreground sticky top-0 hidden h-(--app-shell-panel-height) w-14 shrink-0 flex-col items-center gap-1 border-r py-2 md:flex">
         <Slot layout="rail" placement="rail" compact>
           {p.brand}
         </Slot>
@@ -884,7 +986,7 @@ function RailLayout(p: LayoutProps) {
       {panelOpen && browsed && browsed.items.length > 1 ? (
         <aside
           aria-label={browsed.label ? `${browsed.label} pages` : "Pages"}
-          className="border-border bg-surface sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r md:flex"
+          className="border-border bg-surface sticky top-0 hidden h-(--app-shell-panel-height) w-56 shrink-0 flex-col border-r md:flex"
         >
           <div className="flex h-14 shrink-0 items-center justify-between gap-2 px-3">
             <span className="eyebrow text-brand truncate">{browsed.label}</span>

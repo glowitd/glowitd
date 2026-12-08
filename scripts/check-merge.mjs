@@ -1,5 +1,6 @@
 // Verifies that cn() (tailwind-merge) understands every custom `text-*` utility
-// in the Glow token layer, by parsing globals.css directly.
+// in the Glow token layer, and reads every token colour as a `bg-`, `border-`
+// and `ring-` colour, by parsing globals.css directly.
 //
 //   node scripts/check-merge.mjs        # fails the process on any mis-merge
 //
@@ -77,6 +78,23 @@ for (const colour of colours) {
   }
 }
 
+// Every token colour is also a background, border and ring colour (`bg-field`,
+// `border-control-border`, `ring-field-invalid`). Each must replace another
+// colour in its group and sit beside the group's width or size utilities, or a
+// component's `className` override is silently kept or dropped.
+for (const colour of themeColours) {
+  for (const [prefix, size] of [
+    ["bg", "bg-cover"],
+    ["border", "border-2"],
+    ["ring", "ring-[3px]"],
+  ]) {
+    const c = `${prefix}-${colour}`
+    expect(`${prefix}-transparent ${c}`, c, `${c} is not read as a ${prefix} colour`)
+    expect(`${c} ${prefix}-transparent`, `${prefix}-transparent`, `${c} is not read as a ${prefix} colour`)
+    expect(`${size} ${c}`, `${size} ${c}`, `${c} must sit beside ${size}`)
+  }
+}
+
 if (failures.length) {
   console.error(`\n  tailwind-merge mis-merges ${failures.length} combination(s):\n`)
   for (const f of failures) console.error(`  FAIL  ${f}`)
@@ -85,6 +103,6 @@ if (failures.length) {
 }
 
 console.log(
-  `\n  ✓ cn() merges ${sizes.length} custom text sizes and ${colours.length} text colours ` +
-    `from globals.css correctly.\n`
+  `\n  ✓ cn() merges ${sizes.length} custom text sizes and ${colours.length} text colours, and ` +
+    `${themeColours.length} token colours as bg-, border- and ring- colours, from globals.css correctly.\n`
 )
