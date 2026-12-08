@@ -4,6 +4,7 @@
     "app-shell",
     "actions",
     "forms",
+    "multi-step",
     "data-display",
     "feedback",
     "overlays",

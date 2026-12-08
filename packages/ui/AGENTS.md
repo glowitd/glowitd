@@ -231,6 +231,28 @@ from a form or a URL with `isISODate`, and show one with `formatDate` or
 `formatDateRange`. For a month grid with no field, use `Calendar`; inside a popover you
 already own, such as a filter's, use `DateRangePickerPanel`.
 
+**Multi-step flows** — onboarding, checkout, an import, a setup: use `Wizard` for every
+multi-step process, never `ProcessSteps` or `Steps`, which are static explainers with no
+state. **The wizard owns navigation, never data**: keep the fields in one `useForm`
+across the steps, in a Server Action per step, or in a draft on the server.
+
+- Give it `steps={[{ id, label, optional? }]}`, a `WizardStep id="…"` for each, and one
+  `WizardFooter`. The wizard is one `<form>`, so Enter presses Next; a button of your own
+  inside a step needs `type="button"`.
+- `onNext(stepId, formData)` and `onComplete(formData)` may be async. Throw to stay on
+  the step: the wizard shows the message in an `Alert` and moves focus to it, as the auth
+  forms do.
+- Spread `useWizardUrlState()` onto it to keep the step in the URL (`?step=team`). Read
+  the same step in a Server Component with `parseWizardStep(await searchParams, steps,
+  { completed })`. In a `Dialog` or a `Sheet`, pass `step` and `onStepChange` from state
+  instead.
+- Pass `completed` (the steps the app saved) so a reader can leave and come back. In a
+  `linear` wizard, the default, a URL can never skip past the first step that is not
+  complete.
+- Each step's heading is an `h2`, announced as "Step 2 of 4: Team", and takes focus on
+  every step change. Pass `as="h3"` to each `WizardStep` under another `h2`.
+- `Stepper` alone shows progress the reader does not drive, such as an order's status.
+
 **Status** — `<Badge variant="success|warning|info|destructive|muted|secondary|outline">`
 (`Badge` also has `default`, `ghost` and `link`). For a whole message,
 `<Alert variant="success|warning|info|destructive">`, or `default` for a neutral one.
