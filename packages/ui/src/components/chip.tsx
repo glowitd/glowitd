@@ -11,6 +11,15 @@ type ChipProps = Omit<React.ComponentProps<typeof Badge>, "variant" | "asChild">
   removeLabel?: string
   /** Disables the remove button. */
   disabled?: boolean
+  /**
+   * More props for the remove button, such as `tabIndex={-1}` and a `ref`, for
+   * a field that moves focus between chips with the arrow keys, as `TagInput`
+   * does.
+   */
+  removeButtonProps?: Omit<
+    React.ComponentProps<"button">,
+    "type" | "onClick" | "aria-label" | "disabled" | "children"
+  >
 }
 
 /**
@@ -33,7 +42,15 @@ type ChipProps = Omit<React.ComponentProps<typeof Badge>, "variant" | "asChild">
  * Without `onRemove` the chip keeps the button's width, so a row measured
  * without buttons (to see how many chips fit) matches the row shown.
  */
-function Chip({ className, children, onRemove, removeLabel, disabled, ...props }: ChipProps) {
+function Chip({
+  className,
+  children,
+  onRemove,
+  removeLabel,
+  disabled,
+  removeButtonProps,
+  ...props
+}: ChipProps) {
   return (
     <Badge
       variant="secondary"
@@ -45,11 +62,15 @@ function Chip({ className, children, onRemove, removeLabel, disabled, ...props }
       <span className="truncate">{children}</span>
       {onRemove ? (
         <button
+          {...removeButtonProps}
           type="button"
           aria-label={removeLabel}
           disabled={disabled}
           onClick={onRemove}
-          className="focus-visible:ring-ring pointer-events-auto relative flex size-4 shrink-0 items-center justify-center rounded-full opacity-70 outline-none after:absolute after:-inset-1 after:content-[''] hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 disabled:pointer-events-none"
+          className={cn(
+            "focus-visible:ring-ring pointer-events-auto relative flex size-4 shrink-0 items-center justify-center rounded-full opacity-70 outline-none after:absolute after:-inset-1 after:content-[''] hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 disabled:pointer-events-none",
+            removeButtonProps?.className
+          )}
         >
           <XIcon className="size-3" />
         </button>
