@@ -450,10 +450,8 @@ function CartesianChart<Row extends object>({
   const [hidden, toggle] = useHidden()
   const line = kind !== "bar"
 
-  warnTooManySeries(
-    slot === "line-chart" ? "LineChart" : slot === "area-chart" ? "AreaChart" : "BarChart",
-    series.length,
-  )
+  const name = slot === "line-chart" ? "LineChart" : slot === "area-chart" ? "AreaChart" : "BarChart"
+  React.useEffect(() => warnTooManySeries(name, series.length), [name, series.length])
 
   const entries = series.map((s, i) => {
     const slotIndex = seriesColorSlot(i, s.color)
@@ -669,7 +667,7 @@ function DonutChart<Row extends object>({
   const context = formatContext(props)
   const [hidden, toggle] = useHidden()
 
-  warnTooManySeries("DonutChart", data.length, "segments")
+  React.useEffect(() => warnTooManySeries("DonutChart", data.length, "segments"), [data.length])
 
   const keys = data.map((row, index) => `${index}:${String(readField(row, category) ?? "")}`)
   const segments = data.map((row, index) => {

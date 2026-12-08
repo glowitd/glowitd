@@ -298,6 +298,9 @@ export function DonutEngine({ segments, label, renderTooltip }: DonutEngineProps
         data={data}
         dataKey="value"
         nameKey="name"
+        // From 12 o'clock, clockwise, as a share is read.
+        startAngle={90}
+        endAngle={-270}
         innerRadius="62%"
         outerRadius="92%"
         paddingAngle={segments.length > 1 ? 2 : 0}
