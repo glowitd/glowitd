@@ -96,6 +96,8 @@ export type FileUploadLabels = {
   rejectedSize: string
   /** A refused file past `maxFiles`. */
   rejectedCount: string
+  /** A refused extra file, when several are dropped on a one-file `FileUpload`. */
+  rejectedSingle: string
   /** Shown on a file when `onUpload` throws something with no message. */
   uploadFailed: string
   /** Shown on a file when `onRemove` throws. `{error}` is its message. */
@@ -154,6 +156,7 @@ export const FILE_UPLOAD_LABELS: FileUploadLabels = {
   rejectedType: "{name} isn't an accepted type: {types}",
   rejectedSize: "{name} is {size}; the limit is {limit}",
   rejectedCount: "{name} wasn't added; the limit is {max} files",
+  rejectedSingle: "{name} wasn't added; this takes one file",
   uploadFailed: "The upload failed. Try again.",
   removeFailed: "{name} wasn't removed: {error}",
   images: "images",
@@ -187,7 +190,8 @@ export function formatFileSize(bytes: number, locale: string): string {
   return new Intl.NumberFormat(locale, {
     style: "unit",
     unit: UNITS[unit],
-    unitDisplay: "short",
+    // Short "byte" is "7 byte" in English, so bytes are spelt out: "7 bytes".
+    unitDisplay: unit === 0 ? "long" : "short",
     maximumFractionDigits: unit === 0 ? 0 : 1,
   }).format(value)
 }

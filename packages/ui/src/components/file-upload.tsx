@@ -195,7 +195,6 @@ function FileUpload({
   const avatar = variant === "avatar"
   const multiple = avatar ? false : multipleProp
   const accept = acceptProp ?? (avatar ? ["image/*"] : undefined)
-  const acceptKey = accept?.join(",") ?? ""
 
   // The list: controlled when `value` is defined.
   const [own, setOwn] = React.useState<UploadedFile[]>(defaultValue)
@@ -367,7 +366,7 @@ function FileUpload({
       if (reason) {
         refused.push(reason)
       } else if (!multiple && accepted.length >= 1) {
-        refused.push(fillUploadLabel(labels.rejectedCount, { name: file.name, max: 1 }))
+        refused.push(fillUploadLabel(labels.rejectedSingle, { name: file.name }))
       } else if (multiple && maxFiles !== undefined && count >= maxFiles) {
         refused.push(fillUploadLabel(labels.rejectedCount, { name: file.name, max: maxFiles }))
       } else {
