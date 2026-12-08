@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sparkline",
+  "type": "registry:ui",
+  "title": "Sparkline",
+  "description": "Sparkline from the Glow design system.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://glowitd.dev/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/sparkline.tsx",
+      "target": "components/ui/sparkline.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype SparklineName =\n  | {\n      /** What the line shows and which way it goes, such as \"Deploys over the last 14 days, rising\". */\n      \"aria-label\": string\n      \"aria-hidden\"?: never\n    }\n  | {\n      /** Set when the text beside the line already says what it shows, as in `Stat`. */\n      \"aria-hidden\": true\n      \"aria-label\"?: never\n    }\n\nexport type SparklineProps = SparklineName & {\n  /** The values, oldest first. */\n  data: readonly number[]\n  /** `\"line\"` (default), or `\"area\"` to fill under it. */\n  variant?: \"line\" | \"area\"\n  /** In px. Default `80`. A `w-*` class in `className` overrides it, and the line stretches to fit. */\n  width?: number\n  /** In px. Default `24`. */\n  height?: number\n  className?: string\n}\n\n/** Room for half the stroke, so the top and bottom points are not clipped. */\nconst INSET = 1.5\n\n/** The line through the values, scaled to the box. */\nfunction points(data: readonly number[], width: number, height: number): [number, number][] {\n  const values = data.filter((value) => Number.isFinite(value))\n  if (values.length === 0) return []\n  const min = Math.min(...values)\n  const max = Math.max(...values)\n  const range = max - min\n  const y = (value: number) =>\n    range === 0 ? height / 2 : INSET + (1 - (value - min) / range) * (height - INSET * 2)\n  if (values.length === 1)\n    return [\n      [0, y(values[0]!)],\n      [width, y(values[0]!)],\n    ]\n  const step = width / (values.length - 1)\n  return values.map((value, i) => [i * step, y(value)])\n}\n\nconst round = (n: number) => Math.round(n * 100) / 100\n\n/**\n * A tiny trend line with no axes, drawn as a plain SVG path. It has no\n * `\"use client\"`, so it renders on the server and costs almost nothing:\n * put one in each of hundreds of `DataTable` cells. It draws in\n * `currentColor`, so set its colour with a text colour class.\n *\n * Give it an `aria-label` that says what it shows and which way it goes, or\n * `aria-hidden` when the text beside it already does.\n *\n * ```tsx\n * <Sparkline\n *   aria-label=\"Deploys over the last 14 days, rising\"\n *   data={[12, 14, 11, 18, 21, 19, 24, 22, 27, 25, 31, 29, 33, 36]}\n *   className=\"text-success\"\n * />\n * ```\n */\nfunction Sparkline({\n  data,\n  variant = \"line\",\n  width = 80,\n  height = 24,\n  className,\n  ...name\n}: SparklineProps) {\n  const line = points(data, width, height)\n  const path = line.map(([x, y], i) => `${i === 0 ? \"M\" : \"L\"}${round(x)} ${round(y)}`).join(\" \")\n  const area = line.length > 0 ? `${path} L${width} ${height} L0 ${height} Z` : \"\"\n\n  return (\n    <svg\n      data-slot=\"sparkline\"\n      role={name[\"aria-hidden\"] ? undefined : \"img\"}\n      {...name}\n      width={width}\n      height={height}\n      viewBox={`0 0 ${width} ${height}`}\n      preserveAspectRatio=\"none\"\n      fill=\"none\"\n      className={cn(\"shrink-0 overflow-visible\", className)}\n    >\n      {variant === \"area\" && area ? (\n        <path d={area} fill=\"currentColor\" fillOpacity={0.15} stroke=\"none\" />\n      ) : null}\n      {path ? (\n        <path\n          d={path}\n          stroke=\"currentColor\"\n          strokeWidth={1.5}\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          vectorEffect=\"non-scaling-stroke\"\n        />\n      ) : null}\n    </svg>\n  )\n}\n\nexport { Sparkline }\n"
+    }
+  ]
+}

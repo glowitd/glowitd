@@ -1,6 +1,6 @@
 ---
 title: Data display
-description: "Card, Table, DataTable, FilterBar, DescriptionList, Stat, Badge, StatusDot, Avatar, AvatarGroup, Accordion, Collapsible and Carousel: when to use each in an app screen, with live examples."
+description: "Card, Table, DataTable, FilterBar, DescriptionList, Stat, the charts, Sparkline, Badge, StatusDot, Avatar, AvatarGroup, Accordion, Collapsible and Carousel: when to use each in an app screen, with live examples."
 eyebrow: Components
 ---
 
@@ -2205,8 +2205,371 @@ export function ProjectMetrics() {
 
 </ComponentPreview>
 
-In `ProjectMetrics`, the latency trend renders red and the error-rate trend green. For a band of big
+In `ProjectMetrics`, the latency trend renders red and the error-rate trend green.
+
+### Show the trend behind the number with `sparkline`
+
+`sparkline` takes the values behind `value`, oldest first, and draws them as a
+[`Sparkline`](#sparkline) under it. Its colour follows the trend, as the arrow does:
+`text-success` when the number moved the good way, `text-destructive` when it moved the bad
+way, and `text-muted-foreground` with no `trend`. The line is hidden from screen readers,
+because `value` and `trend` already say what it shows. `Stat` stays a Server Component.
+
+<ComponentPreview>
+
+```tsx title="components/deploy-metrics.tsx"
+import { Stat } from "@glowitd/ui"
+
+export function DeployMetrics() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-3">
+      <Stat
+        label="Deployments today"
+        value="248"
+        trend={{ direction: "up", value: "+18%" }}
+        sparkline={[180, 192, 175, 210, 204, 231, 248]}
+      />
+      <Stat
+        label="p95 latency"
+        value="182 ms"
+        trend={{ direction: "up", value: "+24 ms", inverted: true }}
+        sparkline={[150, 149, 158, 161, 170, 176, 182]}
+      />
+      <Stat label="Building now" value="37" sparkline={[31, 35, 33, 36, 34, 38, 37]} />
+    </div>
+  )
+}
+```
+
+</ComponentPreview> For a band of big
 numbers on a landing page, use `StatsBand` from the [marketing blocks](/docs/marketing).
+
+## Charts
+
+Use a chart when the shape of the numbers matters more than any one of them: a trend over
+the last 14 days, how regions compare, what share of deploys went to production. For one
+number, use [`Stat`](#stat); to read or sort exact values, use [`DataTable`](#datatable).
+
+There are four, and they take the same props:
+
+| Chart | Use it for |
+| --- | --- |
+| `LineChart` | A trend over time or over an ordered category |
+| `AreaChart` | The same, when the volume matters; `stacked` for parts of a whole over time |
+| `BarChart` | Comparing categories; `stacked`, and `layout="horizontal"` for long category names |
+| `DonutChart` | Parts of one whole, at most five segments |
+
+The data is rows, as in `DataTable`. A cartesian chart takes `data`, `x` (the row field on
+the x axis) and `series`, a `ChartSeries` for each field to plot: its `key`, its `label` in
+the legend, tooltip and table, and optionally a `color` from `1` to `5`. `aria-label` is
+required: it names the chart for screen readers.
+
+The charts are client components, because the chart measures its container in the
+browser. Render them from a Server Component as they are: the server renders a box of
+exactly `height` (default `240` px), so nothing shifts when the chart draws into it. The
+width always fills the container.
+
+### LineChart
+
+<ComponentPreview>
+
+```tsx title="components/deploys-chart.tsx"
+import { LineChart, type ChartSeries } from "@glowitd/ui"
+
+type Day = { day: string; production: number; preview: number }
+
+const days: Day[] = [
+  { day: "2026-11-30", production: 41, preview: 96 },
+  { day: "2026-12-01", production: 44, preview: 101 },
+  { day: "2026-12-02", production: 39, preview: 104 },
+  { day: "2026-12-03", production: 47, preview: 99 },
+  { day: "2026-12-04", production: 52, preview: 108 },
+  { day: "2026-12-05", production: 57, preview: 112 },
+]
+
+const series: ChartSeries<Day>[] = [
+  { key: "production", label: "Production" },
+  { key: "preview", label: "Preview" },
+]
+
+export function DeploysChart() {
+  return (
+    <LineChart
+      aria-label="Deploys per day by environment"
+      description="Production deploys rose from 41 to 57 a day; preview deploys from 96 to 112."
+      data={days}
+      x="day"
+      xType="date"
+      xLabel="Day"
+      series={series}
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+`curve` is `"monotone"` (default), a smooth curve through every point, or `"linear"`.
+`dots` marks every point, for a few points that each matter. Each line, and the edge of each
+area in an `AreaChart`, has its own dash pattern as well as its colour (solid, dashed,
+dotted, dash-dot, long dashes), so colour is never the only way to tell the series apart.
+
+### AreaChart
+
+`stacked` stacks the series, so the top edge is the total and each band is one part of it.
+
+<ComponentPreview>
+
+```tsx title="components/build-minutes-chart.tsx"
+import { AreaChart } from "@glowitd/ui"
+
+const months = [
+  { month: "2026-07-01", free: 1200, team: 3400, enterprise: 5200 },
+  { month: "2026-08-01", free: 1350, team: 3610, enterprise: 5480 },
+  { month: "2026-09-01", free: 1290, team: 3900, enterprise: 5900 },
+  { month: "2026-10-01", free: 1480, team: 4120, enterprise: 6230 },
+  { month: "2026-11-01", free: 1610, team: 4480, enterprise: 6610 },
+  { month: "2026-12-01", free: 1700, team: 4750, enterprise: 7020 },
+]
+
+export function BuildMinutesChart() {
+  return (
+    <AreaChart
+      aria-label="Build minutes by plan, last 6 months"
+      data={months}
+      x="month"
+      xType="date"
+      xLabel="Month"
+      stacked
+      series={[
+        { key: "free", label: "Free" },
+        { key: "team", label: "Team" },
+        { key: "enterprise", label: "Enterprise" },
+      ]}
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+### BarChart
+
+Upright columns by default. `layout="horizontal"` lays the bars along the x axis with the
+categories down the side, which keeps long names readable on a phone. `stacked` puts the
+series in one bar per category.
+
+<ComponentPreview>
+
+```tsx title="components/revenue-by-project.tsx"
+import { BarChart } from "@glowitd/ui"
+
+const projects = [
+  { project: "web-storefront", revenue: 61900 },
+  { project: "checkout-service", revenue: 48200 },
+  { project: "search-api", revenue: 30400 },
+  { project: "billing", revenue: 18750 },
+]
+
+export function RevenueByProject() {
+  return (
+    <BarChart
+      aria-label="Monthly revenue by project"
+      data={projects}
+      x="project"
+      xLabel="Project"
+      layout="horizontal"
+      valueType="currency"
+      series={[{ key: "revenue", label: "Revenue" }]}
+    />
+  )
+}
+```
+
+</ComponentPreview>
+
+### DonutChart
+
+`DonutChart` takes `data`, `category` (the field that names each segment) and `value` (the
+field that sizes it). `centerLabel` goes in the hole, such as the total.
+
+<ComponentPreview>
+
+```tsx title="components/environment-share.tsx"
+import { DonutChart } from "@glowitd/ui"
+
+const environments = [
+  { environment: "Preview", deploys: 1290 },
+  { environment: "Production", deploys: 412 },
+  { environment: "Development", deploys: 318 },
+  { environment: "Other", deploys: 265 },
+]
+
+export function EnvironmentShare() {
+  return (
+    <div className="max-w-sm">
+      <DonutChart
+        aria-label="Deploys by environment this month"
+        data={environments}
+        category="environment"
+        value="deploys"
+        categoryLabel="Environment"
+        valueLabel="Deploys"
+        centerLabel={
+          <>
+            <span className="text-2xl font-semibold tabular-nums">2,285</span>
+            <span className="text-xs text-muted-foreground">deploys</span>
+          </>
+        }
+      />
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+### Keep to five series
+
+A chart has five colours, `chart-1` to `chart-5`, and gives them out in order unless a
+series sets `color`. Past five, it warns in development: a sixth colour would have to be
+invented, and a reader cannot tell six similar hues apart. Fold the smallest series or
+segments into one "Other" before you pass them, as `EnvironmentShare` does.
+
+Each colour reaches at least 3:1 against `background`, `card` and `popover` in both themes,
+as `pnpm check:contrast` checks. The lowest is `chart-1` in the light theme, at 5.02:1. The
+colours go into the chart as CSS variables, so a chart is right on the server's first paint
+and changes with the theme.
+
+### Format values with `valueType`
+
+Values format the way `DataTable` formats a column of the same type, through `Intl`:
+`valueType` is `"number"` (default), `"currency"` (with `currency`, default `"USD"`) or
+`"percent"`, where `0.25` is 25%. `format` takes `Intl.NumberFormatOptions` laid over the
+type's own. Set them on the chart, and on a series to override it for that series. The
+value axis prints compact numbers (`$50K`); the tooltip and table print them in full.
+
+`xType` says what the x axis holds: `"category"` (default), `"number"`, or `"date"`, which
+takes an `ISODate` (`"2026-12-05"`) or an ISO 8601 date-time string. Dates and numbers
+format with `locale` (default `"en-US"`) and `timeZone` (default `"UTC"`), the same defaults
+as `DataTable`, so the server and the browser print the same labels.
+
+### Hide a series from the legend
+
+The legend shows when a chart has two or more series or segments; `legend` turns it on or
+off. Each entry is a button with `aria-pressed`: press it to hide that series, and again to
+show it. A hidden series keeps its colour, so the others do not change colour. The last
+series showing cannot be hidden.
+
+### Read a chart with the keyboard
+
+A chart takes focus with Tab, which shows the tooltip on the first point. The left and
+right arrow keys move it between points; on a `layout="horizontal"` `BarChart` the up and
+down arrow keys do too. The legend's buttons come next in the tab order.
+
+Each chart is a `figure` named by its `aria-label`, with `description` as its description.
+It also renders its data as a table that only screen readers reach, with a column for `x`
+(headed by `xLabel`) and one for each series. `table="toggle"` adds a "Show as table" button
+under the chart that shows the table to everyone. `table={false}` leaves it out, for when a
+`DataTable` on the page already holds the same data.
+
+### Show loading, empty and error states
+
+`loading` shows a `Skeleton` of the chart's height. An empty `data` shows `emptyText`
+(default "No data") centred in the same box. A failed load is yours to show: render
+[`ErrorState`](/docs/components/feedback#errorstate) in place of the chart.
+
+The charts draw SVG, which slows past a few thousand points. Aggregate a long series on the
+server, by hour or by day, before you pass it. Animation follows the chart library's
+defaults, and is off when the reader has set `prefers-reduced-motion: reduce`.
+
+### Translate the labels with `CHART_LABELS`
+
+Every string a chart shows is in `CHART_LABELS`: `empty`, `showTable`, `hideTable`, and the
+legend buttons' hints `showSeries` and `hideSeries`, which are templates such as
+`"Hide {series}"`. Pass any of them as `labels`.
+
+```tsx title="components/deploys-chart-fr.tsx"
+import { LineChart, type ChartLabelsInput } from "@glowitd/ui"
+
+const labels: ChartLabelsInput = {
+  empty: "Aucune donnée",
+  showTable: "Afficher le tableau",
+  hideTable: "Masquer le tableau",
+  showSeries: "Afficher {series}",
+  hideSeries: "Masquer {series}",
+}
+
+export function DeploysChartFr({ days }: { days: { day: string; deploys: number }[] }) {
+  return (
+    <LineChart
+      aria-label="Déploiements par jour"
+      data={days}
+      x="day"
+      xType="date"
+      xLabel="Jour"
+      locale="fr-FR"
+      table="toggle"
+      labels={labels}
+      series={[{ key: "deploys", label: "Déploiements" }]}
+    />
+  )
+}
+```
+
+### The chart types
+
+The props are typed for your rows: `LineChartProps`, `AreaChartProps`, `BarChartProps` and
+`DonutChartProps`. The first three extend `CartesianChartProps`, and all four extend
+`ChartBaseProps`. A series is a `ChartSeries`, its colour a `ChartColor` and its formatting
+a `ChartValueFormat`, with `valueType` a `ChartValueType`; `xType` is a `ChartXType`, and
+`labels` a `ChartLabelsInput` laid over `ChartLabels`. None of them names the chart library
+underneath, so it can be replaced without breaking your app.
+
+For a chart library of your own, on a canvas, see
+[`getToken`, `chartColors` and `tokenVar`](/docs/components/theming#gettoken-chartcolors-and-tokenvar).
+
+## Sparkline
+
+Use it for a tiny trend with no axes: under a `Stat`, or in hundreds of `DataTable` cells.
+It is a plain SVG path with no `"use client"`, so it renders on the server and costs almost
+nothing. It draws in `currentColor`: set its colour with a text colour class.
+
+`data` is the values, oldest first. `variant` is `"line"` (default) or `"area"`, which fills
+under the line. `width` and `height` default to 80 × 24 px; a `w-*` class stretches it, and
+the stroke stays 1.5 px.
+
+Give it an `aria-label` that says what it shows and which way it goes, such as "Deploys over
+the last 14 days, rising". When the text beside it already says that, pass `aria-hidden`
+instead, as `Stat` does. `SparklineProps` requires one or the other.
+
+<ComponentPreview>
+
+```tsx title="components/project-trends.tsx"
+import { Sparkline } from "@glowitd/ui"
+
+export function ProjectTrends() {
+  return (
+    <div className="flex flex-wrap items-center gap-8">
+      <Sparkline
+        aria-label="Deploys over the last 14 days, rising"
+        data={[12, 14, 11, 18, 21, 19, 24, 22, 27, 25, 31, 29, 33, 36]}
+        className="text-success"
+      />
+      <Sparkline
+        aria-label="Error rate over the last 14 days, falling"
+        data={[9, 8, 9, 7, 7, 6, 6, 5, 6, 4, 4, 3, 3, 2]}
+        className="text-brand"
+        variant="area"
+        width={120}
+        height={32}
+      />
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
 
 ## Badge
 
