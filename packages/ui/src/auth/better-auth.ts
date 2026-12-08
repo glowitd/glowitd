@@ -49,6 +49,12 @@ import { SOCIAL_PROVIDERS, type SocialProviderId } from "./providers"
 type AuthResult = { data?: unknown; error?: { code?: string; message?: string } | null }
 
 /**
+ * A client call, typed as a method so a real client's narrower argument type
+ * is accepted (method bivariance; see `BetterAuthClientLike`).
+ */
+type AuthCall = { call(args: Record<string, unknown>): Promise<AuthResult> }["call"]
+
+/**
  * The subset of a Better Auth client this adapter uses. Every member is
  * optional: a project without the magic-link plugin simply gets no
  * `onMagicLink` handler back.
@@ -73,8 +79,12 @@ export type BetterAuthClientLike = {
   }
   /** Better Auth 1.2 and later. The only reset-request method from 1.4. */
   requestPasswordReset?(args: Record<string, unknown>): Promise<AuthResult>
-  /** The older name, removed in Better Auth 1.4. Used only when `requestPasswordReset` is absent. */
-  forgetPassword?(args: Record<string, unknown>): Promise<AuthResult>
+  /**
+   * The older name, removed in Better Auth 1.4. Used only when
+   * `requestPasswordReset` is absent. With `emailOTPClient()` on Better Auth
+   * 1.4 and later it is a namespace instead, holding `emailOtp`.
+   */
+  forgetPassword?: AuthCall | { emailOtp?(args: Record<string, unknown>): Promise<AuthResult> }
   resetPassword?(args: Record<string, unknown>): Promise<AuthResult>
   sendVerificationEmail?(args: Record<string, unknown>): Promise<AuthResult>
   /** The `twoFactorClient()` plugin. */
@@ -265,7 +275,8 @@ export function createBetterAuthHandlers(
 
     async onRequestReset({ email }: { email: string }) {
       // Renamed in Better Auth: `forgetPassword` was removed in 1.4.
-      const request = client.requestPasswordReset ?? client.forgetPassword
+      const legacy = typeof client.forgetPassword === "function" ? client.forgetPassword : undefined
+      const request = client.requestPasswordReset ?? legacy
       if (!request) throw new Error("Password reset is not enabled.")
       unwrap(await request({ email, redirectTo: resetPasswordURL }))
     },

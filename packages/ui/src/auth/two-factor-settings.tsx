@@ -270,8 +270,9 @@ function ScanStep({
  * in a `variant="danger"` section, "Turn off two-factor" (password, in an
  * `AlertDialog`).
  *
- * `enabled` is the state on the server, read from the session. The component
- * follows its own progress until the next change of `enabled`. It renders one
+ * `enabled` is the state on the server, read from the session. A change to it
+ * is followed whenever no flow is in progress, so a session refetch part-way
+ * through setup does not skip the backup codes. It renders one
  * `SettingsSection`, or two when two-factor is on; each title is an `h2`
  * unless you pass `as`.
  */
@@ -294,10 +295,13 @@ function TwoFactorSettings({
   const [confirmOff, setConfirmOff] = React.useState(false)
   const [notice, setNotice] = React.useState<string | null>(null)
 
-  // A new `enabled` from the server wins over local progress.
+  // A new `enabled` from the server is followed, except in the middle of a
+  // flow: confirming the first code turns two-factor on at the server, and a
+  // session refetch then must not skip the backup codes still to be shown.
+  const stepRef = React.useRef(step)
+  stepRef.current = step
   React.useEffect(() => {
-    setOn(enabled)
-    setStep({ name: "idle" })
+    if (stepRef.current.name === "idle") setOn(enabled)
   }, [enabled])
 
   const reset = () => setStep({ name: "idle" })
