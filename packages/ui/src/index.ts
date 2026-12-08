@@ -599,6 +599,7 @@ export {
   SocialButtons,
   type SocialButtonProps,
   type SocialButtonsProps,
+  type SocialErrorHandler,
   type SocialSignInHandler,
 } from "./auth/social-buttons"
 export {

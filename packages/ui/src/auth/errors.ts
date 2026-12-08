@@ -54,11 +54,34 @@ const MESSAGES: Record<string, string> = {
   TOO_MANY_REQUESTS: "Too many attempts. Wait a minute and try again.",
   RATE_LIMITED: "Too many attempts. Wait a minute and try again.",
   // --- social --------------------------------------------------------------
+  // `signIn.social` returns these codes. A failure after the provider has
+  // identified the person arrives as `OAUTH_LINK_ERROR`, with the reason in
+  // the message ("signup disabled"), which `errorMessage` looks up here.
   ACCOUNT_NOT_LINKED:
     "That email is already registered with a different sign-in method. Use the one you signed up with.",
   SOCIAL_ACCOUNT_ALREADY_LINKED: "That account is already linked to another user.",
   PROVIDER_NOT_FOUND: "That sign-in provider isn't configured. Contact support.",
+  ID_TOKEN_NOT_SUPPORTED: "That provider can't sign you in this way. Use another sign-in method.",
+  FAILED_TO_GET_USER_INFO:
+    "The provider didn't send your details. Try again, or use another sign-in method.",
+  USER_EMAIL_NOT_FOUND:
+    "The provider didn't share your email address. Allow it when the provider asks, or use another sign-in method.",
+  SIGNUP_DISABLED:
+    "New accounts can't be created with that provider. Sign in the way you created your account.",
+  UNABLE_TO_CREATE_USER: "Your account couldn't be created. Try again.",
+  UNABLE_TO_CREATE_SESSION: "You couldn't be signed in. Try again.",
+  UNABLE_TO_LINK_ACCOUNT:
+    "That provider couldn't be linked to your account. Try again, or sign in the way you created your account.",
+  UNABLE_TO_UPDATE_ACCOUNT: "Your account couldn't be updated. Try again.",
+  // --- network -------------------------------------------------------------
+  NETWORK_ERROR: "The server couldn't be reached. Check your connection and try again.",
 }
+
+/**
+ * What `fetch` rejects with when the network fails, in Chromium, Firefox and
+ * Safari. The Better Auth client lets that rejection through.
+ */
+const NETWORK_FAILURE = /^(failed to fetch|networkerror when attempting to fetch resource\.?|load failed)$/i
 
 const FALLBACK = "Something went wrong. Try again."
 
@@ -66,7 +89,7 @@ const FALLBACK = "Something went wrong. Try again."
  * Best-effort friendly message for anything thrown by an auth handler.
  *
  * Recognises a Better Auth error code (on `.code`, or as the message itself),
- * a plain `Error`, and a bare string. Anything else becomes the generic
+ * a failed `fetch` (`NETWORK_ERROR`), a plain `Error`, and a bare string. Anything else becomes the generic
  * fallback rather than leaking an internal message into the UI.
  */
 export function errorMessage(cause: unknown): string {
@@ -74,6 +97,14 @@ export function errorMessage(cause: unknown): string {
 
   if (cause && typeof cause === "object") {
     const record = cause as { code?: unknown; message?: unknown; statusText?: unknown }
+
+    if (
+      cause instanceof TypeError &&
+      typeof record.message === "string" &&
+      NETWORK_FAILURE.test(record.message.trim())
+    ) {
+      return MESSAGES.NETWORK_ERROR ?? FALLBACK
+    }
 
     if (typeof record.code === "string" && MESSAGES[record.code]) {
       return MESSAGES[record.code]

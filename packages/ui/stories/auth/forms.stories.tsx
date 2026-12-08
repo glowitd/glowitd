@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react"
 
 import { AuthHeader } from "../../src/auth/auth-layout"
 import { createBetterAuthHandlers } from "../../src/auth/better-auth"
+import { AUTH_ERROR_MESSAGES } from "../../src/auth/errors"
 import { AUTH_HANDLER_KEYS } from "../../src/auth/handler-keys"
 import { SignInForm } from "../../src/auth/sign-in-form"
 import { SignUpForm } from "../../src/auth/sign-up-form"
@@ -13,6 +14,7 @@ import { TwoFactorSettings } from "../../src/auth/two-factor-settings"
 import { VerifyCodeForm } from "../../src/auth/verify-code-form"
 import { Label } from "../../src/components/label"
 import { fakeHandler, happyHandlers } from "./_fixtures"
+import { expectSocialFailure } from "./_play"
 
 const meta: Meta = { title: "Auth/Forms", parameters: { layout: "centered" } }
 export default meta
@@ -104,6 +106,67 @@ export const SignInFailure: Story = {
       />
     </Frame>
   ),
+}
+
+/** Rejects as the adapter does: an `Error` carrying Better Auth's code and message. */
+function failingSocial(code: string, message = code) {
+  return async () => {
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    throw Object.assign(new Error(message), { code })
+  }
+}
+
+export const SocialFailure: Story = {
+  name: "Sign in — social provider fails",
+  render: () => (
+    <Frame>
+      <AuthHeader title="Sign in" description="Press a provider to see the error state." />
+      <SignInForm
+        {...happyHandlers}
+        onSocial={failingSocial("PROVIDER_NOT_FOUND", "Provider not found")}
+        providers={["google", "microsoft", "github"]}
+        forgotPasswordHref="#"
+        signUpHref="#"
+      />
+    </Frame>
+  ),
+  play: ({ canvasElement }) =>
+    expectSocialFailure(canvasElement, "github", AUTH_ERROR_MESSAGES.PROVIDER_NOT_FOUND),
+}
+
+export const SignUpSocialFailure: Story = {
+  name: "Sign up — social provider fails",
+  render: () => (
+    <Frame>
+      <AuthHeader title="Create an account" description="Press a provider to see the error state." />
+      <SignUpForm
+        {...happyHandlers}
+        onSocial={failingSocial("OAUTH_LINK_ERROR", "signup disabled")}
+        providers={["google", "microsoft", "github", "facebook", "bitbucket"]}
+        signInHref="#"
+      />
+    </Frame>
+  ),
+  play: ({ canvasElement }) =>
+    expectSocialFailure(canvasElement, "bitbucket", AUTH_ERROR_MESSAGES.SIGNUP_DISABLED),
+}
+
+export const SocialButtonsFailure: Story = {
+  name: "Social buttons on their own — provider fails",
+  render: () => (
+    <Frame>
+      <SocialButtons
+        providers={["google", "microsoft"]}
+        onSocial={async () => {
+          await new Promise((resolve) => setTimeout(resolve, 600))
+          // What `fetch` rejects with in Chromium when the network is down.
+          throw new TypeError("Failed to fetch")
+        }}
+      />
+    </Frame>
+  ),
+  play: ({ canvasElement }) =>
+    expectSocialFailure(canvasElement, "google", AUTH_ERROR_MESSAGES.NETWORK_ERROR),
 }
 
 export const SignUp: Story = {

@@ -46,3 +46,50 @@ export async function typeCode(root: ParentNode, value: string) {
     value
   )
 }
+
+/**
+ * Presses the social button for `provider`, whose handler rejects, and fails
+ * the story unless: the pressed button shows a spinner while the other social
+ * and submit buttons are disabled; then the alert shows `message` and has
+ * focus, the buttons are enabled again, and no rejection went unhandled.
+ */
+export async function expectSocialFailure(root: HTMLElement, provider: string, message: string) {
+  const unhandled: unknown[] = []
+  const onUnhandled = (event: PromiseRejectionEvent) => unhandled.push(event.reason)
+  window.addEventListener("unhandledrejection", onUnhandled)
+  try {
+    const pressed = await waitFor(() =>
+      root.querySelector<HTMLButtonElement>(`button[data-provider="${provider}"]:not(:disabled)`)
+    )
+    const others = [
+      ...root.querySelectorAll<HTMLButtonElement>('button[data-provider], button[type="submit"]'),
+    ].filter((el) => el !== pressed)
+    pressed.click()
+
+    await waitFor(() => pressed.querySelector('[data-slot="spinner"]'))
+    const enabled = others.filter((el) => !el.disabled)
+    if (enabled.length > 0) {
+      const names = enabled.map((el) => el.dataset.provider ?? el.textContent)
+      throw new Error(`Still enabled while ${provider} runs: ${names.join(", ")}`)
+    }
+
+    const alert = await waitFor(() =>
+      [...root.querySelectorAll<HTMLElement>('[data-slot="alert"]')].find((el) =>
+        el.textContent?.includes(message)
+      )
+    )
+    await waitFor(() => document.activeElement === alert)
+    if (pressed.disabled || pressed.querySelector('[data-slot="spinner"]')) {
+      throw new Error(`The ${provider} button is still pending after the failure`)
+    }
+    if (others.some((el) => el.disabled)) {
+      throw new Error("Buttons stayed disabled after the failure")
+    }
+
+    // An unhandled rejection is reported in a later task, so give it one.
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    if (unhandled.length > 0) throw new Error(`Unhandled rejection: ${String(unhandled[0])}`)
+  } finally {
+    window.removeEventListener("unhandledrejection", onUnhandled)
+  }
+}
