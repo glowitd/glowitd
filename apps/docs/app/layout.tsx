@@ -18,8 +18,8 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-glow-mono", 
  * canonical here on purpose: every page would inherit it and claim to be "/".
  */
 export const metadata: Metadata = {
-  // Resolves every relative metadata URL. The host is not live yet (#13); this
-  // is correct as soon as it is.
+  // Resolves every relative metadata URL against `homepage` in
+  // packages/ui/package.json.
   metadataBase: new URL(site.url),
   title: { default: site.name, template: `%s · ${site.name}` },
   description: site.description,

@@ -1728,6 +1728,7 @@ opened. Resolve it where you query with `resolveDateRangePreset`, which runs on 
 server; `isDateRangePresetId` and `isISODate` drop a bad value first:
 
 ```tsx title="app/orders/page.tsx"
+import { Suspense } from "react"
 import {
   PageHeader,
   formatDateRange,
@@ -1737,9 +1738,18 @@ import {
   type DateRangeValue,
 } from "@glowitd/ui"
 
-type Search = { created?: string; createdFrom?: string; createdTo?: string }
+type Search = Promise<{ created?: string; createdFrom?: string; createdTo?: string }>
 
-export default async function OrdersPage({ searchParams }: { searchParams: Promise<Search> }) {
+export default function OrdersPage({ searchParams }: { searchParams: Search }) {
+  return (
+    <Suspense fallback={<PageHeader title="Orders" />}>
+      <Orders searchParams={searchParams} />
+    </Suspense>
+  )
+}
+
+// Reads the URL, so it renders on each request, inside the Suspense boundary.
+async function Orders({ searchParams }: { searchParams: Search }) {
   const { created, createdFrom, createdTo } = await searchParams
 
   const range: DateRangeValue | undefined = isDateRangePresetId(created)

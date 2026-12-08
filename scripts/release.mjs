@@ -6,19 +6,38 @@
  *
  *   --dry-run            Print what would change; write nothing.
  *   --summary "text"     One line for the changelog entry's description.
+ *                        Overrides the release notes file's `summary`.
  *   --since <ref>        Override the starting point (default: the last v* tag).
  *
  * What it does, in order:
  *
  *   1. Works out the next version from `packages/ui/package.json`.
- *   2. Reads the commits since the last release tag and buckets them into
- *      Keep a Changelog sections using their conventional-commit type. The
- *      breaking-changes callout takes the text of each `BREAKING CHANGE:`
- *      footer, and major bumps of the package's dependencies are listed even
- *      though `chore(deps)` is otherwise omitted.
- *   3. Writes `apps/docs/content/changelog/vX-Y-Z.mdx`, so the docs site's
+ *   2. Reads the commits since the last release tag, merges left out, and
+ *      buckets them into Keep a Changelog sections using their
+ *      conventional-commit type. The breaking-changes callout takes the text of
+ *      each `BREAKING CHANGE:` footer, and major bumps of the package's
+ *      dependencies are listed even though `chore(deps)` is otherwise omitted.
+ *      A subject that is not a Conventional Commit is listed under Changed,
+ *      with a warning.
+ *   3. Reads the version's release notes from `apps/docs/content/release-notes/`,
+ *      if they exist (see RELEASE NOTES below).
+ *   4. Writes `apps/docs/content/changelog/vX-Y-Z.mdx`, so the docs site's
  *      release history is part of the release rather than an afterthought.
- *   4. Writes the new version to both package.json files.
+ *   5. Writes the new version to both package.json files.
+ *
+ * RELEASE NOTES. The workflow writes the entry and publishes it in one run, so
+ * anything a person writes for a release has to be in the repository first.
+ * For version X.Y.Z, two optional files:
+ *
+ *   apps/docs/content/release-notes/vX-Y-Z.md
+ *     Frontmatter `summary: "…"` is the entry's description when `--summary` is
+ *     not passed. The body is MDX, placed after the breaking-changes callout,
+ *     so it reaches the docs site and the GitHub Release.
+ *   apps/docs/content/release-notes/vX-Y-Z-exclude.txt
+ *     One commit SHA (7 or more characters) per line; `#` starts a comment.
+ *     Those commits are left out of the entry's sections: a fix to a component
+ *     that is new in the same release, for example. A breaking commit's footer
+ *     stays in the callout even when it is listed.
  *
  * It deliberately does NOT commit, tag, push or publish. The release workflow
  * does those, so that running this locally is always safe.
@@ -33,6 +52,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
 const PKG = join(ROOT, "packages/ui/package.json")
 const ROOT_PKG = join(ROOT, "package.json")
 const CHANGELOG_DIR = join(ROOT, "apps/docs/content/changelog")
+const NOTES_DIR = join(ROOT, "apps/docs/content/release-notes")
 
 /* ------------------------------------------------------------------ args */
 
@@ -99,18 +119,59 @@ const since = lastTag()
 const range = since ? `${since}..HEAD` : "HEAD"
 
 // %H unit-separated from %s and %b so multi-line bodies survive the split.
+// Merge commits are left out: their subjects ("Merge v1 into feat/…") say
+// nothing to someone upgrading, and the commits they merge are listed anyway.
 const RECORD = "\x1e"
 const FIELD = "\x1f"
-const raw = git("log", range, `--pretty=format:%H${FIELD}%s${FIELD}%b${RECORD}`)
+const raw = git("log", "--no-merges", range, `--pretty=format:%H${FIELD}%s${FIELD}%b${RECORD}`)
 
 const commits = raw
   .split(RECORD)
   .map((entry) => entry.trim())
   .filter(Boolean)
   .map((entry) => {
-    const [sha, subject, body = ""] = entry.split(FIELD)
-    return { sha: sha.slice(0, 7), subject, body }
+    const [full, subject, body = ""] = entry.split(FIELD)
+    return { full, sha: full.slice(0, 7), subject, body }
   })
+
+/* ---------------------------------------------------------- release notes */
+
+const slug = `v${version.replace(/\./g, "-")}`
+const notesPath = join(NOTES_DIR, `${slug}.md`)
+const excludePath = join(NOTES_DIR, `${slug}-exclude.txt`)
+const relative = (path) => path.replace(ROOT, "").replace(/\\/g, "/").replace(/^\//, "")
+
+/** The notes file's `summary` and its MDX body, or nothing. */
+function readNotes() {
+  if (!existsSync(notesPath)) return { summary: undefined, body: "" }
+  const text = readFileSync(notesPath, "utf8").replace(/\r\n/g, "\n")
+  const match = /^---\n([\s\S]*?)\n---\n?/.exec(text)
+  const front = match?.[1] ?? ""
+  const value = /^summary:\s*(.+)$/m.exec(front)?.[1].trim()
+  const summary = value?.startsWith('"') ? JSON.parse(value) : value
+  return { summary, body: text.slice(match ? match[0].length : 0).trim() }
+}
+
+/** SHA prefixes from the exclude list, with the line each came from. */
+function readExcludes() {
+  if (!existsSync(excludePath)) return []
+  return readFileSync(excludePath, "utf8")
+    .split(/\r?\n/)
+    .map((line) => line.replace(/#.*$/, "").trim())
+    .filter(Boolean)
+    .map((sha) => {
+      if (!/^[0-9a-f]{7,40}$/i.test(sha)) {
+        console.error(`\n  ✗ ${relative(excludePath)}: "${sha}" is not a commit SHA of 7 or more characters.\n`)
+        process.exit(1)
+      }
+      return sha.toLowerCase()
+    })
+}
+
+const notes = readNotes()
+const excludes = readExcludes()
+const isExcluded = (commit) => excludes.some((sha) => commit.full.startsWith(sha))
+const unmatchedExcludes = excludes.filter((sha) => !commits.some((c) => c.full.startsWith(sha)))
 
 /* ------------------------------------------------- conventional commits */
 
@@ -171,8 +232,8 @@ function parse(commit) {
   const breaking = Boolean(match?.groups.breaking) || notes.length > 0
 
   if (!match) {
-    // Not a conventional commit. Keep it, but as an uncategorised change rather
-    // than silently dropping a real change from the changelog.
+    // Not a conventional commit. Keep it under Changed rather than drop a real
+    // change, and warn (below), because the section is a guess.
     return { ...commit, type: null, section: "changed", breaking, notes, text: commit.subject }
   }
 
@@ -277,10 +338,17 @@ const calloutLines = breaking.flatMap((c) =>
     : [c.text]
 )
 
-const included = [
+const listed = [
   ...parsed.filter((c) => c.section !== null && !(c.breaking && !c.notes.length)),
   ...majorBumps,
 ]
+const excluded = listed.filter(isExcluded)
+const included = listed.filter((c) => !isExcluded(c))
+
+/** Types the changelog leaves out on purpose; see SECTION. */
+const OMITTED = new Set(["chore", "ci", "build", "test", "style"])
+const nonConventional = parsed.filter((c) => c.type === null)
+const unknownType = parsed.filter((c) => c.type && !(c.type in SECTION) && !OMITTED.has(c.type))
 
 /* ----------------------------------------------------- bump sanity check */
 
@@ -308,6 +376,7 @@ function changelogEntry() {
   const kind = bump === "prerelease" ? "prerelease" : bump
   const summary =
     flag("summary") ??
+    notes.summary ??
     (included.length === 1
       ? included[0].text.replace(/\*\*/g, "")
       : `${included.length} changes.`)
@@ -333,6 +402,8 @@ function changelogEntry() {
       ""
     )
   }
+
+  if (notes.body) lines.push(notes.body, "")
 
   for (const section of ORDER) {
     const items = included.filter((c) => c.section === section)
@@ -361,13 +432,21 @@ function changelogEntry() {
   return lines.join("\n")
 }
 
-const entryPath = join(CHANGELOG_DIR, `v${version.replace(/\./g, "-")}.mdx`)
+const entryPath = join(CHANGELOG_DIR, `${slug}.mdx`)
 
 /* ------------------------------------------------------------------ write */
 
 console.log(`\n  ${current} → ${version}  (${bump})`)
-console.log(`  ${commits.length} commit(s) since ${since ?? "the first commit"}`)
-console.log(`  ${included.length} in the changelog, ${breaking.length} breaking\n`)
+console.log(`  ${commits.length} commit(s) since ${since ?? "the first commit"}, merges left out`)
+console.log(
+  `  ${included.length} in the changelog, ${breaking.length} breaking` +
+    (excluded.length ? `, ${excluded.length} excluded` : "")
+)
+console.log(
+  `  release notes: ${existsSync(notesPath) ? relative(notesPath) : "none"}` +
+    (excludes.length ? `; exclude list: ${relative(excludePath)}` : "") +
+    "\n"
+)
 
 for (const section of ORDER) {
   const items = included.filter((c) => c.section === section)
@@ -380,6 +459,38 @@ for (const section of ORDER) {
 if (breaking.length) {
   console.log(`  breaking (callout):`)
   for (const line of calloutLines) console.log(`    ${line.replace(/\*\*/g, "")}`)
+}
+
+if (excluded.length) {
+  console.log(`  excluded (${relative(excludePath)}):`)
+  for (const item of excluded) console.log(`    ${item.sha}  ${item.text.replace(/\*\*/g, "")}`)
+}
+
+if (nonConventional.length) {
+  console.warn(
+    `\n  ⚠ ${nonConventional.length} commit(s) are not Conventional Commits, so they are listed under Changed.\n` +
+      `    Check each belongs there, or list it in ${relative(excludePath)}:\n` +
+      nonConventional.map((c) => `      ${c.sha}  ${c.subject}`).join("\n") +
+      "\n"
+  )
+}
+
+if (unknownType.length) {
+  console.warn(
+    `\n  ⚠ ${unknownType.length} commit(s) have a type the changelog does not know, so they are left out.\n` +
+      `    The types it lists are ${Object.keys(SECTION).join(", ")}:\n` +
+      unknownType.map((c) => `      ${c.sha}  ${c.subject}`).join("\n") +
+      "\n"
+  )
+}
+
+if (unmatchedExcludes.length) {
+  console.warn(
+    `\n  ⚠ ${unmatchedExcludes.length} SHA(s) in ${relative(excludePath)} match no commit since ` +
+      `${since ?? "the first commit"}:\n` +
+      unmatchedExcludes.map((sha) => `      ${sha}`).join("\n") +
+      "\n"
+  )
 }
 
 if (fallbackBreaking.length) {
@@ -420,7 +531,7 @@ for (const file of [PKG, ROOT_PKG]) {
   writeFileSync(file, JSON.stringify(json, null, 2) + "\n", "utf8")
 }
 
-console.log(`\n  ✓ wrote ${entryPath.replace(ROOT, "").replace(/\\/g, "/")}`)
+console.log(`\n  ✓ wrote ${relative(entryPath)}`)
 console.log(`  ✓ set version to ${version} in both package.json files\n`)
 
 // The workflow reads these to tag, publish and title the GitHub Release.

@@ -160,6 +160,9 @@ export default nextConfig
 Keep the options `create-next-app` wrote, `cacheComponents: true` included: Glow builds with
 Cache Components on, and a page that reads `searchParams`, `cookies()` or `headers()` does
 it inside a `<Suspense>` boundary, as the server-mode list page under **Recipes** does.
+The one exception is a `turbopack.rules` entry for `@tailwindcss/turbopack`, which
+`create-next-app` writes when you answer yes to Tailwind: delete it, because
+`postcss.config.mjs` (step 2) runs Tailwind.
 
 **4. One stylesheet.** Replace the whole of `app/globals.css`:
 
