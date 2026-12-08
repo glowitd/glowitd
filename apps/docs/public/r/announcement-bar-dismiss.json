@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "announcement-bar-dismiss",
+  "type": "registry:ui",
+  "title": "Announcement Bar Dismiss",
+  "description": "Announcement Bar Dismiss from the Glow design system.",
+  "dependencies": [
+    "lucide-react@^1.43.0"
+  ],
+  "registryDependencies": [
+    "https://glowitd.dev/r/banner.json",
+    "https://glowitd.dev/r/button.json",
+    "https://glowitd.dev/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/marketing/announcement-bar-dismiss.tsx",
+      "target": "components/marketing/announcement-bar-dismiss.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { XIcon } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { useDismiss } from \"@/components/ui/banner\"\nimport { Button } from \"@/components/ui/button\"\n\ntype AnnouncementBarDismissibleProps = Omit<React.ComponentProps<\"section\">, \"ref\"> & {\n  onDismiss?: () => void\n  dismissLabel: string\n}\n\n/**\n * The client part of a dismissible `AnnouncementBar`: it holds the dismissed\n * state and draws the dismiss button, and the bar's content arrives as\n * server-rendered `children`. Internal; use `AnnouncementBar` with\n * `dismissible`.\n */\nfunction AnnouncementBarDismissible({\n  onDismiss,\n  dismissLabel,\n  className,\n  children,\n  ...props\n}: AnnouncementBarDismissibleProps) {\n  const { ref, dismissed, dismiss } = useDismiss(onDismiss)\n  if (dismissed) return null\n  return (\n    <section ref={ref} className={cn(\"relative\", className)} {...props}>\n      {children}\n      <Button\n        type=\"button\"\n        variant=\"ghost\"\n        size=\"icon-sm\"\n        className=\"absolute end-2 top-1/2 -translate-y-1/2 sm:end-4\"\n        aria-label={dismissLabel}\n        onClick={dismiss}\n      >\n        <XIcon />\n      </Button>\n    </section>\n  )\n}\n\nexport { AnnouncementBarDismissible }\n"
+    }
+  ]
+}

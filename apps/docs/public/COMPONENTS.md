@@ -23,6 +23,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `hooks/use-wizard-url-state` | `useWizardUrlState` |
 | `components/accordion` | `Accordion`, `AccordionContent`, `AccordionItem`, `AccordionTrigger` |
 | `components/alert` | `Alert`, `AlertDescription`, `AlertTitle` |
+| `components/banner` | `Banner` |
 | `components/alert-dialog` | `AlertDialog`, `AlertDialogAction`, `AlertDialogCancel`, `AlertDialogContent`, `AlertDialogDescription`, `AlertDialogFooter`, `AlertDialogHeader`, `AlertDialogTitle`, `AlertDialogTrigger` |
 | `components/app-shell` | `AppShell`, `useAppShell` |
 | `components/avatar` | `Avatar`, `AvatarBadge`, `AvatarFallback`, `AvatarGroup`, `AvatarGroupCount`, `AvatarImage` |
@@ -66,6 +67,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/label` | `Label` |
 | `components/navigation-menu` | `NavigationMenu`, `NavigationMenuContent`, `NavigationMenuIndicator`, `NavigationMenuItem`, `NavigationMenuLink`, `NavigationMenuList`, `NavigationMenuTrigger`, `NavigationMenuViewport` |
 | `lib/navigation-menu-style` | `navigationMenuTriggerStyle` |
+| `components/number-input` | `NumberInput` |
 | `components/page-header` | `PageHeader` |
 | `components/pagination` | `Pagination`, `PaginationContent`, `PaginationEllipsis`, `PaginationItem`, `PaginationLink`, `PaginationNext`, `PaginationPrevious` |
 | `components/popover` | `Popover`, `PopoverContent`, `PopoverTrigger` |
@@ -110,6 +112,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `marketing/stats-band` | `Metric`, `StatsBand` |
 | `marketing/faq` | `Faq` |
 | `marketing/site-nav` | `SiteNav` |
+| `marketing/announcement-bar` | `AnnouncementBar` |
 | `marketing/site-footer` | `SiteFooter` |
 | `marketing/pricing` | `BillingToggle`, `ComparisonTable`, `PricingCard`, `PricingTable` |
 | `marketing/content-cards` | `BlogCard`, `CaseStudyCard`, `ContentGrid` |
@@ -152,5 +155,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 364 exports across 140 modules.
+Total: 367 exports across 143 modules.
 

@@ -29,6 +29,7 @@ import { ComboboxList } from "./combobox-list"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./command"
 import { DateRangePickerPanel } from "./date-picker"
 import { Input } from "./input"
+import { NumberInput } from "./number-input"
 import { Popover, PopoverContent, PopoverTrigger } from "./popover"
 import { SearchInput } from "./search-input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select"
@@ -81,8 +82,8 @@ type Context = {
 type Draft = {
   operator: DataTableFilterOperator
   text: string
-  low: string
-  high: string
+  low: number | null
+  high: number | null
   values: string[]
   bool: boolean
   day: ISODate
@@ -94,8 +95,8 @@ function toDraft(field: DataTableFilterField, filter: DataTableFilter | undefine
   const draft: Draft = {
     operator: filter?.operator ?? DATA_TABLE_FILTER_OPERATORS[field.type][0]!,
     text: "",
-    low: "",
-    high: "",
+    low: null,
+    high: null,
     values: [],
     bool: true,
     day: "",
@@ -107,10 +108,10 @@ function toDraft(field: DataTableFilterField, filter: DataTableFilter | undefine
       break
     case "number":
       if (filter.operator === "between") {
-        draft.low = String(filter.value[0])
-        draft.high = String(filter.value[1])
+        draft.low = filter.value[0]
+        draft.high = filter.value[1]
       } else {
-        draft.low = String(filter.value)
+        draft.low = filter.value
       }
       break
     case "enum":
@@ -131,8 +132,6 @@ function toDraft(field: DataTableFilterField, filter: DataTableFilter | undefine
   return draft
 }
 
-const toNumber = (text: string) => (text.trim() === "" ? undefined : Number(text))
-
 /** The draft as a filter, or `undefined` while it is incomplete. */
 function fromDraft(field: DataTableFilterField, draft: Draft): DataTableFilter | undefined {
   const column = field.id
@@ -144,13 +143,12 @@ function fromDraft(field: DataTableFilterField, draft: Draft): DataTableFilter |
         ? undefined
         : { column, type: "text", operator: operator as "contains" | "is" | "starts-with", value: draft.text }
     case "number": {
-      const low = toNumber(draft.low)
-      if (low === undefined || !Number.isFinite(low)) return undefined
+      const { low, high } = draft
+      if (low === null) return undefined
       if (operator !== "between") {
         return { column, type: "number", operator: operator as "eq" | "neq" | "lt" | "gt", value: low }
       }
-      const high = toNumber(draft.high)
-      if (high === undefined || !Number.isFinite(high)) return undefined
+      if (high === null) return undefined
       return { column, type: "number", operator: "between", value: low <= high ? [low, high] : [high, low] }
     }
     case "enum":
@@ -224,45 +222,51 @@ function FilterEditor({
           />
         )
       break
-    case "number":
+    case "number": {
+      // Typed and shown as the column formats it: a percent column takes "25" for 0.25.
+      const number = {
+        size: "sm" as const,
+        valueType: field.valueType,
+        currency: field.currency,
+        format: field.format,
+        locale,
+      }
       control =
         draft.operator === "between" ? (
           <div className="flex items-center gap-2">
-            <Input
+            <NumberInput
+              {...number}
               autoFocus
-              type="number"
-              step="any"
+              // Two fields share the row, so neither has room for buttons.
+              buttons={false}
               aria-label={labels.from}
               placeholder={labels.from}
               value={draft.low}
-              onChange={(event) => set({ low: event.target.value })}
-              className="h-8"
+              onValueChange={(low) => set({ low })}
             />
             <span aria-hidden className="text-muted-foreground">
               –
             </span>
-            <Input
-              type="number"
-              step="any"
+            <NumberInput
+              {...number}
+              buttons={false}
               aria-label={labels.to}
               placeholder={labels.to}
               value={draft.high}
-              onChange={(event) => set({ high: event.target.value })}
-              className="h-8"
+              onValueChange={(high) => set({ high })}
             />
           </div>
         ) : (
-          <Input
+          <NumberInput
+            {...number}
             autoFocus
-            type="number"
-            step="any"
             aria-label={field.label}
             value={draft.low}
-            onChange={(event) => set({ low: event.target.value })}
-            className="h-8"
+            onValueChange={(low) => set({ low })}
           />
         )
       break
+    }
     case "enum":
       // Inline, not a `Combobox`: a Combobox is a popover of its own, and a
       // popover inside this one costs a click and a second focus trap.

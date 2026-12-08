@@ -235,6 +235,16 @@ const PAIRS = [
   ["muted-foreground", ["accent", 0.5, "background"], 4.5, "FileUpload hint on a hovered drop area"],
   ["foreground", ["accent", 0.5, "card"], 4.5, "FileUpload text on a hovered drop area in a card"],
   ["muted-foreground", ["accent", 0.5, "card"], 4.5, "FileUpload hint on a hovered drop area in a card"],
+  // Banner: `foreground` text (links included) and the variant's icon on the
+  // strip, which is `muted` or the status colour's 10% tint over the page.
+  // AnnouncementBar is `foreground` on `muted`, or the dark theme's
+  // `foreground` on `background` when inverted, both audited above.
+  ["foreground", "muted", 4.5, "Banner default text"],
+  ["muted-foreground", "muted", 3, "Banner default icon"],
+  ...["info", "success", "warning", "destructive"].flatMap((tone) => [
+    ["foreground", [tone, 0.1, "background"], 4.5, `Banner ${tone} text`],
+    [tone, [tone, 0.1, "background"], 3, `Banner ${tone} icon`],
+  ]),
 ]
 
 // ---------------------------------------------------------------------------
