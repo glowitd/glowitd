@@ -71,6 +71,10 @@ Keep any other options your `next.config.ts` already sets, such as `cacheCompone
 has a `turbopack.rules` entry for `@tailwindcss/turbopack` (from answering yes to Tailwind),
 delete that entry: `postcss.config.mjs` now runs Tailwind.
 
+Glow builds with Cache Components on. A page that reads `searchParams`, `cookies()` or
+`headers()` does it inside a `<Suspense>` boundary, as the
+[server-mode list page](/docs/components/data-display#build-a-server-mode-list-page-with-usedatatableurlstate) does.
+
 ### Import the stylesheet
 
 Replace the **whole** contents of `app/globals.css` with one line:
