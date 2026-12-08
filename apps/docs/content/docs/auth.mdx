@@ -59,22 +59,17 @@ is sent; an address at `example.com` shows the error state.
 ## Connecting to Better Auth
 
 `createBetterAuthHandlers` is the adapter: one function is the whole connection. The client needs the plugins for the methods you offer:
-`magicLinkClient()` for magic links, `genericOAuthClient()` for Bitbucket,
-`twoFactorClient()` for two-factor and `emailOTPClient()` for emailed codes.
+`magicLinkClient()` for magic links, `twoFactorClient()` for two-factor and
+`emailOTPClient()` for emailed codes. Social providers, Bitbucket included, need no client
+plugin.
 
 ```tsx title="lib/auth-client.ts"
 import { createAuthClient } from "better-auth/react"
-import {
-  emailOTPClient,
-  genericOAuthClient,
-  magicLinkClient,
-  twoFactorClient,
-} from "better-auth/client/plugins"
+import { emailOTPClient, magicLinkClient, twoFactorClient } from "better-auth/client/plugins"
 
 export const authClient = createAuthClient({
   plugins: [
     magicLinkClient(),
-    genericOAuthClient(),
     // After a password sign-in that needs a second factor: your own /two-factor page.
     twoFactorClient({
       onTwoFactorRedirect({ twoFactorMethods }) {
@@ -269,18 +264,12 @@ Each piece has its own Better Auth page:
 [GitHub](https://www.better-auth.com/docs/authentication/github) and
 [Facebook](https://www.better-auth.com/docs/authentication/facebook) providers.
 
-<Callout type="warning" title="Checked against Better Auth 1.6">
-  These samples type-check against `better-auth` 1.6.35. Password reset works with Better
-  Auth 1.2 to 1.7. Better Auth 1.7 removed `genericOAuthClient` and `signIn.oauth2`, so on
-  1.7 `lib/auth-client.ts` does not compile and the adapter's Bitbucket route has no endpoint
-  to call. If you offer Bitbucket, pin `better-auth@1.6`. If you do not, remove
-  `genericOAuthClient()` from the client and the rest type-checks on 1.7 too. See
-  [Bitbucket is not a native provider](#bitbucket-is-not-a-native-provider).
-
-  The two-factor and emailed-code handlers type-check against 1.6.35 and 1.7.30, and were
-  run end to end against a 1.7.30 server. Reset by code needs 1.4 or later. Better Auth
-  passes `twoFactorMethods` to `onTwoFactorRedirect` from 1.6.2; before that the client
-  above falls back to `totp`.
+<Callout title="Checked against Better Auth 1.6 and 1.7">
+  Glow's CI type-checks every sample on this page against `better-auth` 1.6.35 and 1.7.30.
+  Sign-in with Bitbucket, two-factor setup and emailed-code sign-in were run end to end
+  against both. Password reset by link also works on Better Auth 1.2 to 1.5; reset by code
+  needs 1.4 or later. Better Auth passes `twoFactorMethods` to `onTwoFactorRedirect` from
+  1.6.2; before that the client above falls back to `totp`.
 </Callout>
 
 ## Sign-up, check-email, forgot-password and reset-password pages
@@ -854,30 +843,32 @@ them once "Done" is pressed.
 
 ## Bitbucket is not a native provider
 
-Better Auth ships `google`, `microsoft`, `github` and `facebook` as first-class providers.
-Bitbucket needs the `genericOAuth` plugin and a different call.
+Better Auth ships `google`, `microsoft`, `github` and `facebook` as built-in providers.
+Bitbucket is configured on the server with the `genericOAuth` plugin, as in
+[The Better Auth server the client expects](#the-better-auth-server-the-client-expects). Its
+`providerId` must be `"bitbucket"`, the id Glow's button sends.
+
+The client signs in to it the same way as to a built-in provider, because `genericOAuth`
+registers its providers as social ones. The adapter does this for you; the call it makes is:
 
 ```ts title="lib/social-sign-in.ts"
 import { authClient } from "@/lib/auth-client"
 
-// native
 export const signInWithGoogle = () => authClient.signIn.social({ provider: "google" })
 
-// generic
-export const signInWithBitbucket = () => authClient.signIn.oauth2({ providerId: "bitbucket" })
+export const signInWithBitbucket = () => authClient.signIn.social({ provider: "bitbucket" })
 ```
 
-The adapter routes it automatically. You still have to configure `genericOAuth()` on the
-server and `genericOAuthClient()` on the client — if you forget, the button throws a
-message that says exactly that.
+Better Auth 1.7 removed `genericOAuthClient()` and `signIn.oauth2`, so do not add them to
+the client. If the server has no `genericOAuth` plugin for Bitbucket, Better Auth answers
+`PROVIDER_NOT_FOUND` and `onSocial` throws it.
 
-<Callout type="warning" title="Better Auth 1.7 changed this">
-  The routing described in this section is Better Auth 1.6. Version 1.7 removed `genericOAuthClient` and
-  `signIn.oauth2`: generic providers now sign in through `signIn.social`. The adapter still
-  calls `signIn.oauth2`, so on 1.7 the Bitbucket button fails. Pin `better-auth@1.6` if you
-  offer Bitbucket. The four native providers already use `signIn.social` and are
-  unaffected.
-</Callout>
+Register this callback URL in the Bitbucket OAuth consumer, on your app's origin:
+
+| Better Auth | Callback URL |
+| --- | --- |
+| 1.7 | `/api/auth/callback/bitbucket` |
+| 1.6 | `/api/auth/oauth2/callback/bitbucket` |
 
 ## Provider marks keep their own colours
 

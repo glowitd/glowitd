@@ -1,0 +1,22 @@
+{
+  "name": "@glowitd/check-better-auth",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Type-checks the documented Better Auth samples against pinned Better Auth versions.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "node extract-samples.mjs && tsc -p tsconfig.1.7.json && tsc -p tsconfig.1.6.json"
+  },
+  "devDependencies": {
+    "@glowitd/ui": "workspace:*",
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "better-auth": "1.7.30",
+    "better-auth-1.6": "npm:better-auth@1.6.35",
+    "next": "^16.3.4",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "typescript": "^5.7.3"
+  }
+}

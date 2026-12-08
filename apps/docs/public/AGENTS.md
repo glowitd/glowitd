@@ -958,17 +958,11 @@ Better Auth exists.
 ```tsx
 // lib/auth-client.ts
 import { createAuthClient } from "better-auth/react"
-import {
-  emailOTPClient,
-  genericOAuthClient,
-  magicLinkClient,
-  twoFactorClient,
-} from "better-auth/client/plugins"
+import { emailOTPClient, magicLinkClient, twoFactorClient } from "better-auth/client/plugins"
 
 export const authClient = createAuthClient({
   plugins: [
     magicLinkClient(),
-    genericOAuthClient(),
     // After a password sign-in that needs a second factor: your own /two-factor page.
     twoFactorClient({
       onTwoFactorRedirect({ twoFactorMethods }) {
@@ -1066,14 +1060,14 @@ two-factor, code sign-in and security settings pages.
    `USER_NOT_FOUND` and `INVALID_PASSWORD` to the *same* sentence, and
    `ForgotPasswordForm` reports success for any valid email. Do not "improve" this —
    distinguishing them hands out a working account-enumeration oracle.
-3. **Bitbucket is not a native Better Auth provider.** It needs the `genericOAuth`
-   plugin on the server and `genericOAuthClient()` on the client; the adapter then
-   routes it to `signIn.oauth2({ providerId })` automatically. Everything else
-   (`google`, `microsoft`, `github`, `facebook`) goes through `signIn.social`.
-   Generic OAuth providers, Bitbucket included, currently need Better Auth 1.2 to 1.6:
-   Better Auth 1.7 removed `genericOAuthClient` and `signIn.oauth2`, so on 1.7 the client
-   file above does not compile and the Bitbucket button fails. Pin `better-auth@1.6` if you
-   offer Bitbucket. Password reset works with Better Auth 1.2 to 1.7.
+3. **Bitbucket is not a native Better Auth provider.** Configure it on the server with
+   the `genericOAuth` plugin and `providerId: "bitbucket"`, the id Glow uses. The client
+   needs no plugin for it: `genericOAuth` registers its providers as social ones, so the
+   adapter signs in to Bitbucket with `signIn.social`, like `google`, `microsoft`,
+   `github` and `facebook`. Better Auth 1.7 removed `genericOAuthClient()` and
+   `signIn.oauth2`; do not add them. The callback URL to register with Bitbucket is
+   `/api/auth/callback/bitbucket` on Better Auth 1.7, and
+   `/api/auth/oauth2/callback/bitbucket` on 1.6.
 4. **Provider marks keep their own colours.** [`src/auth/providers.tsx`](https://github.com/glowitd/glowitd/blob/main/packages/ui/src/auth/providers.tsx)
    is the one file in Glow allowed raw hex — a recoloured Google "G" is unrecognisable and
    against Google's brand terms. GitHub's mark is `currentColor` on purpose. Do not theme
@@ -1100,9 +1094,11 @@ two-factor, code sign-in and security settings pages.
 10. **Code length is presentational**, like `minPasswordLength`. The server decides it:
     `twoFactor({ totpOptions: { digits } })` and `emailOTP({ otpLength })`, both 6 by
     default. Keep `length` and `codeLength` in step.
-11. **Better Auth versions for codes.** The two-factor and emailed-code handlers are
-    checked against Better Auth 1.6.35 and 1.7.30, and run end to end against 1.7.30.
-    Reset by code needs 1.4 or later (`emailOtp.requestPasswordReset`).
+11. **Better Auth 1.6 and 1.7 are supported.** Glow's CI type-checks the auth samples
+    on this page and on the docs site's Auth screens page against Better Auth 1.6.35 and
+    1.7.30. Sign-in with Bitbucket, two-factor setup and emailed-code sign-in were run end
+    to end against both. Password reset by link also works on 1.2 to 1.5; reset by code
+    needs 1.4 or later (`emailOtp.requestPasswordReset`).
 
 ---
 

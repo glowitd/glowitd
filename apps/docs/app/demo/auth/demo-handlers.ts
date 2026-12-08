@@ -7,11 +7,11 @@
  *
  * ```ts
  * import { createAuthClient } from "better-auth/react"
- * import { magicLinkClient, genericOAuthClient } from "better-auth/client/plugins"
+ * import { magicLinkClient } from "better-auth/client/plugins"
  * import { createBetterAuthHandlers } from "@glowitd/ui"
  *
  * export const authClient = createAuthClient({
- *   plugins: [magicLinkClient(), genericOAuthClient()],
+ *   plugins: [magicLinkClient()],
  * })
  *
  * export const handlers = createBetterAuthHandlers(authClient, {
