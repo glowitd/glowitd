@@ -319,7 +319,7 @@ under the `PageHeader`. For a short, fixed table with none of that, use `Table`.
 - `filterable` adds a `FilterBar` above the table: chips, "+ Filter" and "Clear all", with
   a field per column; a search box shows when a column is `searchable`. A filter that
   matches no column, such as "Owner is me", goes in `extraFilterFields`, and you apply it.
-  Below `md` the chips move into a sheet. For filters above a list that is not a table,
+  Below `md` the chips move into a bottom `Drawer`. For filters above a list that is not a table,
   use `FilterBar` on its own, with `useFilterState(config)` for the URL.
 - **A server-mode list page is the four files below.** Define the table once with
   `defineDataTable` in a module with no `"use client"`. The page, a Server Component,

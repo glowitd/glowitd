@@ -83,10 +83,11 @@ export const Empty: Story = {
 }
 
 /**
- * Below `md` the chips move into a bottom sheet behind "Filters (5)"; the
- * search box stays in the bar. The story opens the sheet.
+ * Below `md` the chips move into a bottom `Drawer` behind "Filters (5)"; the
+ * search box stays in the bar. The story opens the drawer: swipe it down, or
+ * press Escape, to close it.
  */
-export const PhoneSheet: Story = {
+export const PhoneDrawer: Story = {
   parameters: PHONE,
   render: () => <InMemory />,
   play: async ({ canvasElement }) => {

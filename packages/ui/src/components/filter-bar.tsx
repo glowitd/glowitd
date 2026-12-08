@@ -33,7 +33,7 @@ import { NumberInput } from "./number-input"
 import { Popover, PopoverContent, PopoverTrigger } from "./popover"
 import { SearchInput } from "./search-input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./sheet"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "./drawer"
 import { Spinner } from "./spinner"
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip"
 
@@ -530,7 +530,7 @@ function AddFilter({
  * Search and filters above any list: a table, a grid of cards, an activity
  * feed. It shows a search box, one chip per filter ("Status is any of
  * Running, Failed": click to edit, × to remove), "+ Filter" and "Clear all".
- * Below `md` the chips move into a sheet behind a "Filters (N)" button.
+ * Below `md` the chips move into a bottom `Drawer` behind a "Filters (N)" button.
  *
  * The bar holds no state: pass `filters` and `onFiltersChange`, and `q` and
  * `onQueryChange` for the search box. `useFilterState` keeps them in the URL;
@@ -633,7 +633,7 @@ function FilterBar({
     </>
   )
   const showFilters = fields.length > 0 || filters.length > 0
-  const sheetTitle = filters.length ? fillLabel(labels.filtersCount, { count: filters.length }, locale) : labels.filters
+  const drawerTitle = filters.length ? fillLabel(labels.filtersCount, { count: filters.length }, locale) : labels.filters
 
   return (
     <div
@@ -655,20 +655,20 @@ function FilterBar({
       ) : null}
       {showFilters ? (
         <>
-          {/* Below md, the chips wait in a sheet. */}
-          <Sheet>
-            <SheetTrigger asChild>
+          {/* Below md, the chips wait in a drawer. */}
+          <Drawer>
+            <DrawerTrigger asChild>
               <Button variant="outline" size="sm" className="md:hidden">
-                <ListFilterIcon aria-hidden /> {sheetTitle}
+                <ListFilterIcon aria-hidden /> {drawerTitle}
               </Button>
-            </SheetTrigger>
-            <SheetContent side="bottom" aria-describedby={undefined} className="max-h-[85svh] overflow-y-auto">
-              <SheetHeader>
-                <SheetTitle>{sheetTitle}</SheetTitle>
-              </SheetHeader>
+            </DrawerTrigger>
+            <DrawerContent aria-describedby={undefined}>
+              <DrawerHeader>
+                <DrawerTitle>{drawerTitle}</DrawerTitle>
+              </DrawerHeader>
               <div className="flex flex-wrap items-center gap-2 px-4 pb-6">{controls}</div>
-            </SheetContent>
-          </Sheet>
+            </DrawerContent>
+          </Drawer>
           <div className="hidden md:contents">{controls}</div>
         </>
       ) : null}
