@@ -117,11 +117,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { name: "onCollapsedChange", type: "(collapsed: boolean) => void", description: "Called when the toggle button or ⌘B / Ctrl+B changes it." },
     { name: "fluid", type: "boolean", defaultValue: "false", description: "Let the page use the full width. By default content sits in a centred `max-w-6xl` column with padding." },
     { name: "navLabel", type: "string", defaultValue: '"Main"', description: "Accessible name of the main navigation landmark." },
+    { name: "banner", type: "React.ReactNode", description: "One `Banner` or an array of them, drawn full width above the top bar, most severe first. See [Banner](/docs/components/feedback#banner)." },
   ]}
 />
 
 The shell also renders a "Skip to content" link as its first focusable element, and marks
 the content region as the page's `<main>`, so do not add either yourself.
+
+`banner` holds app-wide notices such as a trial ending or an incident. They scroll away
+with the page while the top bar stays sticky, so `--app-shell-top-bar-height` and
+`DataTable`'s sticky header are unchanged. [Stack banners in AppShell with
+`banner`](/docs/components/feedback#stack-banners-in-appshell-with-banner) covers the order
+and the sidebar's height.
 
 ### Navigation items: `AppNavItem` and `AppNavGroup`
 

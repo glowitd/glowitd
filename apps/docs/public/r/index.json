@@ -210,6 +210,7 @@
       "title": "App Shell",
       "description": "App Shell from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/banner.json",
         "https://glowitd.dev/r/breadcrumb.json",
         "https://glowitd.dev/r/button.json",
         "https://glowitd.dev/r/command.json",
@@ -234,6 +235,16 @@
       "title": "Badge",
       "description": "Badge from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "banner",
+      "type": "registry:ui",
+      "title": "Banner",
+      "description": "Banner from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -978,6 +989,28 @@
       ]
     },
     {
+      "name": "announcement-bar-dismiss",
+      "type": "registry:ui",
+      "title": "Announcement Bar Dismiss",
+      "description": "Announcement Bar Dismiss from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/banner.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "announcement-bar",
+      "type": "registry:ui",
+      "title": "Announcement Bar",
+      "description": "Announcement Bar from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/announcement-bar-dismiss.json",
+        "https://glowitd.dev/r/section.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "backdrop",
       "type": "registry:ui",
       "title": "Backdrop",
@@ -1625,6 +1658,8 @@
         "https://glowitd.dev/r/accordion.json",
         "https://glowitd.dev/r/alert.json",
         "https://glowitd.dev/r/alert-dialog.json",
+        "https://glowitd.dev/r/announcement-bar.json",
+        "https://glowitd.dev/r/announcement-bar-dismiss.json",
         "https://glowitd.dev/r/app-shell.json",
         "https://glowitd.dev/r/auth-layout.json",
         "https://glowitd.dev/r/auth-notice.json",
@@ -1632,6 +1667,7 @@
         "https://glowitd.dev/r/backdrop.json",
         "https://glowitd.dev/r/backup-codes.json",
         "https://glowitd.dev/r/badge.json",
+        "https://glowitd.dev/r/banner.json",
         "https://glowitd.dev/r/bento.json",
         "https://glowitd.dev/r/better-auth.json",
         "https://glowitd.dev/r/blog.json",
