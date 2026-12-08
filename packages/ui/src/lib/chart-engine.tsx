@@ -130,6 +130,22 @@ function KeyboardBridge({ vertical, children }: { vertical: boolean; children: R
   )
 }
 
+/**
+ * Recharts 3 calls `Math.random()` while rendering, through the Redux
+ * Toolkit store each chart creates. With Next.js Cache Components on, a
+ * prerender refuses that outside a `Suspense` boundary, so each chart has one:
+ * the prerender keeps this empty box, which fills the plot's fixed height,
+ * and the chart renders on the request. Without Cache Components nothing
+ * suspends and the boundary does nothing.
+ */
+function PrerenderBoundary({ children }: { children: React.ReactNode }) {
+  return (
+    <React.Suspense fallback={<div data-slot="chart-placeholder" style={FILL} />}>
+      {children}
+    </React.Suspense>
+  )
+}
+
 export function CartesianEngine({
   kind,
   data,
@@ -226,47 +242,53 @@ export function CartesianEngine({
         })}
       </BarChart>
     )
-    return <KeyboardBridge vertical={horizontal}>{bars}</KeyboardBridge>
+    return (
+      <PrerenderBoundary>
+        <KeyboardBridge vertical={horizontal}>{bars}</KeyboardBridge>
+      </PrerenderBoundary>
+    )
   }
 
   const Chart = kind === "area" ? AreaChart : LineChart
   return (
-    <Chart {...chartProps}>
-      {gridLines}
-      <XAxis {...categoryAxis} />
-      <YAxis {...valueAxis} width="auto" />
-      {tooltip}
-      {series.map((s) => {
-        const shared = {
-          dataKey: s.key,
-          type: curve,
-          stroke: s.color,
-          strokeWidth: 2,
-          strokeDasharray: s.dash,
-          hide: s.hidden,
-          isAnimationActive: "auto" as const,
-          activeDot: { r: 4, fill: s.color, stroke: "var(--background)", strokeWidth: 2 },
-        }
-        return kind === "area" ? (
-          <Area
-            key={s.key}
-            {...shared}
-            fill={s.color}
-            fillOpacity={stacked ? 0.35 : 0.15}
-            stackId={stacked ? "stack" : undefined}
-            dot={false}
-          />
-        ) : (
-          <Line
-            key={s.key}
-            {...shared}
-            dot={
-              dots ? { r: 3, fill: s.color, stroke: s.color, strokeDasharray: undefined } : false
-            }
-          />
-        )
-      })}
-    </Chart>
+    <PrerenderBoundary>
+      <Chart {...chartProps}>
+        {gridLines}
+        <XAxis {...categoryAxis} />
+        <YAxis {...valueAxis} width="auto" />
+        {tooltip}
+        {series.map((s) => {
+          const shared = {
+            dataKey: s.key,
+            type: curve,
+            stroke: s.color,
+            strokeWidth: 2,
+            strokeDasharray: s.dash,
+            hide: s.hidden,
+            isAnimationActive: "auto" as const,
+            activeDot: { r: 4, fill: s.color, stroke: "var(--background)", strokeWidth: 2 },
+          }
+          return kind === "area" ? (
+            <Area
+              key={s.key}
+              {...shared}
+              fill={s.color}
+              fillOpacity={stacked ? 0.35 : 0.15}
+              stackId={stacked ? "stack" : undefined}
+              dot={false}
+            />
+          ) : (
+            <Line
+              key={s.key}
+              {...shared}
+              dot={
+                dots ? { r: 3, fill: s.color, stroke: s.color, strokeDasharray: undefined } : false
+              }
+            />
+          )
+        })}
+      </Chart>
+    </PrerenderBoundary>
   )
 }
 
@@ -288,25 +310,27 @@ export function DonutEngine({ segments, label, renderTooltip }: DonutEngineProps
   const content = <GlowTooltipContent render={renderTooltip} fromPayload />
   const data = segments.map((segment) => ({ ...segment, fill: segment.color }))
   return (
-    <PieChart responsive style={FILL} aria-label={label} accessibilityLayer>
-      <Tooltip
-        content={content}
-        isAnimationActive={false}
-        wrapperStyle={{ outline: "none", zIndex: 10 }}
-      />
-      <Pie
-        data={data}
-        dataKey="value"
-        nameKey="name"
-        // From 12 o'clock, clockwise, as a share is read.
-        startAngle={90}
-        endAngle={-270}
-        innerRadius="62%"
-        outerRadius="92%"
-        paddingAngle={segments.length > 1 ? 2 : 0}
-        stroke="none"
-        isAnimationActive="auto"
-      />
-    </PieChart>
+    <PrerenderBoundary>
+      <PieChart responsive style={FILL} aria-label={label} accessibilityLayer>
+        <Tooltip
+          content={content}
+          isAnimationActive={false}
+          wrapperStyle={{ outline: "none", zIndex: 10 }}
+        />
+        <Pie
+          data={data}
+          dataKey="value"
+          nameKey="name"
+          // From 12 o'clock, clockwise, as a share is read.
+          startAngle={90}
+          endAngle={-270}
+          innerRadius="62%"
+          outerRadius="92%"
+          paddingAngle={segments.length > 1 ? 2 : 0}
+          stroke="none"
+          isAnimationActive="auto"
+        />
+      </PieChart>
+    </PrerenderBoundary>
   )
 }

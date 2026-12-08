@@ -1264,6 +1264,13 @@
       ]
     },
     {
+      "name": "site-footer-copyright",
+      "type": "registry:ui",
+      "title": "Site Footer Copyright",
+      "description": "Site Footer Copyright from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
       "name": "site-footer",
       "type": "registry:ui",
       "title": "Site Footer",
@@ -1271,6 +1278,7 @@
       "registryDependencies": [
         "https://glowitd.dev/r/section.json",
         "https://glowitd.dev/r/separator.json",
+        "https://glowitd.dev/r/site-footer-copyright.json",
         "https://glowitd.dev/r/site-nav.json",
         "https://glowitd.dev/r/utils.json"
       ]
@@ -1855,6 +1863,7 @@
         "https://glowitd.dev/r/sign-in-form.json",
         "https://glowitd.dev/r/sign-up-form.json",
         "https://glowitd.dev/r/site-footer.json",
+        "https://glowitd.dev/r/site-footer-copyright.json",
         "https://glowitd.dev/r/site-nav.json",
         "https://glowitd.dev/r/skeleton.json",
         "https://glowitd.dev/r/slider.json",
