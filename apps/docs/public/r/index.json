@@ -65,7 +65,8 @@
       "title": "Data Table Model",
       "description": "Data Table Model from the Glow design system.",
       "registryDependencies": [
-        "https://glowitd.dev/r/dates.json"
+        "https://glowitd.dev/r/dates.json",
+        "https://glowitd.dev/r/number-format.json"
       ]
     },
     {
@@ -105,6 +106,13 @@
       "type": "registry:lib",
       "title": "Navigation Menu Style",
       "description": "Navigation Menu Style from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
+      "name": "number-format",
+      "type": "registry:lib",
+      "title": "Number Format",
+      "description": "Number Format from the Glow design system.",
       "registryDependencies": []
     },
     {
@@ -392,6 +400,7 @@
         "https://glowitd.dev/r/data-table-model.json",
         "https://glowitd.dev/r/date-picker.json",
         "https://glowitd.dev/r/input.json",
+        "https://glowitd.dev/r/number-input.json",
         "https://glowitd.dev/r/select.json",
         "https://glowitd.dev/r/utils.json"
       ]
@@ -564,6 +573,7 @@
         "https://glowitd.dev/r/date-picker.json",
         "https://glowitd.dev/r/dates.json",
         "https://glowitd.dev/r/input.json",
+        "https://glowitd.dev/r/number-input.json",
         "https://glowitd.dev/r/popover.json",
         "https://glowitd.dev/r/search-input.json",
         "https://glowitd.dev/r/select.json",
@@ -647,6 +657,17 @@
       "description": "Navigation Menu from the Glow design system.",
       "registryDependencies": [
         "https://glowitd.dev/r/navigation-menu-style.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "number-input",
+      "type": "registry:ui",
+      "title": "Number Input",
+      "description": "Number Input from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/input-group.json",
+        "https://glowitd.dev/r/number-format.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -1721,6 +1742,8 @@
         "https://glowitd.dev/r/navigation-menu.json",
         "https://glowitd.dev/r/navigation-menu-style.json",
         "https://glowitd.dev/r/newsletter.json",
+        "https://glowitd.dev/r/number-format.json",
+        "https://glowitd.dev/r/number-input.json",
         "https://glowitd.dev/r/page-header.json",
         "https://glowitd.dev/r/pagination.json",
         "https://glowitd.dev/r/password-field.json",

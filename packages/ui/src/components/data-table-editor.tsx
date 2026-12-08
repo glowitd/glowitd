@@ -7,11 +7,12 @@
 
 import * as React from "react"
 
-import type { DataTableColumn, DataTableEditor } from "../lib/data-table-model"
+import { columnType, type DataTableColumn, type DataTableEditor } from "../lib/data-table-model"
 import { cn } from "../lib/utils"
 import { Combobox } from "./combobox"
 import { DatePicker } from "./date-picker"
 import { Input } from "./input"
+import { NumberInput } from "./number-input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select"
 
 export type CellEditorProps<Row> = {
@@ -103,6 +104,17 @@ export function CellEditor<Row>({
         />
       )
     case "number":
+      return (
+        <NumberCellEditor
+          column={column}
+          draft={draft}
+          setDraft={setDraft}
+          commit={commit}
+          label={label}
+          height={height}
+          locale={locale}
+        />
+      )
     case "text":
       return (
         <Input
@@ -110,9 +122,6 @@ export function CellEditor<Row>({
           // Enter in this box saves the edit.
           data-grid-editor
           aria-label={label}
-          type={editor === "number" ? "number" : "text"}
-          // `any`, so a decimal is valid in every number column.
-          step={editor === "number" ? "any" : undefined}
           value={text}
           onChange={(event) => setDraft(event.target.value)}
           onFocus={(event) => event.currentTarget.select()}
@@ -120,4 +129,63 @@ export function CellEditor<Row>({
         />
       )
   }
+}
+
+/**
+ * The `number` editor: a `NumberInput` formatted as the column is, with no
+ * buttons, because a cell is narrow. ↑ and ↓ step the value, so they do not
+ * move the grid's focus while it is open. Enter saves; Escape and Tab are
+ * the table's.
+ */
+function NumberCellEditor<Row>({
+  column,
+  draft,
+  setDraft,
+  commit,
+  label,
+  height,
+  locale,
+}: {
+  column: DataTableColumn<Row>
+  draft: unknown
+  setDraft: (draft: unknown) => void
+  commit: (value?: unknown) => void
+  label: string
+  height: string
+  locale: string
+}) {
+  // The value as of the last keystroke, ahead of the table's next render.
+  const latest = React.useRef(draft)
+  const type = columnType(column)
+  return (
+    <NumberInput
+      autoFocus
+      size="sm"
+      buttons={false}
+      aria-label={label}
+      valueType={type === "currency" || type === "percent" ? type : "number"}
+      currency={column.currency}
+      format={column.format as Intl.NumberFormatOptions | undefined}
+      locale={locale}
+      value={typeof draft === "number" ? draft : null}
+      onValueChange={(next) => {
+        latest.current = next
+        setDraft(next)
+      }}
+      onFocus={(event) => {
+        // After the input swaps the formatted text for the plain number.
+        const input = event.currentTarget
+        requestAnimationFrame(() => input.select())
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" || event.nativeEvent.isComposing) return
+        // The input has settled the typed text by now, so save what it holds.
+        event.preventDefault()
+        commit(latest.current)
+      }}
+      // The ring is drawn inside, because the cell clips what spills over its edges.
+      groupClassName={cn("has-[[data-slot=input-group-control]:focus-visible]:ring-inset", height)}
+      className="px-2 text-right md:text-sm"
+    />
+  )
 }

@@ -130,7 +130,7 @@ function FieldLabel({ className, ...props }: React.ComponentProps<typeof LabelPr
  * Wraps the control, and puts the field's `id`, `aria-describedby` and
  * `aria-invalid` on it. It renders no element of its own, so wrap exactly one
  * control: `Input`, `Textarea`, `SelectTrigger`, `Combobox`, `DatePicker`,
- * `DateRangePicker`, `SearchInput`, `InputOTP`, `FileUpload` or an
+ * `DateRangePicker`, `SearchInput`, `NumberInput`, `InputOTP`, `FileUpload` or an
  * `InputGroupInput` inside its group.
  * Do not set `id` on the control, or the label stops pointing at it.
  *

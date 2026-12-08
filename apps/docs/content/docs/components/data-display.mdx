@@ -286,7 +286,7 @@ to add one, and "Clear all". It offers a field for each column, typed from the c
 | Filter type | From column types | Operators | Control |
 | --- | --- | --- | --- |
 | `text` | `text`, `user` | contains, is, starts with, is empty | An input |
-| `number` | `number`, `currency`, `percent` | `=`, `≠`, `<`, `>`, between | An input, two for between |
+| `number` | `number`, `currency`, `percent` | `=`, `≠`, `<`, `>`, between | A [`NumberInput`](/docs/components/forms#numberinput), two for between, typed and shown as the column formats it: a `percent` column takes "25" for 0.25 |
 | `enum` | `status`, with its `options` | is any of, is none of | A list with check marks |
 | `date` | `date`, `datetime` | between, before, after | A range calendar with presets, or one day |
 | `boolean` | `boolean` | is | Yes or No |
@@ -1082,7 +1082,7 @@ double-click it.
 | `editor` | Default for `type` | What `onCellEdit` receives |
 | --- | --- | --- |
 | `"text"` | `text` | A string |
-| `"number"` | `number`, `currency`, `percent` | A number, or `null` once the box is emptied. A `percent` column edits `25` for a value of `0.25`, and hands back `0.25` |
+| `"number"` | `number`, `currency`, `percent` | A number, or `null` once the box is emptied, from a [`NumberInput`](/docs/components/forms#numberinput) formatted as the column is. A `percent` column edits `25` for a value of `0.25`, and hands back `0.25` |
 | `"select"` | `status` | The chosen option's `value`, from the column's `options` |
 | `"combobox"` | None | The same, from a `Combobox` with a search box, for a long list |
 | `"checkbox"` | `boolean` | A boolean. The cell shows a checkbox; a click, Enter or Space toggles it and saves at once |
@@ -1283,6 +1283,7 @@ While a cell is being edited:
 | Key | Does |
 | --- | --- |
 | Enter | Saves a text or number edit |
+| ↑, ↓ | In a `number` editor, step the value by 1 (one percentage point in a `percent` column), or by 10 with Shift, as in any [`NumberInput`](/docs/components/forms#numberinput). They do not move to another cell while the editor is open |
 | Tab, Shift+Tab | Saves, and moves to the next or previous editable cell, row by row. At the last one, saves and stays |
 | Escape | Cancels. In a `date`, `select` or `combobox` editor, the first Escape closes the calendar or list, and the second cancels |
 | Choosing a day or an option | Saves |
@@ -1972,7 +1973,9 @@ Each field is a `DataTableFilterField`: an `id`, a `label` and a `type`, which s
 operators and control as the table in [Filter and search with `filterable`](#filter-and-search-with-filterable)
 lists. An `enum` field takes `options`; for options loaded from a server, set `onSearchChange`
 and `loading`, and pass the results as `options`. A `date` field takes `presets`, built-in ids
-such as `"last-7-days"` or your own, and lists every built-in preset without them. Adding a
+such as `"last-7-days"` or your own, and lists every built-in preset without them. A `number`
+field takes `valueType` (`"number"`, `"currency"` or `"percent"`), `currency` and `format`,
+which its `NumberInput` and its chip format the value with. Adding a
 filter with the column and operator of one already on replaces it. `filterFieldsFor(config)`
 builds the fields from a table's columns.
 

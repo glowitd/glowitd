@@ -342,6 +342,7 @@ export {
 } from "./components/navigation-menu"
 /* Not a client module, so a Server Component can call it. */
 export { navigationMenuTriggerStyle } from "./lib/navigation-menu-style"
+export { NumberInput, type NumberInputProps } from "./components/number-input"
 export { PageHeader } from "./components/page-header"
 export {
   Pagination,
