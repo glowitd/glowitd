@@ -2,26 +2,8 @@
 
 import * as React from "react"
 import { cn } from "../lib/utils"
+import { useOverflows } from "../lib/use-overflows"
 import { ScrollArea as ScrollAreaPrimitive } from "radix-ui"
-
-/**
- * Whether `viewport` has content to scroll, kept current with a
- * `ResizeObserver` on the viewport and on the content inside it.
- */
-function useOverflows(viewport: React.RefObject<HTMLDivElement | null>) {
-  const [overflows, setOverflows] = React.useState(false)
-  React.useEffect(() => {
-    const el = viewport.current
-    if (!el) return
-    const measure = () =>
-      setOverflows(el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth)
-    const observer = new ResizeObserver(measure)
-    observer.observe(el)
-    if (el.firstElementChild) observer.observe(el.firstElementChild)
-    return () => observer.disconnect()
-  }, [viewport])
-  return overflows
-}
 
 /**
  * A box that scrolls its content with a themed scrollbar. While the content
