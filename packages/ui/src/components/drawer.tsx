@@ -4,11 +4,12 @@ import * as React from "react"
 import { XIcon } from "lucide-react"
 import {
   AnimatePresence,
+  MotionConfigContext,
   animate,
   motion,
   useDragControls,
   useMotionValue,
-  useReducedMotionConfig,
+  useReducedMotion,
   useTransform,
   type PanInfo,
 } from "motion/react"
@@ -162,6 +163,45 @@ function atStart(scroller: HTMLElement, side: "bottom" | "top") {
     : scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1
 }
 
+type Sample = { y: number; t: number }
+
+/**
+ * Record a pointer's vertical path into `samples` from its press until its
+ * release. Returns a function that stops early.
+ */
+function trackPointer(down: PointerEvent, samples: Sample[]): () => void {
+  samples.length = 0
+  samples.push({ y: down.clientY, t: down.timeStamp })
+  const onMove = (event: PointerEvent) => {
+    if (event.pointerId === down.pointerId) samples.push({ y: event.clientY, t: event.timeStamp })
+  }
+  const stop = () => {
+    window.removeEventListener("pointermove", onMove, true)
+    window.removeEventListener("pointerup", onEnd, true)
+    window.removeEventListener("pointercancel", onEnd, true)
+  }
+  const onEnd = (event: PointerEvent) => {
+    if (event.pointerId === down.pointerId) stop()
+  }
+  window.addEventListener("pointermove", onMove, true)
+  window.addEventListener("pointerup", onEnd, true)
+  window.addEventListener("pointercancel", onEnd, true)
+  return stop
+}
+
+/** Vertical speed in px/s over the last 100 ms of `samples`. */
+function releaseVelocity(samples: Sample[]): number {
+  const last = samples[samples.length - 1]
+  if (!last) return 0
+  let first = last
+  for (let i = samples.length - 1; i >= 0; i--) {
+    first = samples[i]!
+    if (last.t - first.t >= 100) break
+  }
+  const seconds = (last.t - first.t) / 1000
+  return seconds > 0 ? (last.y - first.y) / seconds : 0
+}
+
 /** Pressing here never starts a drag: the press belongs to the field. */
 const NO_DRAG = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], [data-drawer-no-drag]'
 
@@ -200,7 +240,11 @@ function DrawerContent({
   ...props
 }: DrawerContentProps) {
   const { open } = useDrawerContext("DrawerContent")
-  const reduceMotion = useReducedMotionConfig() ?? false
+  // The operating system's setting, or `<MotionConfig reducedMotion="always">`.
+  // Not `useReducedMotionConfig`: `MotionConfig` defaults to "never", which
+  // would ignore the system setting.
+  const prefersReducedMotion = useReducedMotion()
+  const reduceMotion = React.useContext(MotionConfigContext).reducedMotion === "always" || prefersReducedMotion === true
   const dragControls = useDragControls()
   const panelRef = React.useRef<HTMLDivElement>(null)
   const closeRef = React.useRef<HTMLButtonElement>(null)
@@ -214,6 +258,10 @@ function DrawerContent({
 
   // The press that may become a drag, for the touch guard below.
   const press = React.useRef<{ scroller: HTMLElement | null; startY: number } | null>(null)
+  // The pointer's path during a drag, for the release velocity.
+  const path = React.useRef<Sample[]>([])
+  const stopTracking = React.useRef<(() => void) | null>(null)
+  React.useEffect(() => () => stopTracking.current?.(), [])
 
   // A closing swipe inside a scroller at its start would otherwise scroll (or
   // overscroll) the page, and the browser would cancel the drag. Stop it here.
@@ -256,6 +304,8 @@ function DrawerContent({
     if (scroller && !atStart(scroller, side)) return
 
     press.current = { scroller, startY: event.clientY }
+    stopTracking.current?.()
+    stopTracking.current = trackPointer(event.nativeEvent, path.current)
     dragControls.start(event)
   }
 
@@ -264,7 +314,9 @@ function DrawerContent({
     const height = panelRef.current?.offsetHeight ?? 0
     const sign = side === "bottom" ? 1 : -1
     const distance = y.get() * sign
-    const velocity = info.velocity.y * sign
+    // motion samples the pointer once a frame, so a flick whose last moves
+    // land in the frame of release reads slow. Take the faster of the two.
+    const velocity = Math.max(info.velocity.y * sign, releaseVelocity(path.current) * sign)
     if (distance > 0 && (distance > height * CLOSE_DISTANCE || velocity > CLOSE_VELOCITY)) {
       closeRef.current?.click()
     } else if (distance > 0) {
