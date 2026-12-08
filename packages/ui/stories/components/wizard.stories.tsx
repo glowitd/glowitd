@@ -148,7 +148,10 @@ export const Vertical: Story = {
   ),
 }
 
-/** The fake address bar, with Back, Forward and a reload that remounts the wizard. */
+/**
+ * The fake address bar: Back, Forward, a reload that remounts the wizard, and
+ * a client-side link that tries to skip ahead.
+ */
 function AddressBar({ onReload }: { onReload: () => void }) {
   const { href, canGoBack, canGoForward } = useMockUrl()
   const router = useRouter()
@@ -162,6 +165,9 @@ function AddressBar({ onReload }: { onReload: () => void }) {
       </Button>
       <Button size="sm" variant="outline" onClick={onReload}>
         Reload
+      </Button>
+      <Button size="sm" variant="outline" onClick={() => router.push("/onboarding?step=review")}>
+        Follow a link to ?step=review
       </Button>
       <code
         data-testid="mock-url"
@@ -213,7 +219,8 @@ function UrlStory() {
  * The step in the URL, through `useWizardUrlState`. Each step change pushes a
  * history entry, so "Browser back" steps back through the wizard. Each Next
  * saves the step to a fake server, which passes it back as `completed`, so
- * "Reload" remounts the wizard on the same step.
+ * "Reload" remounts the wizard on the same step. "Follow a link" navigates to
+ * a step not reached yet, and lands on the first step that is not complete.
  */
 export const UrlState: Story = {
   loaders: [

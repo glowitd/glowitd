@@ -154,7 +154,7 @@ function Stepper({
               aria-current={state === "current" ? "step" : undefined}
               className={cn(
                 "relative flex min-w-0",
-                horizontal ? "flex-1 items-start gap-3 last:flex-none" : "pb-6 last:pb-0"
+                horizontal ? "flex-1 items-start gap-3" : "pb-6 last:pb-0"
               )}
             >
               {clickable ? (
