@@ -44,8 +44,11 @@ import {
  * `tabIndex={0}` makes the trigger focusable, so a keyboard can open the menu.
  * Leave it off when the trigger is already a focusable element.
  *
- * Like `DropdownMenu`, it is non-modal unless you pass `modal`: see
- * `DropdownMenu` for why.
+ * `modal` defaults to `false`, as on `DropdownMenu` (see there for why): the
+ * page behind the open menu still scrolls and takes clicks. To restore the
+ * modal behaviour, which is Radix's default, pass `modal`:
+ * `<ContextMenu modal>`. The page then takes no clicks or scrolling, and is
+ * hidden from screen readers, until the menu closes.
  */
 function ContextMenu({
   modal = false,

@@ -162,6 +162,7 @@ export const Search: Story = {
       <p className="text-muted-foreground text-sm">
         Press ⌘K, or <kbd className="font-mono">/</kbd>. Try “brand” or “scale”.
       </p>
+      {/* The button below is a second focusable control, to check the shortcut does not fire while typing. */}
       <DocSearch
         onSearch={async (query) => {
           await new Promise((resolve) => setTimeout(resolve, 350))
@@ -171,7 +172,7 @@ export const Search: Story = {
         onSelect={(result) => console.info("selected", result)}
       />
       <Button variant="ghost" size="sm">
-        Another focusable thing, to check the shortcut does not fire while typing
+        Another focusable control
       </Button>
     </div>
   ),

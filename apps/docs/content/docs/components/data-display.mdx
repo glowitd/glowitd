@@ -58,6 +58,12 @@ It is a styled `<table>` that scrolls sideways on narrow screens. The parts mirr
 elements: `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`
 and `TableCaption`.
 
+While the table is wider than its container, its wrapper is a `region` in the Tab order,
+with a focus ring, so a keyboard can reach it and scroll it with the arrow keys. The region
+takes its name from the table's `aria-label`, or else its `TableCaption`, or else its header
+row ("Table: Project, Region, Status"), so give a table a caption or a label. A table that
+fits adds no Tab stop.
+
 <ComponentPreview>
 
 ```tsx title="components/deployments-table.tsx"

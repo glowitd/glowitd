@@ -284,7 +284,9 @@ function DateFieldShell({
                 triggerRef.current?.focus()
               }}
               data-slot="date-picker-clear"
-              className="relative flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
+              // A 24 px box (WCAG 2.5.8), with a -2 px margin so it takes the 20 px it used to.
+              // An `after:` hit area is not enough here: the trigger sits under it, so only the button's own box counts.
+              className="relative -m-0.5 flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
             >
               <XIcon className="size-3.5" />
             </button>

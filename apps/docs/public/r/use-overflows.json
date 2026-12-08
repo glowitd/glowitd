@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-overflows",
+  "type": "registry:lib",
+  "title": "Use Overflows",
+  "description": "Use Overflows from the Glow design system.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/lib/use-overflows.ts",
+      "target": "lib/use-overflows.ts",
+      "type": "registry:lib",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\n/**\n * Whether the element in `ref` has content to scroll: sideways for `\"x\"`, or\n * either way for `\"both\"`. A `ResizeObserver` on the element and on each of\n * its children keeps it current.\n *\n * `ScrollArea`, `CodeBlock` and `ComparisonTable` use it to join the Tab order\n * only while they scroll, so a keyboard can reach them and scroll them with\n * the arrow keys, and a box that fits adds no Tab stop. (`Table` does the same\n * with its own observer, because it also names its region.)\n *\n * ```tsx\n * const ref = React.useRef<HTMLDivElement>(null)\n * const overflows = useOverflows(ref, \"x\")\n * return <div ref={ref} tabIndex={overflows ? 0 : undefined} className=\"overflow-x-auto\">…</div>\n * ```\n */\nexport function useOverflows(ref: React.RefObject<HTMLElement | null>, axis: \"x\" | \"both\" = \"both\") {\n  const [overflows, setOverflows] = React.useState(false)\n  React.useEffect(() => {\n    const el = ref.current\n    if (!el) return\n    const measure = () =>\n      setOverflows(\n        el.scrollWidth > el.clientWidth || (axis === \"both\" && el.scrollHeight > el.clientHeight)\n      )\n    const observer = new ResizeObserver(measure)\n    observer.observe(el)\n    for (const child of el.children) observer.observe(child)\n    return () => observer.disconnect()\n  }, [ref, axis])\n  return overflows\n}\n"
+    }
+  ]
+}

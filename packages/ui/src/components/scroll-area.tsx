@@ -2,13 +2,28 @@
 
 import * as React from "react"
 import { cn } from "../lib/utils"
+import { useOverflows } from "../lib/use-overflows"
 import { ScrollArea as ScrollAreaPrimitive } from "radix-ui"
 
+/**
+ * A box that scrolls its content with a themed scrollbar. While the content
+ * overflows, the viewport is in the Tab order with a focus ring, so a keyboard
+ * can reach it and scroll it with the arrow keys; content that fits adds no
+ * Tab stop.
+ *
+ * ```tsx
+ * <ScrollArea className="h-48 rounded-md border">
+ *   <div className="p-4 text-sm">{longText}</div>
+ * </ScrollArea>
+ * ```
+ */
 function ScrollArea({
   className,
   children,
   ...props
 }: React.ComponentProps<typeof ScrollAreaPrimitive.Root>) {
+  const viewportRef = React.useRef<HTMLDivElement>(null)
+  const overflows = useOverflows(viewportRef)
   return (
     <ScrollAreaPrimitive.Root
       data-slot="scroll-area"
@@ -16,6 +31,8 @@ function ScrollArea({
       {...props}
     >
       <ScrollAreaPrimitive.Viewport
+        ref={viewportRef}
+        tabIndex={overflows ? 0 : undefined}
         data-slot="scroll-area-viewport"
         className="size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1"
       >

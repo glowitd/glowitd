@@ -132,6 +132,43 @@ export const Tables: Story = {
   ),
 }
 
+/**
+ * A table wider than its container scrolls sideways. Its wrapper is then a
+ * `region` in the Tab order, named by the caption, so a keyboard can reach it
+ * and scroll it with the arrow keys. A table that fits adds no Tab stop.
+ */
+export const WideTable: Story = {
+  render: () => (
+    <div className="max-w-sm">
+      <Table>
+        <TableCaption>Deployments in the last hour, by region.</TableCaption>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Project</TableHead>
+            <TableHead>Region</TableHead>
+            <TableHead>Commit</TableHead>
+            <TableHead>Started</TableHead>
+            <TableHead className="text-right">Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {ROWS.map((row) => (
+            <TableRow key={row.ref}>
+              <TableCell className="font-mono text-xs">{row.ref}</TableCell>
+              <TableCell>{row.region}</TableCell>
+              <TableCell className="font-mono text-xs">3f9a7c2</TableCell>
+              <TableCell>4 minutes ago</TableCell>
+              <TableCell className="text-right">
+                <Badge variant={row.tone}>{row.status}</Badge>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  ),
+}
+
 export const AvatarsAndDividers: Story = {
   render: () => (
     <div className="max-w-sm space-y-4">
