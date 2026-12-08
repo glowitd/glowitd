@@ -116,6 +116,13 @@
       "registryDependencies": []
     },
     {
+      "name": "tag-input-model",
+      "type": "registry:lib",
+      "title": "Tag Input Model",
+      "description": "Tag Input Model from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
       "name": "upload",
       "type": "registry:lib",
       "title": "Upload",
@@ -901,6 +908,19 @@
       "title": "Tabs",
       "description": "Tabs from the Glow design system.",
       "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "Tag Input",
+      "description": "Tag Input from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/chip.json",
+        "https://glowitd.dev/r/combobox-list.json",
+        "https://glowitd.dev/r/popover.json",
+        "https://glowitd.dev/r/tag-input-model.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -1795,6 +1815,8 @@
         "https://glowitd.dev/r/switch.json",
         "https://glowitd.dev/r/table.json",
         "https://glowitd.dev/r/tabs.json",
+        "https://glowitd.dev/r/tag-input.json",
+        "https://glowitd.dev/r/tag-input-model.json",
         "https://glowitd.dev/r/team.json",
         "https://glowitd.dev/r/testimonial.json",
         "https://glowitd.dev/r/textarea.json",

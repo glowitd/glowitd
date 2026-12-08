@@ -231,6 +231,12 @@ paste and SMS autofill work, and `onComplete` fires when the last slot fills. Fo
 from a short list, use `Select`. Past about 15
 options, or when they load from a server, use `Combobox`: it adds a search box, and
 `multiple` picks several. Inside `FormControl`, pass it `field.value` and `field.onChange`.
+For free text that is a list (email addresses to invite, labels, keywords), use `TagInput`,
+whose value is a `string[]`: Enter, a comma or leaving the field adds a tag, pasted text
+splits on commas, semicolons and new lines, and `transform`, `validate` and `maxTags`
+check each tag. Use `Combobox` with `multiple` instead when every value must come from a
+known list; `TagInput`'s `suggestions` only help, and free text is always accepted. With
+`name`, it posts one hidden input per tag, read with `formData.getAll(name)`.
 For a date, use `DatePicker`, and for a period, `DateRangePicker` with `presets`; never
 `<input type="date">`, which cannot be themed and differs in every browser. Both work
 inside `FormControl` and `FieldControl` as `Combobox` does. Their values are

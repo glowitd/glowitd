@@ -1,6 +1,6 @@
 ---
 title: Forms
-description: Form fields — Input, InputGroup, SearchInput, NumberInput, Textarea, Label, Checkbox, RadioGroup, Select, Combobox, Calendar, DatePicker, DateRangePicker, Switch, Slider and FileUpload — wired with Form and react-hook-form, or with Field for a Server Action.
+description: Form fields — Input, InputGroup, SearchInput, NumberInput, Textarea, Label, Checkbox, RadioGroup, Select, Combobox, TagInput, Calendar, DatePicker, DateRangePicker, Switch, Slider and FileUpload — wired with Form and react-hook-form, or with Field for a Server Action.
 eyebrow: Components
 ---
 
@@ -1068,6 +1068,349 @@ export function PersonPicker() {
 
 `Combobox` renders every option it is given, with no virtualisation, so return a page of
 results, such as the first 50, rather than the whole table.
+
+## TagInput
+
+Use it for free text that is a list: email addresses to invite, labels, keywords, allowed
+domains. You type, and each entry becomes a chip with a remove button. Its value is a
+`string[]`.
+
+### Choose between TagInput and Combobox multiple
+
+Both hold a `string[]` and show it as chips. Pick by where the values come from:
+
+- **`TagInput`** when the person can type anything, such as an email address, and a list
+  of suggestions is at most a help. Its chips wrap onto more lines, because the person is
+  editing the list and needs to see all of it.
+- **[`Combobox`](#combobox) with `multiple`** when every value must come from a known list,
+  such as your users or regions. Its chips stay on one line and collapse into "+N".
+
+<ComponentPreview>
+
+```tsx title="components/invite-fields.tsx"
+"use client"
+import * as React from "react"
+import { Label, TagInput, type ComboboxOption } from "@glowitd/ui"
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+const labelOptions: ComboboxOption[] = [
+  { value: "bug", label: "Bug" },
+  { value: "docs", label: "Documentation" },
+  { value: "perf", label: "Performance" },
+  { value: "a11y", label: "Accessibility" },
+]
+
+export function InviteFields() {
+  const [labels, setLabels] = React.useState<string[]>(["bug"])
+
+  return (
+    <div className="grid w-full max-w-sm gap-5">
+      <div className="grid gap-2">
+        <Label htmlFor="invite">Invite people</Label>
+        <TagInput
+          id="invite"
+          placeholder="name@company.com"
+          transform={(text) => text.toLowerCase()}
+          validate={(tag) => (EMAIL.test(tag) ? null : "not an email address")}
+          maxTags={20}
+        />
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="labels">Labels</Label>
+        <TagInput
+          id="labels"
+          value={labels}
+          onValueChange={setLabels}
+          suggestions={labelOptions}
+          placeholder="Add a label"
+        />
+      </div>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+| Prop | What it does |
+| --- | --- |
+| `value`, `defaultValue`, `onValueChange` | The tags, a `string[]`. Leave out `value` and it keeps its own state |
+| `delimiters` | What turns the typed text into a tag: key names such as `"Enter"` or `"Tab"`, and single characters such as `","` or `" "`. Default `[",", "Enter"]` |
+| `transform` | Normalises typed text before anything checks it, such as `(text) => text.toLowerCase()` |
+| `validate` | Returns why a tag is refused, such as `"not an email address"`, or `null` to accept it |
+| `allowDuplicates` | Accepts a tag already in the list. Duplicates are refused by default |
+| `maxTags` | Refuses tags past this many, with the limit as the reason |
+| `suggestions` | `ComboboxOption[]`, shown in a list under the input as the person types. See [Suggest tags](#suggest-tags) |
+| `onSearchChange`, `loading` | For suggestions from a server: see [Suggest tags](#suggest-tags) |
+| `labels` | Replaces any of the built-in strings: see [Translate the labels with TAG_INPUT_LABELS](#translate-the-labels-with-tag_input_labels) |
+| `name` | Renders one hidden input with this name per tag, so a Server Action reads them with `formData.getAll(name)` |
+| `placeholder` | Shown in the input while it is empty |
+| `size` | `"default"` (at least 36 px tall) or `"sm"` (at least 32 px). The field grows a line for each row of chips |
+| `disabled`, `aria-invalid` | Dim it and stop editing; draw the error border |
+| `className` | Classes for the field around the chips and the input, such as a width |
+| `id`, `ref`, `onBlur`, `aria-label`, `aria-labelledby`, `aria-describedby` | Go on the text input. `onBlur` runs when focus leaves the whole field |
+
+### Add and check tags
+
+Enter, a comma, or focus leaving the field turns the typed text into a tag. In an empty
+input Enter is left alone, so it still submits the form. Pasted text is split on commas,
+semicolons and new lines, so a column copied from a spreadsheet, or "a@x.com, b@x.com" and
+"c@x.com" on two lines, adds one tag each.
+
+Each tag is checked in this order: `transform`, then the duplicate check, then `maxTags`,
+then `validate`. A refused tag stays in the input, the input is marked `aria-invalid`, and
+the reason shows under the field as "{tag} not added: {reason}", which is part of the
+input's description. Typing clears it. Write `validate`'s message to follow "not added:",
+in lower case: "not an email address".
+
+The message is the component's own, under the field and above your `FieldDescription` or
+`FormDescription`. Your `FieldError` or `FormMessage` stays for what the server or the
+schema says about the list as a whole, such as "Add at least one address."
+
+### Edit tags from the keyboard
+
+| Key | Where | Does |
+| --- | --- | --- |
+| Enter, `,` | Input, with text | Adds the text as a tag, or picks the highlighted suggestion |
+| Backspace | Empty input | Moves to the last chip. A second Backspace removes it |
+| ← | Start of the input | Moves to the last chip |
+| ←, → | A chip | Moves to the previous or next chip. → past the last returns to the input |
+| Delete, Backspace | A chip | Removes it, and moves to the chip that takes its place, or to the input after the last |
+| ↓, ↑ | Input, with `suggestions` | Opens the list, and moves the highlight through it |
+| Escape | Input, with the list open | Closes the list |
+
+The arrow keys reach each chip's remove button, named "Remove {tag}", so the buttons stay
+out of the Tab order: Tab moves from the input to the next control without stopping on
+each chip. A polite live region says
+"Added {tag}", "Removed {tag}" and "{tag} not added: {reason}".
+
+### Suggest tags
+
+Pass `suggestions` and a list opens under the input as the person types, holding the
+options that match by label, value or description, minus the tags already added. Nothing
+is highlighted until ↓ is pressed, so Enter adds what was typed; free text is always
+accepted. A tag equal to an option's `value`, or to its `label` in any case, is stored as
+the option's `value` and its chip shows the `label`: typing "performance" with the
+options above adds `"perf"`, shown as "Performance".
+
+For suggestions from a server, set `onSearchChange` and `loading`, as on
+[`Combobox`](#load-options-from-a-server). `TagInput` then stops filtering, hands you the
+typed text, and shows whatever you pass as `suggestions`. It remembers every option it has
+been given, so a chip keeps its label after the results change.
+
+This sample calls a route of your own, `/api/people?q=`, that returns `ComboboxOption[]`
+with each person's email address as the `value`:
+
+```tsx title="components/reviewer-input.tsx"
+"use client"
+import * as React from "react"
+import { TagInput, type ComboboxOption } from "@glowitd/ui"
+
+export function ReviewerInput() {
+  const [reviewers, setReviewers] = React.useState<string[]>([])
+  const [options, setOptions] = React.useState<ComboboxOption[]>([])
+  const [loading, setLoading] = React.useState(false)
+  const latest = React.useRef(0)
+
+  const search = React.useCallback(async (query: string) => {
+    const request = ++latest.current
+    if (!query) {
+      setOptions([])
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    const res = await fetch(`/api/people?q=${encodeURIComponent(query)}`)
+    const results: ComboboxOption[] = await res.json()
+    // Drop the answer to an older query that arrives after a newer one.
+    if (request !== latest.current) return
+    setOptions(results)
+    setLoading(false)
+  }, [])
+
+  return (
+    <TagInput
+      aria-label="Reviewers"
+      value={reviewers}
+      onValueChange={setReviewers}
+      suggestions={options}
+      onSearchChange={search}
+      loading={loading}
+      placeholder="Name or email"
+    />
+  )
+}
+```
+
+### Post tags to a Server Action with Field
+
+Wrap it in `FieldControl` and give it a `name`. Each tag posts as its own entry, so the
+action reads them with `formData.getAll()`. Text still in the input when the form submits
+by a button click is added first, because clicking the button moves focus out of the field.
+
+```ts title="app/team/invite/actions.ts"
+"use server"
+
+export type InviteState = {
+  values?: { invite?: string[] }
+  errors?: { invite?: string }
+}
+
+export async function sendInvites(_previous: InviteState, formData: FormData): Promise<InviteState> {
+  const invite = formData.getAll("invite").map(String)
+  if (invite.length === 0) {
+    return { errors: { invite: "Add at least one address." } }
+  }
+
+  // Send the invitations here.
+  return { values: { invite } }
+}
+```
+
+```tsx title="app/team/invite/invite-form.tsx"
+"use client"
+import { useActionState } from "react"
+import {
+  Button,
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  TagInput,
+} from "@glowitd/ui"
+import { sendInvites } from "./actions"
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export function InviteForm() {
+  const [state, action, pending] = useActionState(sendInvites, {})
+
+  return (
+    <form action={action} className="grid max-w-md gap-6">
+      <Field>
+        <FieldLabel>Invite people</FieldLabel>
+        <FieldControl>
+          <TagInput
+            name="invite"
+            placeholder="name@company.com"
+            defaultValue={state.values?.invite}
+            transform={(text) => text.toLowerCase()}
+            validate={(tag) => (EMAIL.test(tag) ? null : "not an email address")}
+            maxTags={20}
+          />
+        </FieldControl>
+        <FieldDescription>Paste a list, or press Enter after each address.</FieldDescription>
+        <FieldError>{state.errors?.invite}</FieldError>
+      </Field>
+      <Button type="submit" disabled={pending}>
+        Send invites
+      </Button>
+    </form>
+  )
+}
+```
+
+### Use TagInput in a Form
+
+Wrap it in `FormControl` and pass `field.value`, `field.onChange`, `field.onBlur` and
+`field.ref`. The form's value is the `string[]`, so the zod schema checks an array.
+
+<ComponentPreview>
+
+```tsx title="components/labels-form.tsx"
+"use client"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import {
+  Button,
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  TagInput,
+  toast,
+} from "@glowitd/ui"
+
+const schema = z.object({
+  labels: z.array(z.string()).min(1, "Add at least one label.").max(4, "At most 4 labels."),
+})
+
+type Values = z.infer<typeof schema>
+
+export function LabelsForm() {
+  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { labels: [] } })
+
+  function onSubmit(values: Values) {
+    toast.success(`Labels: ${values.labels.join(", ")}`)
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="grid w-full max-w-sm gap-4">
+        <FormField
+          control={form.control}
+          name="labels"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Labels</FormLabel>
+              <FormControl>
+                <TagInput
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  ref={field.ref}
+                  placeholder="Add a label"
+                />
+              </FormControl>
+              <FormDescription>Up to 4.</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Button type="submit">Save labels</Button>
+      </form>
+    </Form>
+  )
+}
+```
+
+</ComponentPreview>
+
+### Translate the labels with TAG_INPUT_LABELS
+
+Every string `TagInput` shows or announces is in `labels`, and `TAG_INPUT_LABELS` holds the
+English defaults. A name in braces is filled in: `{tag}` is the tag as shown, `{reason}`
+why it was refused, and `{max}` is `maxTags`. Pass only the strings you change:
+
+```tsx title="components/schlagwoerter.tsx"
+"use client"
+import { TagInput } from "@glowitd/ui"
+
+export function Schlagwoerter() {
+  return (
+    <TagInput
+      aria-label="Schlagwörter"
+      maxTags={5}
+      labels={{
+        remove: "{tag} entfernen",
+        added: "{tag} hinzugefügt",
+        removed: "{tag} entfernt",
+        refused: "{tag} nicht hinzugefügt: {reason}",
+        duplicate: "schon vorhanden",
+        limit: "höchstens {max}",
+        suggestions: "Vorschläge",
+        loading: "Wird geladen…",
+      }}
+    />
+  )
+}
+```
 
 ## Calendar
 

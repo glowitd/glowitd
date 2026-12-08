@@ -91,6 +91,8 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/switch` | `Switch` |
 | `components/table` | `Table`, `TableBody`, `TableCaption`, `TableCell`, `TableFooter`, `TableHead`, `TableHeader`, `TableRow` |
 | `components/tabs` | `Tabs`, `TabsContent`, `TabsList`, `TabsTrigger` |
+| `components/tag-input` | `TagInput` |
+| `lib/tag-input-model` | `TAG_INPUT_LABELS` |
 | `components/textarea` | `Textarea` |
 | `components/sonner` | `Toaster` |
 | `components/toggle` | `Toggle`, `toggleVariants` |
@@ -155,5 +157,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 367 exports across 143 modules.
+Total: 369 exports across 145 modules.
 
