@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "number-format",
+  "type": "registry:lib",
+  "title": "Number Format",
+  "description": "Number Format from the Glow design system.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/lib/number-format.ts",
+      "target": "lib/number-format.ts",
+      "type": "registry:lib",
+      "content": "// How a number, currency or percent value is formatted. `DataTable`'s cells,\n// its number filter and `NumberInput` all read their `Intl` options from here,\n// so the same value reads the same in each.\n\n/** What a numeric value means: a plain number, an amount of money, or a fraction shown as a percentage. */\nexport type NumberValueType = \"number\" | \"currency\" | \"percent\"\n\n/**\n * The `Intl.NumberFormat` options for a value type, with `format` laid over\n * them. A currency is `currency` (default `\"USD\"`); a percent shows at most\n * one decimal, as 0.125 reads \"12.5%\".\n */\nexport function numberFormatOptions(\n  valueType: NumberValueType,\n  { currency = \"USD\", format }: { currency?: string; format?: Intl.NumberFormatOptions } = {}\n): Intl.NumberFormatOptions {\n  switch (valueType) {\n    case \"currency\":\n      return { style: \"currency\", currency, ...format }\n    case \"percent\":\n      // 0.25 is 25%, as Intl reads it.\n      return { style: \"percent\", maximumFractionDigits: 1, ...format }\n    default:\n      return { ...format }\n  }\n}\n\n/** A value as its type formats it in `locale`. */\nexport function formatNumberValue(\n  value: number,\n  valueType: NumberValueType,\n  { locale, currency, format }: { locale: string; currency?: string; format?: Intl.NumberFormatOptions }\n): string {\n  return new Intl.NumberFormat(locale, numberFormatOptions(valueType, { currency, format })).format(value)\n}\n"
+    }
+  ]
+}

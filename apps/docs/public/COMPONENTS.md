@@ -66,6 +66,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/label` | `Label` |
 | `components/navigation-menu` | `NavigationMenu`, `NavigationMenuContent`, `NavigationMenuIndicator`, `NavigationMenuItem`, `NavigationMenuLink`, `NavigationMenuList`, `NavigationMenuTrigger`, `NavigationMenuViewport` |
 | `lib/navigation-menu-style` | `navigationMenuTriggerStyle` |
+| `components/number-input` | `NumberInput` |
 | `components/page-header` | `PageHeader` |
 | `components/pagination` | `Pagination`, `PaginationContent`, `PaginationEllipsis`, `PaginationItem`, `PaginationLink`, `PaginationNext`, `PaginationPrevious` |
 | `components/popover` | `Popover`, `PopoverContent`, `PopoverTrigger` |
@@ -152,5 +153,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 364 exports across 140 modules.
+Total: 365 exports across 141 modules.
 

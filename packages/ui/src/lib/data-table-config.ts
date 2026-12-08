@@ -162,10 +162,20 @@ export function filterFieldsFor<Row>({
       typeof column.filter === "string"
         ? column.filter
         : (settings.type ?? DATA_TABLE_DEFAULT_FILTERS[columnType(column)])
+    const kind = columnType(column)
+    const numeric = kind === "number" || kind === "currency" || kind === "percent"
     fromColumns.push({
       id: column.id,
       label: column.header,
       ...(type === "enum" && column.options ? { options: column.options } : {}),
+      // A number filter types and shows its value as the column formats it.
+      ...(type === "number" && numeric
+        ? {
+            ...(kind !== "number" ? { valueType: kind } : {}),
+            ...(column.currency ? { currency: column.currency } : {}),
+            ...(column.format ? { format: column.format as Intl.NumberFormatOptions } : {}),
+          }
+        : {}),
       ...settings,
       type,
     })

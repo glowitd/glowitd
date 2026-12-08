@@ -15,6 +15,7 @@ import {
   type DateRangeValue,
   type ISODate,
 } from "./dates"
+import { formatNumberValue, type NumberValueType } from "./number-format"
 
 /* ---------------------------------------------------------------- columns */
 
@@ -327,6 +328,16 @@ export type DataTableFilterField = {
   onSearchChange?: (query: string) => void
   /** `enum`: shows a spinner in the list while `onSearchChange` results load. */
   loading?: boolean
+  /**
+   * `number`: how the value is typed and shown on the chip. A `percent`
+   * field is typed as "25" and filters on 0.25. Default `"number"`;
+   * `filterFieldsFor` takes it from a `currency` or `percent` column.
+   */
+  valueType?: NumberValueType
+  /** `number`: ISO 4217 code for a `currency` field. Default `"USD"`. */
+  currency?: string
+  /** `number`: `Intl.NumberFormat` options, laid over the value type's own. */
+  format?: Intl.NumberFormatOptions
 }
 
 /** A column's `filter`, as an object: any of the field's settings, over those the column implies. */
@@ -850,22 +861,13 @@ export function formatCellValue<Row>(
   if (isEmptyValue(value)) return ""
   switch (columnType(column)) {
     case "number":
-      return new Intl.NumberFormat(locale, column.format as Intl.NumberFormatOptions).format(
-        Number(value)
-      )
     case "currency":
-      return new Intl.NumberFormat(locale, {
-        style: "currency",
-        currency: column.currency ?? "USD",
-        ...(column.format as Intl.NumberFormatOptions),
-      }).format(Number(value))
     case "percent":
-      // 0.25 is 25%, as Intl reads it.
-      return new Intl.NumberFormat(locale, {
-        style: "percent",
-        maximumFractionDigits: 1,
-        ...(column.format as Intl.NumberFormatOptions),
-      }).format(Number(value))
+      return formatNumberValue(Number(value), columnType(column) as NumberValueType, {
+        locale,
+        currency: column.currency,
+        format: column.format as Intl.NumberFormatOptions,
+      })
     case "date": {
       if (isISODate(value)) {
         return formatDate(value, { locale, format: column.format as Intl.DateTimeFormatOptions })
@@ -1036,12 +1038,19 @@ export function describeFilter(
     case "text":
       value = filter.operator === "is-empty" ? "" : `“${filter.value}”`
       break
-    case "number":
+    case "number": {
+      const format = (n: number) =>
+        formatNumberValue(n, field?.valueType ?? "number", {
+          locale,
+          currency: field?.currency,
+          format: field?.format,
+        })
       value =
         filter.operator === "between"
-          ? `${filter.value[0].toLocaleString(locale)}–${filter.value[1].toLocaleString(locale)}`
-          : filter.value.toLocaleString(locale)
+          ? `${format(filter.value[0])}–${format(filter.value[1])}`
+          : format(filter.value)
       break
+    }
     case "enum": {
       const label = (v: string) => field?.options?.find((option) => option.value === v)?.label ?? v
       value = filter.value.map(label).join(", ")
@@ -1088,11 +1097,6 @@ export function columnEditor<Row>(column: DataTableColumn<Row>): DataTableEditor
   return column.editable ? DATA_TABLE_DEFAULT_EDITORS[columnType(column)] : undefined
 }
 
-/** Rounds away binary noise, so 0.07 × 100 reads 7 rather than 7.000000000000001. */
-function tidy(value: number): number {
-  return Number.parseFloat(value.toPrecision(12))
-}
-
 /** A cell's value as its built-in editor holds it while the reader edits. */
 export function toDraft<Row>(
   editor: DataTableEditorType,
@@ -1102,10 +1106,11 @@ export function toDraft<Row>(
 ): unknown {
   switch (editor) {
     case "number": {
-      if (isEmptyValue(value)) return ""
+      // A `number | null`, as `NumberInput` holds it. A percent stays a
+      // fraction: the input shows 0.25 as "25".
+      if (isEmptyValue(value)) return null
       const n = Number(value)
-      if (Number.isNaN(n)) return ""
-      return String(columnType(column) === "percent" ? tidy(n * 100) : n)
+      return Number.isFinite(n) ? n : null
     }
     case "checkbox":
       return Boolean(value)
@@ -1163,13 +1168,9 @@ export function fromDraft<Row>(
   timeZone: string
 ): unknown {
   switch (editor) {
-    case "number": {
-      const text = String(draft ?? "").trim()
-      if (text === "") return null
-      const n = Number(text)
-      if (Number.isNaN(n)) return original
-      return columnType(column) === "percent" ? tidy(n / 100) : n
-    }
+    case "number":
+      if (draft === null || draft === undefined) return null
+      return typeof draft === "number" && Number.isFinite(draft) ? draft : original
     case "checkbox":
       return Boolean(draft)
     case "date": {
