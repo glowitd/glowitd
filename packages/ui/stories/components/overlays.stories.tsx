@@ -315,7 +315,7 @@ export const ContextMenuBesideDropdownMenu: Story = {
   render: () => {
     const keepOpen = (event: Event) => event.preventDefault()
     return (
-      <div className="flex min-h-[28rem] items-start gap-6">
+      <div className="flex min-h-[28rem] flex-wrap items-start gap-6">
         <DropdownMenu defaultOpen modal={false}>
           <DropdownMenuTrigger asChild>
             <Button variant="outline">
@@ -358,7 +358,7 @@ export const ContextMenuBesideDropdownMenu: Story = {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <div className="ml-60">
+        <div className="lg:ml-60">
           <ContextMenuDemo />
         </div>
       </div>

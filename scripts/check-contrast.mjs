@@ -67,6 +67,23 @@ function resolve(name, vars, seen = new Set(), fd = false) {
   return ref ? resolve(ref[1], vars, seen) : raw
 }
 
+/**
+ * A token's colour and its opacity. A token declared as
+ * `color-mix(in oklab, var(--x) N%, transparent)`, the value Tailwind's `x/N`
+ * compiles to, is `x` at N% opacity: mixing with `transparent` in a
+ * premultiplied space changes only the alpha.
+ */
+function paint(name, vars) {
+  const raw = resolve(name, vars)
+  const mix = raw.match(/^color-mix\(in oklab,\s*var\((--[\w-]+)\)\s+([\d.]+)%,\s*transparent\)$/)
+  if (mix) {
+    const [hex, alpha] = paint(mix[1], vars)
+    return [hex, (alpha * Number(mix[2])) / 100]
+  }
+  if (raw === "transparent") return ["#000000", 0]
+  return [raw, 1]
+}
+
 function srgb(hex) {
   const h = hex.replace("#", "").trim()
   const full = h.length === 3 ? [...h].map((c) => c + c).join("") : h
@@ -128,6 +145,8 @@ const PAIRS = [
   // hairline are identifiable by their high-contrast contents, so these are
   // reported but do not fail the build.
   ["border", "background", 3, "hairline against the page", true],
+  ["switch-track", "background", 3, "Switch track when off", true],
+  ["switch-track", "card", 3, "Switch track when off, in a card", true],
   ["input", "background", 3, "field border", true],
   ["primary", "background", 3, "primary surface against the page", true],
   ["ring", "background", 3, "focus ring"],
@@ -150,6 +169,16 @@ const PAIRS = [
   // accent fill (a NavigationMenu link's hover, Combobox's highlighted option).
   ["muted-foreground", "popover", 4.5, "secondary text in a popover, hover card, menu or combobox, and the Drawer grab handle"],
   ["muted-foreground", "accent", 4.5, "description on an accent fill (NavigationMenu link, Combobox option)"],
+  // A focused destructive menu item: `destructive` on its own highlight. A
+  // background written `[token, base]` is a translucent token over `base`.
+  ["destructive", ["destructive-highlight", "popover"], 4.5, "focused destructive menu item"],
+  // The ghost button's hover, on the page and in a card.
+  ["accent-foreground", ["ghost-hover", "background"], 4.5, "ghost button label on hover"],
+  ["accent-foreground", ["ghost-hover", "card"], 4.5, "ghost button label on hover, in a card"],
+  // Tabs: an inactive trigger's label on the list, and the active trigger's
+  // label on its own surface over the list.
+  ["tab-foreground", "muted", 4.5, "Tabs inactive trigger"],
+  ["foreground", ["tab-active", "muted"], 4.5, "Tabs active trigger"],
   // Secondary text on a card: DescriptionList terms, SettingsSection and
   // SettingsRow descriptions, Field descriptions and InputGroup addons. The
   // danger section's title is `destructive` on `card`, and its border
@@ -356,17 +385,33 @@ for (const [themeName, vars] of [
 ]) {
   console.log(`\n  ${themeName.toUpperCase()}`)
   for (const [fg, bg, min, label, advisory] of PAIRS) {
-    const b = Array.isArray(bg)
-      ? over(resolve(`--${bg[0]}`, vars), bg[1], resolve(`--${bg[2]}`, vars))
-      : resolve(`--${bg}`, vars)
+    let b
+    if (!Array.isArray(bg)) {
+      const [hex, alpha] = paint(`--${bg}`, vars)
+      if (alpha < 1) throw new Error(`--${bg} is translucent: write it as [token, base]`)
+      b = hex
+    } else if (bg.length === 2) {
+      b = over(...paint(`--${bg[0]}`, vars), resolve(`--${bg[1]}`, vars))
+    } else {
+      b = over(resolve(`--${bg[0]}`, vars), bg[1], resolve(`--${bg[2]}`, vars))
+    }
     // A foreground written `[token, alpha]` is `text-token/alpha`, laid over
-    // the background it sits on.
-    const a = Array.isArray(fg) ? over(resolve(`--${fg[0]}`, vars), fg[1], b) : resolve(`--${fg}`, vars)
+    // the background it sits on; so is a translucent token.
+    let a
+    if (Array.isArray(fg)) a = over(resolve(`--${fg[0]}`, vars), fg[1], b)
+    else {
+      const [hex, alpha] = paint(`--${fg}`, vars)
+      a = alpha < 1 ? over(hex, alpha, b) : hex
+    }
     const ratio = contrast(a, b)
     const ok = ratio >= min
     if (!ok && !advisory) failures++
     const mark = ok ? "PASS" : advisory ? "NOTE" : "FAIL"
-    const bgName = Array.isArray(bg) ? `${bg[0]}/${bg[1] * 100} over ${bg[2]}` : bg
+    const bgName = !Array.isArray(bg)
+      ? bg
+      : bg.length === 2
+        ? `${bg[0]} over ${bg[1]}`
+        : `${bg[0]}/${bg[1] * 100} over ${bg[2]}`
     const fgName = Array.isArray(fg) ? `${fg[0]}/${fg[1] * 100}` : fg
     console.log(
       `  ${mark}  ${ratio.toFixed(2).padStart(6)}:1  (min ${min})  ${fgName} on ${bgName} — ${label}`,

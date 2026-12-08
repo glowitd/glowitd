@@ -4,6 +4,7 @@ import * as React from "react"
 import { FileIcon, TerminalIcon } from "lucide-react"
 
 import { cn } from "../lib/utils"
+import { useOverflows } from "../lib/use-overflows"
 import { CopyButton } from "../components/copy-button"
 
 export type CodeBlockProps = React.ComponentProps<"figure"> & {
@@ -59,6 +60,14 @@ function CodeBlock({
   ...props
 }: CodeBlockProps) {
   const bodyRef = React.useRef<HTMLDivElement>(null)
+  // A sample wider than the block scrolls sideways; while it does, the body is a
+  // Tab stop, so a keyboard can reach it and scroll it with the arrow keys.
+  // Unless the sample is one already: Shiki gives its <pre> `tabindex="0"`.
+  const [hasStop, setHasStop] = React.useState(false)
+  React.useEffect(() => {
+    setHasStop(!!bodyRef.current?.querySelector("[tabindex]:not([tabindex^=\"-\"])"))
+  }, [children])
+  const overflows = useOverflows(bodyRef, "x")
 
   const header = filename ?? (lang ? <span className="font-mono">{lang}</span> : null)
 
@@ -96,8 +105,9 @@ function CodeBlock({
 
       <div
         ref={bodyRef}
+        tabIndex={overflows && !hasStop ? 0 : undefined}
         className={cn(
-          "overflow-x-auto text-[13px] leading-relaxed",
+          "overflow-x-auto text-[13px] leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
           // Shiki emits its own <pre>; strip the margin and background it brings
           // so the figure's surface shows through.
           "[&_pre]:!bg-transparent [&_pre]:m-0 [&_pre]:p-4",

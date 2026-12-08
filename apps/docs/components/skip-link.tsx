@@ -5,8 +5,9 @@
  * while focused.
  *
  * The layouts do not share one target. Pages built on `SiteLayout` mark their
- * `<main id="main-content">`; Fumadocs' docs layout renders its own `<main>`
- * with no id; the auth demos have no `<main>` and are found by their
+ * `<main id="main-content">`; a docs page passes the id to `DocsPage`, which
+ * puts it on the `<article>` inside Fumadocs' own `<main>`; the auth demos
+ * have no `<main>` and are found by their
  * `AuthLayout`. So the link resolves its target when activated, then moves
  * focus there — following a bare fragment link scrolls but leaves focus behind
  * in some browsers. Without JavaScript, `#main-content` still works where it
