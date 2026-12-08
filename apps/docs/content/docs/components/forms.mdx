@@ -1,6 +1,6 @@
 ---
 title: Forms
-description: Form fields — Input, InputGroup, SearchInput, Textarea, Label, Checkbox, RadioGroup, Select, Combobox, Calendar, DatePicker, DateRangePicker, Switch and Slider — wired with Form and react-hook-form, or with Field for a Server Action.
+description: Form fields — Input, InputGroup, SearchInput, NumberInput, Textarea, Label, Checkbox, RadioGroup, Select, Combobox, Calendar, DatePicker, DateRangePicker, Switch and Slider — wired with Form and react-hook-form, or with Field for a Server Action.
 eyebrow: Components
 ---
 
@@ -173,7 +173,7 @@ the control, the error joins the description in `aria-describedby`, and `Field` 
 is shown somewhere else, such as an `Alert` above the form, pass `invalid` to `Field`.
 
 `FieldControl` takes any control: `Input`, `Textarea`, `SelectTrigger`, `Combobox`,
-`DatePicker`, `DateRangePicker`, `SearchInput`, or an `InputGroupInput` inside its group (see
+`DatePicker`, `DateRangePicker`, `SearchInput`, `NumberInput`, or an `InputGroupInput` inside its group (see
 [Wire a grouped input with Field](#wire-a-grouped-input-with-field)). Do not set `id` on
 the control, or the label stops pointing at it.
 
@@ -234,9 +234,10 @@ form posting to a Server Action works. The two share one id scheme and one layou
 
 ## Input
 
-Use it for single-line text: names, emails, URLs, numbers. It takes every `<input>`
-attribute, so set `type`, `inputMode` and `autoComplete` as you would on the element. For
-an icon, a prefix, a unit or a button inside its border, use [`InputGroup`](#inputgroup).
+Use it for single-line text: names, emails, URLs. For a number, use
+[`NumberInput`](#numberinput). It takes every `<input>` attribute, so set `type`,
+`inputMode` and `autoComplete` as you would on the element. For an icon, a prefix, a unit
+or a button inside its border, use [`InputGroup`](#inputgroup).
 
 ## InputOTP
 
@@ -530,6 +531,245 @@ Name it with `aria-label`, or with a `FieldLabel` by wrapping it in `FieldContro
 `Field`. The clear button does not show while the input is `disabled` or `readOnly`.
 `SearchInput` searches nothing itself: filter your data from `value`, as above, or put it
 in a form with `name` so the query is submitted.
+
+## NumberInput
+
+Use it for every number a person types: a quantity, a price, a percentage, a limit. Do not
+use an `<input type="number">`: it changes value when the mouse wheel scrolls over it,
+accepts "e", and refuses a decimal comma in the locales that write one. `NumberInput` is an
+[`InputGroup`](#inputgroup) with a − button before the input and a + button after it, and
+its value is a `number | null`, never a string. An empty field is `null`.
+
+<ComponentPreview>
+
+```tsx title="components/budget-fields.tsx"
+"use client"
+import * as React from "react"
+import { Label, NumberInput } from "@glowitd/ui"
+
+export function BudgetFields() {
+  const [budget, setBudget] = React.useState<number | null>(1234.5)
+
+  return (
+    <div className="grid w-full max-w-xs gap-4">
+      <div className="grid gap-2">
+        <Label htmlFor="replicas">Replicas</Label>
+        <NumberInput id="replicas" min={1} max={20} step={1} defaultValue={3} />
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="budget">Monthly budget</Label>
+        <NumberInput
+          id="budget"
+          valueType="currency"
+          currency="EUR"
+          locale="de"
+          min={0}
+          step={0.01}
+          value={budget}
+          onValueChange={setBudget}
+        />
+        <p className="text-sm text-muted-foreground">Value: {budget === null ? "empty" : budget}</p>
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="threshold">Alert threshold</Label>
+        <NumberInput id="threshold" valueType="percent" min={0} max={1} defaultValue={0.25} />
+      </div>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+While the field does not have focus it shows the value formatted for `locale`; with focus
+it shows the plain number to edit, with no grouping or symbol. It reads what is typed in
+`locale`, so in `"de"` "1.234,5" is 1234.5, and it refuses a keystroke that cannot become a
+number, such as "e" or a second decimal sign. The parsing is done by
+[`@internationalized/number`](https://www.npmjs.com/package/@internationalized/number),
+which Glow installs with itself.
+
+It takes every `<input>` attribute except `type`, `inputMode` and `role`, which it sets
+itself, and `onChange`: read changes from `onValueChange`. These are its own:
+
+| Prop | What it does |
+| --- | --- |
+| `value`, `onValueChange` | Control the value, a `number \| null`. `onValueChange` is called as the person types a number, steps it or leaves the field, and with `null` when they empty it |
+| `defaultValue` | The starting value when `value` is not passed. Default `null` |
+| `valueType` | `"number"` (default), `"currency"` or `"percent"`, formatted as `DataTable` formats a column of that type. A percent is a fraction: 0.25 shows as "25%" and is typed as "25" |
+| `currency` | ISO 4217 code for `"currency"`. Default `"USD"` |
+| `format` | `Intl.NumberFormatOptions`, laid over the type's own, such as `{ maximumFractionDigits: 0 }` |
+| `locale` | The BCP 47 locale it shows and reads numbers in. Default `"en-US"`, so the server and the browser render the same text |
+| `min`, `max` | The limits. The value is clamped to them when the field loses focus, and the button at a limit is disabled |
+| `step` | How far ↑, ↓ and the buttons move the value. Default `1`, or `0.01` (one percentage point) for `"percent"`. Once you pass it, the value is also rounded to its decimals when the field loses focus |
+| `largeStep` | How far Page Up, Page Down and Shift with an arrow move the value. Default 10 × `step` |
+| `buttons` | `false` hides the − and + buttons |
+| `labels` | `{ decrease, increase }`, the buttons' accessible names. Default `"Decrease"` and `"Increase"` |
+| `size` | `"default"` (36 px) or `"sm"` (32 px) |
+| `name` | Renders a hidden input holding the plain number, such as `"1234.5"`, or `""` when empty |
+| `className`, `groupClassName` | Classes for the input, and for the `InputGroup` around it, such as a width |
+
+Clamping waits for the field to lose focus, so typing "1" on the way to "15" with
+`min={10}` is not corrected mid-word. Enter settles the value the same way, before the form
+submits. The keyboard shows decimals (`inputMode="decimal"`), or digits only
+(`"numeric"`) when `valueType` is `"number"`, `step` is a whole number you passed, and
+`min` is 0 or more.
+
+### Change the value from the keyboard
+
+The input is a `spinbutton`, with `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, and the
+formatted text, such as "$1,234.50", as `aria-valuetext`.
+
+| Key | Does |
+| --- | --- |
+| ↑, ↓ | Adds or takes away `step` |
+| Page Up, Page Down, Shift+↑, Shift+↓ | Adds or takes away `largeStep` |
+| Home, End | Goes to `min` or `max`, when it is set |
+
+The mouse wheel never changes the value. Holding a − or + button repeats after 400 ms. The
+buttons are left out of the tab order, because the arrow keys do the same from the input.
+
+### Post a number to a Server Action with Field
+
+Wrap it in `FieldControl` and give it a `name`. The hidden input holds the plain number
+whatever the locale, so the action reads it with `Number()`, and an empty field posts `""`.
+
+```ts title="app/settings/scaling/actions.ts"
+"use server"
+
+export type ScalingState = {
+  values?: { replicas?: number }
+  errors?: { replicas?: string }
+}
+
+export async function saveScaling(_previous: ScalingState, formData: FormData): Promise<ScalingState> {
+  const text = String(formData.get("replicas") ?? "")
+  const replicas = text === "" ? Number.NaN : Number(text)
+  if (!Number.isInteger(replicas) || replicas < 1 || replicas > 20) {
+    return { errors: { replicas: "Enter a whole number from 1 to 20." } }
+  }
+
+  // Save the setting here.
+  return { values: { replicas } }
+}
+```
+
+```tsx title="app/settings/scaling/scaling-form.tsx"
+"use client"
+import { useActionState } from "react"
+import {
+  Button,
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  NumberInput,
+} from "@glowitd/ui"
+import { saveScaling } from "./actions"
+
+export function ScalingForm() {
+  const [state, action, pending] = useActionState(saveScaling, {})
+
+  return (
+    <form action={action} className="grid max-w-xs gap-6">
+      <Field>
+        <FieldLabel>Replicas</FieldLabel>
+        <FieldControl>
+          <NumberInput name="replicas" min={1} max={20} step={1} defaultValue={state.values?.replicas ?? 2} />
+        </FieldControl>
+        <FieldDescription>How many copies of the service run at once.</FieldDescription>
+        <FieldError>{state.errors?.replicas}</FieldError>
+      </Field>
+      <Button type="submit" disabled={pending}>
+        Save
+      </Button>
+    </form>
+  )
+}
+```
+
+### Use NumberInput in a Form
+
+Wrap it in `FormControl` and pass `field.value`, `field.onChange`, `field.onBlur` and
+`field.ref`. The form's value is the `number | null`, so the zod schema checks a number,
+not a string.
+
+<ComponentPreview>
+
+```tsx title="components/discount-form.tsx"
+"use client"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import {
+  Button,
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  NumberInput,
+  toast,
+} from "@glowitd/ui"
+
+const schema = z.object({
+  discount: z
+    .number()
+    .min(0.05, "At least 5%.")
+    .max(0.5, "At most 50%.")
+    .nullable()
+    .refine((value) => value !== null, "Enter a discount."),
+})
+
+export function DiscountForm() {
+  // The form holds `number | null`; a valid submit hands `onSubmit` a `number`.
+  const form = useForm<z.input<typeof schema>, unknown, z.output<typeof schema>>({
+    resolver: zodResolver(schema),
+    defaultValues: { discount: null },
+  })
+
+  function onSubmit(values: z.output<typeof schema>) {
+    toast.success(`Discount set to ${Math.round(values.discount * 100)}%`)
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="grid w-full max-w-xs gap-4">
+        <FormField
+          control={form.control}
+          name="discount"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Discount</FormLabel>
+              <FormControl>
+                <NumberInput
+                  valueType="percent"
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  ref={field.ref}
+                />
+              </FormControl>
+              <FormDescription>Between 5% and 50%.</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Button type="submit">Apply discount</Button>
+      </form>
+    </Form>
+  )
+}
+```
+
+</ComponentPreview>
+
+`DataTable`'s `number` editor and the `number` filter in `FilterBar` are `NumberInput`s,
+formatted with the column's `type`, `currency` and `format` and the table's `locale`. In an
+open editor, ↑ and ↓ step the value rather than moving to another cell: see
+[Edit cells with `onCellEdit`](/docs/components/data-display#edit-cells-with-oncelledit).
 
 ## Textarea
 
@@ -1340,4 +1580,4 @@ pressed, use `Checkbox` instead.
 
 Use it to choose a number in a range where the rough position matters more than the exact
 value: volume, opacity, a retention window. Show the value next to it. For an exact
-number, use an `Input` with `type="number"`.
+number, use [`NumberInput`](#numberinput).

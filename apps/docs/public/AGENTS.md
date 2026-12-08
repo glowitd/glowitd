@@ -36,7 +36,7 @@ Any other `@glowitd/ui/…` path fails to resolve.
 
 Do **not** install or import `@radix-ui/*`, `sonner`, `cmdk`, `class-variance-authority`,
 `lucide-react` wrappers, `next-themes`, `@daypicker/react`, `react-day-picker`,
-`date-fns`, `@tanstack/react-table`, `@tanstack/react-virtual`, `@dnd-kit/*`, `recharts`, `input-otp` or `uqr` directly. Glow already owns them, and its exports never expose their types, so
+`date-fns`, `@tanstack/react-table`, `@tanstack/react-virtual`, `@dnd-kit/*`, `recharts`, `input-otp`, `uqr` or `@internationalized/number` directly. Glow already owns them, and its exports never expose their types, so
 it can replace one without breaking your app. (Import icons from `lucide-react` directly —
 that one is expected.)
 
@@ -216,7 +216,10 @@ nothing until it has content, so pass it `state.errors?.name` and leave it in pl
 icon, a prefix such as `https://`, a unit or a button inside an input's border, use
 `InputGroup` with `InputGroupInput`, `InputGroupAddon` and `InputGroupButton`, rather than
 positioning them over an `Input`: the group draws the border, focus ring and error state
-around the addons too. For a search box, use `SearchInput`. For a one-time code (an authenticator app's 6 digits, an
+around the addons too. For a search box, use `SearchInput`. For a number, use `NumberInput`, never
+`<input type="number">`, which changes on the mouse wheel and refuses a decimal comma: its
+value is a `number | null`, it shows and reads numbers in `locale` (`valueType="currency"`
+or `"percent"` too), and with `name` a hidden input posts the plain number. For a one-time code (an authenticator app's 6 digits, an
 emailed code), use `InputOTP`: one real input with `autoComplete="one-time-code"`, so
 paste and SMS autofill work, and `onComplete` fires when the last slot fills. For one choice
 from a short list, use `Select`. Past about 15

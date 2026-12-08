@@ -171,7 +171,7 @@ export function filterFieldsFor<Row>({
       // A number filter types and shows its value as the column formats it.
       ...(type === "number" && numeric
         ? {
-            valueType: kind,
+            ...(kind !== "number" ? { valueType: kind } : {}),
             ...(column.currency ? { currency: column.currency } : {}),
             ...(column.format ? { format: column.format as Intl.NumberFormatOptions } : {}),
           }
