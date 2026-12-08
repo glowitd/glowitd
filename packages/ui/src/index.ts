@@ -117,6 +117,28 @@ export {
   CardHeader,
   CardTitle,
 } from "./components/card"
+export {
+  AreaChart,
+  BarChart,
+  DonutChart,
+  LineChart,
+  type AreaChartProps,
+  type BarChartProps,
+  type CartesianChartProps,
+  type ChartBaseProps,
+  type DonutChartProps,
+  type LineChartProps,
+} from "./components/chart"
+export {
+  CHART_LABELS,
+  type ChartColor,
+  type ChartLabels,
+  type ChartLabelsInput,
+  type ChartSeries,
+  type ChartValueFormat,
+  type ChartValueType,
+  type ChartXType,
+} from "./lib/chart-model"
 export { Checkbox } from "./components/checkbox"
 export { Code } from "./components/code"
 export {
@@ -337,6 +359,7 @@ export {
 } from "./components/sheet"
 export { Skeleton } from "./components/skeleton"
 export { Slider } from "./components/slider"
+export { Sparkline, type SparklineProps } from "./components/sparkline"
 export { Spinner, spinnerVariants } from "./components/spinner"
 export { Stat } from "./components/stat"
 export { StatusDot, type StatusDotProps } from "./components/status-dot"

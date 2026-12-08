@@ -97,7 +97,11 @@ them, as `AppearanceSetting` does, or the server and client markup will not matc
 
 ## getToken, chartColors and tokenVar
 
-For places CSS classes cannot reach: chart libraries, canvas, generated SVG.
+For places CSS classes cannot reach: a canvas, generated SVG, another chart library. For a
+chart, use Glow's own: [`LineChart`, `AreaChart`, `BarChart`, `DonutChart`](/docs/components/data-display#charts)
+and [`Sparkline`](/docs/components/data-display#sparkline) colour themselves with the chart
+tokens and follow the theme. Read `chartColors()` only for another library that draws on a
+canvas.
 
 - `tokenVar(name)` returns `"var(--name)"`. It works anywhere a CSS value does, including
   inline styles and SVG attributes in a Server Component, and it follows the theme with no
@@ -106,18 +110,17 @@ For places CSS classes cannot reach: chart libraries, canvas, generated SVG.
   library that needs the actual colour, such as a canvas chart.
 - `chartColors()` returns the five `--chart-1` … `--chart-5` series colours, the same way.
 
-```tsx title="components/sparkline.tsx"
+```tsx title="components/usage-meter.tsx"
 import { tokenVar } from "@glowitd/ui"
 
-// A Server Component. The stroke is "var(--chart-1)", so it switches with the theme.
-export function Sparkline({ points }: { points: number[] }) {
-  const max = Math.max(...points, 1)
-  const step = 100 / Math.max(points.length - 1, 1)
-  const d = points.map((p, i) => `${i === 0 ? "M" : "L"}${i * step},${30 - (p / max) * 28}`).join(" ")
+// A Server Component. The fill is "var(--chart-1)", so it switches with the theme.
+export function UsageMeter({ used }: { used: number }) {
+  const width = Math.round(Math.min(Math.max(used, 0), 1) * 100)
 
   return (
-    <svg viewBox="0 0 100 30" className="h-8 w-24" aria-hidden>
-      <path d={d} fill="none" stroke={tokenVar("chart-1")} strokeWidth={2} vectorEffect="non-scaling-stroke" />
+    <svg viewBox="0 0 100 8" className="h-2 w-32" role="img" aria-label={`${width}% of quota used`}>
+      <rect width="100" height="8" rx="4" fill={tokenVar("muted")} />
+      <rect width={width} height="8" rx="4" fill={tokenVar("chart-1")} />
     </svg>
   )
 }

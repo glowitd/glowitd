@@ -4,6 +4,25 @@
   "homepage": "https://glowitd.dev",
   "items": [
     {
+      "name": "chart-engine",
+      "type": "registry:lib",
+      "title": "Chart Engine",
+      "description": "Chart Engine from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/chart-model.json"
+      ]
+    },
+    {
+      "name": "chart-model",
+      "type": "registry:lib",
+      "title": "Chart Model",
+      "description": "Chart Model from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/data-table-model.json",
+        "https://glowitd.dev/r/dates.json"
+      ]
+    },
+    {
       "name": "data-table-config",
       "type": "registry:lib",
       "title": "Data Table Config",
@@ -227,6 +246,20 @@
       "description": "Carousel from the Glow design system.",
       "registryDependencies": [
         "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Chart from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/chart-engine.json",
+        "https://glowitd.dev/r/chart-model.json",
+        "https://glowitd.dev/r/skeleton.json",
+        "https://glowitd.dev/r/table.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -684,6 +717,15 @@
       "registryDependencies": []
     },
     {
+      "name": "sparkline",
+      "type": "registry:ui",
+      "title": "Sparkline",
+      "description": "Sparkline from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
@@ -698,6 +740,7 @@
       "title": "Stat",
       "description": "A single headline metric with an optional trend.",
       "registryDependencies": [
+        "https://glowitd.dev/r/sparkline.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -1417,6 +1460,9 @@
         "https://glowitd.dev/r/card.json",
         "https://glowitd.dev/r/carousel.json",
         "https://glowitd.dev/r/changelog.json",
+        "https://glowitd.dev/r/chart.json",
+        "https://glowitd.dev/r/chart-engine.json",
+        "https://glowitd.dev/r/chart-model.json",
         "https://glowitd.dev/r/checkbox.json",
         "https://glowitd.dev/r/code.json",
         "https://glowitd.dev/r/code-block.json",
@@ -1502,6 +1548,7 @@
         "https://glowitd.dev/r/slider.json",
         "https://glowitd.dev/r/social-buttons.json",
         "https://glowitd.dev/r/sonner.json",
+        "https://glowitd.dev/r/sparkline.json",
         "https://glowitd.dev/r/spinner.json",
         "https://glowitd.dev/r/stat.json",
         "https://glowitd.dev/r/stats-band.json",
