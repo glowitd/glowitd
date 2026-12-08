@@ -72,6 +72,12 @@ why rule 3 works:
 | Elevation | `bg-surface`, `bg-surface-raised`, `bg-surface-sunken` |
 | Chart series | Glow's charts colour themselves. Otherwise `fill-chart-1`, `fill-chart-2`, `fill-chart-3`, `fill-chart-4`, `fill-chart-5` (or `bg-`, `stroke-`, `text-`); `chartColors()` for a canvas chart library |
 
+A field you build yourself takes the same surface as `Input`: `bg-field`,
+`hover:bg-field-hover` and `aria-invalid:ring-field-invalid`, beside `border-input`. A field
+is clear in light mode and tinted in dark mode, so these tokens replace the `dark:` variants
+the field would otherwise need. An outline control takes `bg-control`,
+`hover:bg-control-hover` and `border-control-border`, as `Button variant="outline"` does.
+
 `primary` is the lime, used as a **surface** with a near-black label in both themes.
 `brand` is the same brand identity used as **ink** — dark lime in light mode, bright lime in
 dark mode — because lime text on white is unreadable. If you are colouring text or an icon
