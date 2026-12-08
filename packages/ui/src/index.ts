@@ -435,6 +435,12 @@ export {
   TableRow,
 } from "./components/table"
 export { Tabs, TabsContent, TabsList, TabsTrigger } from "./components/tabs"
+export { TagInput, type TagInputProps } from "./components/tag-input"
+export {
+  TAG_INPUT_LABELS,
+  type TagInputLabels,
+  type TagInputLabelsInput,
+} from "./lib/tag-input-model"
 export { Textarea } from "./components/textarea"
 export { Toaster } from "./components/sonner"
 export { Toggle, toggleVariants } from "./components/toggle"

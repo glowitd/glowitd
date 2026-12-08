@@ -1,7 +1,8 @@
 "use client"
 
 // The searchable list inside `Combobox`'s popover, shared with `FilterBar`'s
-// `enum` filter, which shows it inline rather than in a second popover.
+// `enum` filter, which shows it inline rather than in a second popover, and
+// with `TagInput`'s suggestions, which have no search box of their own.
 // Internal: not exported from the package.
 
 import * as React from "react"
@@ -48,6 +49,18 @@ export type ComboboxListProps = {
   label?: string
   /** Focus the search box when the list mounts. */
   autoFocus?: boolean
+  /**
+   * Leaves out the search box, for a caller whose own text field drives the
+   * list, as `TagInput`'s does. That caller filters `options` itself (set
+   * `manualFilter`), and moves the highlight with `highlighted`.
+   */
+  search?: boolean
+  /** The highlighted option's value, controlled; `""` for none. */
+  highlighted?: string
+  /** Called when the list moves the highlight, such as when the pointer moves over an option. */
+  onHighlightedChange?: (value: string) => void
+  /** Names the list of options itself; default `"Suggestions"`. */
+  listLabel?: string
 }
 
 export function ComboboxList({
@@ -66,21 +79,29 @@ export function ComboboxList({
   listClassName,
   label,
   autoFocus,
+  search = true,
+  highlighted,
+  onHighlightedChange,
+  listLabel,
 }: ComboboxListProps) {
   return (
     <Command
       shouldFilter={manualFilter ? false : undefined}
       defaultValue={defaultValue}
+      value={highlighted}
+      onValueChange={onHighlightedChange}
       label={label ?? searchPlaceholder}
       className={className}
     >
-      <CommandInput
-        autoFocus={autoFocus}
-        placeholder={searchPlaceholder}
-        value={query}
-        onValueChange={onQueryChange}
-      />
-      <CommandList className={listClassName}>
+      {search ? (
+        <CommandInput
+          autoFocus={autoFocus}
+          placeholder={searchPlaceholder}
+          value={query}
+          onValueChange={onQueryChange}
+        />
+      ) : null}
+      <CommandList className={listClassName} label={listLabel}>
         {loading ? (
           <div
             data-slot="combobox-loading"
