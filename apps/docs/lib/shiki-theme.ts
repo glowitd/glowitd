@@ -23,3 +23,21 @@ export const glowShikiLight: ThemeRegistration = {
       : rule,
   ),
 }
+
+/**
+ * The one theme pair for every code sample on the site: `glowShikiLight` in
+ * light mode, `github-dark-default` in dark. Every token colour of both clears
+ * 4.5:1 on the code surfaces.
+ *
+ * Highlight code only with this pair. Today one path highlights: Fumadocs'
+ * `rehypeCode`, configured in `source.config.ts`, which covers every MDX
+ * fence, inline code with a `{:lang}` suffix, and the source beside each
+ * `<ComponentPreview>` (`lib/remark-preview.ts` leaves that fence in the page).
+ * `CodeBlock`, `InstallCommand` and `RegistryCommand` render plain text. A new
+ * path, such as Shiki's `codeToHtml` or Fumadocs' `DynamicCodeBlock`, takes
+ * `themes: glowShikiThemes` too.
+ */
+export const glowShikiThemes = {
+  light: glowShikiLight,
+  dark: "github-dark-default",
+} as const satisfies Record<"light" | "dark", ThemeRegistration | string>
