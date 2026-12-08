@@ -25,7 +25,7 @@ import {
   AuthDivider,
   FOCUSED_ALERT,
   SocialButtons,
-  focusAlert,
+  useAlertFocus,
   type SocialSignInHandler,
 } from "./social-buttons"
 import type { SocialProviderId } from "./providers"
@@ -161,14 +161,14 @@ function SignUpForm({
   })
 
   const [socialPending, setSocialPending] = React.useState(false)
-  const alertRef = React.useRef<HTMLDivElement>(null)
+  const [alertRef, focusAlert] = useAlertFocus()
   const busy = form.formState.isSubmitting
   const rootError = form.formState.errors.root?.message
 
   /** Shows a handler's failure in the alert above the form, and moves focus there. */
   function fail(cause: unknown) {
     form.setError("root", { message: errorMessage(cause) })
-    focusAlert(alertRef)
+    focusAlert()
   }
 
   /** Disables the email form while a provider runs. `SocialButtons` catches the throw. */

@@ -22,11 +22,20 @@ export const FOCUSED_ALERT =
   "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none"
 
 /**
- * Moves focus to an alert once it has rendered, so a keyboard or screen-reader
- * user lands on the message rather than on a button that was disabled.
+ * Moves focus to an alert after each failure, so a keyboard or screen-reader
+ * user lands on the message rather than on a button that was disabled. Call
+ * `focusAlert()` in the same update that shows the message: the focus happens
+ * in an effect, once the alert is in the DOM. A `requestAnimationFrame` can run
+ * before React commits, and then finds no alert.
  */
-export function focusAlert(ref: React.RefObject<HTMLDivElement | null>) {
-  requestAnimationFrame(() => ref.current?.focus())
+export function useAlertFocus() {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const [failures, setFailures] = React.useState(0)
+  React.useEffect(() => {
+    if (failures > 0) ref.current?.focus()
+  }, [failures])
+  const focusAlert = React.useCallback(() => setFailures((n) => n + 1), [])
+  return [ref, focusAlert] as const
 }
 
 export type SocialButtonProps = Omit<
@@ -191,7 +200,7 @@ function SocialButtons({
 }: SocialButtonsProps) {
   const [pending, setPending] = React.useState<SocialProviderId | null>(null)
   const [failure, setFailure] = React.useState<string | null>(null)
-  const alertRef = React.useRef<HTMLDivElement>(null)
+  const [alertRef, focusAlert] = useAlertFocus()
 
   if (providers.length === 0) return null
 
@@ -199,7 +208,7 @@ function SocialButtons({
 
   function showFailure(cause: unknown) {
     setFailure(errorMessage(cause))
-    focusAlert(alertRef)
+    focusAlert()
   }
 
   async function handleClick(provider: SocialProviderId) {
