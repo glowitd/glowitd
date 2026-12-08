@@ -219,7 +219,6 @@ const fullHandlerSet = createBetterAuthHandlers(
       email: resolved,
       social: resolved,
       magicLink: resolved,
-      oauth2: resolved,
       emailOtp: resolved,
     },
     signUp: { email: resolved },
