@@ -1473,7 +1473,7 @@ pickers:
 | `locale` | A BCP 47 locale for month and weekday names and every label. Default `"en-US"` |
 | `weekStartsOn` | The grid's first column, `0` (Sunday) to `6`. Default: from the locale's region, so `"en-US"` starts on Sunday and `"de"` on Monday |
 | `timeZone` | The IANA time zone that decides which day is today. Default: the browser's own |
-| `today` | The day treated as today. Default: today in `timeZone` |
+| `today` | The day treated as today. Default: today in `timeZone`, read in the browser after hydration, so the server's HTML rings no day and a calendar with no value or `defaultMonth` shows its month once the page hydrates. Pass `todayISO()` from a page rendered per request to ring today in the first paint |
 | `labels` | Replaces any built-in string. See [Translate the labels](#translate-the-labels-with-date_picker_labels) |
 
 `Calendar` also takes `value`, `defaultValue` and `onValueChange`; `numberOfMonths`

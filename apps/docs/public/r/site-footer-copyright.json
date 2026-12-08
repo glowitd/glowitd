@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "site-footer-copyright",
+  "type": "registry:ui",
+  "title": "Site Footer Copyright",
+  "description": "Site Footer Copyright from the Glow design system.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/marketing/site-footer-copyright.tsx",
+      "target": "components/marketing/site-footer-copyright.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nconst noSubscription = () => () => {}\nconst browserYear = () => new Date().getFullYear()\n/** `null` on the server and while hydrating, so the clock is never read during a prerender. */\nconst serverYear = () => null\n\n/**\n * The client part of `SiteFooter`'s default legal line. The year is read in\n * the browser after hydration, so a page with Cache Components on can still\n * be prerendered. Until then the line reads \"All rights reserved.\" on its\n * own. Internal; pass `legal` to `SiteFooter` for a line of your own.\n */\nfunction SiteFooterCopyright() {\n  const year = React.useSyncExternalStore(noSubscription, browserYear, serverYear)\n  return <>{year === null ? \"All rights reserved.\" : `© ${year}. All rights reserved.`}</>\n}\n\nexport { SiteFooterCopyright }\n"
+    }
+  ]
+}

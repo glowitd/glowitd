@@ -55,8 +55,10 @@ export type CalendarOptions = {
   timeZone?: string
   /**
    * The day to treat as today: ringed in the grid, and what presets resolve
-   * against. Default: today in `timeZone`. Pass the server's `todayISO()` so
-   * a page rendered on the server hydrates with the same today.
+   * against. Default: today in `timeZone`, read in the browser after
+   * hydration, so the server's HTML has no today ring and a prerender never
+   * reads the clock. Pass the server's `todayISO()` from a page rendered per
+   * request to have the ring in the first paint.
    */
   today?: ISODate
   /** Replaces any built-in string. See `DATE_PICKER_LABELS`. */
@@ -112,6 +114,28 @@ function toLocalDate(value: ISODate): Date {
 function toISO(date: Date): ISODate {
   return `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
 }
+
+const noSubscription = () => () => {}
+
+/**
+ * `today`, or without it today in `timeZone` as the browser sees it. That is
+ * `undefined` on the server and while hydrating, so the server's HTML and the
+ * first client render match, and a prerender with Next.js Cache Components on
+ * never reads the clock. React renders again with the browser's day straight
+ * after hydration; a control mounted later reads it on its first render.
+ */
+export function useToday(today: ISODate | undefined, timeZone: string | undefined): ISODate | undefined {
+  const browserToday = React.useCallback(() => today ?? todayISO({ timeZone }), [today, timeZone])
+  const serverToday = React.useCallback(() => today, [today])
+  return React.useSyncExternalStore(noSubscription, browserToday, serverToday)
+}
+
+/**
+ * What DayPicker gets as `today` before the browser's day is known. DayPicker
+ * reads the clock itself when it has none; this day is far from any month
+ * shown, so nothing is ringed as today.
+ */
+const NO_TODAY = toLocalDate("1000-01-01")
 
 /** Controlled when the prop is present at all, so a range can be controlled as `undefined`. */
 export function useControlledState<T>(controlled: boolean, value: T, defaultValue: T, onChange?: (value: T) => void) {
@@ -309,8 +333,8 @@ function Calendar(props: CalendarProps) {
 
   const labels = React.useMemo(() => mergeDatePickerLabels(labelsProp), [labelsProp])
   const weekStart = weekStartsOn ?? weekStartsOnFor(locale)
-  const today = todayProp ?? todayISO({ timeZone })
-  const todayDate = React.useMemo(() => toLocalDate(today), [today])
+  const today = useToday(todayProp, timeZone)
+  const todayDate = React.useMemo(() => (today ? toLocalDate(today) : NO_TODAY), [today])
   const isDisabled = useIsDateDisabled({ min, max, disabledDates, disabledDaysOfWeek, isDateDisabled })
 
   const [singleValue, setSingleValue] = useControlledState<ISODate>(
@@ -330,7 +354,13 @@ function Calendar(props: CalendarProps) {
   const [hovered, setHovered] = React.useState<ISODate>()
 
   const chosenDay = singleProps ? (isISODate(singleValue) ? singleValue : undefined) : rangeValue?.from
+  const shownMonth = monthProp && isISODate(monthProp) ? monthProp : undefined
   const firstMonth = defaultMonth && isISODate(defaultMonth) ? defaultMonth : (chosenDay ?? today)
+  // Nothing says which month to show until the browser's today is known: on
+  // the server and while hydrating. The grid is laid out, hidden, so the page
+  // does not move when it appears, and remounted once the month is known,
+  // because DayPicker reads its first month only once.
+  const pending = firstMonth === undefined && shownMonth === undefined
 
   const { formatters, dayLabels } = React.useMemo(() => {
     const make = (options: Intl.DateTimeFormatOptions) => {
@@ -395,16 +425,16 @@ function Calendar(props: CalendarProps) {
 
   const rootRef = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => {
-    if (!autoFocus) return
+    if (!autoFocus || pending) return
     // The day DayPicker made tabbable: the chosen day, or today, or the first
     // that can be chosen. `preventScroll`, because a popover is still being
     // positioned when it mounts.
     rootRef.current
       ?.querySelector<HTMLButtonElement>('td button[tabindex="0"]')
       ?.focus({ preventScroll: true })
-    // Only on mount: after that, DayPicker moves focus.
+    // Only on mount, or once the grid appears: after that, DayPicker moves focus.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [pending])
 
   const preview =
     rangeProps && anchor !== undefined && hovered !== undefined
@@ -424,8 +454,8 @@ function Calendar(props: CalendarProps) {
     today: todayDate,
     startMonth: min && isISODate(min) ? toLocalDate(min) : undefined,
     endMonth: max && isISODate(max) ? toLocalDate(max) : undefined,
-    month: monthProp && isISODate(monthProp) ? toLocalDate(monthProp) : undefined,
-    defaultMonth: toLocalDate(firstMonth),
+    month: shownMonth ? toLocalDate(shownMonth) : undefined,
+    defaultMonth: toLocalDate(firstMonth ?? "2000-01-01"),
     onMonthChange: onMonthChange ? (date: Date) => onMonthChange(toISO(date)) : undefined,
     disabled: (date: Date) => isDisabled(toISO(date)),
     modifiers: {
@@ -454,10 +484,11 @@ function Calendar(props: CalendarProps) {
       aria-labelledby={ariaLabelledBy}
       data-slot="calendar"
       onKeyDown={stopCalendarKeys}
-      className={cn("w-fit p-3 text-sm", className)}
+      className={cn("w-fit p-3 text-sm", pending && "invisible", className)}
     >
       {rangeProps ? (
         <DayPicker
+          key={pending ? "pending" : "ready"}
           {...shared}
           mode="range"
           selected={shownRange ? { from: toLocalDate(shownRange.from), to: toLocalDate(shownRange.to) } : undefined}
@@ -479,6 +510,7 @@ function Calendar(props: CalendarProps) {
         />
       ) : (
         <DayPicker
+          key={pending ? "pending" : "ready"}
           {...shared}
           mode="single"
           selected={isISODate(singleValue) ? toLocalDate(singleValue) : undefined}

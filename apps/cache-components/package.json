@@ -1,0 +1,25 @@
+{
+  "name": "@glowitd/fixture-cache-components",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A Next.js app with cacheComponents on that renders the Glow components a prerender can trip over. CI builds it.",
+  "scripts": {
+    "build": "next build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@glowitd/ui": "workspace:*",
+    "lucide-react": "^1.43.0",
+    "next": "^16.5.1",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.3",
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "tailwindcss": "^4.0.3",
+    "typescript": "^5.7.3"
+  }
+}

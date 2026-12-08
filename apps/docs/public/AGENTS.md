@@ -157,6 +157,10 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
+Keep the options `create-next-app` wrote, `cacheComponents: true` included: Glow builds with
+Cache Components on, and a page that reads `searchParams`, `cookies()` or `headers()` does
+it inside a `<Suspense>` boundary, as the server-mode list page under **Recipes** does.
+
 **4. One stylesheet.** Replace the whole of `app/globals.css`:
 
 ```css
@@ -368,8 +372,9 @@ under the `PageHeader`. For a short, fixed table with none of that, use `Table`.
 - **A server-mode list page is the four files below.** Define the table once with
   `defineDataTable` in a module with no `"use client"`. The page, a Server Component,
   reads the URL with `parseDataTableSearchParams(config, await searchParams)` and
-  fetches; a small client component spreads `useDataTableUrlState(config)` onto
-  `DataTable`. Both take the same config, so the server and the browser read the URL the
+  fetches, inside a `<Suspense>` boundary so the rest of the page can be prerendered (with
+  Cache Components on, the build fails without one); a small client component spreads
+  `useDataTableUrlState(config)` onto `DataTable`. Both take the same config, so the server and the browser read the URL the
   same way. The state is `{ sort, filters, q, page, pageSize }`, `page` from 1; each
   filter is `{ column, type, operator, value }`, and all of them must match.
 - `selectable` adds checkboxes and the bulk-action bar; `bulkActions={(selection, { clearSelection }) => …}`
@@ -528,23 +533,30 @@ export const deploymentsTable = defineDataTable<Deployment>({
 
 ```tsx
 // app/deployments/page.tsx
-import { PageHeader, parseDataTableSearchParams } from "@glowitd/ui"
+import { Suspense } from "react"
+import { PageHeader, Skeleton, parseDataTableSearchParams } from "@glowitd/ui"
 import { findDeployments } from "@/lib/deployments" // your data layer: a query from the state
 import { deploymentsTable } from "@/lib/deployments-table"
 import { DeploymentsTable } from "./deployments-table"
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
+type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
-export default async function DeploymentsPage({ searchParams }: Props) {
-  const state = parseDataTableSearchParams(deploymentsTable, await searchParams)
-  const { rows, total } = await findDeployments(state)
-
+export default function DeploymentsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <PageHeader title="Deployments" description="Every deployment, newest first." />
-      <DeploymentsTable rows={rows} rowCount={total} />
+      <Suspense fallback={<Skeleton className="h-96" />}>
+        <Deployments searchParams={searchParams} />
+      </Suspense>
     </>
   )
+}
+
+// Reads the URL, so it renders on each request, inside the Suspense boundary.
+async function Deployments({ searchParams }: { searchParams: SearchParams }) {
+  const state = parseDataTableSearchParams(deploymentsTable, await searchParams)
+  const { rows, total } = await findDeployments(state)
+  return <DeploymentsTable rows={rows} rowCount={total} />
 }
 ```
 
