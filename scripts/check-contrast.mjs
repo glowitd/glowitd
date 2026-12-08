@@ -221,6 +221,13 @@ const PAIRS = [
   ["muted-foreground", ["accent", 0.5, "background"], 4.5, "FileUpload hint on a hovered drop area"],
   ["foreground", ["accent", 0.5, "card"], 4.5, "FileUpload text on a hovered drop area in a card"],
   ["muted-foreground", ["accent", 0.5, "card"], 4.5, "FileUpload hint on a hovered drop area in a card"],
+  // ActivityFeed: an item's icon on its circle, tinted by `variant`. A status
+  // icon is the status colour on its own 10% tint, on the page or a card; the
+  // default is `muted-foreground` on `muted`, audited above. The time is
+  // `muted-foreground` on `background` or `card`, also above.
+  ...["success", "warning", "info", "destructive"].flatMap((tone) =>
+    ["background", "card"].map((bg) => [tone, [tone, 0.1, bg], 3, `ActivityFeed ${tone} icon on ${bg}`]),
+  ),
 ]
 
 // ---------------------------------------------------------------------------
