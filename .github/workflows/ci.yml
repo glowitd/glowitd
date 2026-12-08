@@ -79,6 +79,13 @@ jobs:
       - name: Build Storybook
         run: pnpm build:storybook
 
+      # create-next-app 16.5 turns cacheComponents on. This app has it on and
+      # renders the components that once broke its prerender: a chart, a date
+      # picker or SiteFooter reading the clock or Math.random(), or the
+      # server-mode list page reading searchParams outside <Suspense>.
+      - name: Glow builds with Cache Components on
+        run: pnpm check:cache-components
+
       - name: Build the docs site
         run: pnpm --filter @glowitd/docs build
         env:

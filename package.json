@@ -35,6 +35,7 @@
     "check:wizard": "node scripts/check-wizard-step.mjs",
     "check:release": "node scripts/check-release.mjs",
     "check:docs": "node scripts/check-layer-docs.mjs",
+    "check:cache-components": "pnpm --filter @glowitd/fixture-cache-components build",
     "release": "node scripts/release.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,css,md,mdx,json}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,css,md,mdx,json}\""
