@@ -2307,7 +2307,7 @@ and they stay measured from `now` until the page renders again.
 Without `now`, the server renders absolute times ("2:05 PM" under a day heading, "Nov 30,
 2026, 2:05 PM" with `groupBy={false}`) and full dates in the headings. Once the page
 hydrates, the browser switches to relative times and "Today" and "Yesterday", measured from
-its own clock, and updates them every minute. The switch causes no hydration warning: the
+its own clock, and updates them every 15 seconds. The switch causes no hydration warning: the
 time is read with `useSyncExternalStore`, whose server value React also uses while it
 hydrates, and the browser's clock only on the render after. Pass `now` when you can, because
 then the first paint is already the final text.

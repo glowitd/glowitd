@@ -66,17 +66,12 @@ export type ActivityFeedProps = Omit<React.ComponentProps<"div">, "children"> & 
  * more" are client parts.
  *
  * ```tsx
- * // app/deployments/[id]/page.tsx
- * import Link from "next/link"
- * import { RocketIcon } from "lucide-react"
- * import { ActivityFeed, type ActivityItem } from "@glowitd/ui"
- *
  * const items: ActivityItem[] = [
  *   {
  *     id: "evt_2",
  *     actor: { name: "Sam Rivera" },
  *     action: "deployed",
- *     target: <Link href="/deploys/42">#42</Link>,
+ *     target: <a href="/deploys/42">#42</a>,
  *     time: "2026-11-30T14:05:00Z",
  *     icon: <RocketIcon />,
  *     variant: "success",
@@ -84,9 +79,8 @@ export type ActivityFeedProps = Omit<React.ComponentProps<"div">, "children"> & 
  *   { id: "evt_1", actor: null, action: "started a build", time: "2026-11-30T14:01:00Z" },
  * ]
  *
- * export default function Page() {
- *   return <ActivityFeed items={items} now={new Date().toISOString()} />
- * }
+ * // In a page, a Server Component: `now` is the request time.
+ * <ActivityFeed items={items} now={new Date().toISOString()} />
  * ```
  *
  * Pass `now`, the request time, so relative times ("5 min ago") and the

@@ -20,13 +20,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip"
 
 /* ------------------------------------------------------------------ clock */
 
-const MINUTE = 60_000
+/** How often the clock ticks, and what it is rounded to. */
+const TICK = 15_000
 const clockListeners = new Set<() => void>()
 let clockTimer: ReturnType<typeof setInterval> | undefined
 
 function subscribeClock(listener: () => void) {
   clockListeners.add(listener)
-  clockTimer ??= setInterval(() => clockListeners.forEach((notify) => notify()), MINUTE / 4)
+  clockTimer ??= setInterval(() => clockListeners.forEach((notify) => notify()), TICK)
   return () => {
     clockListeners.delete(listener)
     if (clockListeners.size === 0 && clockTimer !== undefined) {
@@ -36,20 +37,22 @@ function subscribeClock(listener: () => void) {
   }
 }
 
-/** The current minute, so the snapshot stays equal between ticks. */
-const clockSnapshot = () => Math.floor(Date.now() / MINUTE) * MINUTE
+/** The time rounded up to the next tick, so the snapshot stays equal between ticks and is never behind. */
+const clockSnapshot = () => Math.ceil(Date.now() / TICK) * TICK
 /** `null` on the server and while hydrating, so the first render matches the server's HTML. */
 const serverClockSnapshot = () => null
+const noSubscription = () => () => {}
 
 /**
- * The browser's clock to the minute, or `null` on the server and during
+ * The browser's clock to 15 seconds, or `null` on the server and during
  * hydration. React renders with the server snapshot while it hydrates, then
  * again with the real one, so text that depends on the time changes after
  * hydration without a mismatch warning. A part mounted later, such as an item
- * from "Load more", reads the clock on its first render.
+ * from "Load more", reads the clock on its first render. With `live` false it
+ * does not tick, for a feed whose times are measured from `now`.
  */
-function useClock(): number | null {
-  return React.useSyncExternalStore(subscribeClock, clockSnapshot, serverClockSnapshot)
+function useClock(live = true): number | null {
+  return React.useSyncExternalStore(live ? subscribeClock : noSubscription, clockSnapshot, serverClockSnapshot)
 }
 
 /* ------------------------------------------------------------------ times */
@@ -72,7 +75,7 @@ function ActivityTime({
   locale: string
   timeZone: string
 }) {
-  const clock = useClock()
+  const clock = useClock(now === undefined)
   const date = parseTime(time)
   if (!date) return <time dateTime={time}>{time}</time>
 
