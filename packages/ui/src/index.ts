@@ -277,6 +277,7 @@ export {
 } from "./components/form"
 export { HoverCard, HoverCardContent, HoverCardTrigger } from "./components/hover-card"
 export { Input } from "./components/input"
+export { InputOTP, type InputOTPProps } from "./components/input-otp"
 export {
   InputGroup,
   InputGroupAddon,
@@ -310,6 +311,8 @@ export {
 } from "./components/pagination"
 export { Popover, PopoverContent, PopoverTrigger } from "./components/popover"
 export { Progress } from "./components/progress"
+/* Not a client module, so a Server Component can draw a code. */
+export { QRCode, type QRCodeProps } from "./components/qr-code"
 export { RadioGroup, RadioGroupItem } from "./components/radio-group"
 export { ScrollArea, ScrollBar } from "./components/scroll-area"
 export { SearchInput, type SearchInputProps } from "./components/search-input"
@@ -507,11 +510,30 @@ export {
   type PasswordFieldProps,
 } from "./auth/password-field"
 export { SignInForm, type SignInFormProps, type SignInMethod } from "./auth/sign-in-form"
+export {
+  VerifyCodeForm,
+  type VerifyCodeFormProps,
+  type VerifyCodeKind,
+} from "./auth/verify-code-form"
+export {
+  TwoFactorForm,
+  type TwoFactorFormProps,
+  type TwoFactorMethod,
+  type TwoFactorVerifyValues,
+} from "./auth/two-factor-form"
+export {
+  TwoFactorSettings,
+  type BackupCodesResult,
+  type TwoFactorSettingsProps,
+  type TwoFactorSetup,
+} from "./auth/two-factor-settings"
+export { BackupCodes, type BackupCodesProps } from "./auth/backup-codes"
 export { SignUpForm, type SignUpFormProps, type SignUpMethod } from "./auth/sign-up-form"
 export {
   ForgotPasswordForm,
   ResetPasswordForm,
   type ForgotPasswordFormProps,
+  type PasswordResetMethod,
   type ResetPasswordFormProps,
 } from "./auth/password-reset"
 export {

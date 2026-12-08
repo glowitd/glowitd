@@ -168,6 +168,9 @@ const PAIRS = [
   ...["success", "warning", "info", "destructive", "muted-foreground"].flatMap((dot) =>
     ["card", "muted", "sidebar"].map((bg) => [dot, bg, 3, `StatusDot ${dot} on ${bg}`]),
   ),
+  // QRCode: the same dark-on-light pair in both themes. Scanners need far more
+  // than 3:1, so it is held to 7:1.
+  ["qr-foreground", "qr-background", 7, "QRCode modules on their ground"],
   // CopyButton's check mark on the sunken surface of CodeBlock and InstallCommand.
   ["success", "surface-sunken", 3, "CopyButton check mark in CodeBlock and InstallCommand"],
   // Calendar: today is a 1 px `brand` ring, in a picker's popover, and on a day

@@ -16,6 +16,19 @@ export const AUTH_HANDLER_KEYS = [
   "onRequestReset",
   "onResetPassword",
   "onResendVerification",
+  "onVerifyTotp",
+  "onSendTwoFactorOtp",
+  "onVerifyTwoFactorOtp",
+  "onVerifyBackupCode",
+  "onEnableTwoFactor",
+  "onDisableTwoFactor",
+  "onGenerateBackupCodes",
+  "onSendSignInCode",
+  "onSignInWithCode",
+  "onSendVerificationCode",
+  "onVerifyEmailCode",
+  "onRequestResetCode",
+  "onResetPasswordWithCode",
 ] as const satisfies readonly (keyof BetterAuthHandlers)[]
 
 export type AuthHandlerKey = (typeof AUTH_HANDLER_KEYS)[number]
