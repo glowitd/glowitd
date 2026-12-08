@@ -1884,7 +1884,7 @@ Use it for search and filters above any list: a `DataTable` builds one for you, 
 it sits above a grid of cards or an activity feed. It shows a search box, one chip per filter
 ("Status is any of Ready, Failed": click it to edit, × to remove), "+ Filter" and "Clear all".
 "+ Filter" opens a list of the fields, then the chosen field's control in the same popover.
-Below `md` (768 px) the chips move into a bottom `Sheet` behind a "Filters (N)" button, and
+Below `md` (768 px) the chips move into a bottom [`Drawer`](/docs/components/overlays#drawer) behind a "Filters (N)" button, and
 the search box stays in the bar.
 
 The bar holds no state and filters nothing itself. Pass `filters` and `onFiltersChange`, and
