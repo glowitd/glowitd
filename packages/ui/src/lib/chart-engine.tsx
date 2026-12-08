@@ -131,8 +131,8 @@ function KeyboardBridge({ vertical, children }: { vertical: boolean; children: R
 }
 
 /**
- * Recharts 3 makes ids with Redux Toolkit's `nanoid`, which calls
- * `Math.random()` while rendering. With Next.js Cache Components on, a
+ * Recharts 3 calls `Math.random()` while rendering, through the Redux
+ * Toolkit store each chart creates. With Next.js Cache Components on, a
  * prerender refuses that outside a `Suspense` boundary, so each chart has one:
  * the prerender keeps this empty box, which fills the plot's fixed height,
  * and the chart renders on the request. Without Cache Components nothing
