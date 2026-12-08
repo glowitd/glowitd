@@ -82,13 +82,21 @@ These are the only entry points; any other `@glowitd/ui/…` path fails to resol
 ## Layout
 
 ```
-src/components   the components; tokens only, so your app never writes a dark: variant
-src/theme        GlowProvider, ThemeToggle
-src/hooks        useMediaQuery, useIsMobile, useCopyToClipboard
-src/lib          cn(), the token helpers
-src/styles       globals.css — the single source of truth for the palette
-stories          Storybook: Foundations, Components, Patterns
-scripts          registry + COMPONENTS.md generator
+src/index.ts       the root entry point: every export
+src/components     the app components; tokens only, so your app never writes a dark: variant
+src/marketing      the marketing blocks: Hero, PricingTable, SiteNav, SiteFooter and the rest
+src/auth           the auth screens and createBetterAuthHandlers
+src/docs           the documentation, blog and changelog components
+src/theme          GlowProvider, ThemeToggle
+src/hooks          useMediaQuery, useIsMobile, useCopyToClipboard, useDataTableUrlState,
+                   useFilterState, useLocalStorageViews, useWizardUrlState
+src/lib            cn(), the token, date and number helpers, and the modules behind DataTable,
+                   the charts, Wizard and the other larger components
+src/styles         globals.css (the palette, the one source of truth), fumadocs.css, prose.css,
+                   prose-theme.css
+registry.json      the shadcn registry index
+AGENTS.md          the contract for coding agents
+COMPONENTS.md      every exported name (generated)
 ```
 
 Internal imports are relative (`../lib/utils`), never `@/…`: consuming apps compile this
