@@ -87,6 +87,13 @@
       "registryDependencies": []
     },
     {
+      "name": "file-upload-model",
+      "type": "registry:lib",
+      "title": "File Upload Model",
+      "description": "File Upload Model from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
       "name": "menu-styles",
       "type": "registry:lib",
       "title": "Menu Styles",
@@ -98,6 +105,13 @@
       "type": "registry:lib",
       "title": "Navigation Menu Style",
       "description": "Navigation Menu Style from the Glow design system.",
+      "registryDependencies": []
+    },
+    {
+      "name": "upload",
+      "type": "registry:lib",
+      "title": "Upload",
+      "description": "Upload from the Glow design system.",
       "registryDependencies": []
     },
     {
@@ -508,6 +522,20 @@
       "description": "Field from the Glow design system.",
       "registryDependencies": [
         "https://glowitd.dev/r/label.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "File Upload",
+      "description": "File Upload from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/avatar.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/file-upload-model.json",
+        "https://glowitd.dev/r/progress.json",
+        "https://glowitd.dev/r/tooltip.json",
         "https://glowitd.dev/r/utils.json"
       ]
     },
@@ -1635,6 +1663,8 @@
         "https://glowitd.dev/r/feature.json",
         "https://glowitd.dev/r/field.json",
         "https://glowitd.dev/r/file-tree.json",
+        "https://glowitd.dev/r/file-upload.json",
+        "https://glowitd.dev/r/file-upload-model.json",
         "https://glowitd.dev/r/filter-bar.json",
         "https://glowitd.dev/r/form.json",
         "https://glowitd.dev/r/handler-keys.json",
@@ -1705,6 +1735,7 @@
         "https://glowitd.dev/r/tooltip.json",
         "https://glowitd.dev/r/two-factor-form.json",
         "https://glowitd.dev/r/two-factor-settings.json",
+        "https://glowitd.dev/r/upload.json",
         "https://glowitd.dev/r/use-copy-to-clipboard.json",
         "https://glowitd.dev/r/use-data-table-url-state.json",
         "https://glowitd.dev/r/use-local-storage-views.json",

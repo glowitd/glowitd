@@ -53,6 +53,9 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/error-state` | `ErrorState` |
 | `components/eyebrow` | `Eyebrow` |
 | `components/field` | `Field`, `FieldControl`, `FieldDescription`, `FieldError`, `FieldLabel` |
+| `components/file-upload` | `FileUpload` |
+| `lib/file-upload-model` | `FILE_UPLOAD_LABELS` |
+| `lib/upload` | `UploadError`, `uploadWithProgress` |
 | `components/filter-bar` | `FilterBar` |
 | `components/form` | `Form`, `FormControl`, `FormDescription`, `FormField`, `FormItem`, `FormLabel`, `FormMessage`, `useFormField` |
 | `components/hover-card` | `HoverCard`, `HoverCardContent`, `HoverCardTrigger` |
@@ -149,5 +152,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 360 exports across 137 modules.
+Total: 364 exports across 140 modules.
 

@@ -291,6 +291,21 @@ export {
   FieldLabel,
   type FieldProps,
 } from "./components/field"
+export { FileUpload, type FileUploadProps } from "./components/file-upload"
+export {
+  FILE_UPLOAD_LABELS,
+  type FileUploadLabels,
+  type FileUploadLabelsInput,
+  type UploadContext,
+  type UploadedFile,
+  type UploadResult,
+} from "./lib/file-upload-model"
+export {
+  UploadError,
+  uploadWithProgress,
+  type UploadResponse,
+  type UploadWithProgressOptions,
+} from "./lib/upload"
 export { FilterBar, type FilterBarProps } from "./components/filter-bar"
 export {
   Form,
