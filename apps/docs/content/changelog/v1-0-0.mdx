@@ -1,0 +1,240 @@
+---
+title: "1.0.0"
+description: "Glow's first stable release: semantic versioning from here on. Adds the app layer, including AppShell, DataTable and FilterBar, charts, date pickers, Wizard, FileUpload, and two-factor and emailed-code sign-in, and builds with Next.js Cache Components on. Read the breaking changes and the upgrade notes before you upgrade."
+version: "1.0.0"
+date: "2026-12-08"
+kind: major
+---
+
+<Callout type="danger" title="Breaking changes">
+
+- **ui:** the tailwindcss peer range narrows from \>=4.0.0 to \>=4.1.0. An app on Tailwind 4.0 must update tailwindcss and @tailwindcss/postcss to 4.1 or later.
+- **ui:** DropdownMenu and ContextMenu are non-modal by default: `modal` defaults to `false`, so the page behind an open menu still scrolls and takes clicks, and a click on it closes the menu. To restore the modal behaviour, pass `modal`: `<DropdownMenu modal>` or `<ContextMenu modal>`.
+
+</Callout>
+
+### Upgrading from 0.4.0
+
+The breaking changes above are the two that can stop an app working. These are the other
+changes an app may notice, with what to do about each. [Versioning](/docs/versioning) says
+what 1.0 promises from here on.
+
+**Auth screens**
+
+- `genericOAuthClient()` is no longer needed in `lib/auth-client.ts`, and Better Auth 1.7
+  removed it. `createBetterAuthHandlers` now signs in to every provider, Bitbucket included,
+  through `signIn.social`. Delete the plugin from your client. ([#135](https://github.com/glowitd/glowitd/pull/135))
+- On Better Auth 1.7, Bitbucket's callback URL is `/api/auth/callback/bitbucket`. On 1.6 it
+  stays `/api/auth/oauth2/callback/bitbucket`. Update the URL registered with Bitbucket when
+  you move to 1.7. ([#135](https://github.com/glowitd/glowitd/pull/135))
+- The `genericProviders` option and `BetterAuthClientLike.signIn.oauth2` are deprecated. Both
+  are still accepted and no longer used, so remove them when convenient. ([#135](https://github.com/glowitd/glowitd/pull/135))
+- Glow's auth samples are type-checked against Better Auth 1.6 and 1.7, the supported range. ([#135](https://github.com/glowitd/glowitd/pull/135))
+- `BetterAuthClientLike.forgetPassword` accepts more client shapes. The type only widens, so
+  it breaks nothing. ([#111](https://github.com/glowitd/glowitd/pull/111))
+- A failed `onSocial` is caught and shown in the form's alert, like every other handler. If
+  you wrapped `onSocial` in a `try`/`catch` of your own to show the error, remove it. ([#139](https://github.com/glowitd/glowitd/pull/139))
+- `SignInForm` and `SignUpForm` move focus to their error alert after every handler failure:
+  password, magic link, code and social. A handler failure now replaces the `error` prop's
+  message in the alert, where before the prop won. ([#139](https://github.com/glowitd/glowitd/pull/139))
+- `SocialButtons` and `SocialButton` take `onError`, typed `SocialErrorHandler`. A
+  `SocialButton` on its own, without `onError`, logs a failure with `console.error` instead of
+  leaving an unhandled rejection. ([#139](https://github.com/glowitd/glowitd/pull/139))
+- `AUTH_ERROR_MESSAGES` has nine new keys: `ID_TOKEN_NOT_SUPPORTED`,
+  `FAILED_TO_GET_USER_INFO`, `USER_EMAIL_NOT_FOUND`, `SIGNUP_DISABLED`,
+  `UNABLE_TO_CREATE_USER`, `UNABLE_TO_CREATE_SESSION`, `UNABLE_TO_LINK_ACCOUNT`,
+  `UNABLE_TO_UPDATE_ACCOUNT` and `NETWORK_ERROR`. If you translate the map, add them. ([#139](https://github.com/glowitd/glowitd/pull/139))
+
+**Next.js Cache Components**
+
+- Glow builds with `cacheComponents: true`, which `create-next-app` 16.5 turns on. A page that
+  reads `searchParams`, `cookies()` or `headers()` must do it inside `<Suspense>`, or
+  `next build` fails. The samples on [Data display](/docs/components/data-display),
+  [Forms](/docs/components/forms) and [Multi-step flows](/docs/components/multi-step) show
+  how. ([#138](https://github.com/glowitd/glowitd/pull/138), [#130](https://github.com/glowitd/glowitd/issues/130))
+- `SiteFooter`'s default legal line reads "All rights reserved." in the server's HTML, and
+  "© 2026. All rights reserved." once the page hydrates. Pass `legal` to choose the text. ([#138](https://github.com/glowitd/glowitd/pull/138))
+- Without `today`, `Calendar` and the date pickers ring today only after hydration. Pass
+  `today={todayISO()}` from a page rendered per request to ring it in the first paint. A
+  calendar with no `value`, `month` or `defaultMonth` shows its grid after hydration. ([#138](https://github.com/glowitd/glowitd/pull/138))
+
+**Tokens**
+
+- 14 new tokens: `field`, `field-hover`, `field-invalid`, `control`, `control-hover`,
+  `control-border`, `ghost-hover`, `switch-track`, `tab-foreground`, `tab-active`,
+  `tab-active-border`, `destructive-highlight`, `qr-foreground` and `qr-background`. Fields,
+  outline and ghost buttons, `Switch`, `Tabs` and the menus' destructive items now draw with
+  them instead of `dark:` variants. All but the two QR tokens are transparent or set from `input`,
+  `accent`, `background`, `foreground`, `border` and `destructive`, so an app that re-themes
+  those needs no change. The QR tokens stay dark on light in both themes, because many
+  authenticator apps cannot read an inverted code. ([#123](https://github.com/glowitd/glowitd/pull/123), [#134](https://github.com/glowitd/glowitd/pull/134), [#111](https://github.com/glowitd/glowitd/pull/111))
+- A `.light` class now applies the light tokens to a region of a dark page, the way `.dark`
+  does the reverse. If your app uses a class named `light` for something else, rename it. ([#79](https://github.com/glowitd/glowitd/pull/79))
+
+**Accessibility**
+
+- While a `Table` is wider than its container, its wrapper is a focusable region named after
+  the table, so a keyboard can scroll it. A table that fits renders as before. `ScrollArea`,
+  `CodeBlock` and `ComparisonTable` join the Tab order the same way while they scroll. ([#134](https://github.com/glowitd/glowitd/pull/134))
+- The `WorkspaceSwitcher` and `UserMenu` triggers are named from the text they show, then
+  their role, so a person using speech input can say what they see. "Workspace: Acme. Switch
+  workspace" is now "Acme, Pro, switch workspace", and "Account menu for Sam Rivera" is now
+  "Sam Rivera, sam@acme.dev, account menu". Where only the mark or the avatar shows, they are
+  "Acme, switch workspace" and "Sam Rivera, account menu". If a test of yours finds either
+  trigger with `getByRole("button", { name: … })`, match the start of the name, such as
+  `{ name: /^Sam Rivera,/ }`. ([#143](https://github.com/glowitd/glowitd/pull/143))
+
+**Dependencies**
+
+- `zod` is now `^4.6.6` (was `^4.6.2`). An app on 4.6.x gets 4.6.6 or later on its next
+  install. ([#136](https://github.com/glowitd/glowitd/pull/136))
+
+**Contributors**
+
+- In the Glow repository, `pnpm docs` is now `pnpm docs:dev`. ([#123](https://github.com/glowitd/glowitd/pull/123))
+
+<ReleaseSection type="added">
+
+- **ui:** add TagInput stories, and move focus to the next chip after a removal
+- **ui:** add TagInput for free-text tags with validation, paste splitting and suggestions
+- **ui:** tick ActivityFeed's relative times every 15 seconds, and only without now
+- **ui:** add ActivityFeed stories, and a history to Patterns/Detail
+- **ui:** add Drawer, a swipeable bottom or top sheet on Radix Dialog and motion
+- **ui:** add ActivityFeed, a record history and audit log grouped by day
+- **ui:** use NumberInput in DataTable's number editor and filter, with stories and docs
+- **ui:** add Banner, AnnouncementBar and AppShell's banner slot
+- **ui:** add NumberInput, a locale-aware number, currency and percent input with steppers
+- **ui:** add FileUpload, with dropzone, button and avatar variants, and the uploadWithProgress helper
+- **ui:** add Stepper, Wizard, useWizardUrlState and parseWizardStep
+- **ui:** add LineChart, AreaChart, BarChart and DonutChart on Recharts, a server-rendered Sparkline, and a sparkline on Stat
+- **ui:** add InputOTP, QRCode and code-based auth screens
+- **ui:** export a hidden DataTable column with `exportable: true`
+- **ui:** add DataTable saved views and CSV export
+- **ui:** group, aggregate and expand DataTable rows
+- **ui:** keep the grid's Tab working from editor popovers, end an edit when focus leaves it, and audit the grid's rings
+- **ui:** add DataTable cell editing and the grid keyboard model
+- **ui:** virtualise long DataTables, and add cursor and infinite paging
+- **ui:** fit compact rows, return focus after a column moves, and audit pinned cells in a Card
+- **ui:** add DataTable layout: column visibility, resizing, reordering, pinning, density and a sticky header
+- **ui:** push one history entry per search, focus each filter's control, and add FilterBar stories
+- **ui:** add FilterBar, defineDataTable and DataTable URL state
+- **ui:** add DataTable with typed columns, sorting, selection, pages, row links and row actions
+- **ui:** add Calendar, DatePicker and DateRangePicker, with date range presets and server-safe date helpers
+- **ui:** add Field, InputGroup and SearchInput for fields without react-hook-form and inputs with addons
+- **ui:** add DescriptionList and SettingsSection for detail and settings pages
+- **ui:** add CopyButton and StatusDot, and export AvatarGroup
+- **ui:** add Collapsible, HoverCard, ContextMenu and NavigationMenu
+- **ui:** add Combobox, a searchable select for single and multiple values
+- **ui:** add ErrorState for failed panels and StatusScreen for not-found, error, forbidden and maintenance pages
+- **ui:** add AppShell with top nav, sidebar and rail layouts, plus WorkspaceSwitcher and UserMenu
+- **docs:** render backtick-quoted code in a Callout's string title
+- **docs:** search the blog and changelog, and rank component names first
+- **docs:** add a skip link, label the sidebar and table of contents, and make each release a heading
+- **docs:** serve llms.txt, llms-full.txt and a Markdown version of every page
+- **docs:** add favicon, Open Graph images, canonical URLs, sitemap, robots and RSS feeds
+- **docs:** show live Glow UI on the home page and link straight to install
+- **docs:** add breadcrumbs, edit-on-GitHub links and last-updated dates to docs pages
+- **docs:** add a site footer and an npm link, and hide the Storybook link until it has a host
+- **docs:** add a branded 404 page
+- **docs:** serve AGENTS.md and COMPONENTS.md from the docs site
+
+</ReleaseSection>
+
+<ReleaseSection type="changed">
+
+- **release-notes:** say how the shell trigger names changed in 1.0.0
+- add the release notes files and a 1.0.0 runbook to CONTRIBUTING.md
+- **ui:** list what the package ships in the README's Layout block
+- **ui:** tell apps to delete the turbopack.rules entry create-next-app writes for Tailwind
+- read searchParams and the onboarding draft inside Suspense, so the samples build with Cache Components on
+- remove the "registry host is not live yet" callouts
+- rewrite the versioning page for 1.0: what is public, what 1.0 promises, and how deprecations work
+- **auth:** say that onSocial is caught like every other handler
+- read searchParams inside Suspense in the list-page samples, for Cache Components
+- **ui:** say that Progress needs a name, and give the feedback story's bar one
+- **ui:** state that menus are non-modal by default, and how to make one modal
+- put TagInput's message templates in code, so MDX does not read them as expressions
+- document TagInput and when to use it over Combobox multiple
+- document Drawer on the Overlays page, and when to choose it over Dialog or Sheet
+- document ActivityFeed, with FilterBar above an audit log
+- document Banner, AnnouncementBar and AppShell's banner slot
+- say NumberInput's Field example is a fragment of a form
+- name the non-linear wizard heading without braces, so the table of contents keeps it
+- document FileUpload and uploadWithProgress, with presigned-URL and Server Action recipes
+- document Stepper and Wizard on a Multi-step flows page, with three data recipes
+- say DropdownMenu and ContextMenu are non-modal by default
+- state what the charts add to a page's JavaScript
+- document InputOTP, QRCode and the two-factor and emailed-code auth screens
+- document the charts, Sparkline and Stat's sparkline, and make the Colours in JS recipe a Charts recipe
+- document DataTable saved views and CSV export
+- document DataTable grouping, aggregates and expanding rows
+- document DataTable editing and the grid keyboard model, and why a Server Action returns its error
+- document DataTable virtualisation and cursor and infinite paging, and name @tanstack/react-virtual in rule 1
+- document DataTable layout, the sticky header and height, and name @dnd-kit in rule 1
+- put the number filter's operators in code spans so MDX reads them
+- document FilterBar, URL state and the server-mode list page
+- document DataTable, its column types and server mode, and add a list-page recipe
+- document Calendar, DatePicker and DateRangePicker, and why dates are strings
+- document Field, InputGroup and SearchInput
+- document DescriptionList and SettingsSection, and how detail and settings pages fit together
+- document CopyButton, StatusDot and AvatarGroup
+- document Collapsible, HoverCard, ContextMenu and NavigationMenu
+- **ui:** move DropdownMenu's item and panel classes into a shared module
+- document Combobox on the Forms page
+- document ErrorState and StatusScreen, and use StatusScreen for the site and app shell demo 404s
+- document AppShell and add an app shell demo in all three layouts
+- add WRITING.md, the house writing and technical content guide, and point CLAUDE.md at it
+- editorial pass — descriptive headings and descriptions, an opening line per page, source beside every demo, and a writing guide
+- retake the demo screenshots against the #38 demo pages
+- show the components with live previews, token swatches, type specimens and demo screenshots
+- **auth:** use the adapter for forgot-password and align Better Auth version notes
+- **auth:** narrow the supported Better Auth range to what actually works
+- add component tables, missing rules and samples to the marketing, auth and docs-components pages
+- **components:** list every app component by group, and add the theme, Stat, server/client and tokenVar recipes
+- **ui:** fix drift in the docs that ship inside the package
+- **install:** add prerequisites, lucide-react, a check-it-works step, troubleshooting and upgrading
+- **blog:** date the agents post to its first commit, 11 September 2026
+- **tokens:** explain how an app re-themes, and complete the token table
+- **blog:** correct the contrast figures and update the agents post for 0.4.0
+- rewrite "Rules for agents" as a setup guide and add a contributing page
+- make every code sample complete and copy-safe
+- **changelog:** say what broke in 0.4.0 and how to migrate, and fix older entries
+- **registry:** list every registry item on the site and read the host from one place
+- correct false and contradictory statements on docs pages
+
+</ReleaseSection>
+
+<ReleaseSection type="fixed">
+
+- **ui:** start WorkspaceSwitcher and UserMenu trigger names with their visible text
+- **ui:** keep DataTable's page-scroll header above the rows in WebKit
+- **auth:** catch onSocial failures in SignInForm, SignUpForm and SocialButtons, and show the error
+- **ui:** render charts, Calendar, the date pickers and SiteFooter with Cache Components on
+- **ui:** raise the zod floor to ^4.6.6 and the Tailwind peer to >=4.1.0
+- **auth:** sign in to Bitbucket through signIn.social, which works on Better Auth 1.6 and 1.7
+- **ui:** stop ComparisonTable's screen-reader text widening the page on a phone
+- **ui:** pass Slider's aria-label and aria-labelledby to its thumbs
+- **ui:** make Callout a note rather than a complementary landmark
+- **ui:** put CodeBlock and ComparisonTable in the Tab order while they scroll, and name the comparison's feature column
+- **ui:** put a ScrollArea that overflows in the Tab order
+- **docs:** define the code theme pair once, for every path that highlights code
+- **ui:** make a Table that overflows a named, focusable scroll region
+- **ui:** replace the last dark: variants in Button, Switch, Tabs and the menus with tokens
+- **ui:** pass Progress its value, so the bar reports aria-valuenow
+- **docs:** AA code colours, and keyboard-scrollable tables
+- **ui:** make DropdownMenu and ContextMenu non-modal by default
+- **ui:** give the warning Alert's description AA contrast
+- **ui:** draw field surfaces with tokens instead of dark: variants
+- **docs:** keep one h1 on the Layout page with PageHeader's new `as` prop
+- **docs:** make ComponentPreview's theme toggle work on a dark page, and server-render its source
+- **ui:** stop auth forms leaking unused handlers to the DOM, and key nav and footer links safely
+- **ui:** stop cn() stripping text-display-* sizes next to a text colour
+- **docs:** server-render every InstallCommand variant and default to npm
+- **auth:** accept a real Better Auth client in createBetterAuthHandlers
+- **docs:** give the demo pages a way back to the docs, live buttons and one scenario
+- **release:** write BREAKING CHANGE footers into the changelog, and list major dependency bumps
+- **docs:** render fenced code blocks as one block, not a chip per line
+- **fumadocs:** paint active nav, sidebar, TOC and search hits in brand ink, not lime
+- **release:** pass release notes and summary to bash as env vars
+
+</ReleaseSection>
