@@ -313,10 +313,18 @@ function TagInput({
     if (focusAfter === "input" || index >= next.length) {
       focusInput()
     } else {
-      // The chip after the removed one has taken its place.
-      requestAnimationFrame(() => chipButtons.current[index]?.focus())
+      // The chip after the removed one takes its place, once it has rendered.
+      focusAfterRemove.current = index
     }
   }
+
+  const focusAfterRemove = React.useRef<number | null>(null)
+  React.useLayoutEffect(() => {
+    const index = focusAfterRemove.current
+    if (index === null) return
+    focusAfterRemove.current = null
+    chipButtons.current[index]?.focus()
+  }, [tags])
 
   const focusInput = (caret?: number) => {
     const input = inputRef.current
@@ -518,7 +526,7 @@ function TagInput({
               }
             }}
             className={cn(
-              "flex w-full min-w-0 cursor-text flex-wrap items-center gap-1 rounded-md border border-input bg-field pr-1 pl-1.5 text-base shadow-xs transition-[color,box-shadow] outline-none hover:bg-field-hover md:text-sm",
+              "flex w-full min-w-0 cursor-text flex-wrap items-center gap-1 rounded-md border border-input bg-field px-1 text-base shadow-xs transition-[color,box-shadow] outline-none hover:bg-field-hover md:text-sm",
               "data-[size=default]:min-h-9 data-[size=default]:py-[3px] data-[size=sm]:min-h-8 data-[size=sm]:py-px",
               "has-[[data-slot=tag-input-control]:focus-visible]:border-ring has-[[data-slot=tag-input-control]:focus-visible]:ring-[3px] has-[[data-slot=tag-input-control]:focus-visible]:ring-ring/50",
               "has-[[data-slot=tag-input-control][aria-invalid=true]]:border-destructive has-[[data-slot=tag-input-control][aria-invalid=true]]:ring-field-invalid",
