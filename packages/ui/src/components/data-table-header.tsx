@@ -190,7 +190,8 @@ function SortableHeaderCell(props: HeaderCellProps) {
       dragStyle={{
         transform: CSS.Translate.toString(transform),
         transition,
-        zIndex: isDragging ? 5 : undefined,
+        // Only while dragging, so the cell's own stacking from `style` stands otherwise.
+        ...(isDragging ? { zIndex: 5 } : null),
         opacity: isDragging ? 0.85 : undefined,
       }}
       className={cn(props.className, "cursor-grab", isDragging && "cursor-grabbing")}

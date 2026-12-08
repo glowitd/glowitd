@@ -494,8 +494,19 @@ function placementStyle(placement: Placement, header: boolean, stickyTop: boolea
     style.top = 0
     style.zIndex ??= Z_HEADER
   }
+  if (header && !stickyTop) Object.assign(style, PAGE_SCROLL_HEADER, { zIndex: style.zIndex ?? Z_HEADER })
   return style
 }
+
+/**
+ * In page-scroll mode each header cell, not the `thead`, is moved down the
+ * page, by `HEAD_SHIFT` on the `thead`. WebKit ignores `position` on a table
+ * section, so a moved `thead` there paints under the rows; each cell is
+ * positioned and stacked above them instead. `translate`, not `transform`,
+ * so it adds to the move of a header being dragged sideways.
+ */
+const HEAD_SHIFT = "--data-table-head-shift"
+const PAGE_SCROLL_HEADER: React.CSSProperties = { translate: `0 var(${HEAD_SHIFT}, 0px)` }
 
 /**
  * Classes for a pinned cell: an opaque background that follows the row's
@@ -1934,7 +1945,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   // to the box, which never scrolls up or down. Instead the header is moved
   // down by script as the page scrolls, to sit under AppShell's top bar.
   // One passive listener, at most one update per frame, and one layout read
-  // (the box's position) before one write (the header's transform).
+  // (the box's position) before one write (the header cells' shift).
   React.useEffect(() => {
     if (stickyTop) return
     const box = scrollRef.current
@@ -1955,7 +1966,8 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
       const next = Math.max(0, Math.min(top - rect.top, rect.height - headHeight))
       if (next === shift) return
       shift = next
-      head.style.transform = next ? `translateY(${next}px)` : ""
+      if (next) head.style.setProperty(HEAD_SHIFT, `${next}px`)
+      else head.style.removeProperty(HEAD_SHIFT)
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(apply)
@@ -1975,7 +1987,7 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
       window.removeEventListener("scroll", schedule)
       window.removeEventListener("resize", remeasure)
       observer.disconnect()
-      head.style.transform = ""
+      head.style.removeProperty(HEAD_SHIFT)
     }
   }, [stickyTop])
 
@@ -2447,8 +2459,8 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
   const reorderIds = pinnedLayout.center.filter(canReorder).map((column) => column.id)
 
   const header = (
-    // In page-scroll mode the script moves this down as the page scrolls; it
-    // stays above the rows, pinned cells included, as it passes over them.
+    // In page-scroll mode the script moves its cells down as the page scrolls;
+    // they stay above the rows, pinned cells included, as they pass over them.
     <thead ref={theadRef} className="relative" style={stickyTop ? undefined : { zIndex: Z_PINNED_HEADER }}>
       <tr className="border-border" aria-rowindex={ariaRowCount !== undefined ? 1 : undefined}>
         {selectable ? (
@@ -2564,7 +2576,11 @@ function DataTable<Row extends object>(props: DataTableProps<Row>) {
         ) : null}
         <td
           aria-hidden
-          style={stickyTop ? { position: "sticky", top: 0, zIndex: Z_HEADER } : undefined}
+          style={
+            stickyTop
+              ? { position: "sticky", top: 0, zIndex: Z_HEADER }
+              : { position: "relative", zIndex: Z_HEADER, ...PAGE_SCROLL_HEADER }
+          }
           className={cn("border-border border-b p-0", thSurface)}
         />
       </tr>
