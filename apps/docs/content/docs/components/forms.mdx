@@ -1,6 +1,6 @@
 ---
 title: Forms
-description: Form fields — Input, InputGroup, SearchInput, Textarea, Label, Checkbox, RadioGroup, Select, Combobox, Calendar, DatePicker, DateRangePicker, Switch and Slider — wired with Form and react-hook-form, or with Field for a Server Action.
+description: Form fields — Input, InputGroup, SearchInput, Textarea, Label, Checkbox, RadioGroup, Select, Combobox, Calendar, DatePicker, DateRangePicker, Switch, Slider and FileUpload — wired with Form and react-hook-form, or with Field for a Server Action.
 eyebrow: Components
 ---
 
@@ -173,7 +173,7 @@ the control, the error joins the description in `aria-describedby`, and `Field` 
 is shown somewhere else, such as an `Alert` above the form, pass `invalid` to `Field`.
 
 `FieldControl` takes any control: `Input`, `Textarea`, `SelectTrigger`, `Combobox`,
-`DatePicker`, `DateRangePicker`, `SearchInput`, or an `InputGroupInput` inside its group (see
+`DatePicker`, `DateRangePicker`, `SearchInput`, `FileUpload`, or an `InputGroupInput` inside its group (see
 [Wire a grouped input with Field](#wire-a-grouped-input-with-field)). Do not set `id` on
 the control, or the label stops pointing at it.
 
@@ -1341,3 +1341,370 @@ pressed, use `Checkbox` instead.
 Use it to choose a number in a range where the rough position matters more than the exact
 value: volume, opacity, a retention window. Show the value next to it. For an exact
 number, use an `Input` with `type="number"`.
+
+## FileUpload
+
+Use it to upload files: attachments, a CSV import, a profile photo. It shows each file's
+progress, with Cancel while it uploads, Retry when it fails and Remove when it is done.
+
+**Glow never uploads.** `FileUpload` calls your `onUpload(file, { onProgress, signal })`
+once per accepted file, and you send the file wherever it goes: a presigned URL to S3, a
+route handler, or a Server Action. This is the same contract as `DataTable`'s `onCellEdit`
+and the auth handlers: Glow owns the interface, and your app owns the network.
+
+| `onUpload` does | So |
+| --- | --- |
+| Calls `onProgress(fraction)` with a number from 0 to 1 | The file's progress bar and percentage move |
+| Stops when `signal` aborts | Cancel, a file that replaces it, and unmounting abort it |
+| Throws | The message shows on the file, with Retry |
+| Resolves with `{ id?, url? }` | The file is done. `id` replaces its local id; `url` is its thumbnail or avatar |
+
+This preview uploads through a stand-in `onUpload` that takes three seconds and fails any
+file with "fail" in its name the first time:
+
+<ComponentPreview>
+
+```tsx title="components/attachments-demo.tsx"
+"use client"
+import { FileUpload, type UploadContext } from "@glowitd/ui"
+
+const failedOnce = new Set<string>()
+
+function wait(ms: number, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, ms)
+    signal.addEventListener("abort", () => {
+      clearTimeout(timer)
+      reject(signal.reason)
+    })
+  })
+}
+
+async function onUpload(file: File, { onProgress, signal }: UploadContext) {
+  for (let step = 1; step <= 20; step++) {
+    await wait(150, signal)
+    if (step === 10 && file.name.includes("fail") && !failedOnce.has(file.name)) {
+      failedOnce.add(file.name)
+      throw new Error("The storage service timed out. Try again.")
+    }
+    onProgress(step / 20)
+  }
+  return { id: crypto.randomUUID() }
+}
+
+export function AttachmentsDemo() {
+  return (
+    <div className="w-full max-w-xl">
+      <FileUpload
+        multiple
+        accept={["application/pdf", ".csv", "image/*"]}
+        maxSize={50 * 1024 * 1024}
+        onUpload={onUpload}
+      />
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+### Pick a variant
+
+| `variant` | Looks like | For |
+| --- | --- | --- |
+| `"dropzone"` (default) | A dashed drop area with "Drop files here or browse" and the accepted types and size limit, with the file list below | Attachments, imports |
+| `"button"` | A `Button` that opens the file picker, with the list below | Tight spaces, toolbars |
+| `"avatar"` | A round `Avatar` preview with Upload, Replace and Remove. It holds one file, and accepts `image/*` unless you pass `accept` | Profile and workspace images |
+
+Without `multiple`, the list holds one file and a new one replaces it. Replacing does not
+call `onRemove` for the old file, because the old one is often still in use until the new
+one finishes, as an avatar is.
+
+### Choose and check files
+
+| Prop | What it does |
+| --- | --- |
+| `accept` | MIME types, `type/*` wildcards and extensions: `["image/*", ".csv"]`. Default: any type |
+| `maxSize` | The largest file, in bytes. Sizes are shown in steps of 1,024, so `50 * 1024 * 1024` reads "50 MB" |
+| `maxFiles` | With `multiple`, the most files the list holds |
+| `multiple` | Accept several files. Default `false` |
+| `concurrency` | How many uploads run at once. Default `3`; the rest wait, marked "Waiting" |
+
+A file of the wrong type, over `maxSize` or past `maxFiles` is refused before `onUpload`
+runs, with a message under the drop area naming the file and the rule: "report.exe isn't
+an accepted type: PDF or CSV", "video.mov is 240 MB; the limit is 50 MB". Sizes,
+percentages and the list of types are formatted with `Intl` for `locale`, which is
+`"en-US"` by default so the server and the browser render the same text.
+
+<Callout type="warning">
+
+**Check every file again on the server.** The browser's checks are for the person
+choosing files, and anyone can skip them by calling your endpoint directly. Check the type,
+size and count where the file lands: in the Server Action, or in the presigned URL's
+conditions.
+
+</Callout>
+
+### Keyboard, drag and drop, and paste
+
+- The drop area is a `button`. A click, Enter or Space opens the file picker; its name is
+  its visible text, or the field's label inside `Field`.
+- Dragging files anywhere over the page outlines the drop area, and over it fills it.
+  Dropping outside it does nothing, rather than the browser's default of opening the file.
+- Pasting an image while the drop area has focus adds it, when `accept` allows images.
+- Each file's Cancel, Retry and Remove are icon buttons named for the file ("Cancel upload
+  of report.pdf"), with the name in a tooltip.
+- A polite live region announces "Uploading report.pdf", "report.pdf uploaded",
+  "report.pdf failed: …", "Removed report.pdf" and each refused file.
+
+Folder uploads are not supported.
+
+### Post the uploaded files with a form
+
+`name` renders one hidden input per finished file, holding the `id` your `onUpload`
+returned (or its `url`, when it returned no `id`). A form or a Server Action then receives
+what was uploaded, not the bytes. Files still uploading or failed post nothing.
+
+`FileUpload` works inside `FieldControl` and `FormControl`: the field's `id`,
+`aria-describedby` and `aria-invalid` go on the drop area, the button, or the avatar's
+Upload button. With react-hook-form, pass `field.value` and `field.onChange` as `value`
+and `onValueChange`. `value` is an `UploadedFile[]`:
+
+| Field | What it holds |
+| --- | --- |
+| `id` | A local id until `onUpload` resolves with an `id`; then that id |
+| `name`, `size`, `type` | The file's name, its size in bytes, and its MIME type (`""` when unknown) |
+| `url` | From `onUpload`'s result, or one you pass for an existing file, such as the current avatar |
+| `status` | `"uploading"`, `"done"` or `"error"` |
+| `progress` | From 0 to 1 while uploading; `undefined` while waiting for a free slot |
+| `error` | The message shown when `status` is `"error"` |
+
+Retry needs the file's bytes, so it appears only on a file this `FileUpload` picked. A
+failed file you pass in `value` offers Remove instead.
+
+### Upload to a presigned URL with uploadWithProgress
+
+Use a presigned URL for large files: the browser sends the file straight to storage and
+reports progress, and your server only signs the request. `uploadWithProgress(url, file,
+options)` sends it with `XMLHttpRequest`, because `fetch` cannot report upload progress.
+
+| Option | What it does |
+| --- | --- |
+| `method` | Default `"POST"` when `fields` is set, otherwise `"PUT"`, which a presigned S3, R2 or GCS URL expects |
+| `headers` | Request headers. A raw upload sends `Content-Type: file.type` unless you set one |
+| `fields` | Form fields to send before the file as `multipart/form-data`, such as an S3 presigned `POST`'s `fields`. `{}` sends a form with only the file |
+| `fileField` | The form field the file goes in, when `fields` is set. Default `"file"` |
+| `withCredentials` | Send cookies on a cross-origin request. Default `false` |
+| `onProgress` | Called with a fraction from 0 to 1 as bytes go out, and with 1 on success |
+| `signal` | Aborting it aborts the request |
+
+It resolves with `{ status, body, header(name) }` on a 2xx status. On any other status it
+rejects with an `UploadError`, whose `status` and `body` are the server's answer and whose
+message names the status: "The server refused the upload (403 Forbidden)." When the
+request does not complete it rejects with an `Error`, and when `signal` aborts, with the
+signal's reason. Listening for upload progress makes a cross-origin request preflighted, so
+the bucket's CORS rules must allow the method, the `Content-Type` header and your origin.
+
+This recipe uses the AWS SDK for JavaScript v3. The Server Action signs a `PUT` for one
+file, after checking it as the client did:
+
+```ts title="app/support/actions.ts"
+"use server"
+import { randomUUID } from "node:crypto"
+import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3"
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
+
+const s3 = new S3Client({ region: process.env.AWS_REGION })
+const ALLOWED = ["image/png", "image/jpeg", "text/plain"]
+const MAX_SIZE = 50 * 1024 * 1024
+
+export type PresignResult = { url: string; key: string } | { error: string }
+
+export async function presignUpload(name: string, type: string, size: number): Promise<PresignResult> {
+  // Check the signed-in user here, as for any Server Action.
+  if (!ALLOWED.includes(type)) return { error: `${name} isn't an accepted type.` }
+  if (size > MAX_SIZE) return { error: `${name} is over the 50 MB limit.` }
+
+  const key = `support/${randomUUID()}`
+  const command = new PutObjectCommand({
+    Bucket: process.env.UPLOADS_BUCKET,
+    Key: key,
+    ContentType: type,
+    ContentLength: size,
+  })
+  const url = await getSignedUrl(s3, command, { expiresIn: 300 })
+  return { url, key }
+}
+
+export type TicketState = { error?: string; sent?: boolean }
+
+export async function createTicket(_previous: TicketState, formData: FormData): Promise<TicketState> {
+  const attachments = formData.getAll("attachments").map(String)
+  if (attachments.length === 0) return { error: "Attach at least one screenshot or log." }
+  // Save the ticket with its attachment keys here.
+  return { sent: true }
+}
+```
+
+The form uploads each file to its URL, and posts the keys with the rest of the form:
+
+```tsx title="app/support/ticket-form.tsx"
+"use client"
+import { useActionState } from "react"
+import {
+  Button,
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FileUpload,
+  uploadWithProgress,
+  type UploadContext,
+} from "@glowitd/ui"
+import { createTicket, presignUpload } from "./actions"
+
+async function onUpload(file: File, { onProgress, signal }: UploadContext) {
+  const presigned = await presignUpload(file.name, file.type, file.size)
+  if ("error" in presigned) throw new Error(presigned.error)
+  await uploadWithProgress(presigned.url, file, { onProgress, signal })
+  return { id: presigned.key }
+}
+
+export function TicketForm() {
+  const [state, action, pending] = useActionState(createTicket, {})
+
+  return (
+    <form action={action} className="grid gap-6">
+      <Field>
+        <FieldLabel>Attachments</FieldLabel>
+        <FieldControl>
+          <FileUpload
+            name="attachments"
+            multiple
+            accept={["image/png", "image/jpeg", "text/plain"]}
+            maxSize={50 * 1024 * 1024}
+            onUpload={onUpload}
+          />
+        </FieldControl>
+        <FieldDescription>Screenshots or logs that show the problem.</FieldDescription>
+        <FieldError>{state.error}</FieldError>
+      </Field>
+      <Button type="submit" disabled={pending}>
+        Send ticket
+      </Button>
+      {state.sent ? <p className="text-sm text-success">Ticket sent.</p> : null}
+    </form>
+  )
+}
+```
+
+### Upload with a Server Action
+
+A Server Action is the shortest path for small files, such as an avatar: it receives the
+whole file in one request. It reports no progress, so the bar stays at 0% until the action
+returns, and Next.js refuses an action body over 1 MB unless you raise
+`experimental.serverActions.bodySizeLimit` in `next.config.ts`. For anything larger, use a
+presigned URL.
+
+Return the error rather than throwing it. In production, Next.js replaces a thrown
+message with a generic one before it reaches the browser, so the person would see neither
+the reason nor how to fix it; a returned `{ error }` arrives as written, and `onUpload`
+throws it for `FileUpload` to show.
+
+```ts title="app/settings/profile/actions.ts"
+"use server"
+
+export type AvatarResult = { id: string; url: string } | { error: string }
+
+export async function uploadAvatar(formData: FormData): Promise<AvatarResult> {
+  const file = formData.get("file")
+  if (!(file instanceof File)) return { error: "Choose an image to upload." }
+  if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+    return { error: `${file.name} isn't a PNG, JPEG or WebP image.` }
+  }
+  if (file.size > 1024 * 1024) return { error: `${file.name} is over the 1 MB limit.` }
+
+  // Check the signed-in user, store `await file.arrayBuffer()`, and save its URL here.
+  const id = crypto.randomUUID()
+  return { id, url: `/avatars/${id}` }
+}
+
+export async function removeAvatar(): Promise<{ error?: string }> {
+  // Clear the user's avatar here.
+  return {}
+}
+```
+
+```tsx title="app/settings/profile/avatar-settings.tsx"
+"use client"
+import { FileUpload, SettingsSection, type UploadedFile } from "@glowitd/ui"
+import { removeAvatar, uploadAvatar } from "./actions"
+
+async function onUpload(file: File) {
+  const formData = new FormData()
+  formData.set("file", file)
+  const result = await uploadAvatar(formData)
+  if ("error" in result) throw new Error(result.error)
+  return result
+}
+
+async function onRemove() {
+  const result = await removeAvatar()
+  if (result.error) throw new Error(result.error)
+}
+
+export function AvatarSettings({ current }: { current?: UploadedFile }) {
+  return (
+    <SettingsSection
+      title="Profile photo"
+      description="Shown beside your name across the workspace."
+    >
+      <FileUpload
+        variant="avatar"
+        accept={["image/png", "image/jpeg", "image/webp"]}
+        maxSize={1024 * 1024}
+        defaultValue={current ? [current] : []}
+        onUpload={onUpload}
+        onRemove={onRemove}
+      />
+    </SettingsSection>
+  )
+}
+```
+
+Pass the current avatar from the page as a finished file, such as
+`{ id: user.avatarId, name: "avatar", size: 0, type: "image/png", url: user.avatarUrl, status: "done" }`,
+so the avatar shows it and offers Replace and Remove.
+
+### Translate the labels with FILE_UPLOAD_LABELS
+
+Every string `FileUpload` shows or announces is in `labels`, and `FILE_UPLOAD_LABELS`
+holds the English defaults. A name in braces is filled in: `{name}` is the file's name,
+`{size}` and `{limit}` are formatted sizes, `{types}` lists the accepted types, `{max}` is
+`maxFiles` and `{percent}` the progress. Pass only the strings you change:
+
+```tsx title="components/rechnungen.tsx"
+"use client"
+import { FileUpload, type UploadContext } from "@glowitd/ui"
+
+export function Rechnungen({ onUpload }: { onUpload: (file: File, context: UploadContext) => Promise<void> }) {
+  return (
+    <FileUpload
+      multiple
+      accept={[".pdf"]}
+      maxSize={10 * 1024 * 1024}
+      locale="de-DE"
+      onUpload={onUpload}
+      labels={{
+        dropzone: "Dateien hierher ziehen oder auswählen",
+        hintTypesAndSize: "{types}, bis {size}",
+        rejectedSize: "{name} ist {size} groß; erlaubt sind {limit}",
+        cancel: "Hochladen von {name} abbrechen",
+        retry: "{name} erneut hochladen",
+        remove: "{name} entfernen",
+      }}
+    />
+  )
+}
+```

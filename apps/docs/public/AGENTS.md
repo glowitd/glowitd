@@ -231,6 +231,21 @@ from a form or a URL with `isISODate`, and show one with `formatDate` or
 `formatDateRange`. For a month grid with no field, use `Calendar`; inside a popover you
 already own, such as a filter's, use `DateRangePickerPanel`.
 
+For files (attachments, a CSV import, an avatar), use `FileUpload`: `variant="dropzone"`
+(default), `"button"` or `"avatar"`. **Glow never uploads.** It calls your
+`onUpload(file, { onProgress, signal })` once per accepted file: send the file, report
+progress with a fraction from 0 to 1, stop when `signal` aborts, and throw on failure, and
+the message shows on the file with Retry. Resolve with `{ id?, url? }`; `name` then posts
+one hidden input per finished file holding its `id` (or `url`), not the bytes. For a large
+file, presign a URL in a Server Action and send it with `uploadWithProgress(url, file,
+{ onProgress, signal })`, which uses `XMLHttpRequest` because `fetch` cannot report upload
+progress. A Server Action can take a small file itself, but reports no progress and refuses
+a body over 1 MB unless `experimental.serverActions.bodySizeLimit` is raised; return
+`{ error }` from it and throw that in `onUpload`, because Next replaces a thrown message in
+production. `accept`, `maxSize` and `maxFiles` refuse files before `onUpload` runs, so check
+them again on the server. Its strings are in `labels`, with `FILE_UPLOAD_LABELS` the
+defaults.
+
 **Status** — `<Badge variant="success|warning|info|destructive|muted|secondary|outline">`
 (`Badge` also has `default`, `ghost` and `link`). For a whole message,
 `<Alert variant="success|warning|info|destructive">`, or `default` for a neutral one.
