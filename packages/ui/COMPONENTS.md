@@ -30,6 +30,8 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/button` | `Button`, `buttonVariants` |
 | `components/calendar` | `Calendar` |
 | `components/card` | `Card`, `CardAction`, `CardContent`, `CardDescription`, `CardFooter`, `CardHeader`, `CardTitle` |
+| `components/chart` | `AreaChart`, `BarChart`, `DonutChart`, `LineChart` |
+| `lib/chart-model` | `CHART_LABELS` |
 | `components/checkbox` | `Checkbox` |
 | `components/code` | `Code` |
 | `components/collapsible` | `Collapsible`, `CollapsibleContent`, `CollapsibleTrigger` |
@@ -74,6 +76,7 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `components/sheet` | `Sheet`, `SheetClose`, `SheetContent`, `SheetDescription`, `SheetFooter`, `SheetHeader`, `SheetTitle`, `SheetTrigger` |
 | `components/skeleton` | `Skeleton` |
 | `components/slider` | `Slider` |
+| `components/sparkline` | `Sparkline` |
 | `components/spinner` | `Spinner`, `spinnerVariants` |
 | `components/stat` | `Stat` |
 | `components/status-dot` | `StatusDot` |
@@ -142,5 +145,5 @@ import { Button, Card, PageHeader } from "@glowitd/ui"
 | `docs/mdx-components` | `glowMdxComponents` |
 | `sonner` | `toast` |
 
-Total: 346 exports across 130 modules.
+Total: 352 exports across 133 modules.
 

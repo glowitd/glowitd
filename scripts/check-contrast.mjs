@@ -161,7 +161,11 @@ const PAIRS = [
   // here as the same tint, the stricter case).
   ["muted-foreground", ["input", 0.3, "background"], 4.5, "InputGroup addon text and icon, and input placeholder"],
   ["muted-foreground", ["input", 0.3, "card"], 4.5, "InputGroup addon and input placeholder in a card"],
-  ...[1, 2, 3, 4, 5].map((n) => [`chart-${n}`, "background", 3, `chart series ${n}`]),
+  // Charts: each series colour is a graphical object (WCAG 1.4.11) on the page,
+  // in a card, and as the colour mark in the tooltip's popover surface.
+  ...[1, 2, 3, 4, 5].flatMap((n) =>
+    ["background", "card", "popover"].map((bg) => [`chart-${n}`, bg, 3, `chart series ${n} on ${bg}`]),
+  ),
   // StatusDot: a graphical object, in tables and cards, on muted rows and in
   // the app shell's navigation. On `background` the status colours are already
   // audited as text at 4.5, above.

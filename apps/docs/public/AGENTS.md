@@ -36,7 +36,7 @@ Any other `@glowitd/ui/…` path fails to resolve.
 
 Do **not** install or import `@radix-ui/*`, `sonner`, `cmdk`, `class-variance-authority`,
 `lucide-react` wrappers, `next-themes`, `@daypicker/react`, `react-day-picker`,
-`date-fns`, `@tanstack/react-table`, `@tanstack/react-virtual`, `@dnd-kit/*`, `input-otp` or `uqr` directly. Glow already owns them, and its exports never expose their types, so
+`date-fns`, `@tanstack/react-table`, `@tanstack/react-virtual`, `@dnd-kit/*`, `recharts`, `input-otp` or `uqr` directly. Glow already owns them, and its exports never expose their types, so
 it can replace one without breaking your app. (Import icons from `lucide-react` directly —
 that one is expected.)
 
@@ -70,7 +70,7 @@ why rule 3 works:
 | Field boundary | `border-input` |
 | Focus ring | `ring-ring` |
 | Elevation | `bg-surface`, `bg-surface-raised`, `bg-surface-sunken` |
-| Chart series | `fill-chart-1`, `fill-chart-2`, `fill-chart-3`, `fill-chart-4`, `fill-chart-5` (or `bg-`, `stroke-`, `text-`); `chartColors()` for JS chart libraries |
+| Chart series | Glow's charts colour themselves. Otherwise `fill-chart-1`, `fill-chart-2`, `fill-chart-3`, `fill-chart-4`, `fill-chart-5` (or `bg-`, `stroke-`, `text-`); `chartColors()` for a canvas chart library |
 
 `primary` is the lime, used as a **surface** with a near-black label in both themes.
 `brand` is the same brand identity used as **ink** — dark lime in light mode, bright lime in
@@ -549,10 +549,17 @@ page.
 - The section title is an `h2` under the page's `h1`. In a tab whose `PageHeader` has
   `as="h2"`, pass `as="h3"` to each `SettingsSection`.
 
-**Colours in JS** (chart libraries, canvas) — `import { chartColors, getToken } from "@glowitd/ui"`.
-Both read computed styles, so call them in the browser: during SSR `getToken()` returns `""`
-and `chartColors()` returns five empty strings. For inline styles that must render on the
-server, use `tokenVar("primary")`, which returns `var(--primary)`.
+**Charts** — `LineChart`, `AreaChart`, `BarChart` and `DonutChart` take rows, as `DataTable`
+does: `data`, `x`, and `series={[{ key, label }]}`, at most five; `DonutChart` takes
+`category` and `value`. `aria-label` is required. Each is themed, keyboard-reachable and
+renders its data as a screen-reader table, so do not install a chart library of your own.
+Past five series, fold the rest into "Other". For a trend under a number, pass
+`sparkline={values}` to `Stat`; in a table cell, use `<Sparkline aria-label=… data={values} />`,
+which renders on the server. Only for another library drawing on a canvas, read colours with
+`chartColors()` and `getToken()` from `@glowitd/ui`. Both read computed styles, so call them
+in the browser: during SSR `getToken()` returns `""` and `chartColors()` returns five empty
+strings. For inline styles that must render on the server, use `tokenVar("primary")`, which
+returns `var(--primary)`.
 
 **Server vs client** — every interactive component is already marked `"use client"`. Use
 them from Server Components freely. Only add `"use client"` to *your own* file when it has
