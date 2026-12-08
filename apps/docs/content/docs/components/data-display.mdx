@@ -2269,6 +2269,11 @@ browser. Render them from a Server Component as they are: the server renders a b
 exactly `height` (default `240` px), so nothing shifts when the chart draws into it. The
 width always fills the container.
 
+The charts are drawn by a chart library Glow owns, which is not small: in a production
+build with Next.js 16.3, a page with one `LineChart` loaded 149.4 kB more gzipped JavaScript
+than the same page without it. Next.js splits it per route, so only pages that render a chart load it.
+`Sparkline` does not use that library, and adds almost nothing.
+
 ### LineChart
 
 <ComponentPreview>
