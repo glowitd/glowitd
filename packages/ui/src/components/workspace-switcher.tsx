@@ -85,6 +85,10 @@ function WorkspaceMark({ workspace, className }: { workspace: Workspace; classNa
  *
  * Give each workspace an `href` and choosing one navigates, which works from a
  * Server Component. Otherwise handle `onValueChange` in a client component.
+ *
+ * The trigger's accessible name starts with the text it shows, then its role:
+ * "Acme, Pro, switch workspace", or "Acme, switch workspace" where only the
+ * mark shows.
  */
 function WorkspaceSwitcher({
   workspaces,
@@ -111,20 +115,36 @@ function WorkspaceSwitcher({
     <DropdownMenu>
       <DropdownMenuTrigger
         data-slot="workspace-switcher"
-        aria-label={`Workspace: ${current.name}. Switch workspace`}
         className={cn(
           "hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring data-[state=open]:bg-accent flex min-w-0 items-center gap-2 rounded-md p-1 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none",
           !compact && "pr-2",
           className
         )}
       >
+        {/*
+          No aria-label: the name comes from the text, so it starts with what a
+          speech-input user sees (WCAG 2.5.3), "Acme, Pro, switch workspace".
+          The commas are inline at font-size 0, because Chromium puts a space
+          before an sr-only span. With only the mark showing, the name is
+          hidden text, "Acme, switch workspace".
+        */}
         <WorkspaceMark workspace={current} />
-        {compact ? null : (
+        {compact ? (
+          <span className="sr-only">{current.name}, switch workspace</span>
+        ) : (
           <>
             <span className="grid min-w-0 flex-1 leading-tight">
-              <span className="truncate text-sm font-semibold">{current.name}</span>
+              <span className="truncate text-sm font-semibold">
+                {current.name}
+                <span className="text-[0px]">,</span>
+                {current.description ? null : <span className="sr-only">switch workspace</span>}
+              </span>
               {current.description ? (
-                <span className="text-muted-foreground truncate text-xs">{current.description}</span>
+                <span className="text-muted-foreground truncate text-xs">
+                  {current.description}
+                  <span className="text-[0px]">,</span>
+                  <span className="sr-only">switch workspace</span>
+                </span>
               ) : null}
             </span>
             <ChevronsUpDownIcon className="text-muted-foreground size-4 shrink-0" aria-hidden />
