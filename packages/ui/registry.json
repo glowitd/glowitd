@@ -552,6 +552,15 @@
       ]
     },
     {
+      "name": "input-otp",
+      "type": "registry:ui",
+      "title": "Input Otp",
+      "description": "Input Otp from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
@@ -622,6 +631,15 @@
       "type": "registry:ui",
       "title": "Progress",
       "description": "Progress from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "qr-code",
+      "type": "registry:ui",
+      "title": "Qr Code",
+      "description": "Qr Code from the Glow design system.",
       "registryDependencies": [
         "https://glowitd.dev/r/utils.json"
       ]
@@ -1128,6 +1146,20 @@
       ]
     },
     {
+      "name": "backup-codes",
+      "type": "registry:ui",
+      "title": "Backup Codes",
+      "description": "Backup Codes from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/alert.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/checkbox.json",
+        "https://glowitd.dev/r/copy-button.json",
+        "https://glowitd.dev/r/label.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
       "name": "better-auth",
       "type": "registry:ui",
       "title": "Better Auth",
@@ -1175,6 +1207,7 @@
         "https://glowitd.dev/r/form.json",
         "https://glowitd.dev/r/handler-keys.json",
         "https://glowitd.dev/r/input.json",
+        "https://glowitd.dev/r/input-otp.json",
         "https://glowitd.dev/r/password-field.json",
         "https://glowitd.dev/r/spinner.json",
         "https://glowitd.dev/r/utils.json"
@@ -1204,7 +1237,8 @@
         "https://glowitd.dev/r/providers.json",
         "https://glowitd.dev/r/social-buttons.json",
         "https://glowitd.dev/r/spinner.json",
-        "https://glowitd.dev/r/utils.json"
+        "https://glowitd.dev/r/utils.json",
+        "https://glowitd.dev/r/verify-code-form.json"
       ]
     },
     {
@@ -1235,6 +1269,65 @@
       "registryDependencies": [
         "https://glowitd.dev/r/button.json",
         "https://glowitd.dev/r/providers.json",
+        "https://glowitd.dev/r/spinner.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "two-factor-form",
+      "type": "registry:ui",
+      "title": "Two Factor Form",
+      "description": "Two Factor Form from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/alert.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/checkbox.json",
+        "https://glowitd.dev/r/errors.json",
+        "https://glowitd.dev/r/field.json",
+        "https://glowitd.dev/r/handler-keys.json",
+        "https://glowitd.dev/r/input.json",
+        "https://glowitd.dev/r/input-otp.json",
+        "https://glowitd.dev/r/label.json",
+        "https://glowitd.dev/r/spinner.json",
+        "https://glowitd.dev/r/utils.json",
+        "https://glowitd.dev/r/verify-code-form.json"
+      ]
+    },
+    {
+      "name": "two-factor-settings",
+      "type": "registry:ui",
+      "title": "Two Factor Settings",
+      "description": "Two Factor Settings from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/alert.json",
+        "https://glowitd.dev/r/alert-dialog.json",
+        "https://glowitd.dev/r/backup-codes.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/copy-button.json",
+        "https://glowitd.dev/r/errors.json",
+        "https://glowitd.dev/r/field.json",
+        "https://glowitd.dev/r/handler-keys.json",
+        "https://glowitd.dev/r/input-otp.json",
+        "https://glowitd.dev/r/password-field.json",
+        "https://glowitd.dev/r/qr-code.json",
+        "https://glowitd.dev/r/settings-section.json",
+        "https://glowitd.dev/r/spinner.json",
+        "https://glowitd.dev/r/status-dot.json",
+        "https://glowitd.dev/r/utils.json"
+      ]
+    },
+    {
+      "name": "verify-code-form",
+      "type": "registry:ui",
+      "title": "Verify Code Form",
+      "description": "Verify Code Form from the Glow design system.",
+      "registryDependencies": [
+        "https://glowitd.dev/r/alert.json",
+        "https://glowitd.dev/r/button.json",
+        "https://glowitd.dev/r/errors.json",
+        "https://glowitd.dev/r/field.json",
+        "https://glowitd.dev/r/handler-keys.json",
+        "https://glowitd.dev/r/input-otp.json",
         "https://glowitd.dev/r/spinner.json",
         "https://glowitd.dev/r/utils.json"
       ]
@@ -1449,6 +1542,7 @@
         "https://glowitd.dev/r/auth-notice.json",
         "https://glowitd.dev/r/avatar.json",
         "https://glowitd.dev/r/backdrop.json",
+        "https://glowitd.dev/r/backup-codes.json",
         "https://glowitd.dev/r/badge.json",
         "https://glowitd.dev/r/bento.json",
         "https://glowitd.dev/r/better-auth.json",
@@ -1509,6 +1603,7 @@
         "https://glowitd.dev/r/hover-card.json",
         "https://glowitd.dev/r/input.json",
         "https://glowitd.dev/r/input-group.json",
+        "https://glowitd.dev/r/input-otp.json",
         "https://glowitd.dev/r/install-command.json",
         "https://glowitd.dev/r/integrations.json",
         "https://glowitd.dev/r/kbd.json",
@@ -1532,6 +1627,7 @@
         "https://glowitd.dev/r/props-table.json",
         "https://glowitd.dev/r/prose.json",
         "https://glowitd.dev/r/providers.json",
+        "https://glowitd.dev/r/qr-code.json",
         "https://glowitd.dev/r/radio-group.json",
         "https://glowitd.dev/r/scroll-area.json",
         "https://glowitd.dev/r/search-input.json",
@@ -1567,12 +1663,15 @@
         "https://glowitd.dev/r/toggle.json",
         "https://glowitd.dev/r/toggle-group.json",
         "https://glowitd.dev/r/tooltip.json",
+        "https://glowitd.dev/r/two-factor-form.json",
+        "https://glowitd.dev/r/two-factor-settings.json",
         "https://glowitd.dev/r/use-copy-to-clipboard.json",
         "https://glowitd.dev/r/use-data-table-url-state.json",
         "https://glowitd.dev/r/use-local-storage-views.json",
         "https://glowitd.dev/r/use-media-query.json",
         "https://glowitd.dev/r/user-menu.json",
         "https://glowitd.dev/r/utils.json",
+        "https://glowitd.dev/r/verify-code-form.json",
         "https://glowitd.dev/r/version-switcher.json",
         "https://glowitd.dev/r/workspace-switcher.json"
       ]

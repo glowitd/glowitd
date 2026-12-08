@@ -24,14 +24,17 @@ import { AuthDivider, SocialButtons, type SocialSignInHandler } from "./social-b
 import type { SocialProviderId } from "./providers"
 import { errorMessage } from "./errors"
 import { withoutAuthHandlers } from "./handler-keys"
+import { VerifyCodeForm } from "./verify-code-form"
 
-export type SignInMethod = "password" | "magic-link"
+export type SignInMethod = "password" | "magic-link" | "email-code"
 
 export type SignInFormProps = Omit<React.ComponentProps<"div">, "onSubmit"> & {
   /**
-   * Which email methods to offer. Both renders a tab-free toggle: the password
-   * field is present, with a "Email me a link instead" button beneath it.
-   * Default `["password"]`.
+   * Which email methods to offer, in any combination. With a password, the
+   * password field is present and each other method is a button beneath it,
+   * such as "Email me a sign-in link instead". `"email-code"` emails a
+   * one-time code, then asks for it in place of the form. Default
+   * `["password"]`.
    */
   methods?: SignInMethod[]
   /** Social providers to offer above the email form. */
@@ -47,6 +50,14 @@ export type SignInFormProps = Omit<React.ComponentProps<"div">, "onSubmit"> & {
   onSocial?: SocialSignInHandler
   /** Shown after a magic link is sent. Default is a short confirmation. */
   onMagicLinkSent?: (email: string) => void
+  /** Emails a sign-in code, for `"email-code"`. Throw to show an error. */
+  onSendSignInCode?: (values: { email: string }) => void | Promise<void>
+  /** Signs in with the emailed code. Throw to show an error; redirect once it resolves. */
+  onSignInWithCode?: (values: { email: string; code: string }) => void | Promise<void>
+  /** Characters in an emailed code. Default 6. Keep it in step with the server's `otpLength`. */
+  codeLength?: number
+  /** Seconds before an emailed code can be sent again. Default 30. */
+  resendCooldown?: number
   /** Offer "Remember me". Default true when password sign-in is on. */
   rememberMe?: boolean
   forgotPasswordHref?: string
@@ -84,6 +95,23 @@ type Values = z.infer<typeof schema>
  * Handlers may throw; the message is caught and shown in an alert above the
  * form. Nothing here talks to a network — wire it with the adapter or your own
  * callbacks.
+ *
+ * With `"email-code"`, the form asks for the email and calls
+ * `onSendSignInCode`, then replaces itself with a `VerifyCodeForm`: the code
+ * input, "Sent to …", "Use a different email" and a rate-limited resend.
+ * Completing the code calls `onSignInWithCode`. Redirect in that handler once
+ * it resolves, because Better Auth does not redirect after a code sign-in:
+ *
+ * ```tsx
+ * <SignInForm
+ *   {...handlers}
+ *   methods={["password", "email-code"]}
+ *   onSignInWithCode={async (values) => {
+ *     await handlers.onSignInWithCode(values)
+ *     router.push("/app")
+ *   }}
+ * />
+ * ```
  */
 function SignInForm({
   className,
@@ -93,6 +121,10 @@ function SignInForm({
   onMagicLink,
   onSocial,
   onMagicLinkSent,
+  onSendSignInCode,
+  onSignInWithCode,
+  codeLength = 6,
+  resendCooldown = 30,
   rememberMe,
   forgotPasswordHref,
   signUpHref,
@@ -103,8 +135,19 @@ function SignInForm({
   const domProps = withoutAuthHandlers(props)
   const withPassword = methods.includes("password")
   const withMagicLink = methods.includes("magic-link")
+  const withCode = methods.includes("email-code")
   const showRemember = rememberMe ?? withPassword
   const [linkSentTo, setLinkSentTo] = React.useState<string | null>(null)
+  const [codeSentTo, setCodeSentTo] = React.useState<string | null>(null)
+  const [sendingCode, setSendingCode] = React.useState(false)
+  // The first email-only method is the form's main button; the rest are ghosts.
+  const primary: SignInMethod | null = withPassword
+    ? "password"
+    : withMagicLink
+      ? "magic-link"
+      : withCode
+        ? "email-code"
+        : null
 
   const form = useForm<Values>({
     resolver: zodResolver(
@@ -141,6 +184,40 @@ function SignInForm({
     }
   }
 
+  async function submitCode() {
+    const ok = await form.trigger("email")
+    if (!ok) return
+    const email = form.getValues("email")
+    setSendingCode(true)
+    try {
+      await onSendSignInCode?.({ email })
+      setCodeSentTo(email)
+    } catch (cause) {
+      form.setError("root", { message: errorMessage(cause) })
+    } finally {
+      setSendingCode(false)
+    }
+  }
+
+  if (codeSentTo) {
+    return (
+      <div data-slot="sign-in-form" className={cn("flex flex-col gap-6", className)} {...domProps}>
+        <VerifyCodeForm
+          kind="sign-in"
+          email={codeSentTo}
+          length={codeLength}
+          resendCooldown={resendCooldown}
+          onVerify={({ code }) => onSignInWithCode?.({ email: codeSentTo, code })}
+          onResend={() => onSendSignInCode?.({ email: codeSentTo })}
+          onChangeEmail={() => {
+            form.clearErrors("root")
+            setCodeSentTo(null)
+          }}
+        />
+      </div>
+    )
+  }
+
   if (linkSentTo) {
     return (
       <div data-slot="sign-in-form" className={cn("flex flex-col gap-4", className)} {...domProps}>
@@ -173,7 +250,17 @@ function SignInForm({
       ) : null}
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(submitPassword)} className="flex flex-col gap-4">
+        <form
+          onSubmit={(event) => {
+            // Enter in the email field runs the main method, not only the password one.
+            if (primary === "password" || primary === null) {
+              return form.handleSubmit(submitPassword)(event)
+            }
+            event.preventDefault()
+            void (primary === "magic-link" ? submitMagicLink() : submitCode())
+          }}
+          className="flex flex-col gap-4"
+        >
           <FormField
             control={form.control}
             name="email"
@@ -245,12 +332,24 @@ function SignInForm({
           {withMagicLink ? (
             <Button
               type="button"
-              variant={withPassword ? "ghost" : "default"}
+              variant={primary === "magic-link" ? "default" : "ghost"}
               onClick={submitMagicLink}
               disabled={busy}
             >
-              {busy && !withPassword ? <Spinner className="text-current" /> : null}
-              {withPassword ? "Email me a sign-in link instead" : "Email me a sign-in link"}
+              {busy && primary === "magic-link" ? <Spinner className="text-current" /> : null}
+              {primary === "magic-link" ? "Email me a sign-in link" : "Email me a sign-in link instead"}
+            </Button>
+          ) : null}
+
+          {withCode ? (
+            <Button
+              type="button"
+              variant={primary === "email-code" ? "default" : "ghost"}
+              onClick={submitCode}
+              disabled={busy || sendingCode}
+            >
+              {sendingCode ? <Spinner className="text-current" /> : null}
+              {primary === "email-code" ? "Email me a sign-in code" : "Email me a code instead"}
             </Button>
           ) : null}
         </form>

@@ -127,6 +127,12 @@
   --surface-raised: var(--glow-neutral-50);
   --surface-sunken: var(--glow-neutral-100);
 
+  /* QR codes — dark modules on a light ground in BOTH themes, because many
+     authenticator apps cannot read an inverted code. `.dark` does not redefine
+     them on purpose. */
+  --qr-foreground: var(--glow-neutral-1000);
+  --qr-background: var(--glow-neutral-0);
+
   /* Charts — the 700 shades, so every series clears 3:1 on a white plot area. */
   --chart-1: var(--glow-lime-700);
   --chart-2: var(--glow-sky-700);
@@ -243,6 +249,8 @@
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-surface-sunken: var(--surface-sunken);
+  --color-qr-foreground: var(--qr-foreground);
+  --color-qr-background: var(--qr-background);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);

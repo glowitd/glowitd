@@ -28,6 +28,28 @@ const MESSAGES: Record<string, string> = {
   INVALID_TOKEN: "That link is no longer valid. Request a new one.",
   TOKEN_EXPIRED: "That link has expired. Request a new one.",
   EXPIRED_TOKEN: "That link has expired. Request a new one.",
+  // --- codes: two-factor and emailed ---------------------------------------
+  // A wrong code clears the field, so each message says what to do next.
+  INVALID_CODE: "That code isn't right. Check it and try again.",
+  INVALID_OTP: "That code isn't right. Check it and try again.",
+  OTP_NOT_FOUND: "That code isn't right. Request a new one and try again.",
+  OTP_HAS_EXPIRED: "That code has expired. Request a new one.",
+  OTP_EXPIRED: "That code has expired. Request a new one.",
+  TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: "Too many wrong codes. Request a new one.",
+  TOO_MANY_ATTEMPTS: "Too many wrong codes. Request a new one.",
+  ACCOUNT_TEMPORARILY_LOCKED:
+    "Too many wrong codes, so sign-in is paused for this account. Try again in a few minutes.",
+  INVALID_BACKUP_CODE:
+    "That backup code isn't valid. Each code works only once, so try another from your list.",
+  INVALID_TWO_FACTOR_COOKIE: "This sign-in has expired. Sign in again.",
+  TWO_FACTOR_COOKIE: "This sign-in has expired. Sign in again.",
+  TWO_FACTOR_NOT_ENABLED: "Two-factor isn't on for this account.",
+  TOTP_NOT_ENABLED: "This account has no authenticator app set up. Use another method.",
+  TOTP_ALREADY_ENABLED: "Two-factor is already on for this account.",
+  TOTP_NOT_CONFIGURED: "Authenticator apps aren't available. Use another method.",
+  OTP_NOT_ENABLED: "Emailed codes aren't available. Use another method.",
+  OTP_NOT_CONFIGURED: "Emailed codes aren't available. Use another method.",
+  BACKUP_CODES_NOT_ENABLED: "This account has no backup codes. Use another method.",
   // --- rate limiting -------------------------------------------------------
   TOO_MANY_REQUESTS: "Too many attempts. Wait a minute and try again.",
   RATE_LIMITED: "Too many attempts. Wait a minute and try again.",

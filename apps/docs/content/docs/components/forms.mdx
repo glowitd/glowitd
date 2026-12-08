@@ -238,6 +238,115 @@ Use it for single-line text: names, emails, URLs, numbers. It takes every `<inpu
 attribute, so set `type`, `inputMode` and `autoComplete` as you would on the element. For
 an icon, a prefix, a unit or a button inside its border, use [`InputGroup`](#inputgroup).
 
+## InputOTP
+
+Use it for a one-time code: the 6 digits from an authenticator app, or a code sent by email
+or SMS. It draws one slot per character over a single real `<input>`, so typing, pasting a
+whole code, Backspace across slots, the arrow keys, and SMS and password-manager autofill
+all work as they do in any text field. For a backup code, which is 10 characters with a
+hyphen and is usually pasted, use an `Input`.
+
+<ComponentPreview>
+
+```tsx title="components/code-entry.tsx"
+"use client"
+import * as React from "react"
+import { InputOTP, Label } from "@glowitd/ui"
+
+export function CodeEntry() {
+  const [code, setCode] = React.useState("")
+
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor="code">Verification code</Label>
+      <InputOTP id="code" groups={[3, 3]} onComplete={setCode} />
+      <p className="text-muted-foreground text-sm" aria-live="polite">
+        {code ? `Checking ${code}…` : "Enter the 6-digit code from your authenticator app."}
+      </p>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+| Prop | What it does |
+| --- | --- |
+| `length` | Characters in the code. Default 6 |
+| `groups` | Slot groups with a separator between them, such as `[3, 3]`. They must add up to `length`, or the slots are drawn as one group |
+| `pattern` | `"digits"` (the default, with `inputMode="numeric"`) or `"alphanumeric"`. Other characters are refused |
+| `value`, `defaultValue`, `onValueChange` | The code typed so far. Leave out `value` and it keeps its own state |
+| `onComplete` | Called with the code once every slot is filled. Submit from here, so the person never presses a button |
+| `name` | Goes on the input, so a native form or a Server Action receives the code |
+| `disabled`, `aria-invalid` | Dim it; draw the slots' error border |
+| `id`, `ref`, `onBlur`, `autoFocus`, `aria-label`, `aria-labelledby`, `aria-describedby` | Go on the input |
+
+The input carries `autoComplete="one-time-code"`, which is what lets iOS and Android offer a
+code from a text message, and password managers offer a stored TOTP. A pasted code loses
+its spaces and hyphens first, so "123 456" fills all six slots. The slots match `Input`'s
+height, border, focus ring and error state, so it sits in a form beside other fields.
+
+`length` is presentational. The server decides how long a code is (Better Auth's `digits`
+and `otpLength` options, both 6 by default), so keep the two in step.
+
+### Post a code to a Server Action with Field
+
+Wrap it in `FieldControl`, as you would an `Input`. The field's `id`, `aria-describedby`
+and `aria-invalid` go on the one real input, and `name` puts the code in the form data.
+
+```ts title="app/verify/actions.ts"
+"use server"
+
+export type VerifyState = { errors?: { code?: string } }
+
+export async function verifyCode(_previous: VerifyState, formData: FormData): Promise<VerifyState> {
+  const code = String(formData.get("code") ?? "")
+  if (!/^\d{6}$/.test(code)) return { errors: { code: "Enter all 6 digits." } }
+
+  // Check the code here, then redirect.
+  return {}
+}
+```
+
+```tsx title="app/verify/verify-form.tsx"
+"use client"
+import { useActionState } from "react"
+import {
+  Button,
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  InputOTP,
+} from "@glowitd/ui"
+import { verifyCode } from "./actions"
+
+export function VerifyForm() {
+  const [state, action, pending] = useActionState(verifyCode, {})
+
+  return (
+    <form action={action} className="grid gap-6">
+      <Field>
+        <FieldLabel>Verification code</FieldLabel>
+        <FieldControl>
+          <InputOTP name="code" groups={[3, 3]} />
+        </FieldControl>
+        <FieldDescription>The 6-digit code from your authenticator app.</FieldDescription>
+        <FieldError>{state.errors?.code}</FieldError>
+      </Field>
+      <Button type="submit" disabled={pending}>
+        Verify
+      </Button>
+    </form>
+  )
+}
+```
+
+In a react-hook-form `Form`, put it in `FormControl` and pass `field.value` and
+`field.onChange` as `value` and `onValueChange`, as with `Combobox`:
+`<InputOTP ref={field.ref} name={field.name} value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} />`.
+
 ## InputGroup
 
 Use it to put an icon, a text prefix or suffix such as `https://` or `kg`, or a button,
