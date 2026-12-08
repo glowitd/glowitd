@@ -122,7 +122,8 @@ what goes in it.
 
 ## Setting up a new app
 
-Glow is Tailwind CSS v4 only, and Tailwind runs in the app's PostCSS pipeline. Five steps.
+Glow needs Tailwind CSS 4.1 or later, because the data table uses its `pointer-coarse:`
+variant. Tailwind runs in the app's PostCSS pipeline. Five steps.
 
 **1. Install.** `tailwindcss` is a peer dependency; `@tailwindcss/postcss` is the plugin that
 runs it. Install `lucide-react` too: the app imports icons from it, and under pnpm Glow's own
