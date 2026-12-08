@@ -212,6 +212,15 @@ const PAIRS = [
   ["destructive", "muted", 3, "DataTable refused cell in a selected row"],
   ["destructive", ["muted", 0.5, "background"], 3, "DataTable refused cell in a hovered row"],
   ["destructive", ["muted", 0.5, "card"], 3, "DataTable refused cell in a hovered row in a Card"],
+  // FileUpload: a hovered drop area is `accent/50` over the page or a card, with
+  // `foreground` text and a `muted-foreground` hint. Files dragged over it fill
+  // it with `accent` (its hint is `muted-foreground` on `accent`, above) and
+  // outline it in `brand`; anywhere on the page, `brand`
+  // outlines it on `background` or `card`, audited as text above.
+  ["foreground", ["accent", 0.5, "background"], 4.5, "FileUpload text on a hovered drop area"],
+  ["muted-foreground", ["accent", 0.5, "background"], 4.5, "FileUpload hint on a hovered drop area"],
+  ["foreground", ["accent", 0.5, "card"], 4.5, "FileUpload text on a hovered drop area in a card"],
+  ["muted-foreground", ["accent", 0.5, "card"], 4.5, "FileUpload hint on a hovered drop area in a card"],
 ]
 
 // ---------------------------------------------------------------------------
