@@ -53,6 +53,11 @@ jobs:
       - name: DataTable CSV export and views
         run: pnpm check:csv
 
+      # The wizard's step parser: a URL never skips ahead in a linear wizard,
+      # and the server and the browser resolve a step the same way.
+      - name: Wizard step resolution
+        run: pnpm check:wizard
+
       # Catches the version, the changelog and the docs site drifting apart —
       # which they did once, silently, before this check existed.
       - name: Release metadata is consistent

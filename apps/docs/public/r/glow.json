@@ -125,6 +125,7 @@
     "https://glowitd.dev/r/stats-band.json",
     "https://glowitd.dev/r/status-dot.json",
     "https://glowitd.dev/r/status-screen.json",
+    "https://glowitd.dev/r/stepper.json",
     "https://glowitd.dev/r/steps.json",
     "https://glowitd.dev/r/switch.json",
     "https://glowitd.dev/r/table.json",
@@ -145,10 +146,13 @@
     "https://glowitd.dev/r/use-data-table-url-state.json",
     "https://glowitd.dev/r/use-local-storage-views.json",
     "https://glowitd.dev/r/use-media-query.json",
+    "https://glowitd.dev/r/use-wizard-url-state.json",
     "https://glowitd.dev/r/user-menu.json",
     "https://glowitd.dev/r/utils.json",
     "https://glowitd.dev/r/verify-code-form.json",
     "https://glowitd.dev/r/version-switcher.json",
+    "https://glowitd.dev/r/wizard.json",
+    "https://glowitd.dev/r/wizard-model.json",
     "https://glowitd.dev/r/workspace-switcher.json"
   ],
   "files": []

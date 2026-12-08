@@ -53,6 +53,11 @@ export {
   type UseDataTableUrlStateOptions,
 } from "./hooks/use-data-table-url-state"
 export { useLocalStorageViews, type LocalStorageViews } from "./hooks/use-local-storage-views"
+export {
+  useWizardUrlState,
+  type UseWizardUrlStateOptions,
+  type WizardUrlState,
+} from "./hooks/use-wizard-url-state"
 
 /* ------------------------------------------------------------ primitives */
 export {
@@ -380,6 +385,8 @@ export { Slider } from "./components/slider"
 export { Sparkline, type SparklineProps } from "./components/sparkline"
 export { Spinner, spinnerVariants } from "./components/spinner"
 export { Stat } from "./components/stat"
+/* Not a client module, so a Server Component can render a stepper. */
+export { Stepper, type StepperProps } from "./components/stepper"
 export { StatusDot, type StatusDotProps } from "./components/status-dot"
 export {
   StatusScreen,
@@ -410,6 +417,29 @@ export {
   type Workspace,
   type WorkspaceSwitcherProps,
 } from "./components/workspace-switcher"
+export {
+  Wizard,
+  WizardFooter,
+  WizardStep,
+  useWizard,
+  type WizardFooterProps,
+  type WizardProps,
+  type WizardState,
+  type WizardStepProps,
+} from "./components/wizard"
+/* Not a client module, so a Server Component page can call `parseWizardStep`. */
+export {
+  WIZARD_LABELS,
+  parseWizardStep,
+  type ParseWizardStepOptions,
+  type ResolveWizardStepOptions,
+  type StepperStep,
+  type StepperStepState,
+  type WizardLabels,
+  type WizardLabelsInput,
+  type WizardSearchParams,
+  type WizardStepConfig,
+} from "./lib/wizard-model"
 
 export {
   Carousel,
