@@ -17,7 +17,13 @@ import {
   type ProjectRegions,
 } from "./_charts"
 
-const meta: Meta = { title: "Components/Chart" }
+// Chart animations run in JavaScript, which Chromatic does not pause. With
+// reduced motion the charts draw in their final state, so a snapshot never
+// lands mid-animation.
+const meta: Meta = {
+  title: "Components/Chart",
+  parameters: { chromatic: { prefersReducedMotion: "reduce" } },
+}
 export default meta
 type Story = StoryObj
 

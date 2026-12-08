@@ -34,7 +34,11 @@ import type { DataTableColumn } from "../../src/lib/data-table-model"
 import { ThemeToggle } from "../../src/theme/theme-toggle"
 import { DAYS, PROJECTS, trend } from "../components/_charts"
 
-const meta: Meta = { title: "Patterns/Dashboard", parameters: { layout: "fullscreen" } }
+// Reduced motion, so Chromatic captures the charts drawn, not mid-animation.
+const meta: Meta = {
+  title: "Patterns/Dashboard",
+  parameters: { layout: "fullscreen", chromatic: { prefersReducedMotion: "reduce" } },
+}
 export default meta
 type Story = StoryObj
 
