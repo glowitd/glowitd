@@ -1,6 +1,7 @@
 packages:
   - "packages/*"
   - "apps/*"
+  - "checks/*"
 
 allowBuilds:
   esbuild: true
